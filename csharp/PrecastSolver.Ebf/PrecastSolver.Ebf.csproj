@@ -8,4 +8,11 @@
     <PackageReference Include="PolySharp" Version="1.15.0" PrivateAssets="all" />
     <ProjectReference Include="..\PrecastSolver.Core\PrecastSolver.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- the bundled list-item templates (ebf_api/templates, rebuilt by MakeTemplates / python -m ebf_api.make_templates) -->
+    <EmbeddedResource Include="..\..\ebf_api\templates\*.json" LinkBase="EbfTemplates" LogicalName="EbfTemplates/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="PrecastSolver.Tests" />
+  </ItemGroup>
 </Project>

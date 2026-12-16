@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Standalone test host: opens the same Precast Solver window as the Revit add-in, without Revit.
+       PrecastSolver.Revit.Host.exe [page]     e.g.  PrecastSolver.Revit.Host.exe /app/double_tee -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>PrecastSolver.Revit.Host</RootNamespace>
+    <AssemblyName>PrecastSolver.Revit.Host</AssemblyName>
+    <PrecastCoreProject Condition="'$(PrecastCoreProject)' == ''">..\PrecastSolver.Core\PrecastSolver.Core.csproj</PrecastCoreProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- same version as Revit 2025 ships -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2045.28" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(PrecastCoreProject)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- the window and request handling, shared with the add-in -->
+    <Compile Include="..\PrecastSolver.Revit\Shared\*.cs" LinkBase="Shared" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,890 @@
+// Port of dt_solver/solver.py: DoubleTeeSolver.inplace and its helpers (_shear_checks, _crack_control,
+// _hs_context, _horizontal_shear, _service_summary, _strength_summary, _hs_summary, _beyond_critical).
+// Line-by-line translation; see csharp/PORTING.md.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using static PrecastSolver.SolverB;
+
+namespace PrecastSolver
+{
+    public partial class DoubleTeeSolver
+    {
+        public StageResult Inplace()
+        {
+            var dt = Dt;
+            var c = C;
+            var beam = BeamFor("inplace");
+            var psRel = PrestressState("transfer", BeamFor("transfer"));
+            var ps = PrestressState("inplace", beam);
+            PsInplace = ps;
+            var con = dt.Concrete;
+            double fc = con.Fc;
+            double lam = con.LightweightLambda;
+            double sqfc = Math.Sqrt(fc);
+            var cases = new[] { "SW", "Dt", "Dnc", "Dc" }.Concat(LiveCases).ToList();
+            var loads = new Dictionary<string, Loading>();
+            foreach (var k in cases) loads[k] = CaseLoading(k);
+            var VM = new Dictionary<string, List<(double V, double M)>>();
+            foreach (var k in cases)
+            {
+                var l = new List<(double V, double M)>();
+                foreach (var r in Xr) { var vm = beam.VM(loads[k], r * L, Side(r * L)); l.Add((vm.Item1, vm.Item2)); }
+                VM[k] = l;
+            }
+            var ncCases = new[] { "SW", "Dt", "Dnc" };
+            var cCases = new[] { "Dc" }.Concat(LiveCases).ToList();
+
+            var res = new StageResult("inplace", new List<PyDict>());
+            // ---- service combinations
+            foreach (var combo in Combos("service"))
+            {
+                var rows = new List<PyDict>();
+                for (int i = 0; i < Xr.Count; i++)
+                {
+                    double r = Xr[i];
+                    var st = ps[i];
+                    Func<string, double> f = k => ComboFactor(combo, k);
+                    double Mnc = 0; foreach (var k in ncCases) Mnc += f(k) * VM[k][i].M;
+                    double Mc = 0; foreach (var k in cCases) Mc += f(k) * VM[k][i].M;
+                    double Msc = 0; foreach (var k in Sustained) Msc += f(k) * VM[k][i].M;
+                    double V = 0; foreach (var k in cases) V += f(k) * VM[k][i].V;
+                    var (fb, ft, ftt) = Stresses(st.D("x"), st.D("P"), st.D("ycg"), Mnc, Mc, true);
+                    var (fbs, fts, ftts) = Stresses(st.D("x"), st.D("P"), st.D("ycg"), Mnc, Msc, true);
+                    var row = new PyDict
+                    {
+                        ["x"] = st["x"], ["xr"] = r, ["M"] = Mnc + Mc, ["M_nc"] = Mnc, ["V"] = V, ["P"] = st["P"], ["fse"] = st["fse"],
+                    };
+                    foreach (var kv in (PyDict)st["losses"]!) row["loss_" + kv.Key] = kv.Value;
+                    row["f_bot"] = fb; row["f_top"] = ft; row["f_top_topping"] = ftt; row["f_bot_sustained"] = fbs;
+                    row["tension"] = Py.Max(0.0, fb, ft); row["tension_bottom"] = Py.Max(0.0, fb);
+                    row["comp_total"] = Py.Max(0.0, -ft, -fb);
+                    row["comp_sustained"] = Py.Max(0.0, -fts, -fbs);
+                    row["topping_comp_total"] = Py.Max(0.0, -ftt); row["topping_comp_sustained"] = Py.Max(0.0, -ftts);
+                    rows.Add(row);
+                }
+                res.Combos[combo.Label] = rows;
+            }
+            // ---- strength combinations (torsion: torque diagram from eccentric loads, both ends restrained)
+            var torques = new Dictionary<string, Loading>();
+            foreach (var k in cases) torques[k] = CaseTorque(k);
+            var tqKeys = new List<string>();
+            var TQ = new Dictionary<string, List<double>>();
+            foreach (var k in cases)
+            {
+                if (!(torques[k].Segments.Count > 0 || torques[k].Points.Count > 0)) continue;
+                tqKeys.Add(k);
+                TQ[k] = Xr.Select(r => beam.VM(torques[k], r * L, Side(r * L)).Item1).ToList();
+            }
+            var strength = new PyDict();
+            foreach (var combo in Combos("strength"))
+            {
+                var rows = new List<PyDict>();
+                for (int i = 0; i < Xr.Count; i++)
+                {
+                    double r = Xr[i];
+                    Func<string, double> f = k => ComboFactor(combo, k);
+                    double Mu = 0; foreach (var k in cases) Mu += f(k) * VM[k][i].M;
+                    double Vu = 0; foreach (var k in cases) Vu += f(k) * VM[k][i].V;
+                    double Tu = 0; foreach (var k in tqKeys) Tu += f(k) * TQ[k][i];
+                    // shear from the loads applied to the composite section (horizontal-shear demand option)
+                    double Vu_c = 0; foreach (var k in cases) if (!ncCases.Contains(k)) Vu_c += f(k) * VM[k][i].V;
+                    double Md = 0; foreach (var k in DeadCases) Md += VM[k][i].M;
+                    double Vd = 0; foreach (var k in DeadCases) Vd += VM[k][i].V;
+                    rows.Add(new PyDict
+                    {
+                        ["x"] = ps[i]["x"], ["xr"] = r, ["Mu"] = Mu, ["Vu"] = Vu, ["Tu"] = Tu, ["Vu_comp"] = Vu_c,
+                        ["Md"] = Md, ["Vd"] = Vd,
+                    });
+                }
+                strength[combo.Label] = rows;
+            }
+            // ---- capacities per point (flexure, shear, horizontal shear, cracking)
+            var cap = new List<PyDict>();
+            int jMid = Py.MinBy(Enumerable.Range(0, Xr.Count), j => Math.Abs(Xr[j] - 0.5));
+            var fseMid = Dl(ps[jMid]["fse_i"]);
+            for (int i = 0; i < Xr.Count; i++)
+            {
+                var st = ps[i];
+                double x = st.D("x");
+                var (phiMn, fl) = FlexuralCapacity(x, Dl(st["fse_i"]), Dl(st["lt"]), fseMid);
+                var row = new PyDict { ["phiMn"] = phiMn, ["phiMn_pos"] = phiMn };
+                foreach (var kv in fl) row["flex_" + kv.Key] = kv.Value;
+                // hogging (over interior supports, overhangs, applied moments): negative capacity
+                if (strength.Values.Any(rr => Rows(rr)[i].D("Mu") < -1e-6))
+                {
+                    var (phiMnN, fn) = FlexuralCapacityNegative(x, Dl(st["fse_i"]), Dl(st["lt"]), fseMid);
+                    row["phiMn_neg"] = phiMnN;
+                    foreach (var kv in fn) row["neg_" + kv.Key] = kv.Value;
+                    // reported capacity follows the sign of the first combination's moment, as Eriksson
+                    if (Rows(strength.Values.First())[i].D("Mu") < 0)
+                        row["phiMn"] = phiMnN;
+                }
+                cap.Add(row);
+            }
+            res.Capacity = cap;
+            res.Strength = strength;
+            ShearChecks(res, ps, VM, beam);
+            ServiceSummary(res);
+            CrackControl(res, ps);
+            StrengthSummary(res);
+            res.Deflection = InplaceDeflections(beam, ps, psRel, loads);
+            DeflectionSummary(res);
+            return res;
+        }
+
+        void ShearChecks(StageResult res, List<PyDict> ps, Dictionary<string, List<(double V, double M)>> VM, SimpleBeam beam)
+        {
+            var dt = Dt;
+            var c = C;
+            double fc = dt.Concrete.Fc;
+            double lam = dt.Concrete.LightweightLambda;
+            double sqfc = Math.Sqrt(fc);
+            double h = H;
+            double t_top = HasTopping ? Hc - H : 0.0;
+            double bv = InterfaceWidth();
+            var (xxy, cores) = TorsionSection();
+            if (c.TorsionXxy != null)      // Eriksson XXYCalculationMethod = UserDefined
+                xxy = c.TorsionXxy.Value;
+            var hsCtx = new Dictionary<string, PyDict>();
+            if (HasTopping)
+                foreach (var kv in res.Strength) hsCtx[kv.Key] = HsContext(res, Rows(kv.Value));
+            // Av,min for horizontal shear uses the mean web width over the precast height (Eriksson's Bw)
+            double hgt = H - Geom.Ymin;
+            double bw_hs = Geom.ShearAreaAbove(hgt) / hgt;
+            foreach (var kvS in res.Strength)
+            {
+                string label = kvS.Key;
+                var rows = Rows(kvS.Value);
+                for (int i = 0; i < rows.Count; i++)
+                {
+                    var row = rows[i];
+                    var st = ps[i];
+                    double x = st.D("x");
+                    var (nc, cp) = SectionAt(x);
+                    var capI = res.Capacity[i];
+                    // d: depth of the developed strand force below the top of the precast, >= 0.8h (ACI 22.5.2.1)
+                    bool hog = row.D("Mu") < -1e-6 && capI.Has("neg_d_tension");
+                    double dp;
+                    if (hog)   // tension steel near the top, compression face at the bottom of the precast
+                    {
+                        dp = capI.D("neg_d_tension");
+                        if (c.ShearDHogging == "eriksson")
+                            // Eriksson's hogging-zone shear d: h + the tension-steel depth from the compression
+                            // face (46.4 in on a 40 in inverted tee) -- larger than h, so not conservative
+                            dp = h + dp;
+                    }
+                    else
+                    {
+                        double dpForce = capI.Get<double>("flex_d_tension", capI.Get<double>("flex_dp", 0.0));
+                        dp = dpForce != 0 ? dpForce - t_top : 0.0;
+                    }
+                    double d = Py.Max(dp, 0.8 * h);
+                    double bwd = Geom.ShearAreaAbove(d);
+                    double bw = bwd / d;
+                    double P = st.D("P"), ycgP = st.D("ycg");
+                    double e = P != 0 ? nc.Yb - ycgP : 0.0;
+                    // Vcw (ACI 22.5.8.3.2): fpc at the centroid of the composite section, from prestress and
+                    // the moments resisted by the precast alone
+                    double Mnc_d = 0; foreach (var k in new[] { "SW", "Dt", "Dnc" }) Mnc_d += VM[k][i].M;
+                    double fpc;
+                    if (HasTopping)
+                    {
+                        double yc = cp.Yb - nc.Yb;
+                        fpc = P / nc.A - P * e * yc / nc.I + Mnc_d * yc / nc.I;
+                    }
+                    else
+                        fpc = P / nc.A;
+                    // + Vp, the vertical component of draped prestress, where it opposes the shear
+                    double Vp = VerticalPrestress(x, Dl(st["fse_i"]), Dl(st["lt"]), Side(x));
+                    Vp = Py.Max(0.0, row.D("Vu") >= 0 ? Vp : -Vp);
+                    double Vcw = (3.5 * lam * sqfc + 0.3 * fpc) * bwd + Vp;
+                    // Vci (ACI 22.5.8.3.1)
+                    double Vu = Math.Abs(row.D("Vu")), Mu = Math.Abs(row.D("Mu"));
+                    double Vd = Math.Abs(row.D("Vd")), Md = Math.Abs(row.D("Md"));
+                    double Vi = Py.Max(Vu - Vd, 0.0), Mmax = Py.Max(Mu - Md, 0.0);
+                    double fpe = P / nc.A + P * e / nc.Sb;
+                    double Mc_d = 0; foreach (var k in Sustained) Mc_d += VM[k][i].M;
+                    double Sbc = cp.Sb;
+                    double fd = Mnc_d / nc.Sb + Mc_d / Sbc;
+                    double Mcre = Sbc * (6 * lam * sqfc + fpe - fd);
+                    // Eriksson keeps the bottom-fibre Mcre (signed dead-load stresses) under hogging too;
+                    // the conservative option cracks the top fibre, which is in tension there
+                    if (hog && c.ShearDHogging != "eriksson")
+                    {
+                        double Stc = cp.I / (Hc - cp.Yb);
+                        double fpe_t = P / nc.A - P * e / nc.St;          // prestress compression at the top (+)
+                        double fd_t = -Mnc_d / nc.St - Mc_d / Stc;        // dead-load tension at the top (+)
+                        Mcre = Stc * (6 * lam * sqfc + fpe_t - fd_t);
+                    }
+                    var u = nc.U;
+                    if (u != null && !HasTopping && P != 0)
+                    {
+                        // moment beyond the dead-load state that cracks the most tensile vertex at 6 sqrt(f'c)
+                        double xcg = StrandXcg(x, Dl(st["lt"]));
+                        var s0 = u.Sigma(P, xcg, ycgP, Mnc_d + Mc_d);
+                        var s1 = u.Sigma(P, xcg, ycgP, Mnc_d + Mc_d + 1.0);
+                        var cands = s0.Zip(s1, (a, b) => (a, b)).Where(t => t.b - t.a > 1e-15)
+                                      .Select(t => (6 * lam * sqfc - t.a) / (t.b - t.a)).ToList();
+                        Mcre = cands.Count > 0 ? Py.Min(cands) : Mcre;
+                    }
+                    double Vci_min = 1.7 * lam * sqfc * bwd;
+                    // Eriksson keeps the signs: a combination below the dead load (0.9D) has Vi and Mmax
+                    // both negative and the same ratio Vi/Mmax as the dead load
+                    double Vi_s = Vu - Vd, Mmax_s = Mu - Md;
+                    double Vci;
+                    if (Mmax > 1e-6)
+                        Vci = 0.6 * lam * sqfc * bwd + Vd + Vi * Mcre / Mmax;
+                    else if (Mmax_s < -1e-6 && Vi_s < 0)
+                        Vci = 0.6 * lam * sqfc * bwd + Vd + Vi_s * Mcre / Mmax_s;
+                    else
+                        Vci = double.PositiveInfinity;
+                    Vci = Py.Max(Vci, Vci_min);
+                    double Vc = Py.Min(Vci, Vcw);
+                    // torsion (PCI Design Handbook, Zia-Hsu): shear and torsion capacities interact when
+                    // Tu exceeds the threshold phi 0.5 lam sqrt(f'c) gamma sum(x^2 y)
+                    double Tu = Math.Abs(row.D("Tu", 0.0));
+                    double gamma = Math.Sqrt(Py.Max(0.0, 1 + 10 * (P / cp.A) / fc));  // fpc on the (composite) section, as Eriksson
+                    double Tc_p = 0.8 * lam * sqfc * xxy * (2.5 * gamma - 1.5);
+                    double Tmin = c.PhiShear * 0.5 * lam * sqfc * gamma * xxy;
+                    double Tc = 0.0;
+                    double at_s = 0.0, al = 0.0;
+                    if (c.TorsionMethod == "Slender")
+                    {
+                        // PCI 8th ed. slender spandrel (Lucier et al.): no closed ties, the torque is carried by
+                        // out-of-plane bending of the web. Fitted to Eriksson's SlenderSpandrel results:
+                        // inner-face vertical steel Asv/s = Tu / (phi fy Dw k L) and longitudinal Al = Asv/s L,
+                        // Dw = web width - cover; end region (x <= h from an end): k = 2.4, L = h - support
+                        // location (h when the top tieback sits above 2h/3); beyond: k = 2.76, L = h.
+                        Tmin = Tc_p = 0.0;
+                        double x1 = cores.Count > 0 ? cores[0].Item1 : 1.0;
+                        double Dw = x1 + c.TorsionCover;
+                        double loc = c.TorsionSupportLocation, s_t = c.TorsionSupportSpacing;
+                        double xe = Py.Min(x, L - x);
+                        double L_t, k_t; string region;
+                        if (xe <= h + 0.25)      // Eriksson counts the point 1/8 in past h at the far end as End
+                        {
+                            L_t = loc + s_t > 2 * h / 3 + 1e-9 ? h : h - loc;
+                            k_t = 2.4; region = "end";
+                        }
+                        else
+                        {
+                            L_t = h; k_t = 2.76; region = "transition";
+                        }
+                        at_s = Tu / (c.PhiShear * dt.Mild.Fy * Dw * k_t * L_t);
+                        al = at_s * L_t;
+                        // maximum torque (Eriksson TuMax, exact on 7 probes): phi 1.13 lam sqrt(f'c) Dw Lc^2,
+                        // Lc = h - bottom tieback height when the top tieback is at or below 2h/3 (CheckLine22),
+                        // else h
+                        bool line22 = loc + s_t <= 2 * h / 3 + 1e-9;
+                        double Lc = line22 ? h - loc : h;
+                        row["torsion_region"] = region;
+                        row["Asv_s"] = at_s;
+                        row["torsion_check_line22"] = line22;
+                        row["Tn_max_phi"] = c.PhiShear * 1.13 * lam * sqfc * Dw * Math.Pow(Lc, 2);
+                    }
+                    else if (c.TorsionMethod == "ACI")
+                    {
+                        // ACI 318-14 22.7: threshold on the web (shear) section, thin-walled tube design
+                        double Acp = Py.Sum(Geom.Shear.Select(p => Section.PolygonTerms(p).Item1));
+                        double Pcp = Py.Sum(Geom.Shear.Select(p => Section.Perimeter(p)));
+                        double fpc_t = P / cp.A;
+                        double Tth = lam * sqfc * Math.Pow(Acp, 2) / Pcp * Math.Sqrt(1 + fpc_t / (4 * lam * sqfc));
+                        Tmin = c.PhiShear * Tth;
+                        Tc_p = 0.0;
+                        if (cores.Count > 0)
+                        {
+                            double x1 = cores[0].Item1, y1 = cores[0].Item2;
+                            double Aoh = x1 * y1, ph = 2 * (x1 + y1);
+                            double Ao = 0.85 * Aoh;
+                            double fyt = dt.Mild.Fy, fyl = fyt;
+                            double bw_t = x1 + 2 * c.TorsionCover;
+                            double d_t = Py.Max(d - t_top, 1e-6);
+                            // theta = 37.5 deg for prestressed members with Aps fse >= 0.4 (Aps fpu + As fy)
+                            // (ACI 22.7.6.1.2), else 45 deg
+                            // bonded strands at x only, and the flexural-tension bars (lower half; ACI's As)
+                            var lts_ = Dl(st["lt"]);
+                            double aps_ = 0; for (int j = 0; j < dt.Strands.Count && j < lts_.Count; j++)
+                                if (BondFraction(dt.Strands[j], x, lts_[j]) > 0) aps_ += dt.Strands[j].Area;
+                            double As_ = 0; foreach (var b in dt.Bars) if (b.Kind == "rebar" && b.Y < H / 2) As_ += b.Area;
+                            double cot = aps_ * st.D("fse") >= 0.4 * (aps_ * dt.StrandSteel.Fpu + As_ * dt.RebarSteel.Fy)
+                                ? 1 / Math.Tan(37.5 * (Math.PI / 180.0)) : 1.0;
+                            // cross-section limit (22.7.7.1, solid section) as a ratio, Eriksson's GeometryLimit
+                            double lhs = Py.Hypot(Vu / (bw_t * d_t), Tu * ph / (1.7 * Math.Pow(Aoh, 2)));
+                            double rhs = c.PhiShear * (Vc / (bw_t * d_t) + 8 * sqfc);
+                            // phi Tn,max: the torque that reaches the 22.7.7.1 limit with this Vu
+                            double v_ = Vu / (bw_t * d_t);
+                            double Tn_lim = 1.7 * Math.Pow(Aoh, 2) / ph * Math.Sqrt(Py.Max(0.0, Math.Pow(rhs, 2) - Math.Pow(v_, 2)));
+                            row["Tth"] = Tth;
+                            row["Tcr"] = 4 * Tth;
+                            row["torsion_geometry_ratio"] = rhs != 0 ? lhs / rhs : 0.0;
+                            row["torsion_min_ft"] = Py.Max(0.75 * sqfc, 50.0) * bw_t / fyt * 12;
+                            row["torsion_cot"] = cot;
+                            row["Tn_max_phi"] = Tn_lim;
+                            // Eriksson's TuMax: the same limit with Ao = 0.85 Aoh in place of Aoh
+                            // (0.85^2 lower); reported only, the check uses ACI's Aoh
+                            row["Tu_max_eriksson"] = Tn_lim * Math.Pow(0.85, 2);
+                            if (Tu > Tmin)
+                            {
+                                at_s = Tu / (c.PhiShear * 2 * Ao * fyt * cot);
+                                al = Py.Max(at_s * ph * fyt / fyl * Math.Pow(cot, 2),
+                                            5 * sqfc * Acp / fyl - Py.Max(at_s, 25 * bw_t / fyt) * ph * fyt / fyl);
+                            }
+                        }
+                    }
+                    else if (xxy <= 0 && cores.Count > 0)
+                    {
+                        // Zia-Hsu with a user-defined sum(x^2 y) of 0 (Eriksson's T-Spandrel template): no
+                        // concrete torsion or shear strength (Tc = Vc = 0), ties for Tu/phi, Al with Ct -> inf
+                        double x1 = cores[0].Item1, y1 = cores[0].Item2;
+                        Vci = Vcw = Vc = 0.0;
+                        double alpha_t = Py.Min(1.5, 0.66 + 0.33 * y1 / x1);
+                        at_s = Tu / c.PhiShear / (alpha_t * x1 * y1 * dt.Mild.Fy);
+                        double xw = x1 + 2 * c.TorsionCover;
+                        double fpc_t = P / cp.A;
+                        double two_at = Py.Max(2 * at_s, 50 * xw / dt.Mild.Fy * (1 + 12 * fpc_t / fc));
+                        al = Py.Max(2 * at_s * (x1 + y1), (400 * xw / dt.Mild.Fy - two_at) * (x1 + y1));
+                        row["Tn_max_phi"] = 0.0;
+                        row["Vn_max_phi"] = 0.0;
+                        row["torsion_min_ft"] = 50 * xw / dt.Mild.Fy * Math.Pow(gamma, 2) * 12;
+                    }
+                    else if (Tu > Tmin && Tc_p > 0 && Vu > 0 && Vc > 0 && cores.Count > 0)
+                    {
+                        double x1 = cores[0].Item1, y1 = cores[0].Item2;
+                        // PCI Design Handbook (Zia-Hsu) longitudinal steel, maximum torque and shear (as Eriksson):
+                        // Ct = bw d / sum(x^2 y) with d of the precast alone, Kt = gamma (12 - 10 fpc/f'c);
+                        // Al = max(2 At (x1+y1)/s, [400 x/fy Tu/(Tu + Vu/(3 Ct)) - 2At/s] (x1+y1)) with 2At/s not
+                        // less than 50 bw/fy (1 + 12 fpc/f'c); Tn,max / Vn,max reported times phi
+                        double xw = x1 + 2 * c.TorsionCover;
+                        double bw_t = xw;
+                        double d_t = Py.Max(d - t_top, 1e-6);
+                        double Ct = bw_t * d_t / xxy;
+                        double fpc_t = P / cp.A;
+                        double Kt = gamma * (12 - 10 * fpc_t / fc);
+                        double fyl = dt.Mild.Fy;
+                        double Tn_max_phi = (c.PhiShear * Kt * lam * sqfc * xxy / 3
+                                             / Math.Sqrt(1 + Math.Pow(Kt * Vu / (30 * Ct * Tu), 2)));
+                        if (Tu > Tn_max_phi)
+                        {
+                            // section too small for the torque: Eriksson drops the concrete contribution
+                            // (Tc = Vc = 0) and designs the ties for the whole of Tu/phi
+                            Tc = 0.0; Vci = 0.0; Vcw = 0.0; Vc = 0.0;
+                            row["torsion_section_inadequate"] = true;
+                        }
+                        else
+                        {
+                            Tc = Tc_p / Math.Sqrt(1 + Math.Pow(Tc_p * Vu / (Vc * Tu), 2));
+                            double k_red = 1 / Math.Sqrt(1 + Math.Pow(Vc * Tu / (Tc_p * Vu), 2));
+                            double nVci = Vci * k_red, nVcw = Vcw * k_red, nVc = Vc * k_red;
+                            Vci = nVci; Vcw = nVcw; Vc = nVc;
+                        }
+                        double alpha_t = Py.Min(1.5, 0.66 + 0.33 * y1 / x1);
+                        at_s = Py.Max(0.0, Tu / c.PhiShear - Tc) / (alpha_t * x1 * y1 * dt.Mild.Fy);
+                        double two_at = Py.Max(2 * at_s, 50 * bw_t / fyl * (1 + 12 * fpc_t / fc));
+                        al = Py.Max(2 * at_s * (x1 + y1),
+                                    (400 * xw / fyl * Tu / (Tu + Vu / (3 * Ct)) - two_at) * (x1 + y1));
+                        row["Tn_max_phi"] = Tn_max_phi;
+                        row["Vn_max_phi"] = c.PhiShear * 10 * lam * sqfc * bw_t * d_t
+                                            / Math.Sqrt(1 + Math.Pow(30 * Ct * Tu / (Kt * Vu), 2));
+                        row["torsion_min_ft"] = 50 * bw_t / fyl * Math.Pow(gamma, 2) * 12;
+                        row["Ct"] = Ct;
+                    }
+                    if (c.TorsionMethod != "Slender" && cores.Count == 0 && Tu > Tmin)
+                        // torsion design required but the web is too thin for closed ties inside the cover
+                        row["torsion_no_core"] = true;
+                    double Vs_max = 8 * sqfc * bwd;
+                    double av = AvPerIn(x);
+                    double Vs = Py.Min(av * dt.Mild.Fy * d, Vs_max);
+                    bool inZone = NoShearZones.Count > 0 && NoShearZones.Any(z => z.Item1 - 1e-6 <= x && x <= z.Item2 + 1e-6);
+                    double Vs_zone = Vs;
+                    if (inZone)
+                    {
+                        // no member shear capacity credited here (e.g. thin-webbed dapped end, as Eriksson):
+                        // the dap reinforcement carries the shear, Vs required = Vu / phi. phiVn is reported
+                        // as 0 (Eriksson); the utilization checks Vu against phi Vs of the stirrups provided
+                        Vci = Vcw = Vc = Vs = 0.0;
+                    }
+                    double phiVn = c.PhiShear * (Vc + Vs);
+                    double Vs_req = Py.Max(0.0, Vu / c.PhiShear - Vc);
+                    double aps = Py.Sum(dt.Strands.Select(s => s.Area));
+                    double av_min = d != 0
+                        ? Py.Min(Py.Max(0.75 * sqfc * bw / dt.Mild.Fy, 50 * bw / dt.Mild.Fy),
+                                 aps * dt.StrandSteel.Fpu / (80 * dt.Mild.Fy * d) * Math.Sqrt(d / bw))
+                        : 0.0;
+                    bool needMin = Vu > 0.5 * c.PhiShear * Vc;
+                    // horizontal shear (ACI 16.4.4), bv = contact width at the top of the precast
+                    var hs = HasTopping ? HorizontalShear(row, d, bw_hs, bv, hsCtx[label]) : new PyDict();
+                    object? vuh = hs.Get("vuh", 0.0);
+                    foreach (var kv in hs) row[kv.Key] = kv.Value;
+                    row["Vci"] = Vci; row["Vcw"] = Vcw; row["Vp"] = Vp; row["Vc"] = Vc; row["phiVn"] = phiVn;
+                    row["Vs_req"] = Vs_req;
+                    row["Av_req_per_in"] = d != 0 ? Vs_req / (dt.Mild.Fy * d) : 0.0;
+                    row["Av_min_per_in"] = needMin ? av_min : 0.0;
+                    row["Av_prov_per_in"] = av; row["Vs"] = Vs;
+                    row["d_shear"] = d; row["bw"] = bw; row["Mcre"] = Mcre; row["fpc"] = fpc; row["vuh"] = vuh;
+                    row["Vs_max"] = Vs_max;
+                    row["Tu"] = row.Get("Tu", 0.0); row["Tc"] = Tc; row["Tc_prime"] = Tc_p; row["Tmin"] = Tmin;
+                    row["At_s_req"] = at_s; row["Al_req"] = al;
+                    // phi Tn: torsion strength limit of the section (ACI 22.7.7.1 / Zia-Hsu Tn,max),
+                    // None where not defined (slender spandrel, Zia-Hsu without torsion design)
+                    row["phiTn"] = row.Get("Tn_max_phi");
+                    row["dap_zone"] = inZone;
+                    row["shear_util"] = inZone
+                        ? (Vs_zone > 0 ? Vu / (c.PhiShear * Vs_zone) : (Vu > 1e-6 ? 99.0 : 0.0))   // 99: none provided (JSON-safe)
+                        : (phiVn != 0 ? Vu / phiVn : 0.0);
+                }
+            }
+        }
+
+        /// <summary>Delta fps and crack control along the member for every service combination, as Eriksson
+        /// reports them (Service.DeltaFps, Service.CrackControlRequired, Service.MaximumAllowableSpacing):
+        ///
+        /// - delta fps: strand stress at the strand centroid beyond decompression of the concrete there,
+        ///   from the staged no-tension section analysis, wherever the bottom fibre is in tension;
+        /// - crack control is required where the point is Class C (bottom tension > class T limit) and
+        ///   delta fps exceeds 20 ksi (ACI 24.3.2.2);
+        /// - spacing (ACI 24.3.2, Table 24.3.2): min(15(40000/fs) - 2.5 cc, 12(40000/fs)) x 2/3 for
+        ///   strands alone, x 5/6 with developed deformed bars in tension at or below the strand centroid
+        ///   as well; fs = delta fps (24.3.2.2), cc = clear cover of the steel nearest the bottom face;
+        ///   never below 0.</summary>
+        void CrackControl(StageResult res, List<PyDict> ps)
+        {
+            var con = Dt.Concrete;
+            double lim_t = C.ClassT * con.LightweightLambda * Math.Sqrt(con.Fc);
+            bool unsym = Nc.U != null;
+            double ymin = Geom.Ymin;
+            (double spacing, string label, double xr)? worst = null;
+            foreach (var kvC in res.Combos)
+            {
+                string label = kvC.Key;
+                var rows = Rows(kvC.Value);
+                for (int i = 0; i < rows.Count; i++)
+                {
+                    var row = rows[i];
+                    row["delta_fps"] = 0.0; row["crack_control"] = false; row["crack_spacing_max"] = null;
+                    if (row.D("f_bot") <= 0 || unsym || row.D("P") <= 0)
+                        continue;
+                    var st = ps[i];
+                    var (_, dfps, _) = CrackedPoint(i, st, row.D("M_nc"), 0.0, row.D("M") - row.D("M_nc"), 0.0);
+                    row["delta_fps"] = dfps;
+                    if (row.D("f_bot") <= lim_t || dfps <= 20000.0)
+                        continue;   // Class U / T, or delta fps <= 20 ksi (ACI 24.3.2.2): no spacing limit
+                    row["crack_control"] = true;
+                    double x = st.D("x");
+                    // deformed bars (not mesh) in tension, developed at x and in the tension-face layer (at or
+                    // below the strand centroid) combine with the strands (Table 24.3.2, 5/6); Eriksson
+                    // (crack_control_bars = "any", .ebf imports) takes any bonded bar or mesh wire in tension
+                    var bars = (LastBarStress ?? new List<(MildBar, double)>()).Where(t => t.Item2 > 0).ToList();
+                    if (C.CrackControlBars != "any")
+                        bars = bars.Where(t => t.Item1.Kind == "rebar" && t.Item1.Y <= st.D("ycg") + 1e-6
+                                               && BarDeveloped(t.Item1, x, con.Fc) > 0).ToList();
+                    var lts = Dl(st["lt"]);
+                    var on = new List<Strand>();
+                    for (int j = 0; j < Dt.Strands.Count && j < lts.Count; j++)
+                        if (BondFraction(Dt.Strands[j], x, lts[j]) > 0) on.Add(Dt.Strands[j]);
+                    Strand? low = on.Count > 0 ? Py.MinBy(on, s => s.YAt(x)) : null;
+                    double fs = dfps;
+                    var covers = new List<double>();
+                    if (low != null) covers.Add(low.YAt(x) - low.Diameter / 2 - ymin);
+                    foreach (var t in bars) covers.Add(t.Item1.Y - t.Item1.Diameter / 2 - ymin);
+                    double cc = covers.Count > 0 ? Py.Min(covers) : 0.0;
+                    // Table 24.3.2: strands alone 2/3, bars combined with strands 5/6 (fs = delta fps,
+                    // 24.3.2.2; cc to the steel nearest the tension face) - as Eriksson
+                    double k = bars.Count > 0 ? 5.0 / 6.0 : 2.0 / 3.0;
+                    if (fs > 0)
+                    {
+                        double r = 40000.0 / fs;
+                        row["crack_spacing_max"] = Py.Max(0.0, k * Py.Min(15 * r - 2.5 * cc, 12 * r));
+                        row["crack_fs"] = fs;
+                        row["crack_cc"] = cc;
+                    }
+                    if (row["crack_spacing_max"] != null && (worst == null || row.D("crack_spacing_max") < worst.Value.spacing))
+                        worst = (row.D("crack_spacing_max"), label, row.D("xr"));
+                }
+            }
+            res.Summary["crack_control_required"] = worst != null;
+            if (worst != null)
+            {
+                var w = worst.Value;
+                res.Summary["crack_spacing_max_in"] = w.spacing;
+                res.Summary["crack_spacing_at_xr"] = w.xr;
+                res.Summary["crack_spacing_combo"] = w.label;
+                res.Messages.Add($"Class C: crack control required, bonded reinforcement spacing <= {Py.F(w.spacing, ".2f")} in "
+                                 + $"at x/L = {Py.F(w.xr, ".3f")} (ACI 24.3.2)");
+            }
+        }
+
+        /// <summary>Per-combination data of the PCI Design Handbook horizontal-shear method: Fh, the lesser of
+        /// the topping's compression capacity 0.85 f'c A_topping and the tension Aps fps at the point of
+        /// maximum moment, and that point (lvh runs from it to the support on each side).</summary>
+        PyDict HsContext(StageResult res, List<PyDict> rows)
+        {
+            int j = Py.MaxBy(Enumerable.Range(0, rows.Count), k => rows[k].D("Mu"));
+            double top_area = Py.Sum(TopPolys.Select(p => Section.PolygonTerms(p).Item1));
+            double Cc = 0.85 * Dt.Topping.Concrete.Fc * top_area;
+            var cap = res.Capacity[j];
+            double T = cap.D("flex_T", double.PositiveInfinity);
+            return new PyDict { ["x_mmax"] = rows[j]["x"], ["Fh"] = Py.Min(Cc, T) };
+        }
+
+        /// <summary>Horizontal shear at the precast / topping interface as Eriksson reports it
+        /// (Strength.HorizontalShear.*). Av values in in2 per foot of member. See solver.py _horizontal_shear.</summary>
+        PyDict HorizontalShear(PyDict row, double d, double bw, double bv, PyDict ctx)
+        {
+            var c = C;
+            var dt = Dt;
+            double phi = c.PhiShear;
+            double lam = dt.Concrete.LightweightLambda;
+            double fy = dt.Mild.Fy;
+            double fc = dt.Concrete.Fc;
+            if (c.HsFc == "weakest")
+                fc = Py.Min(fc, dt.Topping.Concrete.Fc);
+            double lvh, Vuh;
+            if (c.HsMethod == "PCI")
+            {
+                double xa = dt.BearingStart, xb = L - dt.BearingEnd;
+                double xm = ctx.D("x_mmax");
+                lvh = row.D("x") <= xm ? (xm - xa) : (xb - xm);
+                lvh = Py.Max(lvh, 1e-6);
+                Vuh = ctx.D("Fh");
+            }
+            else
+            {
+                lvh = d;
+                Vuh = Math.Abs(c.HsDemand == "composite" ? row.D("Vu_comp") : row.D("Vu"));
+            }
+            double vuh = bv * lvh > 0 ? Vuh / (bv * lvh) : 0.0;
+            double per_ft = 12.0 / lvh;
+            double av_min = Py.Max(0.75 * Math.Sqrt(fc), 50.0) * bw / fy * 12.0;
+            // ACI 318-14 Table 16.4.4.2: lambda only on the (260 + 0.6 rho_v fy) row
+            double lo = phi * 80, mid_ = phi * 260 * lam, hi = phi * 500;
+            double mu_r = 1.0 * lam, mu_s = 0.6 * lam;
+            if (c.HsMue && c.HsMethod != "PCI" && Vuh > 0)
+                mu_r = Py.Min(1000 * lam * bv * lvh * mu_r / Vuh, 2.9);
+            Func<double, double> sf = mu => mu > 0 ? Vuh / (phi * fy * mu) * per_ft : 0.0;
+            double av_r;
+            if (c.HsMethod == "PCI")
+                av_r = sf(mu_r);
+            else if (vuh <= mid_)
+                av_r = 0.0;
+            else if (vuh <= hi)
+                // vnh = lam (260 + 0.6 rho_v fy) -> rho_v = (vuh / (phi lam) - 260) / (0.6 fy)
+                av_r = Py.Min((vuh / (phi * lam) - 260) * bv / (0.6 * fy) * 12.0, sf(mu_r));
+            else
+                av_r = sf(mu_r);
+            double av_s = sf(mu_s);
+            double req_r = vuh > lo ? Py.Max(av_min, av_r) : 0.0;
+            double req_s = Py.Max(av_min, av_s);
+            double Ac = bv * lvh;
+            return new PyDict
+            {
+                ["vuh"] = vuh, ["Vuh"] = Vuh, ["hs_length"] = lvh, ["hs_bv"] = bv, ["hs_Av_min_ft"] = av_min,
+                ["hs_AvVh_rough_ft"] = av_r, ["hs_AvVh_smooth_ft"] = av_s,
+                ["hs_Av_req_rough_ft"] = req_r, ["hs_Av_req_smooth_ft"] = req_s, ["hs_mu_rough"] = mu_r,
+                ["hs_phiVnh_max_rough"] = phi * Py.Min(0.2 * fc, 480 + 0.08 * fc, 1600.0) * Ac,
+                ["hs_phiVnh_max_smooth"] = phi * Py.Min(0.2 * fc, 800.0) * Ac,
+                ["hs_limits"] = (lo, mid_, hi),
+            };
+        }
+
+        void ServiceSummary(StageResult res)
+        {
+            var con = Dt.Concrete;
+            double fc = con.Fc;
+            double sq = Math.Sqrt(fc);
+            var c = C;
+            var all = new List<(string l, PyDict r)>();
+            foreach (var kv in res.Combos) foreach (var r in Rows(kv.Value)) all.Add((kv.Key, r));
+            (string l, PyDict r)? worst = null;
+            foreach (var t in all)
+                if (worst == null || t.r.D("tension_bottom") > worst.Value.r.D("tension_bottom"))
+                    worst = t;
+            if (worst == null) throw new PyTypeError("'NoneType' object is not subscriptable");
+            double ft = worst.Value.r.D("tension_bottom");  // precompressed tensile zone
+            double lim_u = c.ClassU * con.LightweightLambda * sq;
+            double lim_t = c.ClassT * con.LightweightLambda * sq;
+            string cls = ft <= lim_u ? "U" : (ft <= lim_t ? "T" : "C");
+            var comp = Py.MaxBy(all, t => t.r.D("comp_total"));
+            var sust = Py.MaxBy(all, t => t.r.D("comp_sustained"));
+            res.Summary["ft_any_psi"] = Py.Max(all.Select(t => t.r.D("tension")));
+            res.Summary["service_class"] = cls;
+            res.Summary["ft_psi"] = ft;
+            res.Summary["ft_at_xr"] = worst.Value.r["xr"];
+            res.Summary["ft_combo"] = worst.Value.l;
+            res.Summary["class_u_limit_psi"] = lim_u;
+            res.Summary["class_t_limit_psi"] = lim_t;
+            res.Summary["fc_total_psi"] = comp.r.D("comp_total");
+            res.Summary["fc_total_limit_psi"] = c.ServiceCompTotal * fc;
+            res.Summary["fc_total_at_xr"] = comp.r["xr"];
+            res.Summary["fc_sust_psi"] = sust.r.D("comp_sustained");
+            res.Summary["fc_sust_limit_psi"] = c.ServiceCompSustained * fc;
+            if (HasTopping)
+            {
+                double ft_c = Dt.Topping.Concrete.Fc;
+                double tc = Py.Max(all.Select(t => t.r.D("topping_comp_total")));
+                res.Summary["topping_fc_total_psi"] = tc;
+                res.Summary["topping_fc_total_limit_psi"] = c.ServiceCompTotal * ft_c;
+            }
+            if (cls == "C")
+                res.Messages.Add("Class C: cracked-section stress (delta fps) and crack-control checks apply");
+            if ((Dt.Source ?? "json") != "ebf")
+            {
+                var opts = new (string n, bool act)[]
+                {
+                    ("cracked_prestress = eriksson", c.CrackedPrestress == "eriksson"),
+                    ("mixed_pull_fse = proportional", c.MixedPullFse == "proportional"),
+                    ("losses.relaxation_pull = average", c.Losses.RelaxationPull == "average"),
+                    ("shear_d_hogging = eriksson", c.ShearDHogging == "eriksson"),
+                    ("live_defl_cracked = bilinear", c.LiveDeflCracked == "bilinear"),
+                    ("crack_control_bars = any", c.CrackControlBars == "any"),
+                };
+                var on = opts.Where(o => o.act).Select(o => o.n).ToList();
+                if (on.Count > 0)
+                    res.Messages.Add("Eriksson-matching option(s) active, less conservative than the defaults: "
+                                     + string.Join(", ", on));
+            }
+            double fr = c.Fr * con.LightweightLambda * sq;
+            // hogging zones (cantilevers, interior supports): the top cracks, which neither crack control
+            // (bottom face only, as Eriksson) nor the cracked live deflection accounts for
+            var hog = all.Where(t => t.r.D("M") < 0 && t.r.D("f_top") > fr)
+                         .Select(t => new[] { t.r.D("f_top"), t.r.D("xr") }).ToList();
+            if (hog.Count > 0)
+            {
+                var m = MaxTuple(hog);
+                res.Messages.Add($"Top of the member cracks in the hogging zone (f_top {Py.F(m[0], ".0f")} psi > fr {Py.F(fr, ".0f")} psi "
+                                 + $"at x/L = {Py.F(m[1], ".3f")}): not checked for crack control or cracked deflection");
+            }
+            // cracked under the sustained loads alone: the sustained (dead / long-term) deflection uses the
+            // uncracked section here (ACI 24.2.3.9 calls for the cracked one)
+            var sus = all.Where(t => t.r.D("f_bot_sustained", 0.0) > fr + 1e-6)
+                         .Select(t => new[] { t.r.D("f_bot_sustained"), t.r.D("xr") }).ToList();
+            if (sus.Count > 0)
+            {
+                var m = MaxTuple(sus);
+                res.Messages.Add($"Bottom cracks under sustained load alone (f_bot {Py.F(m[0], ".0f")} psi > fr {Py.F(fr, ".0f")} psi at "
+                                 + $"x/L = {Py.F(m[1], ".3f")}): the dead / long-term deflection uses the uncracked section "
+                                 + "(ACI 24.2.3.9 requires the cracked section)");
+            }
+        }
+
+        void StrengthSummary(StageResult res)
+        {
+            (double u, string label, int i)? best = null;
+            foreach (var kv in res.Strength)
+            {
+                var rows0 = Rows(kv.Value);
+                for (int i0 = 0; i0 < rows0.Count; i0++)
+                {
+                    var r = rows0[i0];
+                    var ci = res.Capacity[i0];
+                    double capv, uv;
+                    double Mu = r.D("Mu");
+                    if (Mu < -1e-6 && ci.Has("phiMn_neg"))
+                    {
+                        capv = ci.D("phiMn_neg");
+                        uv = capv < 0 ? Mu / capv : double.PositiveInfinity;
+                    }
+                    else
+                    {
+                        capv = ci.D("phiMn_pos");
+                        uv = capv > 0 ? Mu / capv : (Mu <= 1.0 ? 0.0 : double.PositiveInfinity);
+                    }
+                    r["flex_util"] = uv;
+                    r["phiMn"] = capv;
+                    if (best == null || uv > best.Value.u)
+                        best = (uv, kv.Key, i0);
+                }
+            }
+            if (best == null) throw new PyTypeError("cannot unpack non-iterable NoneType object");
+            var (u, label, i) = best.Value;
+            var rows = Rows(res.Strength[label]);
+            // all strength rows with their combination and index, in Python's iteration order
+            var all = new List<(string l, int j, PyDict r)>();
+            foreach (var kv in res.Strength) { var rr = Rows(kv.Value); for (int j = 0; j < rr.Count; j++) all.Add((kv.Key, j, rr[j])); }
+            // PY-NOTE: max((r["Mu"], l)) / max((abs(r["Vu"]), l)) compare tuples; only [0] is used, which is the plain max
+            double mu_max = Py.Max(all.Select(t => t.r.D("Mu")));
+            double vu_max = Py.Max(all.Select(t => Math.Abs(t.r.D("Vu"))));
+            var sh = Py.MaxBy(all.Where(t => BeyondCritical(t.r.D("x")) || Py.Truthy(t.r.Get("dap_zone"))),
+                              t => t.r.D("shear_util"));
+            // thin-webbed dapped ends: no Vc / Vs credited from the end over dap length + 2h (Eriksson);
+            // the stirrups provided there must carry Vs = Vu / phi on their own
+            var zone = all.Where(t => Py.Truthy(t.r.Get("dap_zone")))
+                          .Select(t => (vs: t.r.D("Vs_req"), su: t.r.D("shear_util"), xr: t.r.D("xr"))).ToList();
+            if (zone.Count > 0)
+            {
+                var zw = MaxByKey(zone, t => new[] { t.su, t.vs });
+                double vsMax = Py.Max(zone.Select(t => t.vs));
+                res.Summary["dap_zone_Vs_req"] = vsMax;
+                res.Summary["dap_zone_util"] = zw.su;
+                res.Summary["dap_zone_at_xr"] = zw.xr;
+                if (0 < zw.su && zw.su < 99)   // stirrups provided: their Vs (= phiVn / phi there, no Vc credited)
+                {
+                    double vs_p = zw.vs / zw.su;
+                    res.Summary["dap_zone_Vs_prov"] = vs_p;
+                    res.Summary["dap_zone_phiVn"] = C.PhiShear * vs_p;
+                }
+                if (zw.su > 1.0)
+                    res.Messages.Add($"Vs = Vu/phi = {Py.F(vsMax / 1000, ".1f")} kip required from the stirrups "
+                                     + $"over dap length + 2h (thin-webbed dap), x/L = {Py.F(zw.xr, ".3f")}");
+            }
+            var sr = Rows(res.Strength[sh.l])[sh.j];
+            var vs = MaxByKey(all, t => new[] { t.r.D("Vs_req"), t.r.D("shear_util") });
+            res.Summary["Vs_req_max"] = vs.r.D("Vs_req");
+            res.Summary["Vs_req_at_xr"] = Xr[vs.j];
+            res.Summary["shear_util_at_vs_max"] = vs.r.D("shear_util");
+            res.Summary["phiVn_at_vs_max"] = Rows(res.Strength[vs.l])[vs.j]["phiVn"];
+            int mid = Py.MinBy(Enumerable.Range(0, Xr.Count), j => Math.Abs(Xr[j] - 0.5));
+            res.Summary["flexure_util"] = u;
+            res.Summary["flexure_combo"] = label;
+            res.Summary["flexure_at_xr"] = Xr[i];
+            res.Summary["Mu_max"] = mu_max;
+            res.Summary["phiMn_mid"] = res.Capacity[mid]["phiMn"];
+            res.Summary["phiMn_at_util"] = rows[i]["phiMn"];
+            res.Summary["fps_mid"] = res.Capacity[mid]["flex_fps"];
+            res.Summary["c_mid"] = res.Capacity[mid]["flex_c"];
+            res.Summary["Vu_max"] = vu_max;
+            // Eriksson's summary shear: the largest positive value (its "controlling" ShearY)
+            res.Summary["Vu_max_pos"] = Py.Max(all.Select(t => t.r.D("Vu")));
+            res.Summary["shear_util"] = sh.r.D("shear_util");
+            res.Summary["shear_at_xr"] = sr["xr"];
+            res.Summary["shear_Vu"] = Math.Abs(sr.D("Vu"));
+            res.Summary["shear_phiVn"] = sr["phiVn"];
+            res.Summary["shear_Vs_req"] = sr["Vs_req"];
+            res.Summary["vuh_max"] = Py.Max(all.Select(t => t.r.D("vuh")));
+            // 1.2 Mcr <= phi Mn (ACI 9.6.2.1) at midspan; waived where phi Mn >= 2 Mu and phi Vn >= 2 Vu (9.6.2.2)
+            double mcr = CrackingMoment(mid, res);
+            res.Summary["Mcr_mid"] = mcr;
+            double phimn_mid = res.Capacity[mid].D("phiMn");
+            double mu_mid = Py.Max(res.Strength.Values.Select(rr => Rows(rr)[mid].D("Mu")));
+            bool vu_ok = res.Strength.Values.All(rr => Rows(rr)[mid].D("phiVn") >= 2 * Math.Abs(Rows(rr)[mid].D("Vu")));
+            res.Summary["mcr_ok"] = 1.2 * mcr <= phimn_mid || (phimn_mid >= 2 * mu_mid && vu_ok);
+            // shear: Vs required beyond the section limit 8 sqrt(f'c) bw d (ACI 22.5.1.2)
+            var over = all.Where(t => t.r.D("Vs_req") > t.r.D("Vs_max"))
+                          .Select(t => new[] { t.r.D("Vs_req") - t.r.D("Vs_max"), t.r.D("xr") }).ToList();
+            res.Summary["shear_section_ok"] = over.Count == 0;
+            // combined shear + torsion cross-section limit (ACI 22.7.7.1 ratio; Zia-Hsu Tu <= phi Tn,max) where
+            // torsion is designed (Tu > phi Tth / Tmin), from the critical section inward unless the criteria check
+            // within it (Eriksson's CheckShearTorsionWithinCriticalDistance, which then flags it at the support:
+            // "Section exceeds geometry limit for torsion")
+            var tq = new List<double[]>();
+            foreach (var t in all)
+            {
+                var r = t.r;
+                var tminO = r.Get("Tmin");
+                double tmin = Py.Truthy(tminO) ? Py.ToDouble(tminO) : 0.0;
+                if (!BeyondCritical(r.D("x")) || Math.Abs(r.D("Tu", 0.0)) <= tmin)
+                    continue;
+                if (r.Get("torsion_geometry_ratio") != null)
+                    tq.Add(new[] { r.D("torsion_geometry_ratio"), r.D("xr") });
+                else if (r.Get("Tn_max_phi") != null)
+                    tq.Add(new[] { r.D("Tn_max_phi") > 0 ? Math.Abs(r.D("Tu")) / r.D("Tn_max_phi") : 99.0, r.D("xr") });
+            }
+            var noCore = all.Where(t => Py.Truthy(t.r.Get("torsion_no_core")) && BeyondCritical(t.r.D("x")))
+                            .Select(t => t.r["xr"]).ToList();
+            if (noCore.Count > 0)
+            {
+                res.Summary["torsion_no_core_at_xr"] = noCore[0];
+                res.Messages.Add($"Torsion design required (Tu > phi Tth) at x/L {Py.F(noCore[0], ".3f")}, but the web is too "
+                                 + $"thin for closed ties inside the {Py.F(C.TorsionCover, "g")} in cover: no closed-tie core");
+            }
+            if (tq.Count > 0)
+            {
+                var w = MaxTuple(tq);
+                string basis = C.TorsionMethod == "ACI" || C.TorsionMethod == "Slender" ? C.TorsionMethod : "PCI";
+                res.Summary["torsion_section_ratio"] = w[0];
+                res.Summary["torsion_section_at_xr"] = w[1];
+                res.Summary["torsion_section_ok"] = w[0] <= 1.0 + 1e-9;
+                res.Summary["torsion_section_basis"] = basis;
+                if (w[0] > 1.0 + 1e-9)
+                    res.Messages.Add($"Section too small for shear + torsion at x/L {Py.F(w[1], ".3f")} (ratio {Py.F(w[0], ".2f")}, "
+                                     + (basis == "ACI" ? "ACI 22.7.7.1" : basis == "Slender" ? "slender spandrel Tu > Tu,max"
+                                        : "Zia-Hsu Tu > phi Tn,max")
+                                     + "): enlarge the section");
+            }
+            // provided stirrups: Av >= Av,min where Vu > phi Vc / 2 (ACI 9.6.3.1), and phi Vn >= Vu
+            if (Dt.StirrupZones.Count > 0 || Dt.StirrupAvPerIn > 0)
+            {
+                var rowsAll = all.Where(t => BeyondCritical(t.r.D("x"))).Select(t => t.r).ToList();
+                res.Summary["av_min_ok"] = rowsAll.All(r => r.D("Av_prov_per_in") >= r.D("Av_min_per_in") - 1e-12);
+                if (!Py.Truthy(res.Summary["av_min_ok"]))
+                    res.Messages.Add("Minimum shear reinforcement exceeds provided, Av,min > Av,provided");
+            }
+            if (u > 1.0)
+                res.Messages.Add("Flexure utilization exceeds 1.0, Mu / phiMn > 1.0");
+            if (!Py.Truthy(res.Summary["mcr_ok"]))
+                res.Messages.Add($"1.2 Mcr = {Py.F(1.2 * mcr / 12000, ".1f")} kip-ft exceeds phiMn = {Py.F(phimn_mid / 12000, ".1f")} kip-ft (ACI 9.6.2.1)");
+            if (sh.r.D("shear_util") > 1.0)
+                res.Messages.Add($"Shear reinforcement required: Vs = {Py.F(sr.D("Vs_req") / 1000, ".1f")} kip at x/L = {Py.F(sr["xr"], ".3f")}");
+            if (sr.D("d_shear", 0.0) > Hc + 1e-6)
+                res.Messages.Add($"Governing shear at x/L = {Py.F(sr["xr"], ".3f")} uses Eriksson's hogging-zone d = "
+                                 + $"{Py.F(sr["d_shear"], ".1f")} in, more than the member depth {Py.F(Hc, ".1f")} in (not conservative; "
+                                 + "criteria.shear_d_hogging = 'conservative' uses max(d, 0.8h))");
+            if (over.Count > 0)
+                res.Messages.Add($"Vs required exceeds 8 sqrt(f'c) bw d at x/L = {Py.F(MaxTuple(over)[1], ".3f")}: enlarge the section (ACI 22.5.1.2)");
+            if (HasTopping)
+                HsSummary(res);
+        }
+
+        /// <summary>Horizontal shear check row (ACI 16.4, roughened interface), beyond the critical section:
+        /// no ties up to phi 80 lam; ties (Av required, in2/ft) above it; fail where Vuh exceeds the
+        /// shear-friction maximum phi Vnh,max (ACI 22.9.4.4). Summary keys: hs_check, hs_Av_req_max_ft,
+        /// hs_Av_req_at_xr, hs_vuh_limits_psi, hs_status.</summary>
+        void HsSummary(StageResult res)
+        {
+            var rows = new List<PyDict>();
+            foreach (var kv in res.Strength)
+                foreach (var r in Rows(kv.Value))
+                    if (r.Has("vuh") && r.Has("hs_limits") && BeyondCritical(r.D("x")))
+                        rows.Add(r);
+            if (rows.Count == 0)
+                return;
+            var (lo, mid_, hi) = ((double, double, double))rows[0]["hs_limits"]!;
+            var v = Py.MaxBy(rows, r => r.D("vuh"));
+            var req = Py.MaxBy(rows, r => r.D("hs_Av_req_rough_ft"));
+            var over = rows.Where(r => r.D("Vuh") > r.D("hs_phiVnh_max_rough") + 1e-6).ToList();
+            double vu = v.D("vuh");
+            string lim = C.HsMethod != "PCI"
+                ? $"phi*80 = {Py.F(lo, ".0f")}, phi*260 = {Py.F(mid_, ".0f")}, phi*500 = {Py.F(hi, ".0f")} psi"
+                : "PCI Design Handbook 5.3.5";
+            string status, detail; bool ok;
+            if (over.Count > 0)
+            {
+                var w = Py.MaxBy(over, r => r.D("Vuh") / r.D("hs_phiVnh_max_rough"));
+                status = "fail"; ok = false;
+                detail = $"Vuh {Py.F(w.D("Vuh") / 1000, ".1f")} kip > phi Vnh,max {Py.F(w.D("hs_phiVnh_max_rough") / 1000, ".1f")} kip "
+                         + $"at x/L {Py.F(w["xr"], ".3f")} (ACI 22.9.4.4): enlarge the interface or topping";
+            }
+            else if (req.D("hs_Av_req_rough_ft") > 0)
+            {
+                status = "ties required"; ok = true;
+                string how = vu > hi || C.HsMethod == "PCI" ? "shear friction (ACI 16.4.4.2(c)/22.9)"
+                    : vu > mid_ ? "Table 16.4.4.2 ties" : "minimum ties (ACI 16.4.6.1)";
+                detail = $"vuh {Py.F(vu, ".0f")} psi ({lim}): roughened surface, ties Av {Py.F(req["hs_Av_req_rough_ft"], ".3f")} in2/ft "
+                         + $"at x/L {Py.F(req["xr"], ".3f")}, {how}";
+            }
+            else
+            {
+                status = "ok"; ok = true;
+                detail = $"vuh {Py.F(vu, ".0f")} psi <= phi*80 = {Py.F(lo, ".0f")} psi: no ties (roughened surface)";
+            }
+            res.Summary["hs_status"] = status;
+            res.Summary["hs_Av_req_max_ft"] = req["hs_Av_req_rough_ft"];
+            res.Summary["hs_Av_req_at_xr"] = req["xr"];
+            res.Summary["hs_vuh_limits_psi"] = (lo, mid_, hi);
+            res.Summary["hs_check"] = new PyDict { ["ok"] = ok, ["status"] = status, ["detail"] = detail };
+            if (status != "ok")
+                res.Messages.Add($"Horizontal shear: {detail}");
+        }
+
+        bool BeyondCritical(double x)
+        {
+            var dt = Dt;
+            if (C.CheckShearWithinCritical)
+                return true;
+            // only the zone within the critical distance of each support is skipped (overhangs are checked)
+            double dcrit = dt.BearingLength / 2 + H / 2;
+            double sa = dt.BearingStart, sb = L - dt.BearingEnd;
+            return Math.Abs(x - sa) >= dcrit - 1e-6 && Math.Abs(x - sb) >= dcrit - 1e-6;
+        }
+    }
+}

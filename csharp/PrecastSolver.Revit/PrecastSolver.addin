@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Revit 2025 add-in manifest for Precast Solver. deploy.ps1 copies it to %APPDATA%\Autodesk\Revit\Addins\2025\
+     and the build output to %APPDATA%\Autodesk\Revit\Addins\2025\PrecastSolver\ (the path below is relative to this file). -->
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>Precast Solver</Name>
+    <Assembly>PrecastSolver\PrecastSolver.Revit.dll</Assembly>
+    <AddInId>6A1E3C52-8F0B-4D7E-9C3A-2B5F7E41D0A9</AddInId>
+    <FullClassName>PrecastSolver.Revit.App</FullClassName>
+    <VendorId>PrecastSolver</VendorId>
+    <VendorDescription>Precast Solver: prestressed precast member design (double tees, girders, spandrels).</VendorDescription>
+  </AddIn>
+</RevitAddIns>

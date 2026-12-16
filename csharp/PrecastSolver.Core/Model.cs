@@ -1,0 +1,685 @@
+// Port of dt_solver/model.py: input model for a precast, prestressed double tee (or any shapes.* section).
+//
+// Units throughout: lb, in, psi (moments lb-in, line loads lb/in) -- the same units Eriksson Beam
+// uses internally, so results compare directly.
+//
+// C# notes:
+//  - Each dataclass is a sealed class with public mutable properties and the Python defaults; positional
+//    constructors follow the dataclass field order (so `Strand(x, y, area=...)` -> new Strand(x, y, area: ...)),
+//    and parameterless constructors allow object initialisers.
+//  - Clone() is a deep copy (copy.deepcopy / dataclasses.replace(obj, ...) -> var c = obj.Clone(); c.End = ...).
+//  - Load dicts (w_start, w_end, P, M, factors) and DoubleTee.extras are PyDict (ordered, as Python's dicts).
+//    The load dicts hold boxed doubles: read them with d.D(case, 0.0).
+//  - `Concrete.ec()` / `eci()` clash with the fields Ec / Eci: they are EcValue() / EciValue().
+//  - `PrecastMember = DoubleTee` has no C# alias: use DoubleTee.
+//  - model.DEFAULT_SERVICE / DEFAULT_STRENGTH are Model.DefaultService / Model.DefaultStrength.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace PrecastSolver
+{
+    public sealed class Concrete
+    {
+        public double Fc { get; set; } = 5000.0;
+        public double Fci { get; set; } = 3500.0;
+        public double UnitWeight { get; set; } = 150.0;     // pcf
+        public double? Ec { get; set; }                      // None = 33 w^1.5 sqrt(f'c)
+        public double? Eci { get; set; }
+        public double LightweightLambda { get; set; } = 1.0;
+
+        public Concrete() { }
+        public Concrete(double fc = 5000.0, double fci = 3500.0, double unitWeight = 150.0, double? Ec = null, double? Eci = null,
+                        double lightweightLambda = 1.0)
+        {
+            Fc = fc; Fci = fci; UnitWeight = unitWeight; this.Ec = Ec; this.Eci = Eci; LightweightLambda = lightweightLambda;
+        }
+
+        /// <summary>Python ec(): Ec if set (and non-zero), else 33 w^1.5 sqrt(f'c).</summary>
+        public double EcValue() => (Ec.HasValue && Ec.Value != 0) ? Ec.Value : 33.0 * Math.Pow(UnitWeight, 1.5) * Math.Pow(Fc, 0.5);
+
+        /// <summary>Python eci()</summary>
+        public double EciValue() => (Eci.HasValue && Eci.Value != 0) ? Eci.Value : 33.0 * Math.Pow(UnitWeight, 1.5) * Math.Pow(Fci, 0.5);
+
+        public Concrete Clone() => (Concrete)MemberwiseClone();
+    }
+
+    public sealed class Topping
+    {
+        public double Thickness { get; set; } = 0.0;     // in; 0 = untopped
+        public double Width { get; set; } = 0.0;         // in
+        public Concrete Concrete { get; set; } = new Concrete(fc: 4000.0, fci: 0.0);
+        public bool Composite { get; set; } = true;
+        public bool AddWeight { get; set; } = true;      // include its weight as a non-composite dead load
+        public double HaunchThickness { get; set; } = 0.0;   // build-up between the precast and the slab (e.g. over a beam)
+        public double HaunchWidth { get; set; } = 0.0;       // 0 = the stem/top width of the section
+        public string Alignment { get; set; } = "center";    // center (on the stem / section), left or right edge
+
+        public Topping() { }
+
+        public bool Present => Thickness > 0 && Width > 0;
+
+        public Topping Clone()
+        {
+            var c = (Topping)MemberwiseClone();
+            c.Concrete = Concrete.Clone();
+            return c;
+        }
+    }
+
+    public sealed class Strand
+    {
+        public double X { get; set; }                    // from left edge of flange, in
+        public double Y { get; set; }                    // from bottom of stems, in
+        public double Area { get; set; } = 0.153;
+        public double Diameter { get; set; } = 0.5;
+        public double DebondStart { get; set; } = 0.0;   // debonded length from member start, in
+        public double DebondEnd { get; set; } = 0.0;
+        public int Id { get; set; } = 0;
+        public double? Pull { get; set; }                // fpj / fpu for this strand; None = the member's strand_steel.pull
+        // draped (harped) strand: [(distance from member start, height), ...] sorted by distance, straight
+        // between points and level beyond the first / last; None = straight at y
+        public List<(double, double)>? Profile { get; set; }
+
+        public Strand() { }
+        public Strand(double x, double y, double area = 0.153, double diameter = 0.5, double debondStart = 0.0, double debondEnd = 0.0,
+                      int id = 0, double? pull = null, List<(double, double)>? profile = null)
+        {
+            X = x; Y = y; Area = area; Diameter = diameter; DebondStart = debondStart; DebondEnd = debondEnd; Id = id; Pull = pull; Profile = profile;
+        }
+
+        public double YAt(double x)
+        {
+            var p = Profile;
+            if (p == null || p.Count == 0) return Y;
+            if (x <= p[0].Item1) return p[0].Item2;
+            for (int i = 0; i + 1 < p.Count; i++)
+            {
+                var (x0, y0) = p[i];
+                var (x1, y1) = p[i + 1];
+                if (x <= x1) return x1 > x0 ? y0 + (y1 - y0) * (x - x0) / (x1 - x0) : y1;
+            }
+            return p[p.Count - 1].Item2;
+        }
+
+        /// <summary>dy/dx of the strand at x (just right of x when side = +1).</summary>
+        public double SlopeAt(double x, double side = +1)
+        {
+            var p = Profile;
+            if (p == null || p.Count == 0) return 0.0;
+            double xe = x + side * 1e-6;
+            for (int i = 0; i + 1 < p.Count; i++)
+            {
+                var (x0, y0) = p[i];
+                var (x1, y1) = p[i + 1];
+                if (x0 <= xe && xe <= x1 && x1 > x0) return (y1 - y0) / (x1 - x0);
+            }
+            return 0.0;
+        }
+
+        public Strand Clone()
+        {
+            var c = (Strand)MemberwiseClone();
+            c.Profile = Profile == null ? null : new List<(double, double)>(Profile);
+            return c;
+        }
+    }
+
+    public sealed class StrandSteel
+    {
+        public double Fpu { get; set; } = 270000.0;
+        public double Eps { get; set; } = 29.0e6;
+        public bool LowRelaxation { get; set; } = true;
+        public double Pull { get; set; } = 0.70;          // fpj / fpu
+
+        public StrandSteel() { }
+        public StrandSteel(double fpu = 270000.0, double Eps = 29.0e6, bool lowRelaxation = true, double pull = 0.70)
+        {
+            Fpu = fpu; this.Eps = Eps; LowRelaxation = lowRelaxation; Pull = pull;
+        }
+
+        public StrandSteel Clone() => (StrandSteel)MemberwiseClone();
+    }
+
+    public sealed class MildSteel
+    {
+        public double Fy { get; set; } = 60000.0;
+        public double Es { get; set; } = 29.0e6;
+
+        public MildSteel() { }
+        public MildSteel(double fy = 60000.0, double Es = 29.0e6) { Fy = fy; this.Es = Es; }
+
+        public MildSteel Clone() => (MildSteel)MemberwiseClone();
+    }
+
+    /// <summary>One longitudinal bar or mesh wire, bonded from `start` to `end` (distances from the member start).</summary>
+    public sealed class MildBar
+    {
+        public double X { get; set; }
+        public double Y { get; set; }
+        public double Area { get; set; }
+        public double Diameter { get; set; }
+        public double Start { get; set; }
+        public double End { get; set; }
+        public string Kind { get; set; } = "rebar";              // rebar | mesh (steel from dt.rebar_steel / dt.mesh_steel)
+        public string StartAnchor { get; set; } = "straight";   // straight | hook | headed (development at that bar end)
+        public string EndAnchor { get; set; } = "straight";
+        public bool UseForFlexure { get; set; } = true;          // mesh: Eriksson's "use line wires for phiMn"
+        public double CrossSpacing { get; set; } = 0.0;          // mesh: spacing of the sheet's cross wires (in; 0 = unknown); the wire
+                                                                  // develops over two cross wires, ld = max(ACI, 2 x spacing) (Eriksson)
+
+        public MildBar() { }
+        public MildBar(double x, double y, double area, double diameter, double start, double end, string kind = "rebar",
+                       string startAnchor = "straight", string endAnchor = "straight", bool useForFlexure = true, double crossSpacing = 0.0)
+        {
+            X = x; Y = y; Area = area; Diameter = diameter; Start = start; End = end; Kind = kind;
+            StartAnchor = startAnchor; EndAnchor = endAnchor; UseForFlexure = useForFlexure; CrossSpacing = crossSpacing;
+        }
+
+        public MildBar Clone() => (MildBar)MemberwiseClone();
+    }
+
+    /// <summary>Stirrups at `spacing` from `start` over `length` (in, from the member start); av = area of one
+    /// stirrup set across all webs (in2). Eriksson credits a zone from one spacing before its first
+    /// stirrup to one spacing past its last; symmetric zones are mirrored about midspan.</summary>
+    public sealed class StirrupZone
+    {
+        public double Start { get; set; }
+        public double Length { get; set; }
+        public double Spacing { get; set; }
+        public double Av { get; set; }
+        public bool Symmetric { get; set; } = false;
+
+        public StirrupZone() { }
+        public StirrupZone(double start, double length, double spacing, double av, bool symmetric = false)
+        {
+            Start = start; Length = length; Spacing = spacing; Av = av; Symmetric = symmetric;
+        }
+
+        public StirrupZone Clone() => (StirrupZone)MemberwiseClone();
+    }
+
+    /// <summary>Uniform (or linearly varying) load per unit length over [start, end] of the member.</summary>
+    public sealed class LineLoad
+    {
+        public double Start { get; set; }
+        public double End { get; set; }
+        /// <summary>{"D": .., "Dnc": .., "L": .., "Lr": .., "S": .., "R": .., "W": .., "E": ..} lb/in (boxed doubles)</summary>
+        public PyDict WStart { get; set; } = new PyDict();
+        public PyDict? WEnd { get; set; }
+        public double EccStart { get; set; } = 0.0;  // horizontal eccentricity from the section centre line (torsion), in
+        public double? EccEnd { get; set; }
+
+        public LineLoad() { }
+        public LineLoad(double start, double end, PyDict wStart, PyDict? wEnd = null, double eccStart = 0.0, double? eccEnd = null)
+        {
+            Start = start; End = end; WStart = wStart; WEnd = wEnd; EccStart = eccStart; EccEnd = eccEnd;
+        }
+
+        public LineLoad Clone()
+        {
+            var c = (LineLoad)MemberwiseClone();
+            c.WStart = WStart.DeepCopy();
+            c.WEnd = WEnd?.DeepCopy();
+            return c;
+        }
+    }
+
+    public sealed class PointLoad
+    {
+        public double X { get; set; }
+        /// <summary>same case keys, lb (boxed doubles)</summary>
+        public PyDict P { get; set; } = new PyDict();
+        public double Ecc { get; set; } = 0.0;        // horizontal eccentricity (torsion), in
+
+        public PointLoad() { }
+        public PointLoad(double x, PyDict P, double ecc = 0.0) { X = x; this.P = P; Ecc = ecc; }
+
+        public PointLoad Clone()
+        {
+            var c = (PointLoad)MemberwiseClone();
+            c.P = P.DeepCopy();
+            return c;
+        }
+    }
+
+    /// <summary>Applied moment about the bending axis, lb-in per case; positive drops the sagging moment
+    /// across x (Eriksson's sign).</summary>
+    public sealed class PointMoment
+    {
+        public double X { get; set; }
+        public PyDict M { get; set; } = new PyDict();
+
+        public PointMoment() { }
+        public PointMoment(double x, PyDict M) { X = x; this.M = M; }
+
+        public PointMoment Clone()
+        {
+            var c = (PointMoment)MemberwiseClone();
+            c.M = M.DeepCopy();
+            return c;
+        }
+    }
+
+    public sealed class LoadCombination
+    {
+        public string Label { get; set; } = "";
+        /// <summary>case -> factor; "D" applies to all dead cases (boxed doubles)</summary>
+        public PyDict Factors { get; set; } = new PyDict();
+        public bool Include { get; set; } = true;
+
+        public LoadCombination() { }
+        public LoadCombination(string label, PyDict factors, bool include = true) { Label = label; Factors = factors; Include = include; }
+
+        public LoadCombination Clone() => new LoadCombination(Label, Factors.DeepCopy(), Include);
+    }
+
+    public sealed class HandlingStage
+    {
+        public bool Include { get; set; } = true;
+        public double LeftLift { get; set; } = 24.0;     // from member start, in
+        public double RightLift { get; set; } = 24.0;    // from member end, in
+        public double Multiplier { get; set; } = 1.0;    // dynamic / suction multiplier on self weight
+
+        public HandlingStage() { }
+        public HandlingStage(bool include = true, double leftLift = 24.0, double rightLift = 24.0, double multiplier = 1.0)
+        {
+            Include = include; LeftLift = leftLift; RightLift = rightLift; Multiplier = multiplier;
+        }
+
+        public HandlingStage Clone() => (HandlingStage)MemberwiseClone();
+    }
+
+    public sealed class LossOptions
+    {
+        public string Method { get; set; } = "PCI";          // PCI (Zia et al.) or MANUAL
+        public double Humidity { get; set; } = 70.0;
+        public double TimeReleaseHr { get; set; } = 8.0;
+        public double TimeErectionHr { get; set; } = 720.0;
+        public double ManualInitial { get; set; } = 0.15;
+        public double ManualFinal { get; set; } = 0.20;      // total final loss (fraction of fpj), as Eriksson
+        public double Kes { get; set; } = 1.0;
+        public double Kcir { get; set; } = 0.9;
+        public double Kcr { get; set; } = 2.0;
+        public double Ksh { get; set; } = 1.0;
+        // mixed pulls: "strand" = relaxation of each strand at its own pull (default, conservative for
+        // the main strands); "average" = one relaxation from the mean pull of the strands transferred at
+        // each point (area x transferred fraction), as Eriksson does (.ebf imports)
+        public string RelaxationPull { get; set; } = "strand";
+
+        public LossOptions() { }
+
+        public LossOptions Clone() => (LossOptions)MemberwiseClone();
+
+        /// <summary>dataclasses.asdict(losses): python field names in declaration order.</summary>
+        public PyDict Fields() => PyDict.Of("method", Method, "humidity", Humidity, "time_release_hr", TimeReleaseHr,
+            "time_erection_hr", TimeErectionHr, "manual_initial", ManualInitial, "manual_final", ManualFinal,
+            "Kes", Kes, "Kcir", Kcir, "Kcr", Kcr, "Ksh", Ksh, "relaxation_pull", RelaxationPull);
+
+        /// <summary>getattr by python field name.</summary>
+        public object? GetField(string name) => Fields().Get(name);
+    }
+
+    public sealed class DeflectionMultipliers
+    {
+        // PCI Design Handbook long-time multipliers (topped values used when a composite topping exists)
+        public double ErectionCamber { get; set; } = 1.80;
+        public double ErectionSw { get; set; } = 1.85;
+        public double InplaceCamber { get; set; } = 2.45;
+        public double InplaceCamberTopped { get; set; } = 2.20;
+        public double InplaceSw { get; set; } = 2.70;
+        public double InplaceSwTopped { get; set; } = 2.40;
+        public double InplaceTopping { get; set; } = 2.30;
+        public double InplaceDl { get; set; } = 3.00;
+
+        public DeflectionMultipliers() { }
+
+        public DeflectionMultipliers Clone() => (DeflectionMultipliers)MemberwiseClone();
+
+        /// <summary>dataclasses.asdict(deflection)</summary>
+        public PyDict Fields() => PyDict.Of("erection_camber", ErectionCamber, "erection_sw", ErectionSw,
+            "inplace_camber", InplaceCamber, "inplace_camber_topped", InplaceCamberTopped, "inplace_sw", InplaceSw,
+            "inplace_sw_topped", InplaceSwTopped, "inplace_topping", InplaceTopping, "inplace_dl", InplaceDl);
+
+        /// <summary>DeflectionMultipliers(**d): TypeError for an unknown keyword, as the dataclass constructor.</summary>
+        public static DeflectionMultipliers FromKwargs(PyDict d)
+        {
+            var m = new DeflectionMultipliers();
+            foreach (var kv in d)
+            {
+                double v = Py.ToDouble(kv.Value);
+                switch (kv.Key)
+                {
+                    case "erection_camber": m.ErectionCamber = v; break;
+                    case "erection_sw": m.ErectionSw = v; break;
+                    case "inplace_camber": m.InplaceCamber = v; break;
+                    case "inplace_camber_topped": m.InplaceCamberTopped = v; break;
+                    case "inplace_sw": m.InplaceSw = v; break;
+                    case "inplace_sw_topped": m.InplaceSwTopped = v; break;
+                    case "inplace_topping": m.InplaceTopping = v; break;
+                    case "inplace_dl": m.InplaceDl = v; break;
+                    default: throw new PyTypeError($"DeflectionMultipliers.__init__() got an unexpected keyword argument '{kv.Key}'");
+                }
+            }
+            return m;
+        }
+    }
+
+    public sealed class Criteria
+    {
+        public double PhiFlexure { get; set; } = 0.90;
+        public double PhiShear { get; set; } = 0.75;
+        public double PhiCompression { get; set; } = 0.65;
+        public double Ecu { get; set; } = 0.003;
+        // stress limits (multipliers of f'c or sqrt(f'c))
+        // ACI 318-14 Table 24.5.3.1 / 24.5.3.2: 0.60 f'ci and 3 sqrt(f'ci), 0.70 / 6 at the ends of simply supported members
+        public double TransferCompression { get; set; } = 0.60;
+        public double TransferCompressionEnd { get; set; } = 0.70;
+        public double TransferTension { get; set; } = 3.0;
+        public double TransferTensionEnd { get; set; } = 6.0;
+        public string TransferSupports { get; set; } = "lifts";  // "lifts" (strip lift points) or "ends"
+        public double ServiceCompTotal { get; set; } = 0.60;
+        public double ServiceCompSustained { get; set; } = 0.45;
+        public double ClassU { get; set; } = 7.5;
+        public double ClassT { get; set; } = 12.0;
+        public double Fr { get; set; } = 7.5;
+        public double DeflTotalLimit { get; set; } = 240.0;   // span / n
+        public double DeflLiveLimit { get; set; } = 360.0;
+        public bool CheckShearWithinCritical { get; set; } = true;   // also check sections between the support and h/2
+        public double TorsionCover { get; set; } = 1.0;                 // cover to the closed ties (torsion core)
+        public string TorsionMethod { get; set; } = "ACI";              // ACI (318-14 22.7), PCI (Zia-Hsu, reduces Vc with torsion)
+                                                                         // or Slender (PCI slender spandrel, out-of-plane web bending)
+        // Eriksson's strand development in flexure: a partly developed strand is a reduced area
+        // (A f_dev / fps_ref) at its strain-compatible stress; False = stress capped at f_dev (ACI 25.4.8.3)
+        public bool DevAreaModel { get; set; } = true;
+        // effective stress of each strand with mixed pulls (e.g. 0.11 "dummy" strands): "absolute" = its
+        // jacking stress minus the loss (psi); "proportional" = Eriksson Beam: fpj_i (1 - TL / mean fpj),
+        // the same total force but more of it in the high-pull strands and a higher development stress for
+        // the low-pull ones (not conservative near the ends; .ebf imports)
+        public string MixedPullFse { get; set; } = "absolute";
+        // shear where the moment is hogging (overhangs, interior supports): "conservative" = d = max(tension-
+        // steel depth, 0.8h) and Mcre at the (tensile) top fibre; "eriksson" = Eriksson Beam's d = h + depth of
+        // the tension steel from the compression face and bottom-fibre Mcre (not conservative; .ebf imports)
+        public string ShearDHogging { get; set; } = "conservative";
+        // live-load deflection of cracked (Class T / C) members (ACI 24.2.3.9): "pci" = PCI Design Handbook
+        // bilinear, cracked fraction (Ma - Mcr) / Ml with ONE Icr (cracked transformed section at the point of
+        // maximum moment) over the whole member - the default; "bilinear" = the same with Icr(x) varying along
+        // the member (Eriksson Beam's rule; less conservative; .ebf imports); "fibre" = staged
+        // strain-compatibility curvatures (no concrete tension beyond fr)
+        public string LiveDeflCracked { get; set; } = "pci";
+        // prestress on the precast in the staged cracked analysis (delta fps, Icr): "eriksson" = Aps fdc,
+        // fdc = fse + n |fc at the strand centroid under the prestress and all sustained loads| (Eriksson
+        // Beam's cracked analysis; .ebf imports); "consistent" = Aps min(fse, fdc), the more cracked of the
+        // two, i.e. never less conservative than "eriksson"
+        public string CrackedPrestress { get; set; } = "consistent";
+        // crack-control spacing (Table 24.3.2) with bars: the 5/6 factor applies when "tension_layer" =
+        // developed deformed bars (not mesh) in tension at or below the strand centroid, else 2/3; "any" =
+        // any bonded bar or mesh wire in tension (Eriksson Beam; .ebf imports)
+        public string CrackControlBars { get; set; } = "tension_layer";
+        public double? TorsionXxy { get; set; }                  // user-defined sum(x^2 y), in^4 (None: from the section)
+        public double TorsionSupportLocation { get; set; } = 12.0;   // slender spandrel: bottom tieback height above the bottom, in
+        public double TorsionSupportSpacing { get; set; } = 72.0;    // slender spandrel: bottom to top tieback, in
+        public double StrandDevMultiplier { get; set; } = 1.0;
+        public double DebondDevMultiplier { get; set; } = 2.0;
+        public double MildDevMultiplier { get; set; } = 1.0;    // on the ACI 25.4.2.3 development length of bars
+        // horizontal shear at the topping interface (ACI 16.4 / PCI Design Handbook 5.3.5)
+        public string HsDemand { get; set; } = "total";         // total: Vu of all loads; composite: Vu of the loads on the composite section
+        public string HsMethod { get; set; } = "ACI";           // ACI: vuh = Vu/(bv d); PCI: Fh = min(0.85 f'c A_topping, Aps fps) over lvh
+        public bool HsMue { get; set; } = false;                // roughened: shear friction with mu_e = 1000 lam bv d mu / Vuh <= 2.9
+        public string HsFc { get; set; } = "precast";           // f'c for the interface limits: precast | weakest (precast, topping)
+        public List<LoadCombination> ServiceCombos { get; set; } = new List<LoadCombination>();
+        public List<LoadCombination> StrengthCombos { get; set; } = new List<LoadCombination>();
+        public LossOptions Losses { get; set; } = new LossOptions();
+        public DeflectionMultipliers Deflection { get; set; } = new DeflectionMultipliers();
+
+        public Criteria() { }
+
+        public Criteria Clone()
+        {
+            var c = (Criteria)MemberwiseClone();
+            c.ServiceCombos = ServiceCombos.Select(x => x.Clone()).ToList();
+            c.StrengthCombos = StrengthCombos.Select(x => x.Clone()).ToList();
+            c.Losses = Losses.Clone();
+            c.Deflection = Deflection.Clone();
+            return c;
+        }
+
+        /// <summary>The python field names of the scalar fields, in declaration order (dataclasses.fields(Criteria)
+        /// without service_combos, strength_combos, losses, deflection).</summary>
+        public static readonly string[] ScalarFieldNames =
+        {
+            "phi_flexure", "phi_shear", "phi_compression", "ecu", "transfer_compression", "transfer_compression_end",
+            "transfer_tension", "transfer_tension_end", "transfer_supports", "service_comp_total", "service_comp_sustained",
+            "class_u", "class_t", "fr", "defl_total_limit", "defl_live_limit", "check_shear_within_critical", "torsion_cover",
+            "torsion_method", "dev_area_model", "mixed_pull_fse", "shear_d_hogging", "live_defl_cracked", "cracked_prestress",
+            "crack_control_bars", "torsion_xxy", "torsion_support_location", "torsion_support_spacing", "strand_dev_multiplier",
+            "debond_dev_multiplier", "mild_dev_multiplier", "hs_demand", "hs_method", "hs_mue", "hs_fc",
+        };
+
+        /// <summary>hasattr(crit, name) for a dataclass field (scalar or not).</summary>
+        public static bool HasField(string name) =>
+            Array.IndexOf(ScalarFieldNames, name) >= 0 || name == "service_combos" || name == "strength_combos" || name == "losses" || name == "deflection";
+
+        /// <summary>getattr(crit, name) for a scalar field (boxed double / bool / string / null).</summary>
+        public object? GetField(string name)
+        {
+            switch (name)
+            {
+                case "phi_flexure": return PhiFlexure;
+                case "phi_shear": return PhiShear;
+                case "phi_compression": return PhiCompression;
+                case "ecu": return Ecu;
+                case "transfer_compression": return TransferCompression;
+                case "transfer_compression_end": return TransferCompressionEnd;
+                case "transfer_tension": return TransferTension;
+                case "transfer_tension_end": return TransferTensionEnd;
+                case "transfer_supports": return TransferSupports;
+                case "service_comp_total": return ServiceCompTotal;
+                case "service_comp_sustained": return ServiceCompSustained;
+                case "class_u": return ClassU;
+                case "class_t": return ClassT;
+                case "fr": return Fr;
+                case "defl_total_limit": return DeflTotalLimit;
+                case "defl_live_limit": return DeflLiveLimit;
+                case "check_shear_within_critical": return CheckShearWithinCritical;
+                case "torsion_cover": return TorsionCover;
+                case "torsion_method": return TorsionMethod;
+                case "dev_area_model": return DevAreaModel;
+                case "mixed_pull_fse": return MixedPullFse;
+                case "shear_d_hogging": return ShearDHogging;
+                case "live_defl_cracked": return LiveDeflCracked;
+                case "cracked_prestress": return CrackedPrestress;
+                case "crack_control_bars": return CrackControlBars;
+                case "torsion_xxy": return TorsionXxy;
+                case "torsion_support_location": return TorsionSupportLocation;
+                case "torsion_support_spacing": return TorsionSupportSpacing;
+                case "strand_dev_multiplier": return StrandDevMultiplier;
+                case "debond_dev_multiplier": return DebondDevMultiplier;
+                case "mild_dev_multiplier": return MildDevMultiplier;
+                case "hs_demand": return HsDemand;
+                case "hs_method": return HsMethod;
+                case "hs_mue": return HsMue;
+                case "hs_fc": return HsFc;
+                default: throw new PyAttributeError($"'Criteria' object has no attribute '{name}'");
+            }
+        }
+
+        /// <summary>setattr(crit, name, v) for a scalar field (the value converted to the field's type).</summary>
+        public void SetField(string name, object? v)
+        {
+            double D() => Py.ToDouble(v);
+            string S() => v as string ?? Py.Str(v);
+            bool B() => Py.Truthy(v);
+            switch (name)
+            {
+                case "phi_flexure": PhiFlexure = D(); break;
+                case "phi_shear": PhiShear = D(); break;
+                case "phi_compression": PhiCompression = D(); break;
+                case "ecu": Ecu = D(); break;
+                case "transfer_compression": TransferCompression = D(); break;
+                case "transfer_compression_end": TransferCompressionEnd = D(); break;
+                case "transfer_tension": TransferTension = D(); break;
+                case "transfer_tension_end": TransferTensionEnd = D(); break;
+                case "transfer_supports": TransferSupports = S(); break;
+                case "service_comp_total": ServiceCompTotal = D(); break;
+                case "service_comp_sustained": ServiceCompSustained = D(); break;
+                case "class_u": ClassU = D(); break;
+                case "class_t": ClassT = D(); break;
+                case "fr": Fr = D(); break;
+                case "defl_total_limit": DeflTotalLimit = D(); break;
+                case "defl_live_limit": DeflLiveLimit = D(); break;
+                case "check_shear_within_critical": CheckShearWithinCritical = B(); break;
+                case "torsion_cover": TorsionCover = D(); break;
+                case "torsion_method": TorsionMethod = S(); break;
+                case "dev_area_model": DevAreaModel = B(); break;
+                case "mixed_pull_fse": MixedPullFse = S(); break;
+                case "shear_d_hogging": ShearDHogging = S(); break;
+                case "live_defl_cracked": LiveDeflCracked = S(); break;
+                case "cracked_prestress": CrackedPrestress = S(); break;
+                case "crack_control_bars": CrackControlBars = S(); break;
+                case "torsion_xxy": TorsionXxy = v == null ? (double?)null : D(); break;
+                case "torsion_support_location": TorsionSupportLocation = D(); break;
+                case "torsion_support_spacing": TorsionSupportSpacing = D(); break;
+                case "strand_dev_multiplier": StrandDevMultiplier = D(); break;
+                case "debond_dev_multiplier": DebondDevMultiplier = D(); break;
+                case "mild_dev_multiplier": MildDevMultiplier = D(); break;
+                case "hs_demand": HsDemand = S(); break;
+                case "hs_method": HsMethod = S(); break;
+                case "hs_mue": HsMue = B(); break;
+                case "hs_fc": HsFc = S(); break;
+                default: throw new PyAttributeError($"'Criteria' object has no attribute '{name}'");
+            }
+        }
+    }
+
+    public sealed class DoubleTee
+    {
+        public string Name { get; set; } = "";
+        public double Length { get; set; }                      // overall member length, in
+        /// <summary>Any shapes.* section (Python annotates DoubleTeeShape but holds any shape).</summary>
+        public Shape Shape { get; set; } = new DoubleTeeShape();
+        public Concrete Concrete { get; set; } = new Concrete();
+        public List<Strand> Strands { get; set; } = new List<Strand>();
+        public StrandSteel StrandSteel { get; set; } = new StrandSteel();
+        public MildSteel Mild { get; set; } = new MildSteel();            // transverse steel (stirrups, torsion ties)
+        public List<MildBar> Bars { get; set; } = new List<MildBar>();    // longitudinal rebar and mesh wires
+        public MildSteel RebarSteel { get; set; } = new MildSteel();
+        public MildSteel MeshSteel { get; set; } = new MildSteel();
+        public Topping Topping { get; set; } = new Topping();
+        public double BearingStart { get; set; } = 0.0;         // support location from member start, in
+        public double BearingEnd { get; set; } = 0.0;           // from member end, in
+        public double BearingLength { get; set; } = 6.0;
+        public List<LineLoad> LineLoads { get; set; } = new List<LineLoad>();
+        public List<PointLoad> PointLoads { get; set; } = new List<PointLoad>();
+        public List<PointMoment> PointMoments { get; set; } = new List<PointMoment>();
+        public bool PatternLive { get; set; } = false;          // also load the span and each overhang with live load alone
+        public double SelfWeightMultiplier { get; set; } = 1.0;
+        public HandlingStage Stripping { get; set; } = new HandlingStage(true, 24.0, 24.0, 1.4);
+        public HandlingStage Transportation { get; set; } = new HandlingStage(false, 24.0, 24.0, 1.5);
+        public HandlingStage Erection { get; set; } = new HandlingStage(false, 24.0, 24.0, 1.2);
+        public Criteria Criteria { get; set; } = new Criteria();
+        public double StirrupAvPerIn { get; set; } = 0.0;       // provided Av/s (in^2/in) over the whole member, 0 = none
+        public List<StirrupZone> StirrupZones { get; set; } = new List<StirrupZone>();  // provided stirrups by zone (added to the above)
+        public bool RoofAsLive { get; set; } = true;            // False: case R is a sustained (dead-like) superimposed load
+        public bool UnsymmetricBending { get; set; } = false;   // laterally unrestrained unsymmetric section (e.g. stadium riser)
+        public List<string> Warnings { get; set; } = new List<string>();  // input notes collected by validate() / importers
+        public string Source { get; set; } = "json";            // "ebf" for Eriksson files (some input checks become warnings)
+        /// <summary>options of the design checks in dt_solver.checks (dapped ends, ledges, bearings, ...), by check name
+        /// (values: the check modules' Options objects)</summary>
+        public PyDict Extras { get; set; } = new PyDict();
+        // user analysis points (Eriksson Settings.AnalysisPoints): distances from the left end of the member,
+        // in; added to the analysis stations of every stage, their rows flagged row["user_point"] = True
+        public List<double> ExtraPointsIn { get; set; } = new List<double>();
+        public List<string> ExtraPointLabels { get; set; } = new List<string>();   // optional label per point
+
+        public DoubleTee() { }
+        public DoubleTee(string name, double length, Shape shape, Concrete concrete, List<Strand> strands)
+        {
+            Name = name; Length = length; Shape = shape; Concrete = concrete; Strands = strands;
+        }
+
+        public double Span => Length - BearingStart - BearingEnd;
+
+        public double Aps => Py.Sum(Strands.Select(s => s.Area));
+
+        /// <summary>getattr(dt, "stripping" | "transportation" | "erection")</summary>
+        public HandlingStage Handling(string name)
+        {
+            switch (name)
+            {
+                case "stripping": return Stripping;
+                case "transportation": return Transportation;
+                case "erection": return Erection;
+                default: throw new PyAttributeError($"'DoubleTee' object has no attribute '{name}'");
+            }
+        }
+
+        /// <summary>copy.deepcopy(dt). Extras values are deep-copied when they are PyDict or implement
+        /// System.ICloneable (check Options), else shared.</summary>
+        public DoubleTee Clone()
+        {
+            var c = (DoubleTee)MemberwiseClone();
+            c.Shape = Shape.Clone();
+            c.Concrete = Concrete.Clone();
+            c.Strands = Strands.Select(s => s.Clone()).ToList();
+            c.StrandSteel = StrandSteel.Clone();
+            c.Mild = Mild.Clone();
+            c.Bars = Bars.Select(b => b.Clone()).ToList();
+            c.RebarSteel = RebarSteel.Clone();
+            c.MeshSteel = MeshSteel.Clone();
+            c.Topping = Topping.Clone();
+            c.LineLoads = LineLoads.Select(x => x.Clone()).ToList();
+            c.PointLoads = PointLoads.Select(x => x.Clone()).ToList();
+            c.PointMoments = PointMoments.Select(x => x.Clone()).ToList();
+            c.Stripping = Stripping.Clone();
+            c.Transportation = Transportation.Clone();
+            c.Erection = Erection.Clone();
+            c.Criteria = Criteria.Clone();
+            c.StirrupZones = StirrupZones.Select(z => z.Clone()).ToList();
+            c.Warnings = new List<string>(Warnings);
+            var ex = new PyDict();
+            foreach (var kv in Extras)
+            {
+                object? v = kv.Value;
+                if (v is PyDict pd) v = pd.DeepCopy();
+                else if (v is ICloneable cl) v = cl.Clone();
+                ex[kv.Key] = v;
+            }
+            c.Extras = ex;
+            c.ExtraPointsIn = new List<double>(ExtraPointsIn);
+            c.ExtraPointLabels = new List<string>(ExtraPointLabels);
+            return c;
+        }
+    }
+
+    /// <summary>model.py module constants.</summary>
+    public static class Model
+    {
+        static PyDict F(params object[] kv) => PyDict.Of(kv);
+
+        /// <summary>ASCE 7-16 2.4.1 (Lr, S and R as alternatives)</summary>
+        public static readonly List<LoadCombination> DefaultService = new List<LoadCombination>
+        {
+            new LoadCombination("1.0D", F("D", 1.0)),
+            new LoadCombination("1.0D + 1.0L", F("D", 1.0, "L", 1.0)),
+            new LoadCombination("1.0D + 1.0Lr", F("D", 1.0, "Lr", 1.0)),
+            new LoadCombination("1.0D + 1.0S", F("D", 1.0, "S", 1.0)),
+            new LoadCombination("1.0D + 1.0R", F("D", 1.0, "R", 1.0)),
+            new LoadCombination("1.0D + 0.75L + 0.75Lr", F("D", 1.0, "L", 0.75, "Lr", 0.75)),
+            new LoadCombination("1.0D + 0.75L + 0.75S", F("D", 1.0, "L", 0.75, "S", 0.75)),
+            new LoadCombination("1.0D + 0.75L + 0.75R", F("D", 1.0, "L", 0.75, "R", 0.75)),
+        };
+
+        /// <summary>ASCE 7-16 2.3.1 (gravity combinations)</summary>
+        public static readonly List<LoadCombination> DefaultStrength = new List<LoadCombination>
+        {
+            new LoadCombination("1.4D", F("D", 1.4)),
+            new LoadCombination("1.2D + 1.6L + 0.5Lr", F("D", 1.2, "L", 1.6, "Lr", 0.5)),
+            new LoadCombination("1.2D + 1.6L + 0.5S", F("D", 1.2, "L", 1.6, "S", 0.5)),
+            new LoadCombination("1.2D + 1.6L + 0.5R", F("D", 1.2, "L", 1.6, "R", 0.5)),
+            new LoadCombination("1.2D + 1.6Lr + 1.0L", F("D", 1.2, "Lr", 1.6, "L", 1.0)),
+            new LoadCombination("1.2D + 1.6S + 1.0L", F("D", 1.2, "S", 1.6, "L", 1.0)),
+            new LoadCombination("1.2D + 1.6R + 1.0L", F("D", 1.2, "R", 1.6, "L", 1.0)),
+        };
+    }
+}

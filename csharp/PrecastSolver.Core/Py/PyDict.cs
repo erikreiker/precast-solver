@@ -82,7 +82,12 @@ namespace PrecastSolver
         static T Cast<T>(object? v, string key)
         {
             if (v is T t) return t;
-            if (v == null) return default!;
+            if (v == null)
+            {
+                // None into a non-nullable number/bool: Python's float(None) / int(None) raise TypeError
+                if (default(T) != null) throw new PyTypeError($"{Py.PyTypeName(null)} where {typeof(T).Name} expected ('{key}')");
+                return default!;
+            }
             var tt = typeof(T);
             if (tt == typeof(double) || tt == typeof(double?)) return (T)(object)Py.ToDouble(v);
             if (tt == typeof(int) || tt == typeof(int?)) return (T)(object)(int)Py.ToInt(v);

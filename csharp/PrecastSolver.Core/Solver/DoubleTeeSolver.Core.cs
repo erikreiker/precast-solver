@@ -1,0 +1,631 @@
+// Port of dt_solver/solver.py, class DoubleTeeSolver (part 1, SOLVER-A): constructor, every instance field,
+// combinations, sections, loads, torsion section, strands along the member, mild reinforcement, stirrups.
+// See csharp/PORTING.md. Arithmetic is kept in the Python's order.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Text;
+using PrecastSolver.Checks;
+
+namespace PrecastSolver
+{
+    public partial class DoubleTeeSolver
+    {
+        // ------------------------------------------------------------ fields (every attribute of the Python object)
+
+        public DoubleTee Dt { get; private set; }
+        public Criteria C { get; private set; }
+        public double L { get; private set; }
+        /// <summary>Analysis stations as fractions of the length (sorted, unique).</summary>
+        public List<double> Xr { get; private set; }
+        /// <summary>Stations that are user analysis points (dt.extra_points_in).</summary>
+        public HashSet<double> UserXr { get; private set; }
+        /// <summary>Superimposed loads treated as permanent ("Dc", and "R" unless roof load is live).</summary>
+        public string[] Sustained { get; private set; }
+        public string[] DeadCases { get; private set; }
+        public bool Pattern { get; private set; }
+        public string[] LiveCases { get; private set; }
+        public bool TorsionPattern { get; private set; }
+        /// <summary>(x0, x1) ranges where design-check modules take the member's shear capacity away.</summary>
+        public List<(double, double)> NoShearZones { get; set; } = new List<(double, double)>();
+
+        // _build_sections
+        public double Ec { get; private set; }
+        public double Eci { get; private set; }
+        public double Eps { get; private set; }
+        public bool HasTopping { get; private set; }
+        public double Ect { get; private set; }
+        public double NTop { get; private set; }
+        public Geometry Geom { get; private set; } = null!;
+        public List<List<(double, double)>> TopPolys { get; private set; } = new List<List<(double, double)>>();
+        public Props NcGross { get; private set; } = null!;
+        public bool Draped { get; private set; }
+        public Props Nc { get; private set; } = null!;
+        public Props Comp { get; private set; } = null!;
+        public Props CompGross { get; private set; } = null!;
+        /// <summary>Top of the precast (y = 0 at its bottom).</summary>
+        public double H { get; private set; }
+        /// <summary>Top of the topping (= H when untopped).</summary>
+        public double Hc { get; private set; }
+        public double VsRatio { get; private set; }
+        public double PerFoot { get; private set; }
+        public double WSw { get; private set; }
+        public double WTop { get; private set; }
+        public List<double> Pulls { get; private set; } = new List<double>();
+        public List<double> FpjI { get; private set; } = new List<double>();
+
+        // private / working attributes (Python leading underscore); internal so the other partial files and
+        // the check modules can reach them
+        readonly Dictionary<string, (Props, Props)> _secCache = new Dictionary<string, (Props, Props)>();
+        /// <summary>self._lt_ref: per-strand transfer length reference (set by PrestressState).</summary>
+        internal List<double> LtRef = new List<double>();
+        /// <summary>self._last_strand_f: developed stress per strand of the last FlexuralCapacity forces() call.</summary>
+        internal List<double> LastStrandF = new List<double>();
+        /// <summary>self._ps_inplace (set by Inplace).</summary>
+        internal List<PyDict>? PsInplace;
+        /// <summary>self._defl_x: deflection output points (getattr(self, "_defl_x", [mid]): null = absent).</summary>
+        internal List<double>? DeflX;
+        /// <summary>self._fibres (hasattr: null = absent).</summary>
+        internal FibreSection? Fibres;
+        /// <summary>self._mdc_cache (self.__dict__.setdefault("_mdc_cache", {})), keyed on round(x, 9).</summary>
+        internal Dictionary<double, double> MdcCache = new Dictionary<double, double>();
+        /// <summary>self._last_fb</summary>
+        internal double LastFb;
+        /// <summary>self._last_bar_stress: (bar, stress) pairs (getattr default []).</summary>
+        internal List<(MildBar, double)> LastBarStress = new List<(MildBar, double)>();
+        /// <summary>self._last_Icr</summary>
+        internal double LastIcr;
+        /// <summary>self._last_dfps = max(dfps): the (delta fps, x) pair with the largest delta fps.</summary>
+        internal (double, double) LastDfps;
+        /// <summary>self._last_cracked_fraction (null = never set)</summary>
+        internal double? LastCrackedFraction;
+
+        // ------------------------------------------------------------ construction
+
+        public DoubleTeeSolver(DoubleTee dt, IList<double>? locations = null)
+        {
+            Validation.Validate(dt);
+            if (Py.Truthy(dt.Extras))   // check modules that adjust the member first (must be idempotent)
+                CheckModules.Prepare(dt);
+            Dt = dt;
+            C = dt.Criteria;
+            L = dt.Length;
+            int n = 100;
+            var baseXr = new List<double>();
+            for (int i = 0; i < n + 1; i++) baseXr.Add((double)i / n);
+            // user analysis points (dt.extra_points_in, in from the left end) join every stage's stations
+            // (stations are kept exactly as given: a point on a load discontinuity must stay on it)
+            var xr = Py.Sorted(new HashSet<double>(locations ?? (IList<double>)baseXr));
+            var user = new List<double>();
+            foreach (var x in (IEnumerable<double>?)dt.ExtraPointsIn ?? Array.Empty<double>())
+            {
+                double r = PMin(PMax(x / L, 0.0), 1.0);
+                double hit = Py.MinBy(xr, q => Math.Abs(q - r));
+                if (Math.Abs(hit - r) <= 1e-9)
+                    user.Add(hit);
+                else
+                {
+                    xr.Add(r);
+                    user.Add(r);
+                }
+            }
+            Xr = Py.Sorted(new HashSet<double>(xr));
+            UserXr = new HashSet<double>(user);
+            // superimposed loads treated as permanent (losses, sustained stress, long-term deflection)
+            Sustained = dt.RoofAsLive ? new[] { "Dc" } : new[] { "Dc", "R" };
+            DeadCases = dt.RoofAsLive ? Solver.DEAD_CASES.ToArray() : Solver.DEAD_CASES.Concat(new[] { "R" }).ToArray();
+            // pattern live load (overhangs): live load also on the span alone and on the overhangs alone
+            Pattern = dt.PatternLive && (dt.BearingStart > 1e-6 || dt.BearingEnd > 1e-6);
+            LiveCases = Pattern ? Solver.LIVE_CASES.Concat(new[] { "Lspan", "Lovh" }).ToArray() : Solver.LIVE_CASES.ToArray();
+            // pattern live load on ledges (Eriksson PatternLiveLoads "torsion" patterns): each live combination
+            // is repeated with the eccentric live load on one side removed (live on the -e side only, and on
+            // the +e side only); centric live load stays in both. Only when some live load is eccentric.
+            TorsionPattern = dt.PatternLive && (
+                dt.LineLoads.Where(ll => Math.Abs(ll.EccStart) > 1e-9 || Math.Abs(ll.EccEnd ?? 0.0) > 1e-9)
+                    .Any(ll => DGet(ll.WStart, "L") != 0 || DGet(ll.WEnd, "L") != 0)
+                || dt.PointLoads.Any(pl => DGet(pl.P, "L") != 0 && pl.Ecc != 0));
+            if (TorsionPattern)
+                LiveCases = LiveCases.Concat(new[] { "Lneg", "Lpos" }).ToArray();
+            BuildSections();
+            // (x0, x1) ranges where design-check modules take the member's shear capacity away (dapped ends)
+            NoShearZones = new List<(double, double)>();
+            if (Py.Truthy(dt.Extras))
+                NoShearZones = CheckModules.NoShearZones(this);
+        }
+
+        /// <summary>Included combinations; with pattern live load each live combination is repeated with the
+        /// live load on the span only and on the overhangs only (as Eriksson).</summary>
+        public List<LoadCombination> Combos(string kind)
+        {
+            var out_ = new List<LoadCombination>();
+            foreach (var cb in (kind == "service" ? C.ServiceCombos : C.StrengthCombos))
+            {
+                if (!cb.Include)
+                    continue;
+                out_.Add(cb);
+                if (Pattern && DGet(cb.Factors, "L") != 0)
+                {
+                    foreach (var (case_, tag) in new[] { ("Lspan", "live on span"), ("Lovh", "live on overhangs") })
+                        out_.Add(new LoadCombination($"{cb.Label} ({tag})", RenameFactor(cb.Factors, "L", case_)));
+                }
+                if (TorsionPattern && DGet(cb.Factors, "L") != 0)
+                {
+                    foreach (var (case_, tag) in new[] { ("Lpos", "eccentric live on +e side only"), ("Lneg", "eccentric live on -e side only") })
+                        out_.Add(new LoadCombination($"{cb.Label} ({tag})", RenameFactor(cb.Factors, "L", case_)));
+                }
+            }
+            return out_;
+        }
+
+        /// <summary>f = dict(factors); f[to] = f.pop(from): the renamed key goes to the end (Python dict order).</summary>
+        static PyDict RenameFactor(PyDict factors, string from, string to)
+        {
+            var f = factors.Copy();
+            var v = f.Pop(from);
+            f[to] = v;
+            return f;
+        }
+
+        /// <summary>Side of an eccentric load (+1 / -1, 0 = centric), from its mean eccentricity.</summary>
+        internal static int EccSign(double e0, double? e1 = null)
+        {
+            double e = (e0 + (e1 ?? e0)) / 2;
+            return (e > 1e-9 ? 1 : 0) - (e < -1e-9 ? 1 : 0);
+        }
+
+        /// <summary>Pieces (x0, x1, w0, w1, e0, e1) of a line load for load case `key`; with a torsion pattern
+        /// (drop = side removed) a load whose eccentricity changes sign is split at e = 0 and the part on
+        /// the dropped side left out.</summary>
+        internal static List<(double, double, double, double, double, double)> LineParts(LineLoad ll, string key, int drop)
+        {
+            double w0 = DGet(ll.WStart, key);
+            double w1 = DGet(WEndOrStart(ll), key);
+            double e0 = ll.EccStart;
+            double e1 = ll.EccEnd == null ? ll.EccStart : ll.EccEnd.Value;
+            var parts = new List<(double, double, double, double, double, double)> { (ll.Start, ll.End, w0, w1, e0, e1) };
+            if (e0 * e1 < 0 && ll.End > ll.Start)
+            {
+                double t = e0 / (e0 - e1);
+                double xm = ll.Start + t * (ll.End - ll.Start), wm = w0 + t * (w1 - w0);
+                parts = new List<(double, double, double, double, double, double)> { (ll.Start, xm, w0, wm, e0, 0.0), (xm, ll.End, wm, w1, 0.0, e1) };
+            }
+            if (drop != 0)
+                parts = parts.Where(p => EccSign(p.Item5, p.Item6) != drop).ToList();
+            return parts;
+        }
+
+        // ------------------------------------------------------------ sections
+
+        void BuildSections()
+        {
+            var dt = Dt;
+            Ec = dt.Concrete.EcValue();
+            Eci = dt.Concrete.EciValue();
+            Eps = dt.StrandSteel.Eps;
+            HasTopping = dt.Topping.Present && dt.Topping.Composite;
+            Ect = HasTopping ? dt.Topping.Concrete.EcValue() : Ec;
+            NTop = HasTopping ? Py.Div(Ect, Ec) : 1.0;
+            Geom = dt.Shape.Geometry();
+            TopPolys = dt.Topping.Present ? Geom.ToppingPolys(dt.Topping) : new List<List<(double, double)>>();
+            NcGross = Geom.Section().Props();
+            _secCache.Clear();
+            Draped = dt.Strands.Any(s => s.Profile != null && s.Profile.Count > 0);
+            (Nc, Comp) = Transformed(Enumerable.Range(0, dt.Strands.Count).ToList(), dt.Length / 2);
+            if (HasTopping)
+            {
+                var ct = Geom.Section();
+                foreach (var p in TopPolys)
+                    ct.AddPolygon(p, NTop);
+                CompGross = ct.Props();
+            }
+            else
+                CompGross = NcGross;
+            H = Geom.Ymax;   // top of the precast (y = 0 at its bottom)
+            var hs = new List<double> { H };
+            foreach (var p in TopPolys) foreach (var q in p) hs.Add(q.Item2);
+            Hc = Py.Max(hs);
+            // V/S for shrinkage: solid outline (voids ignored, as Eriksson) over the outer perimeter
+            double solidArea = Py.Sum(Geom.Solids.Select(p => Section.PolygonTerms(p).A));
+            VsRatio = Py.Div(solidArea, Geom.Perimeter());
+            // Eriksson reports hollow-core forces and capacities per foot of slab width
+            PerFoot = dt.Shape.Kind == "hollow core" ? Py.Div(12.0, Geom.Xmax - Geom.Xmin) : 1.0;
+            WSw = NcGross.A * dt.Concrete.UnitWeight / 1728.0 * dt.SelfWeightMultiplier;
+            double topArea = Py.Sum(TopPolys.Select(p => Section.PolygonTerms(p).A));
+            WTop = dt.Topping.Present && dt.Topping.AddWeight
+                ? topArea * dt.Topping.Concrete.UnitWeight / 1728.0
+                : 0.0;
+            // per-strand jacking stress
+            var sp = dt.StrandSteel;
+            Pulls = dt.Strands.Select(s => s.Pull ?? sp.Pull).ToList();
+            FpjI = Pulls.Select(r => r * sp.Fpu).ToList();
+        }
+
+        /// <summary>(non-composite, composite) transformed properties at x with the strands in `key` transformed
+        /// at (n - 1) Aps, n = Eps / Ec -- Eriksson transforms only the strands bonded at a section.</summary>
+        internal (Props, Props) Transformed(IList<int> key, double x)
+        {
+            var dt = Dt;
+            var bars = BarsAt(x);
+            var sb = new StringBuilder();
+            foreach (var i in key) sb.Append(i).Append(',');
+            sb.Append('|');
+            foreach (var i in bars) sb.Append(i).Append(',');
+            sb.Append('|');
+            if (Draped)
+                foreach (var i in key) sb.Append(Py.Str(Py.Round(dt.Strands[i].YAt(x), 6))).Append(',');
+            string ckey = sb.ToString();
+            if (_secCache.TryGetValue(ckey, out var hitv))
+                return hitv;
+            var nct = Geom.Section();
+            foreach (var i in key)
+            {
+                var s = dt.Strands[i];
+                nct.AddPoint(s.YAt(x), s.Area, Eps / Ec - 1.0, s.X);
+            }
+            foreach (var i in bars)   // bonded mild steel is transformed too (Eriksson's reinforcement transformation)
+            {
+                var b = dt.Bars[i];
+                nct.AddPoint(b.Y, b.Area, BarSteel(b).Es / Ec - 1.0, b.X);
+            }
+            Func<Section, Props> props = dt.UnsymmetricBending ? (Func<Section, Props>)(sec_ => sec_.PropsUnsymmetric()) : (sec_ => sec_.Props());
+            var nc = props(nct);
+            Props cp;
+            if (HasTopping)
+            {
+                foreach (var p in TopPolys)
+                    nct.AddPolygon(p, NTop);
+                cp = props(nct);
+            }
+            else
+                cp = nc;
+            _secCache[ckey] = (nc, cp);
+            return (nc, cp);
+        }
+
+        /// <summary>Contact width between the precast and the topping (bv for horizontal shear).</summary>
+        public double InterfaceWidth()
+        {
+            if (!HasTopping)
+                return 0.0;
+            double dy = 1e-3;
+            double wPre = Geom.Band(H - dy, H).Item1 / dy;
+            double wTop = Py.Sum(TopPolys.Select(p => Shapes.Band(p, H, H + dy).Item1)) / dy;
+            return wTop > 0 ? PMin(wPre, wTop) : wPre;
+        }
+
+        public (Props, Props) SectionAt(double x)
+        {
+            var key = new List<int>();
+            for (int i = 0; i < Dt.Strands.Count; i++)
+            {
+                var s = Dt.Strands[i];
+                if (PMin(x - s.DebondStart, L - x - s.DebondEnd) > -1e-9)
+                    key.Add(i);
+            }
+            if (key.Count == 0)
+                key = Enumerable.Range(0, Dt.Strands.Count).ToList();
+            return Transformed(key, x);
+        }
+
+        // ------------------------------------------------------------ loads
+
+        public Loading CaseLoading(string case_)
+        {
+            var dt = Dt;
+            var ld = new Loading();
+            if (case_ == "SW")
+            {
+                ld.AddUniform(0.0, L, WSw);
+                return ld;
+            }
+            if (case_ == "Dt")
+            {
+                ld.AddUniform(0.0, L, WTop);
+                return ld;
+            }
+            if (case_ == "Lspan" || case_ == "Lovh")
+            {
+                double xa = dt.BearingStart, xb = L - dt.BearingEnd;
+                return CaseLoading("L").Clip(xa, xb, inside: case_ == "Lspan");
+            }
+            int drop = case_ == "Lneg" ? 1 : (case_ == "Lpos" ? -1 : 0);   // torsion patterns: side whose live load is removed
+            string key = CaseKey(case_);
+            foreach (var ll in dt.LineLoads)
+            {
+                if (drop == 0)
+                {
+                    ld.AddUniform(ll.Start, ll.End, DGet(ll.WStart, key), DGet(WEndOrStart(ll), key));
+                    continue;
+                }
+                foreach (var (a, b, w0, w1, _, _) in LineParts(ll, key, drop))
+                    ld.AddUniform(a, b, w0, w1);
+            }
+            foreach (var pl in dt.PointLoads)
+            {
+                if (drop != 0 && EccSign(pl.Ecc) == drop)
+                    continue;
+                ld.AddPoint(pl.X, DGet(pl.P, key));
+            }
+            foreach (var pm in dt.PointMoments)
+                ld.AddMoment(pm.X, DGet(pm.M, key));
+            return ld;
+        }
+
+        static string CaseKey(string case_)
+        {
+            switch (case_)
+            {
+                case "Dnc": return "Dnc";
+                case "Dc": return "D";
+                case "Lneg": return "L";
+                case "Lpos": return "L";
+                default: return case_;
+            }
+        }
+
+        /// <summary>Distributed / concentrated torques (lb-in/in, lb-in) from eccentric loads of a case.</summary>
+        public Loading CaseTorque(string case_)
+        {
+            var dt = Dt;
+            var ld = new Loading();
+            if (case_ == "SW" || case_ == "Dt")
+                return ld;
+            if (case_ == "Lspan" || case_ == "Lovh")
+            {
+                double xa = dt.BearingStart, xb = L - dt.BearingEnd;
+                return CaseTorque("L").Clip(xa, xb, inside: case_ == "Lspan");
+            }
+            int drop = case_ == "Lneg" ? 1 : (case_ == "Lpos" ? -1 : 0);
+            string key = CaseKey(case_);
+            foreach (var ll in dt.LineLoads)
+            {
+                double e0 = ll.EccStart;
+                double e1 = ll.EccEnd == null ? ll.EccStart : ll.EccEnd.Value;
+                var parts = drop != 0 ? LineParts(ll, key, drop)
+                    : new List<(double, double, double, double, double, double)> { (ll.Start, ll.End, DGet(ll.WStart, key), DGet(WEndOrStart(ll), key), e0, e1) };
+                foreach (var (a, b, w0, w1, pe0, pe1) in parts)
+                    ld.AddUniform(a, b, w0 * pe0, w1 * pe1);
+            }
+            foreach (var pl in dt.PointLoads)
+            {
+                if (drop != 0 && EccSign(pl.Ecc) == drop)
+                    continue;
+                ld.AddPoint(pl.X, DGet(pl.P, key) * pl.Ecc);
+            }
+            return ld;
+        }
+
+        /// <summary>Zia-Hsu sum(x^2 y) and the tie core of the shear (web) rectangles, inside the tie cover.</summary>
+        public (double, List<(double, double)>) TorsionSection()
+        {
+            double c = C.TorsionCover;
+            double xxy = 0.0;
+            var cores = new List<(double, double)>();
+            foreach (var p in Geom.Shear)
+            {
+                double w = Py.Max(p.Select(q => q.Item1)) - Py.Min(p.Select(q => q.Item1));
+                double h = Py.Max(p.Select(q => q.Item2)) - Py.Min(p.Select(q => q.Item2));
+                double x = PMin(w, h) - 2 * c, y = PMax(w, h) - 2 * c;
+                if (x > 0 && y > 0)
+                    cores.Add((x, y));
+                // sum(x^2 y) of the gross rectangles (as Eriksson's "Calculated" XXY)
+                xxy += Math.Pow(PMin(w, h), 2) * PMax(w, h);
+            }
+            if (Dt.Shape != null && Dt.Shape.GetType().Name == "LedgerShape" && Dt.Shape is LedgerShape shp)
+            {
+                // ledges: protrusion beyond the stem by their thickness
+                double ledge = PMax(shp.FlangeWidth - shp.StemWidth, 0.0);
+                var parts = shp.Kind == "inverted tee"
+                    ? new List<(double, double)> { (ledge / 2, shp.FlangeLeftThickness), (ledge / 2, shp.FlangeRightThickness) }
+                    : new List<(double, double)> { (ledge, shp.FlangeLeftThickness) };
+                foreach (var (a, b) in parts)
+                    if (a > 0 && b > 0)
+                        xxy += Math.Pow(PMin(a, b), 2) * PMax(a, b);
+            }
+            return (xxy, cores);
+        }
+
+        public double ComboFactor(LoadCombination combo, string case_)
+        {
+            var f = combo.Factors;
+            if (Array.IndexOf(Solver.DEAD_CASES, case_) >= 0)
+                return DGet(f, "D");
+            return DGet(f, case_);
+        }
+
+        // ------------------------------------------------------------ strands along the member
+
+        /// <summary>Fraction of the strand's effective prestress at x (transfer length lt, doubled if debonded).</summary>
+        public double BondFraction(Strand s, double x, double lt)
+        {
+            double out_ = 1.0;
+            for (int k = 0; k < 2; k++)
+            {
+                double start = k == 0 ? x : L - x;
+                double deb = k == 0 ? s.DebondStart : s.DebondEnd;
+                double t = lt * (deb > 0 ? C.DebondDevMultiplier : 1.0);
+                double d = start - deb;
+                if (d <= 0)
+                    return 0.0;
+                out_ = PMin(out_, d < t ? d / t : 1.0);
+            }
+            return out_;
+        }
+
+        public bool Present(Strand s, double x) => x > s.DebondStart - 1e-9 && (L - x) > s.DebondEnd - 1e-9;
+
+        /// <summary>A per-strand list from a scalar or a list.</summary>
+        internal IList<double> Each(IList<double> v) => v;
+        internal IList<double> Each(double v) => Enumerable.Repeat(v, Dt.Strands.Count).ToList();
+
+        /// <summary>Total prestress force and its centroid height at x; fs and lt per strand.</summary>
+        public (double P, double Ycg) StrandForce(double x, IList<double> fs, IList<double> lt)
+        {
+            double P = 0.0, Py_ = 0.0;
+            int n = Math.Min(Dt.Strands.Count, Math.Min(fs.Count, lt.Count));   // zip
+            for (int i = 0; i < n; i++)
+            {
+                var s = Dt.Strands[i];
+                double f_s = fs[i], l_s = lt[i];
+                double f = BondFraction(s, x, l_s);
+                if (f > 0)
+                {
+                    P += s.Area * f_s * f;
+                    Py_ += s.Area * f_s * f * s.YAt(x);
+                }
+            }
+            return (P, P != 0 ? Py_ / P : 0.0);
+        }
+        public (double P, double Ycg) StrandForce(double x, double fs, double lt) => StrandForce(x, Each(fs), Each(lt));
+
+        /// <summary>Vertical component of the prestress of draped strands at x (lb), positive when it acts
+        /// upward (strands rising toward the ends: it opposes the shear from gravity load).</summary>
+        public double VerticalPrestress(double x, IList<double> fs, IList<double> lt, int side = +1)
+        {
+            double Vp = 0.0;
+            if (!Draped)
+                return 0.0;
+            int n = Math.Min(Dt.Strands.Count, Math.Min(fs.Count, lt.Count));
+            for (int i = 0; i < n; i++)
+            {
+                var s = Dt.Strands[i];
+                double f = BondFraction(s, x, lt[i]);
+                if (f > 0 && s.Profile != null && s.Profile.Count > 0)
+                {
+                    // force along the strand pulls toward both ends; the net upward push on the concrete
+                    // left of x is -P dy/dx
+                    Vp += -s.Area * fs[i] * f * s.SlopeAt(x, side);
+                }
+            }
+            return Vp;
+        }
+
+        public (double A, double Ycg) BondedAreaCentroid(double x, IList<double> lt)
+        {
+            double A = 0.0, Ay = 0.0;
+            int n = Math.Min(Dt.Strands.Count, lt.Count);
+            for (int i = 0; i < n; i++)
+            {
+                var s = Dt.Strands[i];
+                double f = BondFraction(s, x, lt[i]);
+                if (f > 0)
+                {
+                    A += s.Area * f;
+                    Ay += s.Area * f * s.YAt(x);
+                }
+            }
+            return (A, A != 0 ? Ay / A : 0.0);
+        }
+
+        public (double A, double Ycg) PresentCentroid(double x)
+        {
+            double A = 0.0, Ay = 0.0;
+            foreach (var s in Dt.Strands)
+            {
+                if (Present(s, x) && PMin(x - s.DebondStart, L - x - s.DebondEnd) > 0)
+                {
+                    A += s.Area;
+                    Ay += s.Area * s.YAt(x);
+                }
+            }
+            return (A, A != 0 ? Ay / A : 0.0);
+        }
+
+        // ------------------------------------------------------------ mild reinforcement (rebar, mesh)
+
+        public MildSteel BarSteel(MildBar b) => b.Kind == "mesh" ? Dt.MeshSteel : Dt.RebarSteel;
+
+        public List<int> BarsAt(double x)
+        {
+            var out_ = new List<int>();
+            for (int i = 0; i < Dt.Bars.Count; i++)
+            {
+                var b = Dt.Bars[i];
+                if (b.Start - 1e-9 <= x && x <= b.End + 1e-9)
+                    out_.Add(i);
+            }
+            return out_;
+        }
+
+        /// <summary>Development length (in): ACI 25.4.2.3 with (cb + Ktr)/db = 2.5, psi_t = 1.3 for bars with
+        /// more than 12 in of concrete cast below them, psi_s = 0.8 for No. 6 and smaller -- as Eriksson;
+        /// hooked (25.4.3) and headed (25.4.4) ends develop over ldh / ldt.</summary>
+        public double BarLd(MildBar b, double fc, string anchor = "straight")
+        {
+            double lam = Dt.Concrete.LightweightLambda;
+            double fy = BarSteel(b).Fy;
+            double sq = PMin(Math.Sqrt(fc), 100.0);          // ACI 25.4.1.4
+            double db = b.Diameter;
+            if (anchor == "hook")
+                return PMax(PMax(fy / (50.0 * lam * sq) * db, 8 * db), 6.0);
+            if (anchor == "headed")
+                return PMax(PMax(0.016 * fy / sq * db, 8 * db), 6.0);
+            double psi_t = b.Y - Geom.Ymin > 12.0 ? 1.3 : 1.0;
+            double psi_s = db <= 0.75 + 1e-6 ? 0.8 : 1.0;
+            double ld = 0.075 * fy * psi_t * psi_s / (lam * sq * 2.5) * db * C.MildDevMultiplier;
+            // mesh wires with known cross-wire spacing s develop over two cross wires: ld = max(ACI, 2 s, 8 in)
+            // (Eriksson, matched on stem mesh with s = 4, 5, 6, 8 in: 8, 10, 12, 16 in; ACI 25.4.6.2 minimum
+            // 8 in for deformed WWR); otherwise the bar minimum of 12 in (25.4.2.1)
+            if (b.Kind == "mesh" && b.CrossSpacing > 0)
+                return PMax(PMax(ld, 2.0 * b.CrossSpacing), 8.0);
+            return PMax(ld, 12.0);
+        }
+
+        /// <summary>Fraction of the bar's yield force that can develop at x (linear over ld from each bar end).</summary>
+        public double BarDeveloped(MildBar b, double x, double fc)
+        {
+            double out_ = 1.0;
+            for (int k = 0; k < 2; k++)
+            {
+                double d = k == 0 ? x - b.Start : b.End - x;
+                string anchor = k == 0 ? b.StartAnchor : b.EndAnchor;
+                if (d < -1e-9)
+                    return 0.0;
+                out_ = PMin(out_, d / BarLd(b, fc, anchor));
+            }
+            return PMax(0.0, PMin(1.0, out_));
+        }
+
+        /// <summary>Provided stirrup area per unit length at x (in2/in).</summary>
+        public double AvPerIn(double x)
+        {
+            double av = Dt.StirrupAvPerIn;
+            foreach (var z in Dt.StirrupZones)
+            {
+                if (z.Spacing <= 0)
+                    continue;
+                var spans = new List<(double, double)> { (z.Start - z.Spacing, z.Start + z.Length + z.Spacing) };
+                if (z.Symmetric)
+                    spans.Add((L - spans[0].Item2, L - spans[0].Item1));
+                if (spans.Any(ab => ab.Item1 - 1e-9 <= x && x <= ab.Item2 + 1e-9))
+                    av += z.Av / z.Spacing;
+            }
+            return av;
+        }
+
+        // ------------------------------------------------------------ small Python-semantics helpers
+
+        /// <summary>Python min(a, b): b only if b &lt; a (first wins on ties / NaN).</summary>
+        internal static double PMin(double a, double b) => b < a ? b : a;
+        /// <summary>Python max(a, b): b only if b &gt; a.</summary>
+        internal static double PMax(double a, double b) => b > a ? b : a;
+
+        /// <summary>d.get(k, fallback) on a load / factor dict (None or missing = fallback).</summary>
+        internal static double DGet(object? d, string k, double fallback = 0.0)
+        {
+            switch (d)
+            {
+                case null: return fallback;
+                case PyDict p: return p.Has(k) ? Py.ToDouble(p[k]) : fallback;
+                case IDictionary<string, double> m: return m.TryGetValue(k, out var v) ? v : fallback;
+                case IReadOnlyDictionary<string, double> r: return r.TryGetValue(k, out var v2) ? v2 : fallback;
+                case IDictionary<string, object?> o: return o.TryGetValue(k, out var v3) ? Py.ToDouble(v3) : fallback;
+                default: throw new PyTypeError("not a dict: " + Py.PyTypeName(d));
+            }
+        }
+
+        /// <summary>(ll.w_end or ll.w_start): an empty or missing end dict falls back to the start dict.</summary>
+        static object? WEndOrStart(LineLoad ll) => Py.Truthy(ll.WEnd) ? (object?)ll.WEnd : ll.WStart;
+    }
+}
