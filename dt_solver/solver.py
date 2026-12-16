@@ -393,7 +393,7 @@ class DoubleTeeSolver:
         psi_s = 0.8 if db <= 0.75 + 1e-6 else 1.0
         ld = 0.075 * fy * psi_t * psi_s / (lam * sq * 2.5) * db * self.c.mild_dev_multiplier
         # mesh wires with known cross-wire spacing s develop over two cross wires: ld = max(ACI, 2 s, 8 in)
-        # (Eriksson, matched on stem mesh with s = 4, 5, 6, 8 in: 8, 10, 12, 16 in; ACI 25.4.6.1 minimum
+        # (Eriksson, matched on stem mesh with s = 4, 5, 6, 8 in: 8, 10, 12, 16 in; ACI 25.4.6.2 minimum
         # 8 in for deformed WWR); otherwise the bar minimum of 12 in (25.4.2.1)
         if b.kind == "mesh" and getattr(b, "cross_spacing", 0.0) > 0:
             return max(ld, 2.0 * b.cross_spacing, 8.0)
@@ -1144,7 +1144,7 @@ class DoubleTeeSolver:
                 fbs, fts, ftts = self.stresses(st["x"], st["P"], st["ycg"], Mnc, Msc, True)
                 rows.append({"x": st["x"], "xr": r, "M": Mnc + Mc, "M_nc": Mnc, "V": V, "P": st["P"], "fse": st["fse"],
                              **{"loss_" + k: v for k, v in st["losses"].items()},
-                             "f_bot": fb, "f_top": ft, "f_top_topping": ftt,
+                             "f_bot": fb, "f_top": ft, "f_top_topping": ftt, "f_bot_sustained": fbs,
                              "tension": max(0.0, fb, ft), "tension_bottom": max(0.0, fb),
                              "comp_total": max(0.0, -ft, -fb),
                              "comp_sustained": max(0.0, -fts, -fbs),
@@ -1443,8 +1443,9 @@ class DoubleTeeSolver:
         - crack control is required where the point is Class C (bottom tension > class T limit) and
           delta fps exceeds 20 ksi (ACI 24.3.2.2);
         - spacing (ACI 24.3.2, Table 24.3.2): min(15(40000/fs) - 2.5 cc, 12(40000/fs)) x 2/3 for
-          strands alone, x 5/6 with bonded deformed bars in tension as well; fs = delta fps (24.3.2.2),
-          cc = clear cover of the steel nearest the bottom face."""
+          strands alone, x 5/6 with developed deformed bars in tension at or below the strand centroid
+          as well; fs = delta fps (24.3.2.2), cc = clear cover of the steel nearest the bottom face;
+          never below 0."""
         con = self.dt.concrete
         lim_t = self.c.class_t * con.lightweight_lambda * math.sqrt(con.fc)
         unsym = getattr(self.nc, "u", None) is not None
@@ -1462,7 +1463,13 @@ class DoubleTeeSolver:
                     continue   # Class U / T, or delta fps <= 20 ksi (ACI 24.3.2.2): no spacing limit
                 row["crack_control"] = True
                 x = st["x"]
+                # deformed bars (not mesh) in tension, developed at x and in the tension-face layer (at or
+                # below the strand centroid) combine with the strands (Table 24.3.2, 5/6); Eriksson
+                # (crack_control_bars = "any", .ebf imports) takes any bonded bar or mesh wire in tension
                 bars = [(b, f) for b, f in getattr(self, "_last_bar_stress", []) if f > 0]
+                if getattr(self.c, "crack_control_bars", "tension_layer") != "any":
+                    bars = [(b, f) for b, f in bars if b.kind == "rebar" and b.y <= st["ycg"] + 1e-6
+                            and self.bar_developed(b, x, con.fc) > 0]
                 lts = self._each(st["lt"])
                 on = [s for s, lt_s in zip(self.dt.strands, lts) if self.bond_fraction(s, x, lt_s) > 0]
                 low = min(on, key=lambda s: s.y_at(x)) if on else None
@@ -1475,7 +1482,7 @@ class DoubleTeeSolver:
                 k = 5.0 / 6.0 if bars else 2.0 / 3.0
                 if fs > 0:
                     r = 40000.0 / fs
-                    row["crack_spacing_max"] = k * min(15 * r - 2.5 * cc, 12 * r)
+                    row["crack_spacing_max"] = max(0.0, k * min(15 * r - 2.5 * cc, 12 * r))
                     row["crack_fs"] = fs
                     row["crack_cc"] = cc
                 if row["crack_spacing_max"] is not None and (worst is None or row["crack_spacing_max"] < worst[0]):
@@ -1587,6 +1594,34 @@ class DoubleTeeSolver:
             res.summary.update({"topping_fc_total_psi": tc, "topping_fc_total_limit_psi": c.service_comp_total * ft_c})
         if cls == "C":
             res.messages.append("Class C: cracked-section stress (delta fps) and crack-control checks apply")
+        if getattr(self.dt, "source", "json") != "ebf":
+            on = [n for n, act in (("cracked_prestress = eriksson", getattr(c, "cracked_prestress", "") == "eriksson"),
+                                   ("mixed_pull_fse = proportional", getattr(c, "mixed_pull_fse", "") == "proportional"),
+                                   ("losses.relaxation_pull = average", c.losses.relaxation_pull == "average"),
+                                   ("shear_d_hogging = eriksson", getattr(c, "shear_d_hogging", "") == "eriksson"),
+                                   ("live_defl_cracked = bilinear", getattr(c, "live_defl_cracked", "") == "bilinear"),
+                                   ("crack_control_bars = any", getattr(c, "crack_control_bars", "") == "any"))
+                  if act]
+            if on:
+                res.messages.append("Eriksson-matching option(s) active, less conservative than the defaults: "
+                                    + ", ".join(on))
+        fr = c.fr * con.lightweight_lambda * sq
+        # hogging zones (cantilevers, interior supports): the top cracks, which neither crack control
+        # (bottom face only, as Eriksson) nor the cracked live deflection accounts for
+        hog = [(r["f_top"], r["xr"]) for rows in res.combos.values() for r in rows if r["M"] < 0 and r["f_top"] > fr]
+        if hog:
+            f, xr = max(hog)
+            res.messages.append(f"Top of the member cracks in the hogging zone (f_top {f:.0f} psi > fr {fr:.0f} psi "
+                                f"at x/L = {xr:.3f}): not checked for crack control or cracked deflection")
+        # cracked under the sustained loads alone: the sustained (dead / long-term) deflection uses the
+        # uncracked section here (ACI 24.2.3.9 calls for the cracked one)
+        sus = [(r["f_bot_sustained"], r["xr"]) for rows in res.combos.values() for r in rows
+               if r.get("f_bot_sustained", 0.0) > fr + 1e-6]
+        if sus:
+            f, xr = max(sus)
+            res.messages.append(f"Bottom cracks under sustained load alone (f_bot {f:.0f} psi > fr {fr:.0f} psi at "
+                                f"x/L = {xr:.3f}): the dead / long-term deflection uses the uncracked section "
+                                "(ACI 24.2.3.9 requires the cracked section)")
 
     def _strength_summary(self, res):
         best = None
@@ -1851,7 +1886,7 @@ class DoubleTeeSolver:
         criteria.cracked_prestress = "eriksson" (.ebf imports) the stage-1 prestress force is Aps fdc,
         fdc = fse + n |fc| at the strand centroid under the prestress and all sustained loads, as
         Eriksson Beam's cracked analysis (matched black-box on its Service.DeltaFps and
-        SectionProperties.CompositeCracked); "consistent" (default) keeps Aps fse."""
+        SectionProperties.CompositeCracked); "consistent" (default) takes Aps min(fse, fdc)."""
         x = st["x"]
         nc, cp = self.section_at(x)
         P, ycg = st["P"], st["ycg"]
@@ -1868,13 +1903,14 @@ class DoubleTeeSolver:
             return Mc_total / (self.Ec * cp.I), 0.0, False
         fs = self._fibre_section()
         n = self.Eps / self.Ec
-        if getattr(self.c, "cracked_prestress", "consistent") == "eriksson":
-            # Eriksson: the precast carries Aps fdc (decompression stress of the strands under the
-            # prestress, the non-composite loads and the sustained composite loads)
-            Ms = self._sustained_composite_moment(x)
-            f_cg = -P / nc.A + (P * e - Mnc) * (ycg - nc.yb) / nc.I - Ms * (ycg - cp.yb) / cp.I
-            Aps = sum(s.area * self.bond_fraction(s, x, lt_s) for s, lt_s in zip(self.dt.strands, st["lt"]))
-            P = P - Aps * n * f_cg
+        # Eriksson: the precast carries Aps fdc (decompression stress of the strands under the
+        # prestress, the non-composite loads and the sustained composite loads); "consistent" takes
+        # Aps min(fse, fdc), never less cracked than "eriksson"
+        Ms = self._sustained_composite_moment(x)
+        f_cg = -P / nc.A + (P * e - Mnc) * (ycg - nc.yb) / nc.I - Ms * (ycg - cp.yb) / cp.I
+        Aps = sum(s.area * self.bond_fraction(s, x, lt_s) for s, lt_s in zip(self.dt.strands, st["lt"]))
+        P_dc = P - Aps * n * f_cg
+        P = P_dc if getattr(self.c, "cracked_prestress", "consistent") == "eriksson" else min(P, P_dc)
         # bonded bars: compression from the concrete's shrinkage and creep (an external force on the concrete)
         L = st.get("losses", {})
         long_term = L.get("SH", 0.0) + L.get("CR", 0.0)
@@ -1903,7 +1939,9 @@ class DoubleTeeSolver:
     def _live_deflection(self, beam, ld, ps, loads):
         """Live-load deflection of the combination's live load ld.
 
-        "bilinear" (criteria.live_defl_cracked, default; Eriksson Beam's rule, matched black-box):
+        "pci" (criteria.live_defl_cracked, default): as "bilinear" below but with one Icr, the cracked
+        section's at the point of maximum total moment, over the whole member (PCI Design Handbook).
+        "bilinear" (Eriksson Beam's rule, matched black-box; .ebf imports):
         PCI bilinear with the cracked fraction f = max over the member of (Ma - Mcr) / Ml, clamped to
         0..1 (Ma total service moment, Mcr total moment cracking the bottom fibre at fr, Ml the live
         moment), and
@@ -1915,8 +1953,10 @@ class DoubleTeeSolver:
         where the bottom fibre exceeds fr), live = (D + L) - D."""
         mid = self.L / 2
         fr = self.c.fr * self.dt.concrete.lightweight_lambda * math.sqrt(self.dt.concrete.fc)
-        bilinear = getattr(self.c, "live_defl_cracked", "bilinear") != "fibre"
+        mode = getattr(self.c, "live_defl_cracked", "pci")
+        bilinear = mode != "fibre"
         xs, ks, ke, kc = [], [], [], []
+        mls, mas, icrs = [], [], []
         dfps = []
         frac = 0.0
         for i, st in enumerate(ps):
@@ -1933,6 +1973,9 @@ class DoubleTeeSolver:
                 cracked = fb > fr and st["P"] > 0 and getattr(self.section_at(x)[0], "u", None) is None
                 ke.append(Ml / (self.Ec * cp.I))
                 kc.append(Ml / (self.Ec * self._last_Icr) if self._last_Icr > 0 else ke[-1])
+                mls.append(Ml)
+                mas.append(Mnc + Mdc + Ml)
+                icrs.append(self._last_Icr if 0 < self._last_Icr < cp.I - 1e-9 else None)
                 if Ml > 1e-6 * max(1.0, abs(Mnc) + abs(Mdc)):
                     frac = max(frac, (fb - fr) * cp.Sb / Ml)
                 dfps.append((d_fps, x) if cracked else (0.0, x))
@@ -1945,6 +1988,13 @@ class DoubleTeeSolver:
         if bilinear:
             frac = min(1.0, max(0.0, frac))
             self._last_cracked_fraction = frac
+            if mode == "pci" and frac > 0:
+                # PCI Design Handbook: one Icr, the cracked section at the point of maximum moment,
+                # over the whole member
+                j = max(range(len(mas)), key=lambda k: mas[k])
+                icr = icrs[j] or min((v for v in icrs if v), default=None)
+                if icr:
+                    kc = [m / (self.Ec * icr) for m in mls]
             ks = [(1 - frac) * a + frac * b for a, b in zip(ke, kc)]
 
         def curv(x):

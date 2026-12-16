@@ -177,7 +177,8 @@ class LossOptions:
     Kcr: float = 2.0
     Ksh: float = 1.0
     # mixed pulls: "strand" = relaxation of each strand at its own pull (default, conservative for
-    # the main strands); "average" = one relaxation from the area-averaged pull, as Eriksson does
+    # the main strands); "average" = one relaxation from the mean pull of the strands transferred at
+    # each point (area x transferred fraction), as Eriksson does (.ebf imports)
     relaxation_pull: str = "strand"
 
 
@@ -230,16 +231,21 @@ class Criteria:
     # steel depth, 0.8h) and Mcre at the (tensile) top fibre; "eriksson" = Eriksson Beam's d = h + depth of
     # the tension steel from the compression face and bottom-fibre Mcre (not conservative; .ebf imports)
     shear_d_hogging: str = "conservative"
-    # live-load deflection of cracked (Class T / C) members: "bilinear" = PCI bilinear, cracked fraction
-    # (Ma - Mcr) / Ml with Icr of the cracked transformed section integrated along the member (ACI
-    # 24.2.3.9; Eriksson Beam's rule); "fibre" = staged strain-compatibility curvatures (no concrete
-    # tension beyond fr), usually more conservative for lightly cracked members
-    live_defl_cracked: str = "bilinear"
-    # prestress on the precast in the staged cracked analysis (delta fps, Icr): "consistent" = Aps fse;
-    # "eriksson" = Aps fdc, fdc = fse + n |fc at the strand centroid under the prestress and all
-    # sustained loads| (Eriksson Beam's cracked analysis; less cracked than "consistent" where creep is
-    # large, so not conservative there; .ebf imports)
+    # live-load deflection of cracked (Class T / C) members (ACI 24.2.3.9): "pci" = PCI Design Handbook
+    # bilinear, cracked fraction (Ma - Mcr) / Ml with ONE Icr (cracked transformed section at the point of
+    # maximum moment) over the whole member - the default; "bilinear" = the same with Icr(x) varying along
+    # the member (Eriksson Beam's rule; less conservative; .ebf imports); "fibre" = staged
+    # strain-compatibility curvatures (no concrete tension beyond fr)
+    live_defl_cracked: str = "pci"
+    # prestress on the precast in the staged cracked analysis (delta fps, Icr): "eriksson" = Aps fdc,
+    # fdc = fse + n |fc at the strand centroid under the prestress and all sustained loads| (Eriksson
+    # Beam's cracked analysis; .ebf imports); "consistent" = Aps min(fse, fdc), the more cracked of the
+    # two, i.e. never less conservative than "eriksson"
     cracked_prestress: str = "consistent"
+    # crack-control spacing (Table 24.3.2) with bars: the 5/6 factor applies when "tension_layer" =
+    # developed deformed bars (not mesh) in tension at or below the strand centroid, else 2/3; "any" =
+    # any bonded bar or mesh wire in tension (Eriksson Beam; .ebf imports)
+    crack_control_bars: str = "tension_layer"
     torsion_xxy: Optional[float] = None       # user-defined sum(x^2 y), in^4 (None: from the section)
     torsion_support_location: float = 12.0    # slender spandrel: bottom tieback height above the bottom, in
     torsion_support_spacing: float = 72.0      # slender spandrel: bottom to top tieback, in

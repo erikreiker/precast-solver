@@ -233,7 +233,7 @@ def bars_from(reinf, shape, L):
 BAR_AREA = [0.11, 0.20, 0.31, 0.44, 0.60, 0.79, 1.00, 1.27, 1.56]   # MildSizes #3..#11
 
 
-def stirrups_from(reinf, shape, L):
+def stirrups_from(reinf, shape, L, strands=(), h_total=None, fy_t=60000.0, fy_mesh=60000.0, warn=None):
     """Transverse reinforcement zones used for shear, when Eriksson's mode is 'Av provided'."""
     tr = reinf.get("TransverseReinforcement") or {}
     if tr.get("TransverseMode", 0) != 1:
@@ -254,15 +254,33 @@ def stirrups_from(reinf, shape, L):
             x0 -= length
         out.append(StirrupZone(x0, length, s, a, bool(t.get("Symmetric", False))))
     # vertical (stem) mesh with UseForAv: its cross wires are stirrups over the mesh length (Eriksson,
-    # 'Av provided' mode only: Av/s = wire area / cross-wire spacing per sheet, summed over the sheets)
+    # 'Av provided' mode only: Av/s = wire area / cross-wire spacing per sheet, summed over the sheets).
+    # Credited only when the sheet can act as shear reinforcement (ACI 25.7.1.4 / 25.7.1.5: from about
+    # the strand level to within d/4 of the compression face; 9.7.6.2.2: spacing <= min(0.75 h, 24 in)).
+    H = shape.height
+    h = h_total or H
+    A = sum(st.area for st in strands)
+    ycg = sum(st.area * st.y_at(L / 2) for st in strands) / A if A else 0.0
+    d = max(h - ycg, 0.8 * h)
+    # Vs from mesh with the mesh yield (ACI 20.2.2.4: <= 80 ksi for welded deformed wire); the zone area
+    # is scaled so that Vs = Av fy_t d / s with the member's transverse-steel fy gives that force
+    k_fy = min(fy_mesh, 80000.0) / fy_t if fy_t else 1.0
     for m in reinf.get("Mesh", []) or []:
         w = m.get("CrossWire") or {}
         s = w.get("Spacing", 0.0) or 0.0
         if not m.get("UseForAv") or m.get("Orientation", 1) != 0 or s <= 0:
             continue
+        y0, y1 = m.get("StartPositionInCrossSection", 0.0), H - m.get("EndPositionInCrossSection", 0.0)
+        ok = y0 <= ycg + 1.0 and h - y1 <= d / 4 + 1e-6 and s <= min(0.75 * h, 24.0) + 1e-9
+        if not ok:
+            if warn is not None:
+                warn.append(f"stem mesh at x = {m.get('Elevation', 0.0):g} in marked 'use for Av' is not credited "
+                            "as shear reinforcement: it must run from about the strand level to within d/4 of "
+                            "the compression face with cross wires at <= min(0.75h, 24 in) (ACI 25.7.1, 9.7.6.2.2)")
+            continue
         x0, x1 = m.get("StartPositionDownLength", 0.0), L - m.get("EndPositionDownLength", 0.0)
         # StirrupZone credits one spacing beyond its first / last stirrup: the mesh covers exactly [x0, x1]
-        out.append(StirrupZone(x0 + s, max(x1 - x0 - 2 * s, 0.0), s, w.get("Area", 0.0), False))
+        out.append(StirrupZone(x0 + s, max(x1 - x0 - 2 * s, 0.0), s, w.get("Area", 0.0) * k_fy, False))
     return out
 
 
@@ -420,6 +438,10 @@ def load_ebf(path):
         # Eriksson's cracked analysis (delta fps, Icr): prestress Aps fdc on the precast (not
         # conservative where creep is large; .ebf imports only)
         cracked_prestress="eriksson",
+        # Eriksson's live deflection: PCI bilinear with Icr(x) along the member
+        live_defl_cracked="bilinear",
+        # Eriksson's crack-control 5/6 factor: any bonded bar or mesh wire in tension
+        crack_control_bars="any",
         # Eriksson's per-strand stress with mixed pulls: fpj_i (1 - TL / mean fpj)
         mixed_pull_fse="proportional",
         torsion_xxy=(ao.get("TorsionXXY", 0.0) or 0.0) if ao.get("XXYCalculationMethod", 1) == 0 else None,
@@ -447,6 +469,10 @@ def load_ebf(path):
             inplace_topping=m["Inplace"]["Topping"], inplace_dl=m["Inplace"]["DL"]),
     )
     warnings = unsupported(p, tp)
+    zones = stirrups_from(reinf, shape, L, strands=strands,
+                          h_total=shape.height + (getattr(topping, "thickness", 0.0) or 0.0),
+                          fy_t=dc["TransverseSteel"]["Yield"],
+                          fy_mesh=(dc.get("MeshSteel") or dc["TransverseSteel"])["Yield"], warn=warnings)
     dt = DoubleTee(
         name=os.path.splitext(os.path.basename(path))[0], length=L, shape=shape, concrete=concrete,
         strands=strands,
@@ -454,7 +480,7 @@ def load_ebf(path):
                                  low_relaxation=lp.get("StrandType", 0) == 0),
         mild=MildSteel(fy=dc["TransverseSteel"]["Yield"], Es=dc["TransverseSteel"]["ElasticModulus"]),
         bars=bars_from(reinf, shape, L),
-        stirrup_zones=stirrups_from(reinf, shape, L),
+        stirrup_zones=zones,
         rebar_steel=_steel(dc.get("RebarSteel") or dc["TransverseSteel"]),
         mesh_steel=_steel(dc.get("MeshSteel") or dc["TransverseSteel"]),
         topping=topping,

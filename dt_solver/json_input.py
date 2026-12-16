@@ -177,6 +177,33 @@ def _drop_blanks(d):
     return d
 
 
+# allowed values of the criteria's string options (a typo such as "fiber" must not fall back silently)
+CRITERIA_ENUMS = {
+    "transfer_supports": ("lifts", "ends"),
+    "torsion_method": ("ACI", "PCI", "Slender"),
+    "mixed_pull_fse": ("absolute", "proportional"),
+    "shear_d_hogging": ("conservative", "eriksson"),
+    "live_defl_cracked": ("pci", "bilinear", "fibre"),
+    "cracked_prestress": ("consistent", "eriksson"),
+    "crack_control_bars": ("tension_layer", "any"),
+    "hs_demand": ("total", "composite"),
+    "hs_method": ("ACI", "PCI"),
+    "hs_fc": ("precast", "weakest"),
+}
+LOSS_ENUMS = {"method": ("PCI", "MANUAL"), "relaxation_pull": ("strand", "average")}
+
+
+def check_criteria_enums(crit):
+    """Raise ValueError for an unknown value of a string criteria option."""
+    bad = [f"criteria.{k} = {getattr(crit, k)!r} (allowed: {', '.join(v)})"
+           for k, v in CRITERIA_ENUMS.items() if getattr(crit, k, v[0]) not in v]
+    bad += [f"criteria.losses.{k} = {getattr(crit.losses, k)!r} (allowed: {', '.join(v)})"
+            for k, v in LOSS_ENUMS.items()
+            if (getattr(crit.losses, k, v[0]).upper() if k == "method" else getattr(crit.losses, k, v[0])) not in v]
+    if bad:
+        raise ValueError("unknown option value(s): " + "; ".join(bad))
+
+
 def from_dict(d):
     d = _drop_blanks(d)
     unknown = set(d) - TOP_KEYS
@@ -298,6 +325,7 @@ def from_dict(d):
     for k, v in cr.items():
         if hasattr(crit, k) and k not in ("losses", "service_combos", "strength_combos", "deflection"):
             setattr(crit, k, v)
+    check_criteria_enums(crit)
 
     def handling(key, default):
         h = d.get(key, {})
