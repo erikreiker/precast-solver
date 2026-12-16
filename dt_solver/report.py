@@ -56,6 +56,7 @@ def text_report(dt, solver, res, tenth_points=True):
         w(f"  Forces and capacities are for the whole {12 / solver.per_foot:g} in slab; per foot of width multiply by {solver.per_foot:.4f}")
     w("  Strength combinations: " + "; ".join(c.label for c in dt.criteria.strength_combos if c.include))
     w("")
+    _key_results(dt, solver, res, w)
     ilab = "I_eff (in4)" if dt.unsymmetric_bending else "    I (in4)"
     w(f"SECTION PROPERTIES            A (in2)   yb (in) {ilab}    Sb (in3)    St (in3)")
     for lab, p in (("Precast gross", solver.nc_gross), ("Precast transformed", solver.nc),
@@ -162,13 +163,36 @@ def text_report(dt, solver, res, tenth_points=True):
     from .solver import checks
     cs = checks(res)
     w("CHECKS")
-    for name, ok, detail in cs:
-        w(f"  {'ok  ' if ok else 'FAIL'} {name:24s} {detail}")
+    from .products.results import check_rows
+    for r in check_rows(res):
+        u = f"{r['util']:5.2f}" if r["util"] is not None else "     "
+        st = {"pass": "ok  ", "fail": "FAIL", "info": "note"}[r["status"]]
+        w(f"  {st} {r['name']:30s} {u}  {r['detail']}")
     failed = [n for n, ok, _ in cs if not ok]
     stirrups = s["shear_util"] > 1.0
     w("")
     w("RESULT: " + ("FAIL (" + ", ".join(failed) + ")" if failed else "PASS" + (" - shear reinforcement required" if stirrups else "")))
     return "\n".join(out) + "\n"
+
+
+def _key_results(dt, solver, res, w):
+    """Overall result, governing check and the product's highlights, first in the report."""
+    from . import products
+    from .products.results import summarize
+    try:
+        prod = products.for_member(dt)
+    except KeyError:
+        prod = None
+    sm = summarize(prod, dt, solver, res)
+    g = sm["governing"]
+    title = prod.title if prod else dt.shape.kind
+    w(f"RESULT: {'PASS' if sm['pass'] else 'FAIL'}" + (f"  - governing: {g['name']}"
+      + (f", utilization {g['util']:.2f}" if g["util"] is not None else "") + f" ({g['detail']})" if g else ""))
+    w(f"KEY RESULTS ({title})")
+    ascii_ = str.maketrans({"\u03c6": "phi", "\u2264": "<=", "\u2265": ">=", "\u00b2": "2", "\u2113": "l", "\u2013": "-"})
+    for h in sm["highlights"]:
+        w(f"  {h['label']:24s} {h['value']:>14s}   {h['detail']}".translate(ascii_))
+    w("")
 
 
 def points_csv(solver, res, path):

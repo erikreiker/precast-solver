@@ -156,7 +156,27 @@ def mild_from_dict(m, L, shape):
 LOAD_ITEM_KEYS = {k + s for k in LOAD_KEYS for s in ("_plf", "_psf")} | {"lines", "points", "moments"}
 
 
+ROW_LISTS = ("strands.list", "strands.groups", "strands.draping", "mild.bars", "mild.groups", "mild.mesh", "mild.wires",
+             "stirrups.zones", "loads.lines", "loads.points", "loads.moments")
+
+
+def _drop_blanks(d):
+    """Blank (null) cells of table rows and blank uniform loads mean "not given" (the key's default), as
+    the GUI writes them. Returns a shallow-copied dict; the caller's model is not changed."""
+    d = dict(d)
+    for path in ROW_LISTS:
+        top, key = path.split(".")
+        rows = (d.get(top) or {}).get(key) if isinstance(d.get(top), dict) else None
+        if isinstance(rows, list):
+            d[top] = dict(d[top])
+            d[top][key] = [{k: v for k, v in r.items() if v is not None} if isinstance(r, dict) else r for r in rows]
+    if isinstance(d.get("loads"), dict):
+        d["loads"] = {k: v for k, v in d["loads"].items() if v is not None}
+    return d
+
+
 def from_dict(d):
+    d = _drop_blanks(d)
     unknown = set(d) - TOP_KEYS
     if unknown:
         raise ValueError(f"unknown input key(s): {', '.join(sorted(unknown))} (allowed: {', '.join(sorted(TOP_KEYS))})")
