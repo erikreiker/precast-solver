@@ -28,6 +28,15 @@ _(none yet)_
 - Product apps + single-column GUI, Fable-reviewed and fixed
 - Core: horizontal shear, crack control flag, torsion (ACI, Zia-Hsu, slender spandrel), release fs
 
+## Added at your request (done, pushed 567c804)
+- **Strength tab** (first Results tab): one row per location (supports, h/2, transfer lengths incl. debonded, harp points, point loads, midspan, your points), with Flexure / Shear / Horizontal shear / Torsion groups so it fits the column; becomes cards below 1180 px; governing value per column highlighted. **Service tab**: top/bottom stresses per stage per location.
+- **Analysis locations step**: row cards (distance in ft + label), quick-add for midspan, quarter/tenth points, h from supports, each point load; drawn on the elevation as P1, P2…; saved in JSON as `analysis_points`. Locations are exact solver stations, not interpolated.
+- Decision: shear and torsion at the support itself (inside h/2) are shown greyed as "not checked" (ACI 22.5.3.2) unless a point load or dap is in that zone, matching how they count toward the verdict.
+- Decision: the ACI 22.7.7.1 shear + torsion cross-section limit is now a pass/fail check. Eriksson checks it right from the support when "check shear within critical distance" is on (as in its files), so we follow that option. Consequence: the spandrel template failed (ratio 1.12), so the template is being made a realistic passing design (thicker wall) rather than weakening the check.
+- Decision: ledge pattern live load matches Eriksson's option (each live combination repeated with the eccentric live load on one side only).
+- Decision: deflection — a support set back less than the member depth is not treated as a cantilever (Eriksson applies span/n everywhere; real cantilevers longer than the depth use 2a/n, which is stricter than Eriksson, documented as known difference 11).
+- Decision: double tee template live load changed from 62.5 to a typical 50 psf.
+
 ## In progress
 - Core solver: IT/L composite block (D8), shear d near IT/L ends, cracked live deflection (D7), crack-control Δfps with bars, mesh as Av, relaxation, flange bar development, DT cantilever hogging, dap ModifyConcreteExtents, Eriksson template import error.
 - Shortening for double tees; vibration removal.

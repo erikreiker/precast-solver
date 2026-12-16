@@ -286,7 +286,12 @@ function queueRerender() {
 function rerender() {
   if (view !== "inputs") { renderNav(); return; }
   const a = document.activeElement;
-  const aid = a && a.id && $("main").contains(a) ? a.id : null;
+  let aid = a && a.id && $("main").contains(a) ? a.id : null;
+  if (srIdRemap) {
+    const m = aid && /^sr_(\d+)_(\w+)$/.exec(aid);
+    if (m && srIdRemap[m[1]] != null) aid = `sr_${srIdRemap[m[1]]}_${m[2]}`;
+    srIdRemap = null;
+  }
   const sel = a && a.selectionStart != null ? [a.selectionStart, a.selectionEnd] : null;
   const typed = {};
   for (const e of $("main").querySelectorAll("input[type=text], textarea")) if (e.id && e.value !== e.defaultValue) typed[e.id] = e.value;
@@ -650,7 +655,8 @@ function stemRowsSummary() {
   const draped = list.filter((s) => s.drape_x1_ft != null || s.profile).length;
   return `${plural(list.length, "strand")}, Aps ${list.reduce((a, s) => a + (+s.area_in2 || 0), 0).toFixed(3)} in²${draped ? `, ${draped} draped (edit under More options)` : ""}`;
 }
-let srMode = "stem";   // stem: one strand per stem (double tee); girder: n strands across a row
+let srMode = "stem";
+let srIdRemap = null;   // old strand index -> new, after strands were removed (see rerender)   // stem: one strand per stem (double tee); girder: n strands across a row
 function stemRowsHTML(f) {
   srMode = f.widget === "girder_rows" ? "girder" : "stem";
   const G = srMode === "girder";
@@ -935,7 +941,12 @@ document.addEventListener("change", (e) => {
       let drop = new Set();
       if (n < idx.length) { const keep = idx.slice().sort((a, b) => a - b).slice(0, n); drop = new Set(idx.filter((i) => !keep.includes(i))); idx = idx.filter((i) => !drop.has(i)); }
       idx.sort((a, b) => a - b).forEach((i, q) => { L[i].x_in = +(n === 1 ? xl : xl + (xr - xl) * q / (n - 1)).toFixed(4); });
-      if (drop.size) model.strands.list = L.filter((_, i) => !drop.has(i));
+      if (drop.size) {
+        // strand-row ids are strand indices: remember how the remaining ones shift so focus stays in its row
+        let shift = 0; srIdRemap = {};
+        L.forEach((_, i) => { if (drop.has(i)) shift++; else if (shift) srIdRemap[i] = i - shift; });
+        model.strands.list = L.filter((_, i) => !drop.has(i));
+      }
       changed(); return;
     }
     for (const i of r.idx) {
