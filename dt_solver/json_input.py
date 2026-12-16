@@ -143,12 +143,14 @@ def mild_from_dict(m, L, shape):
         pts = [(p, w["at_in"]) for p in pos] if w.get("orientation", "horizontal") == "horizontal" else \
               [(w["at_in"], p) for p in pos]
         out += [MildBar(x, y, a, (4 * a / 3.14159265) ** 0.5, s, e, kind="mesh",
-                        use_for_flexure=w.get("use_for_flexure", True)) for x, y in pts]
+                        use_for_flexure=w.get("use_for_flexure", True),
+                        cross_spacing=w.get("cross_spacing_in", 0.0) or 0.0) for x, y in pts]
     for q in m.get("wires", []):   # individual mesh wires (as written by to_dict)
         a = q.get("area_in2", 0.04)
         s, e = span(q)
         out.append(MildBar(q["x_in"], q["y_in"], a, (4 * a / 3.14159265) ** 0.5, s, e, kind="mesh",
-                           use_for_flexure=q.get("use_for_flexure", True)))
+                           use_for_flexure=q.get("use_for_flexure", True),
+                           cross_spacing=q.get("cross_spacing_in", 0.0) or 0.0))
     unknown = set(m) - {"fy_psi", "Es_psi", "mesh_fy_psi", "bars", "groups", "mesh", "wires"}
     if unknown:
         raise ValueError(f"unknown mild key(s): {', '.join(sorted(unknown))}")
@@ -393,7 +395,8 @@ def to_dict(dt):
                            "end_anchor": b.end_anchor} for b in dt.bars if b.kind == "rebar"],
                  # groups and mesh sheets are written out as bars and wires
                  "groups": [], "mesh": [], "wires": [{"x_in": b.x, "y_in": b.y, "area_in2": b.area, "start_ft": b.start / 12.0,
-                                        "end_ft": b.end / 12.0, "use_for_flexure": b.use_for_flexure}
+                                        "end_ft": b.end / 12.0, "use_for_flexure": b.use_for_flexure,
+                                        **({"cross_spacing_in": b.cross_spacing} if b.cross_spacing else {})}
                                        for b in dt.bars if b.kind == "mesh"]},
     }
     t = dt.topping

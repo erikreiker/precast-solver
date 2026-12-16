@@ -72,22 +72,26 @@ lateral loads on spandrels. Volume change (shortening) for double tees only.
 
 Everything below is documented as KNOWN (with the reason) in `dt_solver\README.md` "Known differences".
 
-1. **Live deflection of partly cracked members (D7)** — resolved (README known difference 2): PCI bilinear,
-   f = max (Ma − Mcr)/Ml, with Icr of the cracked transformed section varying along the member (Eriksson's
-   `SectionProperties.CompositeCracked` per point); 0.2–2.6 % from Eriksson. Left: our no-tension state is a
-   little more cracked than Eriksson's where cracking is light (Icr 3–11 % low there; exact when heavily cracked).
-2. **Crack-control Δfps with bonded bars** — 9–11 % low (strands only: 1–3 %). The required/not flag matches.
-   The cracked section properties match Eriksson's with the bars, so the gap is in its Δfps definition
-   (candidates ruled out in README item 8).
-3. **Spandrel mixed-pull φMn near the ends** — 3.67 % (README known difference 3).
-4. **Early relaxation** (construction stage, ~0.1–0.3 % on prestress force; Magura used).
-5. **Flange bar development** — no case isolates it (DT overhang development zone only).
-6. **Dap "modify concrete extents"** — recess not cut from the member analysis; Eriksson's own output for it
+Resolved (README): live deflection of partly cracked members (item 2, 0.1–1.2 %), crack-control Δfps and
+spacing with and without bonded bars (item 8, ≤ 1.2 % / 1.5 %; Eriksson's stage-1 prestress Aps·fdc on
+import, bar shrinkage + creep compression always), spandrel mixed pulls (item 3: loss split in proportion
+to fpj and transfer-weighted mean pull on import; φMn ≤ 0.18 %, force / losses / stresses exact), stem mesh
+used for Av ('Av provided' mode) and mesh-wire development (ld = max(ACI, 2 × cross-wire spacing, 8 in)),
+stirrups in 'Av required' mode (ignored, as Eriksson), horizontal point moments (Eriksson ignores them unless
+lateral loads are included).
+
+1. **Early relaxation** (construction stage, ~0.1–0.3 % on prestress force; Magura used). Eriksson's RE is
+   0.73–0.79 × ours with ES identical; no single time function / stress ratio found (README item 1).
+2. **Flange bar development** — no case isolates it (DT overhang development zone only; ~4 % longer in Eriksson,
+   possibly (cb + Ktr)/db = 2.4 for flange bars - untested).
+3. **Dap "modify concrete extents"** — recess not cut from the member analysis; Eriksson's own output for it
    degenerates (summary φMn 0).
-7. Not read from `.ebf` (warned): mesh `UseForAv`, stirrups in "Av required" mode, horizontal point moments
-   (lateral loads dropped by the user).
-8. Not modelled at all: provided interface ties for horizontal shear (only the requirement is reported), provided
+4. Lateral loads (`IncludeLateralLoads`, incl. horizontal point moments): Eriksson then runs a biaxial (Mx / Mz)
+   analysis with extra points; not modelled (warned).
+5. Not modelled at all: provided interface ties for horizontal shear (only the requirement is reported), provided
    torsion ties / longitudinal torsion steel, pattern for eccentric roof / snow (Eriksson patterns L only).
+6. JSON / GUI: `MildBar.cross_spacing` (mesh development) is not written by `json_input.to_dict` (not in this
+   change's scope); JSON mesh keeps the 12 in bar minimum (conservative).
 
 ## Eriksson behaviours already matched (don't "fix" these)
 

@@ -392,6 +392,11 @@ class DoubleTeeSolver:
         psi_t = 1.3 if b.y - self.geom.ymin > 12.0 else 1.0
         psi_s = 0.8 if db <= 0.75 + 1e-6 else 1.0
         ld = 0.075 * fy * psi_t * psi_s / (lam * sq * 2.5) * db * self.c.mild_dev_multiplier
+        # mesh wires with known cross-wire spacing s develop over two cross wires: ld = max(ACI, 2 s, 8 in)
+        # (Eriksson, matched on stem mesh with s = 4, 5, 6, 8 in: 8, 10, 12, 16 in; ACI 25.4.6.1 minimum
+        # 8 in for deformed WWR); otherwise the bar minimum of 12 in (25.4.2.1)
+        if b.kind == "mesh" and getattr(b, "cross_spacing", 0.0) > 0:
+            return max(ld, 2.0 * b.cross_spacing, 8.0)
         return max(ld, 12.0)
 
     def bar_developed(self, b, x, fc):
@@ -453,6 +458,15 @@ class DoubleTeeSolver:
                 Ax += s.area * f * s.x
         return Ax / A if A else 0.0
 
+    def _mean_pull(self, x):
+        """Mean jacking ratio fpj / fpu of the strands at x, weighted by area x transferred fraction
+        (Eriksson's mean for mixed pulls: its relaxation and loss ratio use it; matched point by point
+        on the spandrel's 0.11 dummy strands, which transfer over a much shorter length)."""
+        w = [s.area * self.bond_fraction(s, x, l_s) for s, l_s in zip(self.dt.strands, self._lt_ref)]
+        if sum(w) <= 0:
+            return sum(s.area * r for s, r in zip(self.dt.strands, self.pulls)) / self.dt.aps
+        return sum(wi * r for wi, r in zip(w, self.pulls)) / sum(w)
+
     def losses_at(self, x, stage, Mg_rel, Mg_inplace, Mds_nc, Mds_c):
         """Loss components (psi) at x for 'transfer', 'construction' or 'final'."""
         lo = self.c.losses
@@ -508,7 +522,7 @@ class DoubleTeeSolver:
             CR = max(0.0, lo.Kcr * self.Eps / ec * (fcir - fcds))
             SH = 8.2e-6 * lo.Ksh * self.Eps * (1 - 0.06 * self.vs_ratio) * (100 - lo.humidity)
             if lo.relaxation_pull == "average":
-                r_avg = sum(s.area * r for s, r in zip(self.dt.strands, self.pulls)) / self.dt.aps
+                r_avg = self._mean_pull(x)
                 re_i = [max(0.0, (Kre - J * (SH + CR + ES)) * self.relaxation_C(r_avg))] * len(self.pulls)
             else:
                 re_i = [max(0.0, (Kre - J * (SH + CR + ES)) * self.relaxation_C(r)) for r in self.pulls]
@@ -581,16 +595,28 @@ class DoubleTeeSolver:
             Mc = inplace_beam.VM(dc_load, x)[1]
             return self.losses_at(x, kind, Mg_rel, Mg_ip, Mnc, Mc)
 
+        A = self.dt.aps
+        proportional = getattr(self.c, "mixed_pull_fse", "absolute") == "proportional" and len(set(self.fpj_i)) > 1
+
+        def fse_of(lo, x):
+            if proportional:
+                # Eriksson: the loss as a fraction of the mean jacking stress at x (weighted by the
+                # transferred area, _mean_pull), applied to every strand: the same force as an absolute
+                # loss, but more of it in the high-pull strands and a longer lt for the low-pull ones
+                tl = sum(s.area * t for s, t in zip(self.dt.strands, lo["TL_i"])) / A
+                fref = self._mean_pull(x) * self.dt.strand_steel.fpu
+                return [max(f * (1.0 - tl / fref), 0.0) for f in self.fpj_i]
+            return [max(f - t, 0.0) for f, t in zip(self.fpj_i, lo["TL_i"])]
+
         for _ in range(4):
             lm = loss(mid)
-            self._lt_ref = [max(f - t, 0.0) / 3000.0 * d for f, t, d in zip(self.fpj_i, lm["TL_i"], dbs)]
+            self._lt_ref = [f / 3000.0 * d for f, d in zip(fse_of(lm, mid), dbs)]
         lt = list(self._lt_ref)
-        A = self.dt.aps
         out = []
         for r in self.xr:
             x = r * self.L
             lo = loss(x)
-            fse_i = [max(f - t, 0.0) for f, t in zip(self.fpj_i, lo["TL_i"])]
+            fse_i = fse_of(lo, x)
             fse = sum(s.area * f for s, f in zip(self.dt.strands, fse_i)) / A
             P, ycg = self.strand_force(x, fse_i, lt)
             out.append({"x": x, "losses": lo, "fse": fse, "fse_i": fse_i, "P": P, "ycg": ycg, "lt": lt,
@@ -1416,9 +1442,9 @@ class DoubleTeeSolver:
           from the staged no-tension section analysis, wherever the bottom fibre is in tension;
         - crack control is required where the point is Class C (bottom tension > class T limit) and
           delta fps exceeds 20 ksi (ACI 24.3.2.2);
-        - spacing (ACI 24.3.2, Table 24.3.2): bonded deformed bars in tension -> min(15(40000/fs)
-          - 2.5 cc, 12(40000/fs)) with fs the stress of the lowest bar; strands only -> 2/3 of that
-          with fs = delta fps; cc = clear cover of that steel to the bottom face."""
+        - spacing (ACI 24.3.2, Table 24.3.2): min(15(40000/fs) - 2.5 cc, 12(40000/fs)) x 2/3 for
+          strands alone, x 5/6 with bonded deformed bars in tension as well; fs = delta fps (24.3.2.2),
+          cc = clear cover of the steel nearest the bottom face."""
         con = self.dt.concrete
         lim_t = self.c.class_t * con.lightweight_lambda * math.sqrt(con.fc)
         unsym = getattr(self.nc, "u", None) is not None
@@ -1437,17 +1463,16 @@ class DoubleTeeSolver:
                 row["crack_control"] = True
                 x = st["x"]
                 bars = [(b, f) for b, f in getattr(self, "_last_bar_stress", []) if f > 0]
-                if bars:
-                    b, fs = min(bars, key=lambda t: t[0].y)
-                    cc = b.y - b.diameter / 2 - ymin
-                    k = 1.0
-                else:
-                    lts = self._each(st["lt"])
-                    on = [s for s, lt_s in zip(self.dt.strands, lts) if self.bond_fraction(s, x, lt_s) > 0]
-                    low = min(on, key=lambda s: s.y_at(x)) if on else None
-                    fs = dfps
-                    cc = (low.y_at(x) - low.diameter / 2 - ymin) if low else 0.0
-                    k = 2.0 / 3.0
+                lts = self._each(st["lt"])
+                on = [s for s, lt_s in zip(self.dt.strands, lts) if self.bond_fraction(s, x, lt_s) > 0]
+                low = min(on, key=lambda s: s.y_at(x)) if on else None
+                fs = dfps
+                covers = ([low.y_at(x) - low.diameter / 2 - ymin] if low else []) + \
+                         [b.y - b.diameter / 2 - ymin for b, _ in bars]
+                cc = min(covers) if covers else 0.0
+                # Table 24.3.2: strands alone 2/3, bars combined with strands 5/6 (fs = delta fps,
+                # 24.3.2.2; cc to the steel nearest the tension face) - as Eriksson
+                k = 5.0 / 6.0 if bars else 2.0 / 3.0
                 if fs > 0:
                     r = 40000.0 / fs
                     row["crack_spacing_max"] = k * min(15 * r - 2.5 * cc, 12 * r)
@@ -1805,10 +1830,28 @@ class DoubleTeeSolver:
                                         dt.strands, self.Ec, self.Eps)
         return self._fibres
 
+    def _sustained_composite_moment(self, x):
+        """Moment of the sustained loads carried by the composite section (Dc, and R when roof load is
+        not treated as live), unfactored."""
+        cache = self.__dict__.setdefault("_mdc_cache", {})
+        key = round(x, 9)
+        if key not in cache:
+            beam = self.beam_for("inplace")
+            cache[key] = sum(beam.VM(self.case_loading(k), x)[1] for k in self.sustained)
+        return cache[key]
+
     def cracked_point(self, i, st, Mnc, Mdc, Mc_total, fr=None):
         """Stage-2 curvature and delta fps at analysis point i under composite moment Mc_total
         (strain compatibility, no concrete tension once the bottom fibre exceeds fr; fr = 0 gives
-        Eriksson's delta fps, computed with a no-tension section wherever the bottom is in tension)."""
+        Eriksson's delta fps, computed with a no-tension section wherever the bottom is in tension).
+
+        Stage 1 (precast, elastic): the prestress and Mnc. Bonded bars carry, besides their elastic
+        share, the compression they pick up from the concrete's shrinkage and creep, (SH + CR) Es / Eps
+        (the strands' loss components); it relieves the concrete precompression. With
+        criteria.cracked_prestress = "eriksson" (.ebf imports) the stage-1 prestress force is Aps fdc,
+        fdc = fse + n |fc| at the strand centroid under the prestress and all sustained loads, as
+        Eriksson Beam's cracked analysis (matched black-box on its Service.DeltaFps and
+        SectionProperties.CompositeCracked); "consistent" (default) keeps Aps fse."""
         x = st["x"]
         nc, cp = self.section_at(x)
         P, ycg = st["P"], st["ycg"]
@@ -1825,13 +1868,27 @@ class DoubleTeeSolver:
             return Mc_total / (self.Ec * cp.I), 0.0, False
         fs = self._fibre_section()
         n = self.Eps / self.Ec
-        sig1 = lambda y: -P / nc.A + (P * e - Mnc) * (y - nc.yb) / nc.I
+        if getattr(self.c, "cracked_prestress", "consistent") == "eriksson":
+            # Eriksson: the precast carries Aps fdc (decompression stress of the strands under the
+            # prestress, the non-composite loads and the sustained composite loads)
+            Ms = self._sustained_composite_moment(x)
+            f_cg = -P / nc.A + (P * e - Mnc) * (ycg - nc.yb) / nc.I - Ms * (ycg - cp.yb) / cp.I
+            Aps = sum(s.area * self.bond_fraction(s, x, lt_s) for s, lt_s in zip(self.dt.strands, st["lt"]))
+            P = P - Aps * n * f_cg
+        # bonded bars: compression from the concrete's shrinkage and creep (an external force on the concrete)
+        L = st.get("losses", {})
+        long_term = L.get("SH", 0.0) + L.get("CR", 0.0)
+        bar_list = [self.dt.bars[j] for j in self.bars_at(x)]
+        f_b0 = [-long_term * self.bar_steel(b).Es / self.Eps for b in bar_list]
+        Fb = sum(b.area * f for b, f in zip(bar_list, f_b0))
+        Mb = sum(b.area * f * (nc.yb - b.y) for b, f in zip(bar_list, f_b0))
+        sig1 = lambda y: -(P + Fb) / nc.A + (P * e + Mb - Mnc) * (y - nc.yb) / nc.I
         fs1 = []
         for s in self.dt.strands:
             f = self.bond_fraction(s, x, st["lt"][len(fs1)])
             fs1.append(st["fse_i"][len(fs1)] * f + n * (-Mnc * (s.y_at(x) - nc.yb) / nc.I) * (1 if f > 0 else 0))
-        bars = [(b.y, b.area, self.bar_steel(b).Es, self.bar_steel(b).Es / self.Ec * sig1(b.y))
-                for i in self.bars_at(x) for b in (self.dt.bars[i],)]
+        bars = [(b.y, b.area, self.bar_steel(b).Es, self.bar_steel(b).Es / self.Ec * sig1(b.y) + f0)
+                for b, f0 in zip(bar_list, f_b0)]
         k, e0, fsl = fs.response(sig1, fs1, Mc_total, True, cp.yb, [s.y_at(x) for s in self.dt.strands], bars)
         self._last_bar_stress = [(self.dt.bars[j], f) for j, f in zip(self.bars_at(x), fs.last_bar_stresses)]
         if fs.last_props[2] > 0:

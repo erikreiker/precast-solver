@@ -107,6 +107,8 @@ class MildBar:
     start_anchor: str = "straight"  # straight | hook | headed (development at that bar end)
     end_anchor: str = "straight"
     use_for_flexure: bool = True    # mesh: Eriksson's "use line wires for phiMn"
+    cross_spacing: float = 0.0      # mesh: spacing of the sheet's cross wires (in; 0 = unknown); the wire
+                                    # develops over two cross wires, ld = max(ACI, 2 x spacing) (Eriksson)
 
 
 @dataclass
@@ -219,6 +221,11 @@ class Criteria:
     # Eriksson's strand development in flexure: a partly developed strand is a reduced area
     # (A f_dev / fps_ref) at its strain-compatible stress; False = stress capped at f_dev (ACI 25.4.8.3)
     dev_area_model: bool = True
+    # effective stress of each strand with mixed pulls (e.g. 0.11 "dummy" strands): "absolute" = its
+    # jacking stress minus the loss (psi); "proportional" = Eriksson Beam: fpj_i (1 - TL / mean fpj),
+    # the same total force but more of it in the high-pull strands and a higher development stress for
+    # the low-pull ones (not conservative near the ends; .ebf imports)
+    mixed_pull_fse: str = "absolute"
     # shear where the moment is hogging (overhangs, interior supports): "conservative" = d = max(tension-
     # steel depth, 0.8h) and Mcre at the (tensile) top fibre; "eriksson" = Eriksson Beam's d = h + depth of
     # the tension steel from the compression face and bottom-fibre Mcre (not conservative; .ebf imports)
@@ -228,6 +235,11 @@ class Criteria:
     # 24.2.3.9; Eriksson Beam's rule); "fibre" = staged strain-compatibility curvatures (no concrete
     # tension beyond fr), usually more conservative for lightly cracked members
     live_defl_cracked: str = "bilinear"
+    # prestress on the precast in the staged cracked analysis (delta fps, Icr): "consistent" = Aps fse;
+    # "eriksson" = Aps fdc, fdc = fse + n |fc at the strand centroid under the prestress and all
+    # sustained loads| (Eriksson Beam's cracked analysis; less cracked than "consistent" where creep is
+    # large, so not conservative there; .ebf imports)
+    cracked_prestress: str = "consistent"
     torsion_xxy: Optional[float] = None       # user-defined sum(x^2 y), in^4 (None: from the section)
     torsion_support_location: float = 12.0    # slender spandrel: bottom tieback height above the bottom, in
     torsion_support_spacing: float = 72.0      # slender spandrel: bottom to top tieback, in

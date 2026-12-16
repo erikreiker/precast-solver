@@ -183,11 +183,18 @@ concrete; 0.75 pull; manual losses; 3-stem and single tee; 2 ft hollow core.
 - Rebar / mesh: transformed stresses, φMn (bars in strain compatibility, development-limited area, φ from the
   strands), shear d from the tension steel, release As required (≤ 0.25 %) and provided (exact).
 - Stirrup zones: Vs and φVn exact at every point. Point moments, pattern live load: exact.
+- Stem mesh with "use for Av" (Eriksson 'Av provided' mode): cross wires counted as Av/s = Σ wire area /
+  cross-wire spacing over the mesh length, φVn exact; in 'Av required' mode Eriksson ignores both stirrups and
+  mesh, as dt_solver does (warned). Mesh line wires develop over two cross wires, ld = max(ACI, 2 s, 8 in)
+  (Eriksson, s = 4 / 5 / 6 / 8 in → 8 / 10 / 12 / 16 in; φMn exact). Horizontal point moments: Eriksson's
+  results are identical with and without them unless lateral loads are included (not modelled; warned).
 - Cantilever: hogging φMn, Vu, live and total deflection at the tip match.
 
 Known differences (small, conservative or Eriksson-specific), each tagged KNOWN in `verify_all.py`:
 1. Relaxation before the in-place stage (transfer, construction): Magura's intrinsic relaxation; Eriksson's
-   time function differs (≈0.1–0.3 % on prestress force).
+   time function differs (≈0.1–0.3 % on prestress force). Its RE is 0.73–0.79 × dt_solver's (DT 60 ft, DT 50 ft,
+   inverted tee at 8 h and 720 h) with ES identical; not a constant factor, nor Magura with fsi = fpj, fpy =
+   0.85 fpu or fsi / fpu in place of fsi / fpy (the implied log10 t differs between the cases).
 2. (Resolved) Live deflection of partly cracked Class T/C members (D7). Found from Eriksson's per-point result
    objects (`ACI318_2014.GetACI318Parameters(point)`: `SectionProperties.CompositeCracked`,
    `Cracking.CrackingMoment`, `Service.Deflections.*.percentCracked`): Eriksson uses the PCI bilinear rule
@@ -198,20 +205,24 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    I (about its own centroid) of the concrete in compression plus the steel (n·A; (n − 1)·A where the
    concrete around it is in compression) in the staged no-tension state under the combination's total
    moment, wherever the bottom fibre is in tension (fb > 0, not fr); the uncracked transformed I elsewhere.
+   The staged state is item 8's (prestress Aps·fdc on the precast for .ebf imports, bar shrinkage + creep).
    With Eriksson's own Icr(x) the rule reproduces all 30 cracked combinations checked to 4 digits (DT, 3-stem
-   tee, hollow core, inverted tee topped / untopped, bars). With dt_solver's Icr: 0.2–2.6 % above Eriksson
-   (DT 55 ft −0.577 vs −0.572 in, 62 ft 16 strands +1.6 %, inverted tee +2.5 %, 60 ft rebar −2.4 %, 2 ft hollow
-   core +0.4 %). Remaining difference: dt_solver's no-tension state is slightly more cracked than Eriksson's where
-   cracking is light (Icr 5–11 % low where the bottom has just decompressed on the DT 55 ft, ~3 % low at
-   inverted-tee midspan; exact on heavily cracked sections, 0.05 % on the 60 ft DT). Not explained by: stage-1
-   stresses (identical to Eriksson's service stresses), the strand initial stress, n vs n − 1 for the strands,
-   Eps 28 500 ksi, holding instead of dropping the cracked concrete's stage-1 stress, a single-stage
-   (decompression) analysis, moving Dt / Dnc to the composite stage; stage-1 stresses on the gross precast
-   section come closer but overshoot on the DT. The old no-tension curvature method stays available as
-   `criteria.live_defl_cracked = "fibre"` (conservative for lightly cracked tees, 21 % low on the 2 ft hollow
-   core).
-3. Mixed strand pulls (spandrel with 0.11 "dummy" strands): relaxation per strand at its own pull by default;
-   `losses.relaxation_pull = "average"` reproduces Eriksson's midspan losses.
+   tee, hollow core, inverted tee topped / untopped, bars). With dt_solver's Icr: within 0.1–1.2 % of Eriksson
+   (DT 55 ft and 62 ft −0.3 %, inverted tee +1.2 %, 60 ft rebar −0.15 %, 2 ft hollow core −0.1 %); Icr itself
+   within 1.7–3.5 % where cracking is light (was 5–13 % before item 8's rule), exact on heavily cracked
+   sections. The old no-tension curvature method stays available as `criteria.live_defl_cracked = "fibre"`
+   (conservative for lightly cracked tees, 21 % low on the 2 ft hollow core).
+3. (Resolved for .ebf imports) Mixed strand pulls (spandrel with 0.11 "dummy" strands). Found from the
+   strength internals (`Strength.Flexure.Ap` = Σ A·f_dev/fpu, `Fps`, `PrestressDepth`) and the per-point
+   losses: Eriksson (a) takes relaxation at the mean pull of the strands at x, weighted by area × transferred
+   fraction (so RE falls inside the transfer zone, where the short-lt dummy strands weigh more; C = r/4.25 below
+   r = 0.54), and (b) splits the loss in proportion to the jacking stress, fse_i = fpj_i (1 − TL / fpj_mean(x)) -
+   the same total force as an absolute loss, but the dummy strands carry ~27 ksi instead of ~17 ksi, so their
+   lt (fse·db/3000) and development ramp change. The .ebf import sets `losses.relaxation_pull = "average"` and
+   `criteria.mixed_pull_fse = "proportional"`: spandrel φMn along the member within 0.18 % (was 3.67 % near the
+   ends), prestress force, losses, transfer / in-place stresses exact (all former KNOWN rows ok). JSON / GUI
+   models keep per-strand relaxation and absolute losses (lower force; physically the losses are strains, so
+   the dummy strands lose the same psi; item 12).
 4. (Resolved) Composite compression block (inverted tee / L beam, D8): β1 is taken for the area-weighted f'c
    over the compression depth (topping + haunch + precast), which reproduces Eriksson's c, a and φMn (≤ 0.3 %).
    Strand development follows Eriksson (`criteria.dev_area_model`, default on): the ACI 25.4.8.3 ramp to fpu
@@ -225,17 +236,22 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    ledger bars; for flange bars Eriksson's length is about 4 % longer (development zone only).
 7. Kcr for lightweight concrete: Eriksson keeps 2.0 (its lightweight case matches with 2.0), so dt_solver does
    too; PCI's 1.6 for sand-lightweight is not applied.
-8. Crack control Δfps (ACI 24.3.2): from dt_solver's staged no-tension analysis, 1–3 % below Eriksson at Class C
-   points with strands only, 9–11 % below with bonded bars (spacing limit within 5 %). Eriksson reports crack width
-   and depth as 0 (no crack-width method active), so none is computed. Probed further (DT 60 ft and DT 60 ft
-   rebar): the cracked state itself matches - Eriksson's `CompositeCracked` area / centroid / I agree with
-   dt_solver's to 0.05 % (strands only) and 0.4–2 % (with the two #7 bars, bars included at Es/Ec), so the
-   difference is in how Eriksson turns that state into Δfps, not in the section analysis. Ruled out: scaling
-   the bar stiffness (0.5–0.7 × As fits Δfps or I, never both), Δfps at the centroid of strands + bars, the
-   area-weighted stress increase of strands and bars, the bar stress, the lowest strand, decompression from P
-   only / from the total uncracked stress / including Dc, fps − fse, the PCI strand power curve and
-   Eps 28 500 ksi (both lower Δfps). With strands only the gap is 0 % at light cracking and 2 % at midspan of
-   the 60 ft DT, growing with the strain.
+8. (Resolved) Crack control Δfps (ACI 24.3.2) and the staged cracked state (Icr, item 2). Matched on
+   Eriksson's per-point `Service.DeltaFps`, `MaximumAllowableSpacing` and `CompositeCracked` over 10 DT cases
+   (four built for it: "DT 60ft creep", "DT 60ft rebar creep", "... h70", "DT 60ft rebar h40"):
+   - stage-1 prestress on the precast = Aps·fdc, fdc = fse + n·|fc at the strand centroid under the prestress,
+     the non-composite loads and the sustained composite loads (Dc, R when sustained) - Eriksson's
+     decompression force (`criteria.cracked_prestress = "eriksson"`, set by the .ebf import; JSON default
+     "consistent" = Aps·fse, which is more cracked - conservative - where creep has lowered fse);
+   - bonded bars carry, besides their elastic share, the compression the concrete's shrinkage and creep put in
+     them, (SH + CR)·Es/Eps, which relieves the concrete (always on; it lowers the stage-1 precompression);
+   - spacing: Table 24.3.2 × 2/3 with strands only, × 5/6 with bonded bars in tension too; fs = Δfps,
+     cc = cover of the steel nearest the tension face.
+   Δfps now within 1.2 % at every Class C point of every case (was 1–3 % with strands only, 9–30 % with bars),
+   spacing within 1.5 %. Ruled out on the way: nonlinear concrete, topping n = 1, a uniform P reduction, the
+   linear cracked formula n(M − Mdc)(c − y)/Icr, single-stage decompression variants, fdc from P and Mnc only
+   (fits creep but not the DT 55 ft / point loads). Eriksson reports crack width and depth as 0 (no crack-width
+   method active), so none is computed.
 9. (Resolved) Shear d near the ends of inverted tees / L beams: matched through the development model of item 4;
    the L-beam Zia-Hsu Tc through Eriksson's Vci rule for 0.9D combinations (Mu − Md < 0 and Vu − Vd < 0: the
    signed ratio Vi/Mmax is used). Remaining: the overhang beyond a bearing set back from the end (hogging d,
@@ -251,8 +267,10 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    (stricter), and only downward movement counts. The check row reports value and allowable at the same point.
 12. Eriksson-matching choices that are not conservative are on only for .ebf imports (and verification);
    JSON / GUI models default to the ACI / conservative choice: `shear_d_hogging` ("eriksson" on import,
-   "conservative" default; a message is written when a governing hogging shear row uses d > h). The slender-
-   spandrel torsion method of an Eriksson file is used for spandrel sections only (every Eriksson DT file
+   "conservative" default; a message is written when a governing hogging shear row uses d > h),
+   `cracked_prestress` ("eriksson" on import, "consistent" default; item 8), `mixed_pull_fse` and
+   `losses.relaxation_pull` ("proportional" / "average" on import, "absolute" / "strand" default; item 3). The
+   slender-spandrel torsion method of an Eriksson file is used for spandrel sections only (every Eriksson DT file
    carries TorsionMethod 2; other sections use ACI, with a warning when they carry eccentric loads).
 13. ACI torsion maximum: dt_solver checks ACI 22.7.7.1 with Aoh (Eriksson's geometry ratio, matched). Eriksson's
    TuMax is the same limit with Ao = 0.85 Aoh in place of Aoh (0.85² lower; 0.00–0.36 % on 3 cases); it is

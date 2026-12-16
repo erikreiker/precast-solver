@@ -1,4 +1,4 @@
-"""Build verification cases that need Eriksson's own object model (draping, rebar, stirrups, ...):
+﻿"""Build verification cases that need Eriksson's own object model (draping, rebar, stirrups, ...):
 open a base .ebf with the installed Eriksson Beam, change it through its API and save it with
 Eriksson's BeamProject.Save. Run with the 32-bit venv:
 
@@ -95,6 +95,21 @@ def dt60_rebar(p):
     bars(p, "US_Rebar_7", 1, 2, 3.0, 29.0, 35.75, 35.75)
 
 
+def dt60_rebar_creep(humidity=40.0, live=1000.0, creep=True, with_bars=True):
+    """Crack control with bonded bars where creep and shrinkage act (Delta fps, README item 8):
+    no superimposed dead load or topping weight (creep loss > 0), other humidity, more live load."""
+    def f(p):
+        if with_bars:
+            dt60_rebar(p)
+        p.DesignCriteria.LossParameters.Humidity = humidity
+        if creep:
+            p.StructuralModel.AutoAddToppingWeight = False
+            for end in ("StartLoad", "EndLoad"):
+                ld = getattr(p.StructuralModel.DistributedLoads[0], end)
+                ld.DeadComposite, ld.Live = 0.0, live
+    return f
+
+
 def stirrups(p, size, legs, spacing, qty, start, symmetric=True, shape="Vertical"):
     from Eriksson.Core.Project.Beam import TransverseReinforcementEntity
     t = TransverseReinforcementEntity()
@@ -116,6 +131,46 @@ def dt_stirrups(p):
     # 60 ft tee needing shear steel: #3 single legs (one per stem) at 6 in near the ends, 12 in further in
     stirrups(p, "US_Rebar_3", 2, 6.0, 12, 2.0)
     stirrups(p, "US_Rebar_3", 2, 12.0, 10, 74.0)
+
+
+def stem_mesh_av(cross_spacing=4.0, av_provided_mode=False, stems_x=(35.75, 107.75), use_for_av=True):
+    """Vertical stem mesh (one sheet per stem) whose cross wires count as Av (Mesh.UseForAv)."""
+    def f(p):
+        from Eriksson.Core.Project.Beam import Mesh
+        for xs in stems_x:
+            m = Mesh()
+            m.Orientation = type(m.Orientation).Vertical
+            m.Elevation = xs
+            m.StartPositionInCrossSection = m.EndPositionInCrossSection = 4.0
+            m.LineWire.Spacing = 6.0
+            m.CrossWire.Spacing = cross_spacing
+            m.UseForAv = use_for_av
+            p.Reinforcement.Mesh.Add(m)
+        if av_provided_mode:
+            tr = p.Reinforcement.TransverseReinforcement
+            tr.TransverseMode = type(tr.TransverseMode).AvProvided
+    return f
+
+
+def dt_stirrups_av_required(p):
+    """The 60 ft tee's stirrups with Eriksson's transverse mode left at 'Av required'."""
+    dt_stirrups(p)
+    tr = p.Reinforcement.TransverseReinforcement
+    tr.TransverseMode = type(tr.TransverseMode).AvRequired
+
+
+def horizontal_moment(location=180.0, dead=100000.0, live=200000.0):
+    """Point moment about the vertical axis (ConcentratedLoad.Orientation horizontal)."""
+    def f(p):
+        from Eriksson.Core.Project.Beam import ConcentratedLoad
+        c = ConcentratedLoad()
+        c.Location = location
+        c.DeadComposite = dead
+        c.Live = live
+        names = [n for n in type(c.Orientation).GetNames(type(c.Orientation))]
+        c.Orientation = getattr(type(c.Orientation), [n for n in names if n.lower().startswith("hor")][0])
+        p.StructuralModel.PointMoments.Add(c)
+    return f
 
 
 def point_moment(p):
@@ -298,7 +353,22 @@ CASES = {
     "DT 60ft cantilever pattern": ("DT 60ft.ebf", lambda p: cantilever(p, True)),
     "DT 60ft stirrups": ("DT 60ft.ebf", dt_stirrups),
     "DT 60ft rebar": ("DT 60ft.ebf", dt60_rebar),
+    "DT 60ft rebar creep": ("DT 60ft.ebf", dt60_rebar_creep()),
+    "DT 60ft rebar creep h70": ("DT 60ft.ebf", dt60_rebar_creep(70.0)),
+    "DT 60ft rebar h40": ("DT 60ft.ebf", dt60_rebar_creep(40.0, creep=False)),
+    "DT 60ft creep": ("DT 60ft.ebf", dt60_rebar_creep(with_bars=False)),
     "DT 50ft mesh": ("DT 50ft 750.ebf", dt_mesh),
+    # unread inputs (ebf_import warnings): mesh as Av, stirrups in 'Av required' mode, lateral point moments
+    "DT 60ft mesh Av": ("DT 60ft.ebf", stem_mesh_av()),
+    "DT 60ft mesh Av provided": ("DT 60ft.ebf", stem_mesh_av(av_provided_mode=True)),
+    "DT 60ft stirrups Av required": ("DT 60ft.ebf", dt_stirrups_av_required),
+    # stem-mesh wire development (8 vs 12 in): cross-wire spacing / use for Av
+    "DT 60ft stem mesh s6": ("DT 60ft.ebf", stem_mesh_av(6.0, use_for_av=False)),
+    "DT 60ft stem mesh s4": ("DT 60ft.ebf", stem_mesh_av(4.0, use_for_av=False)),
+    "DT 60ft stem mesh s5": ("DT 60ft.ebf", stem_mesh_av(5.0, use_for_av=False)),
+    "DT 60ft stem mesh s8": ("DT 60ft.ebf", stem_mesh_av(8.0, use_for_av=False)),
+    "DT 50ft horizontal moment": ("DT 50ft 750.ebf", horizontal_moment()),
+    "T-Spandrel horizontal moment": ("T-Spandrel.ebf", horizontal_moment(180.0, 50000.0, 100000.0)),
     "DT 50ft rebar": ("DT 50ft 750.ebf", dt_rebar),
     "T-Inverted T top steel": ("T-Inverted T.ebf", it_top_steel),
     "T-L Beam top steel": ("T-L Beam.ebf", lb_top_steel),

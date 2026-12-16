@@ -182,30 +182,19 @@ POINT_TOL = {"transfer stresses": 0.01, "in-place stresses": 0.01, "phiMn along 
              "torsion At/s required": 0.01, "torsion Al required": 0.01, "torsion Tc / Tmin": 0.01,
              # count of points where crack control is required in one program and not the other
              "crack control required (points differing)": 0.0,
-             # staged no-tension analysis vs Eriksson's: delta fps 1-3 % low at Class C points (README 8)
-             "delta fps (crack-control points)": 0.03, "crack spacing limit": 0.05}
+             # staged no-tension analysis with Eriksson's prestress Aps fdc and bar shrinkage + creep
+             # (README 8): within 1.2 % at the Class C points of every case
+             "delta fps (crack-control points)": 0.02, "crack spacing limit": 0.02}
 # documented differences (README "Known differences"): reported as KNOWN, not FAIL
 KNOWN = {
     ("DT 60ft cantilever", "phiVn along member"): "hogging zone at the interior support: Eriksson's shear d = h + "
                                                   "tension-steel depth (47.9 in on a 32 in tee); dt_solver d = max(d, 0.8h)",
     ("DT 60ft cantilever", "vuh (psi)"): "same shear d in the hogging zone",
-    ("DT 60ft rebar", "delta fps (crack-control points)"): "bonded bars in the cracked analysis: delta fps 9-11 % "
-                                                           "below Eriksson (spacing from the bar stress within 5 %)",
-    ("DT 60ft rebar", "crack spacing limit"): "spacing from our bar stress (cracked analysis with bars): 5.0 % off",
     ("DT 60ft cantilever", "horizontal shear vuh"): "same shear d in the hogging zone",
     ("DT 60ft cantilever", "horizontal shear Av required"): "same shear d in the hogging zone",
     ("DT 60ft cantilever", "horizontal shear phiVnh max"): "same shear d in the hogging zone (crack length = d)",
     ("T-Hollow Core Slab", "phiMn along member"): "development zone near the ends",
     ("T-Stadium Riser", "phiMn along member"): "development zone near the ends",
-    ("T-Spandrel", "transfer stresses"): "mixed pulls (per-strand relaxation)",
-    ("T-Spandrel", "in-place stresses"): "mixed pulls (per-strand relaxation), small near-end values",
-    ("T-Spandrel", "final prestress force"): "mixed pulls (per-strand relaxation)",
-    ("T-Spandrel", "phiMn along member"): "mixed pulls (per-strand relaxation)",
-    ("T-Spandrel", "ft any fibre (psi)"): "mixed pulls (per-strand relaxation)",
-    ("T-Spandrel", "fc total (psi)"): "mixed pulls (per-strand relaxation)",
-    ("T-Spandrel", "fc sustained (psi)"): "mixed pulls (per-strand relaxation)",
-    ("T-Spandrel", "total defl (in)"): "mixed pulls (per-strand relaxation)",
-    ("T-Spandrel", "losses (%)"): "mixed pulls (per-strand relaxation)",
 }
 
 
@@ -221,6 +210,9 @@ BASE = {"T-Inverted T top steel": "T-Inverted T", "T-L Beam top steel": "T-L Bea
         "T-Inverted T hs composite": "T-Inverted T", "T-Inverted T hs PCI": "T-Inverted T",
         "T-Inverted T hs mue": "T-Inverted T",
         "T-Inverted T top steel fy40": "T-Inverted T", "T-Inverted T top steel fy75": "T-Inverted T",
+        # crack control with bonded bars, shrinkage and creep (make_api_cases.py, README 8)
+        "DT 60ft rebar creep": "DT 60ft rebar", "DT 60ft rebar creep h70": "DT 60ft rebar",
+        "DT 60ft rebar h40": "DT 60ft rebar", "DT 60ft creep": "DT 60ft",
         "T-Inverted T torsion ACI": "T-Inverted T", "T-L Beam torsion ACI": "T-L Beam",
         "T-Spandrel torsion ZiaHsu": "T-Spandrel", "T-Spandrel torsion ACI": "T-Spandrel",
         "T-Spandrel slender s48": "T-Spandrel", "T-Spandrel slender s48 only": "T-Spandrel",

@@ -225,7 +225,8 @@ def bars_from(reinf, shape, L):
         for x, y in pts:
             if inside(x, y):
                 out.append(MildBar(x, y, w.get("Area", 0.0), w.get("Diameter", 0.0), s, e, kind="mesh",
-                                   use_for_flexure=bool(m.get("UseLineWiresPhiMn", True))))
+                                   use_for_flexure=bool(m.get("UseLineWiresPhiMn", True)),
+                                   cross_spacing=(m.get("CrossWire") or {}).get("Spacing", 0.0) or 0.0))
     return out
 
 
@@ -252,6 +253,16 @@ def stirrups_from(reinf, shape, L):
         if t["StartLocation"].get("Datum", 0) == 1:   # measured from the end: zone runs toward the start
             x0 -= length
         out.append(StirrupZone(x0, length, s, a, bool(t.get("Symmetric", False))))
+    # vertical (stem) mesh with UseForAv: its cross wires are stirrups over the mesh length (Eriksson,
+    # 'Av provided' mode only: Av/s = wire area / cross-wire spacing per sheet, summed over the sheets)
+    for m in reinf.get("Mesh", []) or []:
+        w = m.get("CrossWire") or {}
+        s = w.get("Spacing", 0.0) or 0.0
+        if not m.get("UseForAv") or m.get("Orientation", 1) != 0 or s <= 0:
+            continue
+        x0, x1 = m.get("StartPositionDownLength", 0.0), L - m.get("EndPositionDownLength", 0.0)
+        # StirrupZone credits one spacing beyond its first / last stirrup: the mesh covers exactly [x0, x1]
+        out.append(StirrupZone(x0 + s, max(x1 - x0 - 2 * s, 0.0), s, w.get("Area", 0.0), False))
     return out
 
 
@@ -406,6 +417,11 @@ def load_ebf(path):
         # Eriksson's hogging-zone shear d (h + tension depth) and bottom-fibre Mcre: unconservative,
         # used for .ebf imports only (JSON / GUI default "conservative")
         shear_d_hogging="eriksson",
+        # Eriksson's cracked analysis (delta fps, Icr): prestress Aps fdc on the precast (not
+        # conservative where creep is large; .ebf imports only)
+        cracked_prestress="eriksson",
+        # Eriksson's per-strand stress with mixed pulls: fpj_i (1 - TL / mean fpj)
+        mixed_pull_fse="proportional",
         torsion_xxy=(ao.get("TorsionXXY", 0.0) or 0.0) if ao.get("XXYCalculationMethod", 1) == 0 else None,
         torsion_support_location=ao.get("TorsionSupportLocation", 12.0),
         torsion_support_spacing=ao.get("TorsionSupportSpacing", 72.0),
@@ -421,7 +437,9 @@ def load_ebf(path):
                            humidity=lp["Humidity"], time_release_hr=lp.get("TimeAtStripping", 1 / 3) * 24,
                            time_erection_hr=lp.get("TimeAtLoading", 30.0) * 24,
                            manual_initial=lp.get("ManualInitialLosses", 0.15),
-                           manual_final=lp.get("ManualFinalLosses", 0.08)),
+                           manual_final=lp.get("ManualFinalLosses", 0.08),
+                           # Eriksson: relaxation of mixed pulls at the mean pull (lower total loss)
+                           relaxation_pull="average"),
         deflection=DeflectionMultipliers(
             erection_camber=m["Erection"]["Camber"], erection_sw=m["Erection"]["SW"],
             inplace_camber=m["Inplace"]["Camber"], inplace_camber_topped=m["Inplace"]["Camber_topped"],
@@ -485,7 +503,10 @@ def unsupported(p, tp):
     r, sm = p["Reinforcement"], p["StructuralModel"]
     stop, warn = [], []
     if any(cm.get("Orientation", 0) != 0 for cm in sm.get("PointMoments", []) or []):
-        warn.append("horizontal (lateral) point moments are not modelled")
+        # without IncludeLateralLoads Eriksson v5.3 does not use them either (every result identical
+        # without them, DT and spandrel); with it they enter its lateral analysis (warned below)
+        warn.append("horizontal (lateral) point moments are ignored (as Eriksson Beam v5.3 does unless "
+                    "lateral loads are included)")
     if sm.get("ShoringType", 0):
         warn.append("shoring is stored in the file but Eriksson Beam v5.3 does not use it; analysed unshored")
     dap = sm.get("Dap") or {}
@@ -499,8 +520,11 @@ def unsupported(p, tp):
     tr = r.get("TransverseReinforcement") or {}
     if tr.get("TransverseEntity") and tr.get("TransverseMode", 0) != 1:
         warn.append("stirrups in the file are ignored: Eriksson's transverse mode is 'Av required' (Av required is reported)")
-    if any(m.get("UseForAv") for m in r.get("Mesh", []) or []):
-        warn.append("mesh used for Av is not counted as shear reinforcement")
+    if any(m.get("UseForAv") and m.get("Orientation", 1) != 0 for m in r.get("Mesh", []) or []):
+        warn.append("horizontal mesh marked 'use for Av' is not counted as shear reinforcement (stem mesh is)")
+    if (any(m.get("UseForAv") and m.get("Orientation", 1) == 0 for m in r.get("Mesh", []) or [])
+            and tr.get("TransverseMode", 0) != 1):
+        warn.append("stem mesh marked 'use for Av' is ignored: Eriksson's transverse mode is 'Av required'")
     if sm.get("IncludeLateralLoads"):
         warn.append("lateral (horizontal) loads are not modelled; only vertical loads and torsion are analysed")
     if tp.get("IsIncluded") and (abs(tp.get("StartThickness", 0) - tp.get("MidThickness", 0)) > 1e-6
