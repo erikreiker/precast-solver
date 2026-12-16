@@ -223,6 +223,11 @@ class Criteria:
     # steel depth, 0.8h) and Mcre at the (tensile) top fibre; "eriksson" = Eriksson Beam's d = h + depth of
     # the tension steel from the compression face and bottom-fibre Mcre (not conservative; .ebf imports)
     shear_d_hogging: str = "conservative"
+    # live-load deflection of cracked (Class T / C) members: "bilinear" = PCI bilinear, cracked fraction
+    # (Ma - Mcr) / Ml with Icr of the cracked transformed section integrated along the member (ACI
+    # 24.2.3.9; Eriksson Beam's rule); "fibre" = staged strain-compatibility curvatures (no concrete
+    # tension beyond fr), usually more conservative for lightly cracked members
+    live_defl_cracked: str = "bilinear"
     torsion_xxy: Optional[float] = None       # user-defined sum(x^2 y), in^4 (None: from the section)
     torsion_support_location: float = 12.0    # slender spandrel: bottom tieback height above the bottom, in
     torsion_support_spacing: float = 72.0      # slender spandrel: bottom to top tieback, in

@@ -69,14 +69,14 @@ fibre analysis, the shear bw·d (web polygons) and torsion.
 | Stages | Transfer and stripping (lift points), optional transportation/erection, construction, in-place |
 | Release tension | Beyond the limit: bonded reinforcement As = T / (0.6 fy ≤ 30 ksi, as Eriksson — probed at fy 40/60/75 ksi) from the uncracked tension block (ACI 24.5.3.2.1), developed bars credited |
 | Service | Fibre stresses for every combination, total & sustained compression, topping, Class U/T/C |
-| Cracked section | Strain-compatibility fibre analysis (strands and bars): cracked live deflection and Δfps (36 ksi Class C limit) |
+| Cracked section | Staged strain-compatibility fibre analysis (strands and bars, no concrete tension): cracked transformed Icr per point, Δfps (36 ksi Class C limit) |
 | Flexure | Strain compatibility, PCI strand curve, development (ACI 25.4.8) and φ (21.2.3); biaxial for unsymmetric members; hogging capacity over interior supports / overhangs; 1.2Mcr |
 | Shear | Vci / Vcw + Vp (ACI 22.5.8.3), d = max(0.8h, tension-steel depth), provided stirrup zones (Vs, Av,min) or Av required |
 | Torsion | From load eccentricities, every Eriksson TorsionMethod: PCI Zia-Hsu (Tc, Vc reduction, At/s, Aℓ with 400x/fy term, φTn,max / φVn,max; Tc = Vc = 0 when Tu > φTn,max or Σx²y = 0), ACI 318-14 22.7 (θ = 37.5° prestressed, Aℓ ≥ 5√f'c Acp/fy − …, Tth, cross-section limit) and PCI slender spandrel (inner-face Asv/s and Aℓ, end/transition regions, tieback location/spacing); Σx²y user-defined or calculated (gross web + ledges) |
 | Horizontal shear | Check row (ties required with Av in²/ft, fail beyond φVnh,max); vuh = Vu/(bv·d) (total or composite-load demand), ACI 16.4 limits 80/260/500λ psi with Av,min and shear friction (μ = 1.0 rough / 0.6 smooth, optional μe), φVnh,max; PCI method Fh = min(0.85 f'c A_topping, Aps fps) over lvh |
 | Crack control | Δfps from the staged no-tension analysis; Class C with Δfps > 20 ksi → bonded-reinforcement spacing limit (ACI 24.3.2, 2/3 for strands only) |
 | Loads | Line and point loads by case with eccentricity, applied point moments, cantilevers, pattern live load (span / overhangs, and one-side eccentric live load for ledge torsion) |
-| Deflection | Release / erection / long-term camber with PCI multipliers, live and total along the whole member (cantilever tips longer than the depth: 2 × overhang / n; bearing stubs: span / n; downward only) |
+| Deflection | Release / erection / long-term camber with PCI multipliers, live and total along the whole member (cantilever tips longer than the depth: 2 × overhang / n; bearing stubs: span / n; downward only). Cracked members (Class T/C): PCI bilinear as Eriksson — cracked fraction f = max (Ma − Mcr)/Ml, Δ = (1 − f)·Δ(Ml/EcI) + f·Δ(Ml/EcIcr(x)) with Icr of the cracked transformed section at every point (`criteria.live_defl_cracked`, "fibre" = staged no-tension curvatures) |
 | Analysis points | `extra_points_in` (in from the left end) added to every stage's stations, rows flagged `user_point` |
 | Load combinations | Read from the .ebf with their include flags; wind combinations are also run with suction |
 | Load tables | Allowable uniform live load vs span with the controlling check |
@@ -188,13 +188,28 @@ concrete; 0.75 pull; manual losses; 3-stem and single tee; 2 ft hollow core.
 Known differences (small, conservative or Eriksson-specific), each tagged KNOWN in `verify_all.py`:
 1. Relaxation before the in-place stage (transfer, construction): Magura's intrinsic relaxation; Eriksson's
    time function differs (≈0.1–0.3 % on prestress force).
-2. Live deflection of partly cracked Class T/C members (D7). Eriksson's cracked fraction is PCI's 1 − Mcr/Ma at
-   midspan (reproduced exactly), but neither the Branson Ie nor the PCI bilinear rule with the cracked Icr
-   reproduces its deflection (also tried: concrete tension up to fr in the fibre model, held or dropped; a
-   bilinear on the no-tension curve from fr; scaling by 1 − Mcr/Ma; a raised cracking threshold — none fits
-   all eight cases; Eriksson's ratio to the elastic deflection is not a smooth function of 1 − Mcr/Ma). dt_solver keeps the no-tension strain-compatibility analysis: equal for heavily
-   cracked tees (60 ft DT −2.84 vs −2.84 in), conservative when cracking is slight (55 ft DT −0.85 vs −0.57 in),
-   and 21 % low on a 3-strand 2 ft hollow core that fails its Class C Δfps limit anyway.
+2. (Resolved) Live deflection of partly cracked Class T/C members (D7). Found from Eriksson's per-point result
+   objects (`ACI318_2014.GetACI318Parameters(point)`: `SectionProperties.CompositeCracked`,
+   `Cracking.CrackingMoment`, `Service.Deflections.*.percentCracked`): Eriksson uses the PCI bilinear rule
+   with a cracked I that varies along the member,
+   Δlive = (1 − f)·Δ(Ml / Ec I) + f·Δ(Ml / Ec Icr(x)), f = max over the points of (Ma − Mcr)/Ml (0..1, its
+   `percentCracked`; Ma the combination's total moment, Mcr the total moment cracking the bottom fibre at
+   7.5√f'c), both deflections integrated along the member. Icr(x) (`CompositeCracked.Izz`) is the transformed
+   I (about its own centroid) of the concrete in compression plus the steel (n·A; (n − 1)·A where the
+   concrete around it is in compression) in the staged no-tension state under the combination's total
+   moment, wherever the bottom fibre is in tension (fb > 0, not fr); the uncracked transformed I elsewhere.
+   With Eriksson's own Icr(x) the rule reproduces all 30 cracked combinations checked to 4 digits (DT, 3-stem
+   tee, hollow core, inverted tee topped / untopped, bars). With dt_solver's Icr: 0.2–2.6 % above Eriksson
+   (DT 55 ft −0.577 vs −0.572 in, 62 ft 16 strands +1.6 %, inverted tee +2.5 %, 60 ft rebar −2.4 %, 2 ft hollow
+   core +0.4 %). Remaining difference: dt_solver's no-tension state is slightly more cracked than Eriksson's where
+   cracking is light (Icr 5–11 % low where the bottom has just decompressed on the DT 55 ft, ~3 % low at
+   inverted-tee midspan; exact on heavily cracked sections, 0.05 % on the 60 ft DT). Not explained by: stage-1
+   stresses (identical to Eriksson's service stresses), the strand initial stress, n vs n − 1 for the strands,
+   Eps 28 500 ksi, holding instead of dropping the cracked concrete's stage-1 stress, a single-stage
+   (decompression) analysis, moving Dt / Dnc to the composite stage; stage-1 stresses on the gross precast
+   section come closer but overshoot on the DT. The old no-tension curvature method stays available as
+   `criteria.live_defl_cracked = "fibre"` (conservative for lightly cracked tees, 21 % low on the 2 ft hollow
+   core).
 3. Mixed strand pulls (spandrel with 0.11 "dummy" strands): relaxation per strand at its own pull by default;
    `losses.relaxation_pull = "average"` reproduces Eriksson's midspan losses.
 4. (Resolved) Composite compression block (inverted tee / L beam, D8): β1 is taken for the area-weighted f'c
@@ -212,7 +227,15 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    too; PCI's 1.6 for sand-lightweight is not applied.
 8. Crack control Δfps (ACI 24.3.2): from dt_solver's staged no-tension analysis, 1–3 % below Eriksson at Class C
    points with strands only, 9–11 % below with bonded bars (spacing limit within 5 %). Eriksson reports crack width
-   and depth as 0 (no crack-width method active), so none is computed.
+   and depth as 0 (no crack-width method active), so none is computed. Probed further (DT 60 ft and DT 60 ft
+   rebar): the cracked state itself matches - Eriksson's `CompositeCracked` area / centroid / I agree with
+   dt_solver's to 0.05 % (strands only) and 0.4–2 % (with the two #7 bars, bars included at Es/Ec), so the
+   difference is in how Eriksson turns that state into Δfps, not in the section analysis. Ruled out: scaling
+   the bar stiffness (0.5–0.7 × As fits Δfps or I, never both), Δfps at the centroid of strands + bars, the
+   area-weighted stress increase of strands and bars, the bar stress, the lowest strand, decompression from P
+   only / from the total uncracked stress / including Dc, fps − fse, the PCI strand power curve and
+   Eps 28 500 ksi (both lower Δfps). With strands only the gap is 0 % at light cracking and 2 % at midspan of
+   the 60 ft DT, growing with the strain.
 9. (Resolved) Shear d near the ends of inverted tees / L beams: matched through the development model of item 4;
    the L-beam Zia-Hsu Tc through Eriksson's Vci rule for 0.9D combinations (Mu − Md < 0 and Vu − Vd < 0: the
    signed ratio Vi/Mmax is used). Remaining: the overhang beyond a bearing set back from the end (hogging d,

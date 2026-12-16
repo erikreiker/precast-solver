@@ -5,8 +5,9 @@ non-composite moment Mnc.
 Stage 2: the composite moment Mc is applied to the composite section. If the section is cracked,
 concrete (precast and topping) carries no tension; the strands follow the concrete strain.
 
-Gives the stage-2 curvature (for live-load deflection) and the strand stress increase beyond
-decompression (delta fps, ACI 24.3.2 / 24.3.4 for Class C members).
+Gives the stage-2 curvature, the strand stress increase beyond decompression (delta fps, ACI
+24.3.2 / 24.3.4 for Class C members) and the transformed properties of the cracked section in its
+final state (Icr for the bilinear live-load deflection).
 """
 import math
 
@@ -101,4 +102,25 @@ class FibreSection:
             k += step * dk
         fs = [f0 + Es * (e0 - k * (y - yref)) for (y, a, Es), f0 in zip(steel, fs1)]
         self.last_bar_stresses = fs[len(strands):]   # mild steel stresses (tension +), same order as bars
+        self.last_props = self._cracked_props(s1, sigma1, steel, e0, k, yref, cracked)
         return k, e0, fs[:len(strands)]
+
+    def _cracked_props(self, s1, sigma1, steel, e0, kappa, yref, cracked):
+        """Transformed properties (in Ec units) of the section in its final state: concrete in
+        compression plus the steel (E/Ec, less the concrete it displaces where that concrete is in
+        compression). Returns (area, centroid height, I about that centroid) - Eriksson Beam's
+        'CompositeCracked' section properties."""
+        Ec = self.Ec
+        A = Q = I0 = 0.0
+        for (y, a, E, top), s0 in zip(self.fibres, s1):
+            if not cracked or s0 + E * (e0 - kappa * (y - yref)) <= 0:
+                w = a * E / Ec
+                A, Q, I0 = A + w, Q + w * y, I0 + w * y * y
+        for y, a, Es in steel:
+            active = (sigma1(y) + Ec * (e0 - kappa * (y - yref))) <= 0 or not cracked
+            w = a * (Es / Ec - (1.0 if active else 0.0))
+            A, Q, I0 = A + w, Q + w * y, I0 + w * y * y
+        if A <= 0:
+            return 0.0, 0.0, 0.0
+        cy = Q / A
+        return A, cy, I0 - A * cy * cy

@@ -1816,9 +1816,11 @@ class DoubleTeeSolver:
         if fr is None:
             fr = self.c.fr * self.dt.concrete.lightweight_lambda * math.sqrt(self.dt.concrete.fc)
         fb = -P / nc.A - P * e / nc.Sb + Mnc / nc.Sb + Mc_total / cp.Sb
+        self._last_fb = fb
         # unsymmetric sections stay elastic (I_eff); the fibre model assumes symmetric bending
         cracked = fb > fr and P > 0 and getattr(nc, "u", None) is None
         self._last_bar_stress = []
+        self._last_Icr = cp.I
         if not cracked:
             return Mc_total / (self.Ec * cp.I), 0.0, False
         fs = self._fibre_section()
@@ -1832,6 +1834,8 @@ class DoubleTeeSolver:
                 for i in self.bars_at(x) for b in (self.dt.bars[i],)]
         k, e0, fsl = fs.response(sig1, fs1, Mc_total, True, cp.yb, [s.y_at(x) for s in self.dt.strands], bars)
         self._last_bar_stress = [(self.dt.bars[j], f) for j, f in zip(self.bars_at(x), fs.last_bar_stresses)]
+        if fs.last_props[2] > 0:
+            self._last_Icr = fs.last_props[2]
         # delta fps: strand stress at the strand centroid beyond decompression of the concrete there
         A = sum(s.area for s, f in zip(self.dt.strands, fs1) if f > 0)
         f_cg = sum(s.area * v for s, v, f in zip(self.dt.strands, fsl, fs1) if f > 0) / A if A else 0.0
@@ -1840,23 +1844,51 @@ class DoubleTeeSolver:
         return k, f_cg - fdc, True
 
     def _live_deflection(self, beam, ld, ps, loads):
-        """Live-load deflection from stage-2 curvatures: elastic where uncracked, strain compatibility
-        (no concrete tension) where the bottom fibre exceeds the modulus of rupture."""
+        """Live-load deflection of the combination's live load ld.
+
+        "bilinear" (criteria.live_defl_cracked, default; Eriksson Beam's rule, matched black-box):
+        PCI bilinear with the cracked fraction f = max over the member of (Ma - Mcr) / Ml, clamped to
+        0..1 (Ma total service moment, Mcr total moment cracking the bottom fibre at fr, Ml the live
+        moment), and
+            delta = (1 - f) * delta(Ml / Ec I) + f * delta(Ml / Ec Icr(x)),
+        both integrated along the member; I = uncracked transformed composite I, Icr(x) = transformed I
+        of the cracked section (concrete in compression + steel) from the staged no-tension analysis
+        under the combination's total moment wherever the bottom fibre is in tension (I elsewhere).
+        "fibre": stage-2 curvatures from the staged strain-compatibility analysis (no concrete tension
+        where the bottom fibre exceeds fr), live = (D + L) - D."""
         mid = self.L / 2
-        xs, ks = [], []
+        fr = self.c.fr * self.dt.concrete.lightweight_lambda * math.sqrt(self.dt.concrete.fc)
+        bilinear = getattr(self.c, "live_defl_cracked", "bilinear") != "fibre"
+        xs, ks, ke, kc = [], [], [], []
         dfps = []
+        frac = 0.0
         for i, st in enumerate(ps):
             x = st["x"]
             Mnc = sum(beam.VM(loads[k], x)[1] for k in ("SW", "Dt", "Dnc"))
             Mdc = sum(beam.VM(loads[k], x)[1] for k in self.sustained)
             Ml = beam.VM(ld, x)[1]
             cp = self.section_at(x)[1]
+            xs.append(x)
+            if bilinear:
+                # cracked section wherever the bottom is in tension (Eriksson's CompositeCracked)
+                _, d_fps, _ = self.cracked_point(i, st, Mnc, Mdc, Mdc + Ml, fr=0.0)
+                fb = self._last_fb
+                cracked = fb > fr and st["P"] > 0 and getattr(self.section_at(x)[0], "u", None) is None
+                ke.append(Ml / (self.Ec * cp.I))
+                kc.append(Ml / (self.Ec * self._last_Icr) if self._last_Icr > 0 else ke[-1])
+                if Ml > 1e-6 * max(1.0, abs(Mnc) + abs(Mdc)):
+                    frac = max(frac, (fb - fr) * cp.Sb / Ml)
+                dfps.append((d_fps, x) if cracked else (0.0, x))
+                continue
             k_d = Mdc / (self.Ec * cp.I)
             k_dl, d_fps, cracked = self.cracked_point(i, st, Mnc, Mdc, Mdc + Ml)
-            xs.append(x)
             ks.append(k_dl - k_d)
             dfps.append((d_fps, x) if cracked else (0.0, x))
         self._last_dfps = max(dfps)
+        if bilinear:
+            frac = min(1.0, max(0.0, frac))
+            self._last_cracked_fraction = frac
+            ks = [(1 - frac) * a + frac * b for a, b in zip(ke, kc)]
 
         def curv(x):
             for j in range(1, len(xs)):

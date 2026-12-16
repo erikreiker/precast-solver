@@ -186,12 +186,6 @@ POINT_TOL = {"transfer stresses": 0.01, "in-place stresses": 0.01, "phiMn along 
              "delta fps (crack-control points)": 0.03, "crack spacing limit": 0.05}
 # documented differences (README "Known differences"): reported as KNOWN, not FAIL
 KNOWN = {
-    ("DT 55ft", "live defl (in)"): "lightly cracked Class T: no-tension cracked model is conservative",
-    ("DT 55ft", "total defl (in)"): "follows the live deflection",
-    ("DT 62ft 16 strands", "live defl (in)"): "lightly cracked Class T",
-    ("DT 62ft 16 strands", "total defl (in)"): "follows the live deflection",
-    ("DT 60ft harped 1pt", "live defl (in)"): "partly cracked (53 % of the span in Eriksson): cracked model conservative",
-    ("DT 60ft harped 1pt", "total defl (in)"): "follows the live deflection",
     ("DT 60ft cantilever", "phiVn along member"): "hogging zone at the interior support: Eriksson's shear d = h + "
                                                   "tension-steel depth (47.9 in on a 32 in tee); dt_solver d = max(d, 0.8h)",
     ("DT 60ft cantilever", "vuh (psi)"): "same shear d in the hogging zone",
@@ -201,20 +195,7 @@ KNOWN = {
     ("DT 60ft cantilever", "horizontal shear vuh"): "same shear d in the hogging zone",
     ("DT 60ft cantilever", "horizontal shear Av required"): "same shear d in the hogging zone",
     ("DT 60ft cantilever", "horizontal shear phiVnh max"): "same shear d in the hogging zone (crack length = d)",
-    ("DT 50ft point loads", "live defl (in)"): "partly cracked (41 % per Eriksson's 1 - Mcr/Ma): cracked model conservative",
-    ("DT 50ft point loads", "total defl (in)"): "follows the live deflection",
-    ("DT 50ft manual losses", "live defl (in)"): "lightly cracked Class T: cracked model conservative",
-    ("DT 50ft manual losses", "total defl (in)"): "follows the live deflection",
-    ("3-stem tee 50ft", "live defl (in)"): "lightly cracked Class T: cracked model conservative",
-    ("3-stem tee 50ft", "total defl (in)"): "follows the live deflection",
-    ("T-Hollow Core 2ft", "live defl (in)"): "heavily cracked, 3 strands, delta fps 68 ksi (fails Class C either way): "
-                                             "no-tension model 21 % below Eriksson",
-    ("T-Hollow Core 2ft", "total defl (in)"): "follows the live deflection",
-    ("T-Hollow Core Slab", "live defl (in)"): "lightly cracked Class T",
-    ("T-Hollow Core Slab", "total defl (in)"): "follows the live deflection",
     ("T-Hollow Core Slab", "phiMn along member"): "development zone near the ends",
-    ("T-Inverted T", "live defl (in)"): "lightly cracked Class T",
-    ("T-Inverted T", "total defl (in)"): "follows the live deflection",
     ("T-Stadium Riser", "phiMn along member"): "development zone near the ends",
     ("T-Spandrel", "transfer stresses"): "mixed pulls (per-strand relaxation)",
     ("T-Spandrel", "in-place stresses"): "mixed pulls (per-strand relaxation), small near-end values",
@@ -250,12 +231,6 @@ BASE = {"T-Inverted T top steel": "T-Inverted T", "T-L Beam top steel": "T-L Bea
         # dapped ends (no 'modify concrete extents') leave Eriksson's member analysis unchanged
         "T-Inverted T dapped": "T-Inverted T", "T-L Beam dapped": "T-L Beam", "T-Spandrel dapped": "T-Spandrel"}
 
-# dapped-end cases (verification\cases_dap.py)
-KNOWN.update({
-    ("DT 50ft dapped deck held back", "live defl (in)"): "1100 plf live: lightly cracked Class T, cracked model "
-                                                         "conservative (same in the undapped member)",
-    ("DT 50ft dapped deck held back", "total defl (in)"): "follows the live deflection",
-})
 # 'modify concrete extents': Eriksson cuts the section, strands and self weight at the daps for the whole
 # member analysis; dt_solver applies it to the dap reactions only (the dap check itself matches)
 KNOWN.update({("DT 50ft dapped modified", k): "modify concrete extents: dap section cut not modelled in the "

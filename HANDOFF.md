@@ -72,10 +72,13 @@ lateral loads on spandrels. Volume change (shortening) for double tees only.
 
 Everything below is documented as KNOWN (with the reason) in `dt_solver\README.md` "Known differences".
 
-1. **Live deflection of partly cracked members (D7)** — Eriksson's cracked fraction 1 − Mcr/Ma is reproduced,
-   its deflection rule is not (ruled out: fr cap, bilinear, Branson, PCI bilinear with Icr, scaling by the
-   cracked fraction, raised threshold). Ours is conservative on the DT / IT cases.
+1. **Live deflection of partly cracked members (D7)** — resolved (README known difference 2): PCI bilinear,
+   f = max (Ma − Mcr)/Ml, with Icr of the cracked transformed section varying along the member (Eriksson's
+   `SectionProperties.CompositeCracked` per point); 0.2–2.6 % from Eriksson. Left: our no-tension state is a
+   little more cracked than Eriksson's where cracking is light (Icr 3–11 % low there; exact when heavily cracked).
 2. **Crack-control Δfps with bonded bars** — 9–11 % low (strands only: 1–3 %). The required/not flag matches.
+   The cracked section properties match Eriksson's with the bars, so the gap is in its Δfps definition
+   (candidates ruled out in README item 8).
 3. **Spandrel mixed-pull φMn near the ends** — 3.67 % (README known difference 3).
 4. **Early relaxation** (construction stage, ~0.1–0.3 % on prestress force; Magura used).
 5. **Flange bar development** — no case isolates it (DT overhang development zone only).
