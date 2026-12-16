@@ -1,4 +1,4 @@
-﻿"""Run dt_solver on every verification case and tabulate it against Eriksson Beam.
+"""Run dt_solver on every verification case and tabulate it against Eriksson Beam.
 
     python verification\\verify_all.py            (or: python -m dt_solver verify)
 
@@ -196,12 +196,7 @@ KNOWN = {
     ("DT 60ft cantilever", "horizontal shear vuh"): "same shear d in the hogging zone",
     ("DT 60ft cantilever", "horizontal shear Av required"): "same shear d in the hogging zone",
     ("DT 60ft cantilever", "horizontal shear phiVnh max"): "same shear d in the hogging zone (crack length = d)",
-    ("T-Inverted T", "horizontal shear vuh"): "shear d near ends with compression-zone strands",
-    ("T-Inverted T", "horizontal shear Av required"): "shear d near ends with compression-zone strands",
-    ("T-Inverted T", "horizontal shear phiVnh max"): "shear d near ends (crack length = d)",
-    ("T-L Beam", "horizontal shear vuh"): "shear d near ends with compression-zone strands",
-    ("T-L Beam", "horizontal shear Av required"): "shear d near ends with compression-zone strands",
-    ("T-L Beam", "horizontal shear phiVnh max"): "shear d near ends (crack length = d)",    ("DT 50ft point loads", "live defl (in)"): "partly cracked (41 % per Eriksson's 1 - Mcr/Ma): cracked model conservative",
+    ("DT 50ft point loads", "live defl (in)"): "partly cracked (41 % per Eriksson's 1 - Mcr/Ma): cracked model conservative",
     ("DT 50ft point loads", "total defl (in)"): "follows the live deflection",
     ("DT 50ft manual losses", "live defl (in)"): "lightly cracked Class T: cracked model conservative",
     ("DT 50ft manual losses", "total defl (in)"): "follows the live deflection",
@@ -215,22 +210,12 @@ KNOWN = {
     ("T-Hollow Core Slab", "phiMn along member"): "development zone near the ends",
     ("T-Inverted T", "live defl (in)"): "lightly cracked Class T",
     ("T-Inverted T", "total defl (in)"): "follows the live deflection",
-    ("T-Inverted T", "phiMn along member"): "composite block through haunch + weaker topping",
-    ("T-Inverted T", "phiVn along member"): "shear d near ends with compression-zone strands",
-    ("T-Inverted T", "fps (ksi)"): "composite block through haunch + weaker topping",
-    ("T-Inverted T", "phiMn (kip-ft)"): "composite block through haunch + weaker topping",
-    ("T-Inverted T", "Mu/phiMn"): "composite block through haunch + weaker topping",
-    ("T-L Beam", "phiMn along member"): "composite block through haunch + weaker topping",
-    ("T-L Beam", "fps (ksi)"): "composite block through haunch + weaker topping",
-    ("T-L Beam", "phiMn (kip-ft)"): "composite block through haunch + weaker topping",
-    ("T-L Beam", "Mu/phiMn"): "composite block through haunch + weaker topping",
     ("T-Stadium Riser", "phiMn along member"): "development zone near the ends",
-    ("T-L Beam", "torsion At/s required"): "Vc (hence Zia-Hsu Tc) 0.3-0.5 % apart near the ends (shear d with "
-                                           "compression-zone strands); At/s is the small difference Tu/phi - Tc",
-    ("T-L Beam", "torsion Al required"): "follows At/s near the ends (shear d)",
-    ("T-L Beam", "torsion Tc / Tmin"): "Tc follows Vc near the ends (shear d)",
-    ("T-L Beam torsion ACI", "phiVn along member"): "shear d near ends with compression-zone strands (masked by the "
-                                                    "Zia-Hsu Vc reduction in the base case)",
+    ("T-Inverted T bearing", "phiVn along member"): "hogging zone at the end bearing of the 12 in overhang: "
+                                                    "Eriksson's shear d = h + tension depth (README known 5)",
+    ("T-Inverted T bearing", "horizontal shear vuh"): "same hogging-zone shear d (README known 5)",
+    ("T-Inverted T bearing", "horizontal shear Av required"): "same hogging-zone shear d (README known 5)",
+    ("T-Inverted T bearing", "horizontal shear phiVnh max"): "same hogging-zone shear d (README known 5)",
     ("T-Spandrel", "transfer stresses"): "mixed pulls (per-strand relaxation)",
     ("T-Spandrel", "in-place stresses"): "mixed pulls (per-strand relaxation), small near-end values",
     ("T-Spandrel", "final prestress force"): "mixed pulls (per-strand relaxation)",
@@ -247,6 +232,9 @@ KNOWN = {
 BASE = {"T-Inverted T top steel": "T-Inverted T", "T-L Beam top steel": "T-L Beam",
         "T-Inverted T untopped": "T-Inverted T", "T-L Beam untopped": "T-L Beam",
         "DT 60ft cantilever pattern": "DT 60ft cantilever", "T-Hollow Core 2ft": "T-Hollow Core Slab",
+        # user analysis points (Settings.AnalysisPoints) and pattern live load on ledges (make_api_cases.py)
+        "T-Inverted T user points": "T-Inverted T", "DT 50ft user points": "DT 50ft 750",
+        "T-girder template pattern": "T-Inverted T", "T-girder template": "T-Inverted T",
         # horizontal-shear option variants (make_api_cases.py)
         "T-Inverted T hs composite": "T-Inverted T", "T-Inverted T hs PCI": "T-Inverted T",
         "T-Inverted T hs mue": "T-Inverted T",
@@ -256,10 +244,6 @@ BASE = {"T-Inverted T top steel": "T-Inverted T", "T-L Beam top steel": "T-L Bea
         "T-Spandrel slender s48": "T-Spandrel", "T-Spandrel slender s48 only": "T-Spandrel",
         "T-Spandrel slender loc6 only": "T-Spandrel", "T-Spandrel slender s60": "T-Spandrel",
         "T-Spandrel slender s36 loc24": "T-Spandrel",
-        # vibration / environment variants (same member analysis as their base)
-        "T-Inverted T vibration": "T-Inverted T", "T-L Beam vibration": "T-L Beam",
-        "T-Spandrel vibration": "T-Spandrel", "T-Hollow Core Slab vibration": "T-Hollow Core Slab",
-        "T-Stadium Riser vibration": "T-Stadium Riser", "T-Inverted T humid 85": "T-Inverted T",
         # bearing-design variants (cases_bearing.py: pads, friction, Nu/Vu, A1/A2, support location)
         "T-Inverted T bearing": "T-Inverted T", "T-L Beam bearing": "T-L Beam", "T-Spandrel bearing": "T-Spandrel",
         # dapped ends (no 'modify concrete extents') leave Eriksson's member analysis unchanged

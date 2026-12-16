@@ -238,7 +238,30 @@ def analysis_option(**kw):
     return f
 
 
+def analysis_points(*xs_in):
+    """Add user analysis points (Settings.AnalysisPoints, absolute distance from the left end, in)."""
+    def f(p):
+        from Eriksson.Core.Project import PointData
+        for x in xs_in:
+            pd = PointData()
+            pd.PieceLength = p.ConcreteExtents.Length
+            pd.AbsoluteLocation = float(x)
+            pd.RelativeLocation = float(x) / p.ConcreteExtents.Length
+            pd.InitialStages = True
+            pd.FinalStages = True
+            p.Settings.AnalysisPoints.AnalysisPoints.Add(pd)
+            print("   analysis point", x)
+    return f
+
+
 CASES = {
+    # user-defined analysis points (Eriksson Settings.AnalysisPoints)
+    "T-Inverted T user points": ("T-Inverted T.ebf", analysis_points(37.3, 123.7, 301.1, 555.55)),
+    "DT 50ft user points": ("DT 50ft 750.ebf", analysis_points(17.0, 88.8, 250.25)),
+    # StructuralModel.PatternLiveLoads on the balanced-ledge T-girder template (one-ledge live load -> torsion?)
+    "T-girder template pattern": (os.path.join("..", "templates", "Inverted T.ebf"),
+                                  lambda p: setattr(p.StructuralModel, "PatternLiveLoads", True)),
+    "T-girder template": (os.path.join("..", "templates", "Inverted T.ebf"), lambda p: None),
     # horizontal shear options (ACI 16.4 / PCI Design Handbook), on the inverted tee (vuh up to 400 psi)
     "T-Inverted T hs composite": ("T-Inverted T.ebf", analysis_option(HorizontalShearDemand="Composite")),
     "T-Inverted T hs PCI": ("T-Inverted T.ebf", analysis_option(HorizontalShearMethod="PCIDesignHandbook")),

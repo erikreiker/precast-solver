@@ -73,10 +73,11 @@ fibre analysis, the shear bw·d (web polygons) and torsion.
 | Flexure | Strain compatibility, PCI strand curve, development (ACI 25.4.8) and φ (21.2.3); biaxial for unsymmetric members; hogging capacity over interior supports / overhangs; 1.2Mcr |
 | Shear | Vci / Vcw + Vp (ACI 22.5.8.3), d = max(0.8h, tension-steel depth), provided stirrup zones (Vs, Av,min) or Av required |
 | Torsion | From load eccentricities, every Eriksson TorsionMethod: PCI Zia-Hsu (Tc, Vc reduction, At/s, Aℓ with 400x/fy term, φTn,max / φVn,max; Tc = Vc = 0 when Tu > φTn,max or Σx²y = 0), ACI 318-14 22.7 (θ = 37.5° prestressed, Aℓ ≥ 5√f'c Acp/fy − …, Tth, cross-section limit) and PCI slender spandrel (inner-face Asv/s and Aℓ, end/transition regions, tieback location/spacing); Σx²y user-defined or calculated (gross web + ledges) |
-| Horizontal shear | vuh = Vu/(bv·d) (total or composite-load demand), ACI 16.4 limits 80/260/500λ psi with Av,min and shear friction (μ = 1.0 rough / 0.6 smooth, optional μe), φVnh,max; PCI method Fh = min(0.85 f'c A_topping, Aps fps) over lvh |
+| Horizontal shear | Check row (ties required with Av in²/ft, fail beyond φVnh,max); vuh = Vu/(bv·d) (total or composite-load demand), ACI 16.4 limits 80/260/500λ psi with Av,min and shear friction (μ = 1.0 rough / 0.6 smooth, optional μe), φVnh,max; PCI method Fh = min(0.85 f'c A_topping, Aps fps) over lvh |
 | Crack control | Δfps from the staged no-tension analysis; Class C with Δfps > 20 ksi → bonded-reinforcement spacing limit (ACI 24.3.2, 2/3 for strands only) |
-| Loads | Line and point loads by case with eccentricity, applied point moments, cantilevers, pattern live load (span / overhangs) |
-| Deflection | Release / erection / long-term camber with PCI multipliers, live and total along the whole member (overhang tips: 2 × overhang / n) |
+| Loads | Line and point loads by case with eccentricity, applied point moments, cantilevers, pattern live load (span / overhangs, and one-side eccentric live load for ledge torsion) |
+| Deflection | Release / erection / long-term camber with PCI multipliers, live and total along the whole member (cantilever tips longer than the depth: 2 × overhang / n; bearing stubs: span / n; downward only) |
+| Analysis points | `extra_points_in` (in from the left end) added to every stage's stations, rows flagged `user_point` |
 | Load combinations | Read from the .ebf with their include flags; wind combinations are also run with suction |
 | Load tables | Allowable uniform live load vs span with the controlling check |
 
@@ -194,8 +195,10 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    and 21 % low on a 3-strand 2 ft hollow core that fails its Class C Δfps limit anyway.
 3. Mixed strand pulls (spandrel with 0.11 "dummy" strands): relaxation per strand at its own pull by default;
    `losses.relaxation_pull = "average"` reproduces Eriksson's midspan losses.
-4. Composite compression block with a haunch and a weaker topping (inverted tee / L beam, D8): φMn 0.3–1.4 %
-   above Eriksson; the debonded-strand development zone near x/L 0.15 differs by up to 5 %.
+4. (Resolved) Composite compression block (inverted tee / L beam, D8): β1 is taken for the area-weighted f'c
+   over the compression depth (topping + haunch + precast), which reproduces Eriksson's c, a and φMn (≤ 0.3 %).
+   Strand development follows Eriksson (`criteria.dev_area_model`, default on): the ACI 25.4.8.3 ramp to fpu
+   (lt = fse·db/3000), a partly developed strand acting as area A·f_dev/fpu at its strain-compatible stress.
 5. Hogging zone at an interior support: Eriksson's shear d there is h + tension-steel depth (47.9 in on a 32 in
    tee); dt_solver uses max(d, 0.8h), so φVn is lower (conservative). Eriksson's hogging cracking moment is not
    reproduced; dt_solver uses first cracking at the top of the composite section.
@@ -206,13 +209,25 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
 8. Crack control Δfps (ACI 24.3.2): from dt_solver's staged no-tension analysis, 1–3 % below Eriksson at Class C
    points with strands only, 9–11 % below with bonded bars (spacing limit within 5 %). Eriksson reports crack width
    and depth as 0 (no crack-width method active), so none is computed.
-9. Shear d near the ends of inverted tees / L beams with strands in the compression zone: Vc differs 0.3–3 %
-   there, which carries into vuh / horizontal-shear Av (one threshold point 14 %) and into the Zia-Hsu Tc and the
-   (small) At/s = (Tu/φ − Tc)/… near the ends of the L beam.
+9. (Resolved) Shear d near the ends of inverted tees / L beams: matched through the development model of item 4;
+   the L-beam Zia-Hsu Tc through Eriksson's Vci rule for 0.9D combinations (Mu − Md < 0 and Vu − Vd < 0: the
+   signed ratio Vi/Mmax is used). Remaining: the overhang beyond a bearing set back from the end (hogging d,
+   item 5 — "T-Inverted T bearing").
 10. Slender spandrel torsion (PCI 8th ed., Eriksson "SlenderSpandrel"): fitted to Eriksson on 6 tieback
    layouts — Asv/s = Tu/(φ fy Dw k L), Aℓ = Asv/s · L, Dw = web − cover; end region (within h of an end) k = 2.4,
    L = h − bottom tieback height (h when the top tieback is above 2h/3); beyond it k = 2.76, L = h. The
    CheckLine22 / TuMax quantities are not reproduced.
+11. Deflection allowables: Eriksson checks every point against span/n (overhang tips included). dt_solver does the
+   same for bearing stubs shorter than the member depth, but checks a real cantilever tip against 2 × overhang/n
+   (stricter), and only downward movement counts. The check row reports value and allowable at the same point.
+
+Other Eriksson options reproduced: user analysis points (`Settings.AnalysisPoints` → `extra_points_in`, rows
+flagged `user_point`; values at the points match Eriksson), pattern live load on ledges
+(`StructuralModel.PatternLiveLoads`: each live combination repeated with the eccentric live load on one side
+removed — Tu = 1.6·w·e·L/2 exactly as Eriksson), the torsion cross-section limit as a check row (Eriksson's
+"Section exceeds geometry limit for torsion" / "Tu > Tu,max", evaluated from the support when
+CheckShearTorsionWithinCriticalDistance is on, else from the critical section), legacy Eriksson 4.x files
+(the shipped templates: ConcreteFinal/ConcreteTopper blocks).
 
 Input checks and defaults:
 - `validate.py` rejects impossible input with a one-line message (strands, drape points or bars outside the
@@ -233,31 +248,23 @@ the first and last stems only; hollow-core results are reported per foot in Erik
 values; `per_foot` converts).
 
 
-## Vibration and volume-change shortening (`checks/vibration.py`, `checks/shortening.py`)
+## Volume-change shortening (`checks/shortening.py`, double tees)
 
-Both are plug-in design checks (see `checks/__init__.py`); the formulas, with their PCI Design Handbook /
-AISC DG11 / ACI 209R sources, are in each module's docstring. Matched black-box against Eriksson Beam v5.3.
+A plug-in design check (see `checks/__init__.py`); formulas and their PCI Design Handbook / ACI 209R sources are
+in the module docstring. Matched black-box against Eriksson Beam v5.3's deflection-summary shortening
+(Results.Construction.Shortening), which Eriksson reports for every member; dt_solver runs it for double tees
+(the vibration analysis was dropped by the user).
 
-- **Vibration** (rhythmic excitation; runs when Eriksson's "vibration analysis" is on, or with
-  `extras.vibration` in JSON): fn = (pi/2) sqrt(g Ed I / (w L^4)) with g = 386 in/s^2, Ed = 1.2 Ec, L = span
-  between bearings; required fn = f sqrt(1 + kr/(a0/g) alpha wp B / w) (x 0.75 for participants in a different
-  bay); allowable span = L sqrt(fn / fn,req). Eriksson-specific behaviour reproduced: on topped members the mass
-  takes 1 % of the precast self weight plus the topping, and I = 0.99 gross composite + 0.01 transformed
-  composite; unsymmetric sections use the near-horizontal principal axis (angle from |Izy|, so a section with
-  Izy < 0 gets the moment about the mirrored axis) and the load component alpha wp B cos(theta); a saved
-  ParticipantWeight is not restored by Eriksson when it opens a file (always 30 psf), so the .ebf import uses
-  30 psf. Verified exactly (<= 1e-4, L beam 2e-5 on I) on 8 cases: DT (defaults, failing, different bays),
-  inverted tee, hollow core, spandrel, L beam, stadium riser.
-- **Shortening** (always reported, like Eriksson's deflection summary): axial = integral of P/(At Eci) x
-  (1 + Ct) + shrinkage, ACI 209R creep (2.35, t^0.6/(10 + t^0.6), 1.27 - 0.0067 H, 2/3(1 + 1.13 e^(-0.54 V/S)))
-  and shrinkage (780e-6, t/(55 + t), 1.40 - 0.0102 H / 3.0 - 0.03 H, max(1.23 - 0.152 V/S, 0.2)); factors 1.0
-  at H <= 40 %; V/S = net area / perimeter including cores; t = time at loading. Flexure = 2 yb tan(theta) at the
-  bottom, -2 (h - yb) tan(theta) at the top, theta = half the curvature integrated over the member (construction
-  prestress about the transformed section, self weight on the in-place bearings, cantilevers included); with
-  manual losses the prestress is fpj (1 - initial / 2). With Eriksson's own construction prestress the formulas
-  reproduce its values to 1e-6 (spandrel 2e-4); end to end the construction-stage relaxation (known difference
-  1) leaves ~0.15 % on the axial and 0.3-1 % on the (small) flexure terms. "Modify concrete extents" daps are
-  not cut from the section (KNOWN, up to 4 % on flexure).
-- Verification: `verification\cases_vibration.py`, `cases_shortening.py` build the cases through Eriksson's
-  API; `extract_vibration.py` / `extract_shortening.py` save Eriksson's results; `check_vibration.py` /
-  `check_shortening.py` compare (and run inside `python -m dt_solver verify`).
+- Axial = integral of P/(At Eci) x (1 + Ct) + shrinkage: ACI 209R creep (2.35, t^0.6/(10 + t^0.6),
+  1.27 - 0.0067 H, 2/3 (1 + 1.13 e^(-0.54 V/S))) and shrinkage (780e-6, t/(55 + t) whatever the cure,
+  1.40 - 0.0102 H / 3.0 - 0.03 H, max(1.23 - 0.152 V/S, 0.2)); RH factors 1.0 at H <= 40 %; V/S = net area /
+  perimeter including voids; t = time at loading (days), L = member length.
+- Flexure = 2 yb tan(theta) at the bottom, -2 (h - yb) tan(theta) at the top, theta = half the curvature
+  integrated over the member (construction prestress about the transformed section, self weight only on the
+  in-place bearings, cantilevers included); with manual losses the prestress is fpj (1 - initial / 2).
+- With Eriksson's own construction prestress the formulas reproduce its values to 1e-6; end to end the
+  construction-stage relaxation (known difference 1) leaves ~0.15 % on the axial and ~0.5 % on the (small)
+  flexure terms. "Modify concrete extents" daps are not cut from the section (KNOWN, up to 4 % on flexure).
+- Verification: `verification\cases_shortening.py` builds humidity / age cases through Eriksson's API,
+  `extract_shortening.py` saves Eriksson's results (one case per .venv32 process), `check_shortening.py`
+  compares (also inside `python -m dt_solver verify`).

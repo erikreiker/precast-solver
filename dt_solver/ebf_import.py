@@ -266,6 +266,21 @@ def load_ebf(path):
     L = float(ce["Length"])
     ts = ce["TypicalSection"]
     dc = p["DesignCriteria"]
+    legacy_warn = []
+    if "Concrete" not in dc:
+        # Eriksson 4.x files (e.g. the shipped templates): ConcreteFinal / ConcreteInitial / ConcreteTopper
+        fin, tpr = dc.get("ConcreteFinal") or {}, dc.get("ConcreteTopper") or {}
+        fp, ip = fin.get("FinalProperties") or {}, fin.get("InitialProperties") or {}
+        wc = dc.get("UnitWeight") or fin.get("UnitWeight") or 150.0
+        tp_ = tpr.get("FinalProperties") or {}
+        dc = dict(dc, Concrete={
+            "Precast": {"Fc": fp.get("Fc") or fin.get("Fc", 5000.0), "Fci": ip.get("Fc", 3500.0), "Wc": wc,
+                        "Ec": fp.get("Ec") or fin.get("ElasticModulus"), "Eci": ip.get("Ec"), "CalculatedLambda": 1.0},
+            "Topping": {"Fc": tp_.get("Fc") or tpr.get("Fc", 4000.0), "Wc": tpr.get("UnitWeight", wc),
+                        "Ec": tp_.get("Ec") or tpr.get("ElasticModulus")}})
+        p = dict(p, DesignCriteria=dc)
+        legacy_warn.append(f"Eriksson {p.get('FileVersion', '4.x')} file: concrete read from the legacy "
+                           "ConcreteFinal/ConcreteInitial/ConcreteTopper blocks (normal weight, lambda 1.0)")
     pre = dc["Concrete"]["Precast"]
     shape = shape_from(ts)
     concrete = Concrete(fc=pre["Fc"], fci=pre["Fci"], unit_weight=pre["Wc"], Ec=pre.get("Ec") or None,
@@ -414,11 +429,29 @@ def load_ebf(path):
         criteria=crit, roof_as_live=roof_as_live,
         # Eriksson bends stadium risers about their inclined axis (no lateral restraint)
         unsymmetric_bending=shape.kind == "stadium riser",
-        warnings=warnings, source="ebf",
+        warnings=legacy_warn + warnings, source="ebf",
+        extra_points_in=analysis_points(p, L),
     )
     from . import checks
     checks.from_ebf(p, dt)
     return dt
+
+
+def analysis_points(p, L):
+    """User analysis points (Settings.AnalysisPoints.AnalysisPoints, Eriksson PointData: AbsoluteLocation
+    from the left end, RelativeLocation = x / PieceLength), in inches from the left end."""
+    ap = ((p.get("Settings") or {}).get("AnalysisPoints") or {}).get("AnalysisPoints") or []
+    if isinstance(ap, dict):
+        ap = ap.get("$values", [])
+    out = []
+    for q in ap:
+        pl = q.get("PieceLength") or 0.0
+        x = q.get("AbsoluteLocation")
+        if pl and abs(pl - L) > 1e-6 and q.get("RelativeLocation") is not None:
+            x = q["RelativeLocation"] * L
+        if x is not None and -1e-6 <= x <= L + 1e-6:
+            out.append(float(x))
+    return out
 
 
 def unsupported(p, tp):

@@ -1,4 +1,4 @@
-﻿"""Input model for a precast, prestressed double tee.
+"""Input model for a precast, prestressed double tee.
 
 Units throughout: lb, in, psi (moments lb-in, line loads lb/in) -- the same units Eriksson Beam
 uses internally, so results compare directly. Helpers in `units` convert for reports.
@@ -216,7 +216,10 @@ class Criteria:
     torsion_cover: float = 1.0                 # cover to the closed ties (torsion core)
     torsion_method: str = "ACI"                # ACI (318-14 22.7), PCI (Zia-Hsu, reduces Vc with torsion)
                                                # or Slender (PCI slender spandrel, out-of-plane web bending)
-    torsion_xxy: Optional[float] = None        # user-defined sum(x^2 y), in^4 (None: from the section)
+    # Eriksson's strand development in flexure: a partly developed strand is a reduced area
+    # (A f_dev / fps_ref) at its strain-compatible stress; False = stress capped at f_dev (ACI 25.4.8.3)
+    dev_area_model: bool = True
+    torsion_xxy: Optional[float] = None       # user-defined sum(x^2 y), in^4 (None: from the section)
     torsion_support_location: float = 12.0    # slender spandrel: bottom tieback height above the bottom, in
     torsion_support_spacing: float = 72.0      # slender spandrel: bottom to top tieback, in
     strand_dev_multiplier: float = 1.0
@@ -266,6 +269,10 @@ class DoubleTee:
     source: str = "json"               # "ebf" for Eriksson files (some input checks become warnings)
     # options of the design checks in dt_solver.checks (dapped ends, ledges, bearings, ...), by check name
     extras: dict = field(default_factory=dict)
+    # user analysis points (Eriksson Settings.AnalysisPoints): distances from the left end of the member,
+    # in; added to the analysis stations of every stage, their rows flagged row["user_point"] = True
+    extra_points_in: List[float] = field(default_factory=list)
+    extra_point_labels: List[str] = field(default_factory=list)   # optional label per point
 
     @property
     def span(self):
