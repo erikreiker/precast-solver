@@ -329,7 +329,48 @@
   "fy_psi": 60000.0,
   "Es_psi": 29000000.0,
   "mesh_fy_psi": 60000.0,
-  "bars": [],
+  "bars": [
+   {
+    "x_in": 11,
+    "y_in": 37.0,
+    "area_in2": 1.0,
+    "diameter_in": 1.128,
+    "start_ft": 0.0,
+    "end_ft": 50.0,
+    "start_anchor": "straight",
+    "end_anchor": "straight"
+   },
+   {
+    "x_in": 17,
+    "y_in": 37.0,
+    "area_in2": 1.0,
+    "diameter_in": 1.128,
+    "start_ft": 0.0,
+    "end_ft": 50.0,
+    "start_anchor": "straight",
+    "end_anchor": "straight"
+   },
+   {
+    "x_in": 23,
+    "y_in": 37.0,
+    "area_in2": 1.0,
+    "diameter_in": 1.128,
+    "start_ft": 0.0,
+    "end_ft": 50.0,
+    "start_anchor": "straight",
+    "end_anchor": "straight"
+   },
+   {
+    "x_in": 29,
+    "y_in": 37.0,
+    "area_in2": 1.0,
+    "diameter_in": 1.128,
+    "start_ft": 0.0,
+    "end_ft": 50.0,
+    "start_anchor": "straight",
+    "end_anchor": "straight"
+   }
+  ],
   "mesh": [],
   "wires": []
  },
@@ -361,8 +402,7 @@
     "ecc_in": 18.0,
     "D_plf": 295.0,
     "Dnc_plf": 2465.0,
-    "L_plf": 1180.0,
-    "W_plf": 531.0
+    "L_plf": 1180.0
    },
    {
     "start_ft": 0.0,
@@ -370,8 +410,7 @@
     "ecc_in": -18.0,
     "D_plf": 295.0,
     "Dnc_plf": 2465.0,
-    "L_plf": 1180.0,
-    "W_plf": 531.0
+    "L_plf": 1180.0
    }
   ],
   "points": [],

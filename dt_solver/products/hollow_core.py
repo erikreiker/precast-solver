@@ -11,6 +11,7 @@ from .loads import lines_to_psf
 
 
 class HollowCore(Product):
+    CHECK_DEFAULTS = {'bearing': {'start.width_in': 48.0, 'end.width_in': 48.0}}
     key = "hollow_core"
     title = "Hollow core slab"
     short = "Extruded plank with cores; uniform loads in psf, shear without stirrups."

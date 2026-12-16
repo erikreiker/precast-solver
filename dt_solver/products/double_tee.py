@@ -12,6 +12,7 @@ from .loads import lines_to_psf, load_width_ft
 
 
 class DoubleTee(Product):
+    CHECK_DEFAULTS = {'bearing': {'bearing_points': 2, 'start.width_in': 5.0, 'end.width_in': 5.0}, 'dap': {'bars.As.size': '#5', 'bars.As.qty': 2, 'bars.As.legs': 1, 'bars.Ash.size': '#6', 'bars.Ash.qty': 2, 'bars.Ash.legs': 1, 'bars.Av.size': '#5', 'bars.Av.qty': 1, 'bars.Av.legs': 1, 'bars.Ah.size': '#4', 'bars.Ah.qty': 2, 'bars.Ah.legs': 2}}
     key = "double_tee"
     title = "Double tee"
     short = "Floor and roof tees: flange with two (or 1, 3+) stems, strands per stem, loads in psf."
@@ -22,8 +23,7 @@ class DoubleTee(Product):
             'stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'
             '<g fill="currentColor"><circle cx="40" cy="47" r="2"/><circle cx="80" cy="47" r="2"/>'
             '<circle cx="40" cy="41" r="2"/><circle cx="80" cy="41" r="2"/></g>')
-    highlight_keys = ("camber", "live_deflection", "service", "flexure", "shear", "horizontal_shear", "vibration",
-                      "dap", "bearing", "prestress")
+    highlight_keys = ("camber", "live_deflection", "service", "flexure", "shear", "horizontal_shear", "dap", "bearing", "prestress")
 
     def normalize(self, model):
         return lines_to_psf(model)

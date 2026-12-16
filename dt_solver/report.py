@@ -166,8 +166,8 @@ def text_report(dt, solver, res, tenth_points=True):
     from .products.results import check_rows
     for r in check_rows(res):
         u = f"{r['util']:5.2f}" if r["util"] is not None else "     "
-        st = {"pass": "ok  ", "fail": "FAIL", "info": "note"}[r["status"]]
-        w(f"  {st} {r['name']:30s} {u}  {r['detail']}")
+        st = {"pass": "ok  ", "fail": "FAIL", "info": "note", "required": "REQ "}[r["status"]]
+        w(f"  {st} {r['name']:30s} {u}  {r['detail']}".translate(ASCII))
     failed = [n for n, ok, _ in cs if not ok]
     stirrups = s["shear_util"] > 1.0
     w("")
@@ -175,7 +175,12 @@ def text_report(dt, solver, res, tenth_points=True):
     return "\n".join(out) + "\n"
 
 
-def _key_results(dt, solver, res, w):
+ASCII = str.maketrans({"\u03c6": "phi", "\u2264": "<=", "\u2265": ">=", "\u00b2": "2", "\u2113": "l", "\u2013": "-",
+                       "\u221a": "sqrt ", "\u0394": "d"})
+
+
+def _key_results(dt, solver, res, w0):
+    w = lambda s: w0(s.translate(ASCII))
     """Overall result, governing check and the product's highlights, first in the report."""
     from . import products
     from .products.results import summarize
@@ -186,12 +191,15 @@ def _key_results(dt, solver, res, w):
     sm = summarize(prod, dt, solver, res)
     g = sm["governing"]
     title = prod.title if prod else dt.shape.kind
-    w(f"RESULT: {'PASS' if sm['pass'] else 'FAIL'}" + (f"  - governing: {g['name']}"
+    head = {"pass": "PASS", "required": "PASS - reinforcement required", "fail": "FAIL"}[sm["verdict"]]
+    w(f"RESULT: {head}" + (f"  - governing: {g['name']}"
       + (f", utilization {g['util']:.2f}" if g["util"] is not None else "") + f" ({g['detail']})" if g else ""))
+    for rq in sm["required"]:
+        w(f"  required: {rq['check']}: " + ", ".join(f"{k} {v:.3f}" if isinstance(v, float) else f"{k}" for k, v in
+                                                     rq["required"].items()))
     w(f"KEY RESULTS ({title})")
-    ascii_ = str.maketrans({"\u03c6": "phi", "\u2264": "<=", "\u2265": ">=", "\u00b2": "2", "\u2113": "l", "\u2013": "-"})
     for h in sm["highlights"]:
-        w(f"  {h['label']:24s} {h['value']:>14s}   {h['detail']}".translate(ascii_))
+        w(f"  {h['label']:24s} {h['value']:>14s}   {h['detail']}")
     w("")
 
 

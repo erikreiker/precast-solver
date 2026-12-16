@@ -123,11 +123,13 @@ def member_section(length_help="Overall length of the precast piece, end to end.
         num("bearing.length_in", "Bearing length", "in", "Used for the shear critical section and the bearing check.",
             min=0, default=6),
         *extra,
-        boolean("roof_as_live", "Treat roof loads (R) as live load",
-                "Off: case R is a sustained superimposed load (as Eriksson's option).", advanced=True, default=True),
-        boolean("unsymmetric_bending", "Unsymmetric bending (laterally unrestrained)",
-                "Biaxial bending with an inclined neutral axis; on for stadium risers.", advanced=True, default=False),
     ], keywords=["length", "bearing"])
+
+
+ROOF_AS_LIVE = boolean("roof_as_live", "Treat roof loads (R) as live load",
+                       "Off: case R is a sustained superimposed load (as Eriksson's option).", advanced=True, default=True)
+UNSYMMETRIC = boolean("unsymmetric_bending", "Unsymmetric bending (laterally unrestrained)",
+                      "Biaxial bending with an inclined neutral axis; on for stadium risers.", advanced=True, default=False)
 
 
 def topping_section(haunch=False, intro=None, alignment=True):
@@ -191,13 +193,18 @@ def materials_section():
 STRAND_COLUMNS = [
     col("x_in", "x", "in", help="From the left edge of the section"),
     col("y_in", "y", "in", help="Height above the bottom of the precast (at the member ends if draped)"),
-    col("area_in2", "Area", "in²"), col("diameter_in", "Dia.", "in"), col("pull", "Pull", "fpu"),
+    col("diameter_in", "Strand size", "in", type="strand_size", help="Nominal diameter; sets the area"),
+    col("area_in2", "Area", "in²", help="Set by the strand size; edit for a special strand"),
+    col("pull", "Pull", "× fpu", help="Jacking stress / fpu"),
     col("debond_start_in", "Debond left", "in", group="debond", help="Debonded (sheathed) length from the left end"),
     col("debond_end_in", "Debond right", "in", group="debond", help="Debonded length from the right end"),
     col("drape_x1_ft", "Drape 1 at", "ft", group="drape", help="Harped strand: first hold-down point from the left end"),
     col("drape_y1_in", "Drape 1 height", "in", group="drape"),
     col("drape_x2_ft", "Drape 2 at", "ft", group="drape", help="Second hold-down point (blank = one-point drape)"),
     col("drape_y2_in", "Drape 2 height", "in", group="drape"),
+    col("profile", "Profile points (more than two drape points)", "x in, y in", type="points", group="drape",
+        help="x from the member start and height y, one point per line or separated by ';'. Replaces the drape "
+             "columns; include the end points."),
 ]
 STRAND_GROUPS = [{"id": "debond", "label": "Debonding"}, {"id": "drape", "label": "Draping (harped)"}]
 
@@ -215,14 +222,25 @@ def strands_section(intro, primary_widget=None, pattern_modes=("grid",), table_a
     if primary_widget:
         fields.append(primary_widget)
     fields.append(strand_table(advanced=table_advanced))
+    fields.append(table("strands.draping", "Draping by strand number", [
+        col("strand_ids", "Strand numbers", "", type="intlist", help="Strands as numbered in the list, e.g. 9, 10"),
+        col("points", "Drape points (x in, y in)", "", type="points",
+            help="Hold-down points: x from the member start, height y; the strands keep their listed height at the ends")],
+        {"strand_ids": [], "points": []},
+        "Eriksson-style draping: hold-down points applied to several strands at once.", row_label="drape group",
+        advanced=True))
     fields.append(widget("strand_pattern", "Add a strand pattern",
                          "Generate rows of strands and append them or replace the layout.",
                          options={"modes": list(pattern_modes)}, advanced=True))
     return section("strands", "Prestressing strands", intro, fields, keywords=["strand", "drape", "debond"])
 
 
+BAR_SIZE_CHOICES = ["#3", "#4", "#5", "#6", "#7", "#8", "#9", "#10", "#11"]
 BAR_COLUMNS = [
-    col("x_in", "x", "in"), col("y_in", "y", "in"), col("area_in2", "Area", "in²"), col("diameter_in", "Dia.", "in"),
+    col("x_in", "x", "in", help="From the left edge of the section"),
+    col("y_in", "y", "in", help="Height above the bottom of the precast"),
+    col("size", "Bar size", "", type="bar_size", help="Sets the area and diameter"),
+    col("area_in2", "Area", "in²"), col("diameter_in", "Diameter", "in"),
     col("start_ft", "From", "ft"), col("end_ft", "To", "ft"),
     col("start_anchor", "Left end", "", type="choice", choices=["straight", "hook", "headed"], group="anchor"),
     col("end_anchor", "Right end", "", type="choice", choices=["straight", "hook", "headed"], group="anchor"),
@@ -230,6 +248,17 @@ BAR_COLUMNS = [
 WIRE_COLUMNS = [col("x_in", "x", "in"), col("y_in", "y", "in"), col("area_in2", "Area", "in²"),
                 col("start_ft", "From", "ft"), col("end_ft", "To", "ft"),
                 col("use_for_flexure", "In φMn", type="bool")]
+GROUP_COLUMNS = [col("size", "Bar size", "", type="choice", choices=BAR_SIZE_CHOICES),
+                 col("rows", "Rows", "", type="int"), col("columns", "Bars per row", "", type="int"),
+                 col("bottom_in", "Bottom row height", "in"), col("top_in", "Top row height", "in"),
+                 col("x_left_in", "First bar x", "in"), col("x_right_in", "Last bar x", "in"),
+                 col("start_ft", "From", "ft"), col("end_ft", "To", "ft")]
+MESH_COLUMNS = [col("orientation", "Wires", "", type="choice", choices=["horizontal", "vertical"],
+                    help="horizontal: a layer of wires at one height; vertical: a column of wires at one x"),
+                col("at_in", "At (height, or x for vertical)", "in"), col("from_in", "From", "in"),
+                col("to_in", "To", "in"), col("spacing_in", "Wire spacing", "in"),
+                col("wire_area_in2", "Wire area", "in²"), col("start_ft", "Along the member from", "ft"),
+                col("end_ft", "Along the member to", "ft"), col("use_for_flexure", "Count in φMn", type="bool")]
 ZONE_COLUMNS = [col("start_in", "Start", "in", help="From the left end"), col("length_in", "Zone length", "in"),
                 col("spacing_in", "Spacing", "in"),
                 col("av_in2", "Av per set", "in²", help="All legs of one stirrup set, across all webs"),
@@ -246,6 +275,16 @@ def reinforcement_section(intro=None, stirrup_help=None):
               "reinforcement for release tension. Blank 'To' = the full length.",
               row_label="bar", groups=[{"id": "anchor", "label": "End anchorage"}], summary="bars"),
         widget("bar_row", "Add a row of bars", "Place several bars of one size at one height.", advanced=True),
+        table("mild.groups", "Bar groups (rows × columns)", GROUP_COLUMNS,
+              {"size": "#5", "rows": 1, "columns": 2, "bottom_in": 2, "top_in": 2, "x_left_in": None,
+               "x_right_in": None, "start_ft": 0, "end_ft": None},
+              "Eriksson-style bar groups: rows between the bottom and top heights, bars spread between the first and "
+              "last x. Added to the bars above.", row_label="bar group", advanced=True),
+        table("mild.mesh", "Mesh sheets (WWR)", MESH_COLUMNS,
+              {"orientation": "horizontal", "at_in": 1, "from_in": None, "to_in": None, "spacing_in": 6,
+               "wire_area_in2": 0.04, "start_ft": 0, "end_ft": None, "use_for_flexure": True},
+              "A sheet of wires at a spacing (e.g. flange mesh). Added to the wires below.", row_label="mesh sheet",
+              advanced=True),
         table("mild.wires", "Mesh wires (WWR)", WIRE_COLUMNS,
               {"x_in": 0, "y_in": 1, "area_in2": 0.04, "start_ft": 0, "end_ft": None, "use_for_flexure": True},
               "Individual longitudinal wires of welded wire reinforcement.", row_label="wire", advanced=True),
@@ -262,8 +301,8 @@ def line_load_table(label="Line loads", help=None, advanced=False, ecc_help="Hor
                     "centre line; produces torsion."):
     cols = [col("start_ft", "From", "ft"), col("end_ft", "To", "ft")]
     cols += [col(c + "_plf", c, "plf", group="case-" + c, help=CASE_NAMES[c]) for c in CASES]
-    cols += [col(c + "_plf_end", c + " at end", "plf", group="vary", help="Value at 'To' for a varying load (blank = uniform)")
-             for c in ("D", "L")]
+    cols += [col(c + "_plf_end", c + " at 'To'", "plf", group="vary", help="Value at 'To' for a varying load (blank = uniform)")
+             for c in CASES]
     cols += [col("ecc_in", "Ecc.", "in", group="ecc", help=ecc_help),
              col("ecc_end_in", "Ecc. at end", "in", group="ecc", help="Blank = constant eccentricity")]
     return table("loads.lines", label, cols, {"start_ft": 0, "end_ft": None, "D_plf": 0, "L_plf": 0, "ecc_in": 0},
@@ -352,14 +391,34 @@ def criteria_section():
         num("criteria.phi_compression", "φ compression controlled", "", min=0.5, max=1.0, default=0.65, advanced=adv),
         num("criteria.ecu", "Concrete crushing strain εcu", "", min=0, default=0.003, advanced=adv),
         choice("criteria.torsion_method", "Torsion design method", [("ACI", "ACI 318-14 22.7"),
-                                                                   ("PCI", "PCI Zia-Hsu (reduces Vc)")], default="ACI"),
+                                                                   ("PCI", "PCI Zia-Hsu (reduces Vc)"),
+                                                                   ("Slender", "Slender spandrel (PCI)")], default="ACI"),
         num("criteria.torsion_cover", "Cover to the torsion ties", "in", min=0, default=1.0, advanced=adv),
+        num("criteria.torsion_xxy", "Σx²y for torsion", "in⁴", "Blank = calculated from the section.", min=0,
+            nullable=True, blank="calculated", advanced=True),
+        num("criteria.torsion_support_location", "Bottom tieback height", "in",
+            "Slender spandrel: height of the bottom tieback above the bottom.", min=0, default=12.0, advanced=True,
+            show_if={"path": "criteria.torsion_method", "eq": "Slender"}),
+        num("criteria.torsion_support_spacing", "Bottom to top tieback", "in",
+            "Slender spandrel: distance between the bottom and top tiebacks.", min=0, default=72.0, advanced=True,
+            show_if={"path": "criteria.torsion_method", "eq": "Slender"}),
         boolean("criteria.check_shear_within_critical", "Also check shear between the support and h/2", default=True,
                 advanced=adv),
         num("criteria.strand_dev_multiplier", "Strand development multiplier", "", min=0, default=1.0, advanced=adv),
         num("criteria.debond_dev_multiplier", "Debonded strand development multiplier", "", min=0, default=2.0,
             advanced=adv),
         num("criteria.mild_dev_multiplier", "Bar development multiplier", "", min=0, default=1.0, advanced=adv),
+        {"type": "subhead", "text": "Horizontal shear (composite topping)"},
+        choice("criteria.hs_method", "Horizontal shear method", [("ACI", "ACI 318-14 16.4 (vuh = Vu / bv d)"),
+                                                                ("PCI", "PCI Design Handbook (Fh over lvh)")],
+               default="ACI", advanced=adv),
+        choice("criteria.hs_demand", "Horizontal shear demand", [("total", "Vu of all loads"),
+                                                                ("composite", "Vu of the loads on the composite section")],
+               default="total", advanced=adv),
+        boolean("criteria.hs_mue", "Roughened interface: shear friction with μe (PCI)", default=False, advanced=adv),
+        choice("criteria.hs_fc", "f'c for the interface limits", [("precast", "Precast"),
+                                                                  ("weakest", "Weaker of precast and topping")],
+               default="precast", advanced=adv),
         {"type": "subhead", "text": "Prestress losses"},
         choice("criteria.losses.method", "Loss method", [("PCI", "PCI Design Handbook (Zia et al.)"),
                                                           ("MANUAL", "Manual percentages")], default="PCI"),
@@ -379,11 +438,13 @@ def criteria_section():
         num("criteria.losses.Kcr", "Kcr", "", default=2.0, advanced=adv),
         num("criteria.losses.Ksh", "Ksh", "", default=1.0, advanced=adv),
         {"type": "subhead", "text": "Long-term deflection multipliers (PCI)", "advanced": True},
-        *[num("criteria.deflection." + k, lab, "", min=0, advanced=True) for k, lab in (
-            ("erection_camber", "Erection: camber"), ("erection_sw", "Erection: self weight"),
-            ("inplace_camber", "In place: camber (untopped)"), ("inplace_camber_topped", "In place: camber (topped)"),
-            ("inplace_sw", "In place: self weight (untopped)"), ("inplace_sw_topped", "In place: self weight (topped)"),
-            ("inplace_topping", "In place: topping"), ("inplace_dl", "In place: superimposed dead"))],
+        *[num("criteria.deflection." + k, lab, "", min=0, default=dflt, advanced=True) for k, lab, dflt in (
+            ("erection_camber", "Erection: camber", 1.80), ("erection_sw", "Erection: self weight", 1.85),
+            ("inplace_camber", "In place: camber (untopped)", 2.45),
+            ("inplace_camber_topped", "In place: camber (topped)", 2.20),
+            ("inplace_sw", "In place: self weight (untopped)", 2.70),
+            ("inplace_sw_topped", "In place: self weight (topped)", 2.40),
+            ("inplace_topping", "In place: topping", 2.30), ("inplace_dl", "In place: superimposed dead", 3.00))],
         {"type": "subhead", "text": "Load combinations"},
         table("criteria.service_combos", "Service combinations", COMBO_COLUMNS,
               {"label": "1.0D + 1.0L", "factors": {"D": 1, "L": 1}, "include": True},
@@ -395,21 +456,46 @@ def criteria_section():
 
 # ---------------------------------------------------------------- check modules (dt_solver.checks) as form sections
 
-def check_section(name, mod):
+DEFAULT_FROM = {"bearing": {"start.length_in": "bearing.length_in", "end.length_in": "bearing.length_in"}}
+SHORT_TITLES = {"dap": "Dapped ends", "bearing": "Bearing", "shortening": "Volume change"}
+_PRETTY = [(r"\bphi\b", "φ"), (r"\bmu_e\b", "μe"), (r"\bmu\b", "μ"), (r"\bin2\b", "in²"), (r"\blambda\b", "λ"),
+           (r"sqrt\(f'c\)", "√f'c")]
+
+
+def pretty(s):
+    for a, b in _PRETTY:
+        s = re.sub(a, b, s or "")
+    return s
+
+
+def check_section(name, mod, overrides=None):
+    """A dt_solver.checks module (FIELDS) as a form section. overrides: product-specific defaults
+    {field key: value}. Units: '-' is dropped; ksi inputs are shown in psi (scale 1000)."""
+    overrides = overrides or {}
+    default_from = DEFAULT_FROM.get(name, {})
     fields = []
     group = None
+    on = {"path": "extras." + name, "truthy": True}
     for f in getattr(mod, "FIELDS", []):
         g = f.get("group")
         if g and g != group:
-            fields.append({"type": "subhead", "text": g, "show_if": {"path": "extras." + name, "truthy": True}})
+            fields.append({"type": "subhead", "text": pretty(g), "show_if": on})
             group = g
         t = f.get("type", "number")
-        fd = {"path": f"extras.{name}.{f['key']}", "label": f.get("label", f["key"]), "unit": f.get("unit", ""),
-              "type": {"float": "number"}.get(t, t), "help": f.get("help", ""),
-              "show_if": f.get("show_if_abs") or {"path": "extras." + name, "truthy": True}}
-        for k in ("choices", "default", "min", "max", "advanced", "nullable", "blank"):
+        unit = f.get("unit", "")
+        fd = {"path": f"extras.{name}.{f['key']}", "label": pretty(f.get("label", f["key"])),
+              "unit": "" if unit in ("-", "[-]") else unit, "type": {"float": "number"}.get(t, t),
+              "help": pretty(f.get("help", "")), "show_if": f.get("show_if_abs") or on}
+        for k in ("choices", "default", "min", "max", "advanced", "nullable", "blank", "default_from"):
             if k in f:
                 fd[k] = f[k]
+        if f["key"] in overrides:
+            fd["default"] = overrides[f["key"]]
+        if f["key"] in default_from:
+            fd["default_from"] = default_from[f["key"]]
+            fd["help"] = (fd["help"] + " " if fd["help"] else "") + "Starts from the member's bearing length."
+        if unit == "ksi":
+            fd["unit"], fd["scale"] = "psi", 1000.0
         if fd["type"] == "choice" and fd.get("choices"):
             fd["choices"] = [list(c) if isinstance(c, (list, tuple)) else [c, str(c)] for c in fd["choices"]]
         if f.get("show_if"):   # relative to the check's own dict
@@ -418,13 +504,17 @@ def check_section(name, mod):
             fd["show_if"] = s
         fields.append(fd)
     defaults = {}
-    for f in getattr(mod, "FIELDS", []):
-        if "default" in f:
-            set_path(defaults, f["key"], f["default"])
-    return section("x-" + name, getattr(mod, "TITLE", name), getattr(mod, "INTRO", "") or
-                   (mod.__doc__ or "").strip().split("\n")[0],
+    for f in fields:
+        if f.get("path", "").startswith(f"extras.{name}.") and "default" in f:
+            set_path(defaults, f["path"][len(f"extras.{name}."):], f["default"])
+    title = getattr(mod, "TITLE", name)
+    intro = getattr(mod, "INTRO", "") or (mod.__doc__ or "").strip().split("\n")[0]
+    return section("x-" + name, SHORT_TITLES.get(name, title), pretty(f"{title}. {intro}" if title not in intro else intro),
                    [{"type": "check_toggle", "path": "extras." + name, "label": "Include this check",
-                     "check": name, "defaults": defaults}] + fields, check=name, keywords=[name])
+                     "check": name, "defaults": defaults,
+                     "default_from": {k: v for k, v in ((f["path"], f.get("default_from")) for f in fields
+                                                         if f.get("default_from"))}}] + fields,
+                   check=name, keywords=[name])
 
 
 # ---------------------------------------------------------------- error message -> model path
@@ -525,7 +615,13 @@ class Product:
     def form(self):
         """Ordered single-column form: list of sections."""
         secs = self.sections()
-        extra = [check_section(n, mod) for n, mod in self.check_modules()]
+        paths = {f.get("path") for s in secs for f in s["fields"]}
+        for fld, target in ((ROOF_AS_LIVE, "loads"), (UNSYMMETRIC, "criteria")):
+            if fld["path"] not in paths:
+                for s in secs:
+                    if s["id"] == target:
+                        s["fields"].append(dict(fld))
+        extra = [check_section(n, mod, self.check_defaults(n)) for n, mod in self.check_modules()]
         # check modules go after the loads (before handling / criteria)
         i = next((k for k, s in enumerate(secs) if s["id"] == "handling"), len(secs))
         return secs[:i] + extra + secs[i:]
@@ -540,6 +636,15 @@ class Product:
                        [line_load_table(), point_load_table(), moment_table(),
                         boolean("pattern_live", "Pattern live load (span and overhangs loaded separately)",
                                 advanced=True)], keywords=["load"])
+
+    # product-specific starting values of the check modules' inputs {module: {field key: value}}
+    CHECK_DEFAULTS = {}
+
+    def check_defaults(self, name):
+        d = {"bearing": {"start.length_in": 6.0, "end.length_in": 6.0}}.get(name, {})
+        d = dict(d)
+        d.update(self.CHECK_DEFAULTS.get(name, {}))
+        return d
 
     def check_modules(self):
         """dt_solver.checks modules whose APPLIES_TO includes this product's section kinds (None = all)."""
@@ -573,7 +678,12 @@ class Product:
         d["form"] = self.form()
         d["checks"] = [{"name": n, "title": getattr(m, "TITLE", n)} for n, m in self.check_modules()]
         d["highlights"] = list(self.highlight_keys)
+        d["ledge"] = self.ledge_info()
         return d
+
+    def ledge_info(self):
+        """Ledges carrying eccentric loads: {"sides", "sign" {side: +1 | -1}, ...} or None."""
+        return None
 
 
 def _rescale_lengths(m, old, new):

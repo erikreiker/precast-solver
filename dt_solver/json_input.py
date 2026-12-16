@@ -323,13 +323,26 @@ def from_dict(d):
         rebar_steel=MildSteel(fy=mild.get("fy_psi", 60000.0), Es=mild.get("Es_psi", 29.0e6)),
         mesh_steel=MildSteel(fy=mild.get("mesh_fy_psi", mild.get("fy_psi", 60000.0)), Es=mild.get("Es_psi", 29.0e6)),
     )
-    # "extras": {"dap": {...}, "ledge": {...}, "bearing": {...}} -- options of dt_solver.checks modules
+    # "extras": {"dap": {...}, "bearing": {...}} -- options of dt_solver.checks modules; a check with
+    # "enabled": false keeps its inputs but is not run (the GUI's check switch)
     from . import checks
-    checks.from_dict(d.get("extras"), member)
+    checks.from_dict(active_extras(d.get("extras")), member)
     return member
 
 
 CASES = ("D", "Dnc", "L", "Lr", "S", "R", "W", "E")
+
+
+def active_extras(ex):
+    """extras without the checks switched off ("enabled": false); the "enabled" key removed."""
+    out = {}
+    for k, v in (ex or {}).items():
+        if isinstance(v, dict):
+            if v.get("enabled") is False:
+                continue
+            v = {kk: vv for kk, vv in v.items() if kk != "enabled"}
+        out[k] = v
+    return out
 
 
 def to_dict(dt):

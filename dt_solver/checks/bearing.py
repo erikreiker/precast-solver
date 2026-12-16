@@ -274,7 +274,22 @@ def run(solver, res, opts):
     return out
 
 
+class CheckRow(tuple):
+    """(name, ok, detail) -- unpacks as the plain 3-tuple every caller expects -- carrying the
+    utilization (demand / capacity) and, for a design requirement, the reinforcement required."""
+    def __new__(cls, name, ok, detail, util=None, status=None, required=None):
+        t = super().__new__(cls, (name, ok, detail))
+        t.util, t.status, t.required = util, status, required
+        return t
+
+    def as_dict(self):
+        return {"name": self[0], "ok": self[1], "detail": self[2], "util": self.util, "status": self.status,
+                "required": self.required}
+
+
 def checks(out):
+    """Rows (CheckRow): util = Vu / phiBn (plain-concrete bearing); above 1 the end reinforcement is a
+    requirement (status 'required', areas in .required), not a failure."""
     rows = []
     for side in ("start", "end"):
         g = out[side]["governing"]
@@ -288,11 +303,16 @@ def checks(out):
                       f"Ash = {out[side]['Ash_max']:.2f} in2")
         else:
             detail = f"{base}; no end reinforcement required"
-        rows.append((f"bearing {side}", True, detail))
+        req = g["reinforcement_required"]
+        rows.append(CheckRow(f"bearing {side}", True, detail, g["utilization"], "required" if req else None,
+                             {"As": out[side]["As_max"], "Ash": out[side]["Ash_max"]} if req else None))
         conf = any(r["confinement_required"] for r in out[side]["rows"])
-        rows.append((f"bearing {side}: confinement", True,
-                     "confinement reinforcement REQUIRED (Vu > 2 phi 0.85 f'c A1)" if conf
-                     else "not required (Vu <= 2 phi 0.85 f'c A1)"))
+        uc = max((r["Vu"] / (2.0 * r["phiBn"] / max(r["Cr"] * (r["A2"] / r["A1"]) ** 0.5, 1e-12))
+                  for r in out[side]["rows"] if r["phiBn"] > 0), default=None)
+        rows.append(CheckRow(f"bearing {side}: confinement", True,
+                             "confinement reinforcement REQUIRED (Vu > 2 phi 0.85 f'c A1)" if conf
+                             else "not required (Vu <= 2 phi 0.85 f'c A1)", uc, "required" if conf else None,
+                             {"confinement": True} if conf else None))
     return rows
 
 

@@ -11,6 +11,7 @@ from .base import (Product, boolean, choice, criteria_section, get_path, handlin
 
 
 class Spandrel(Product):
+    CHECK_DEFAULTS = {'bearing': {'start.width_in': 8.0, 'end.width_in': 8.0}, 'dap': {'bars.As.size': '#7', 'bars.As.qty': 3, 'bars.As.legs': 1, 'bars.Ash.size': '#9', 'bars.Ash.qty': 5, 'bars.Ash.legs': 1, 'bars.Av.size': '#6', 'bars.Av.qty': 2, 'bars.Av.legs': 2, 'bars.Ah.size': '#6', 'bars.Ah.qty': 2, 'bars.Ah.legs': 2}}
     key = "spandrel"
     title = "Spandrel"
     short = "Deck-edge wall with a ledge: tee reactions on the ledge, torsion, cast-flat release."
@@ -23,6 +24,11 @@ class Spandrel(Product):
             'stroke-width="2" stroke-linejoin="round"/><g fill="currentColor"><circle cx="54" cy="52" r="2"/>'
             '<circle cx="54" cy="12" r="2"/><circle cx="72" cy="52" r="2"/></g>'
             '<path d="M72 40v-10M68 34l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/>')
+
+    def ledge_info(self):
+        return {"sides": None, "side_path": "section.flange_side", "sign": {"left": 1, "right": 1},
+                "stem_width_path": "section.stem_thickness", "default_offset_in": 4.0,
+                "ecc_help": "+ = toward the ledge, from the wall centre line", "origin": "wall", "positive": "ledge"}
 
     def section_form(self):
         return section("section", "Cross-section", "Wall (the stem) with a ledge at the bottom on one side. The piece "

@@ -8,6 +8,7 @@ from .inverted_tee import Girder
 
 
 class LBeam(Girder):
+    CHECK_DEFAULTS = {'bearing': {'start.width_in': 20.0, 'end.width_in': 20.0}, 'dap': {'bars.As.size': '#7', 'bars.As.qty': 4, 'bars.As.legs': 1, 'bars.Ash.size': '#9', 'bars.Ash.qty': 4, 'bars.Ash.legs': 1, 'bars.Av.size': '#5', 'bars.Av.qty': 2, 'bars.Av.legs': 2, 'bars.Ah.size': '#5', 'bars.Ah.qty': 2, 'bars.Ah.legs': 2}}
     key = "l_beam"
     title = "L-girder (L beam)"
     short = "One ledge at the edge of a floor: eccentric ledge loads and torsion govern."
@@ -15,7 +16,9 @@ class LBeam(Girder):
     sample = "L beam girder 50ft.json"
     primary = True
     ledge_sides = ("left",)
-    highlight_keys = ("torsion", "flexure", "shear", "dap", "bearing", "service", "camber", "release", "vibration", "shortening")
+    ledge_sign = {"left": 1}       # as Eriksson's L beam files: + toward the ledge
+    ecc_help = "+ = toward the ledge (as Eriksson)"
+    highlight_keys = ("torsion", "flexure", "shear", "dap", "bearing", "service", "camber", "release", "shortening")
     icon = ('<path d="M24 56H100V6H68V40H24Z" fill="currentColor" fill-opacity=".18" stroke="currentColor" '
             'stroke-width="2" stroke-linejoin="round"/><g fill="currentColor"><circle cx="36" cy="50" r="2"/>'
             '<circle cx="56" cy="50" r="2"/><circle cx="76" cy="50" r="2"/><circle cx="92" cy="50" r="2"/></g>'

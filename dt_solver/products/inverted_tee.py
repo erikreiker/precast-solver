@@ -13,21 +13,30 @@ from .base import (Product, boolean, criteria_section, get_path, handling_sectio
 class Girder(Product):
     """Shared by the inverted tee and the L beam (shapes.LedgerShape)."""
     ledge_sides = ("left", "right")
-    highlight_keys = ("flexure", "shear", "torsion", "dap", "bearing", "service", "camber", "release", "vibration", "shortening")
+    ledge_sign = {"left": -1, "right": 1}          # sign of the eccentricity of a load on each ledge
+    ecc_help = "+ = right ledge, − = left ledge"
+    highlight_keys = ("flexure", "shear", "torsion", "dap", "bearing", "service", "camber", "release", "shortening")
 
     def ledge_widget(self):
         return widget("ledge_load", "Add a ledge load",
                       "Reaction line of the members on the ledge (tees, hollow core). The eccentricity is computed "
                       "from the stem face distance.",
-                      options={"sides": list(self.ledge_sides), "stem_width_path": "section.stem_width",
+                      options={"sides": list(self.ledge_sides), "sign": self.ledge_sign,
+                               "stem_width_path": "section.stem_width",
                                "ledge_path": "section.flange_width", "default_offset_in": 4.0})
+
+    def ledge_info(self):
+        return {"sides": list(self.ledge_sides), "sign": self.ledge_sign, "stem_width_path": "section.stem_width",
+                "default_offset_in": 4.0, "ecc_help": self.ecc_help, "origin": "stem",
+                "positive": "right" if self.ledge_sign.get("right") == 1 else "ledge"}
 
     def loads_form(self):
         return section("loads", "Loads", "Self weight and topping are added automatically. Loads on the ledges carry "
-                       "an eccentricity from the stem centre line (+ right, − left), which produces torsion.", [
+                       f"an eccentricity from the stem centre line ({self.ecc_help}), which produces torsion.", [
             {"type": "subhead", "text": "Ledge and line loads"},
             line_load_table("Line loads (ledge and top)", "Each row: a load over a range in plf. Rows with an "
-                            "eccentricity are ledge loads; 0 = on the top of the stem."),
+                            "eccentricity are ledge loads; 0 = on the top of the stem.",
+                            ecc_help=f"From the stem centre line: {self.ecc_help}; 0 = on the stem."),
             self.ledge_widget(),
             {"type": "subhead", "text": "Concentrated loads"},
             point_load_table("Point loads", "Concentrated loads in kip, e.g. tee stem reactions on the ledge "
@@ -113,7 +122,7 @@ class Girder(Product):
                 off = ledge_offset_in if ledge_offset_in is not None else min(4.0, (self.ledge_projection(sec) or 8) / 2)
                 e = sec["stem_width"] / 2 + off
                 for side in self.ledge_sides:
-                    row = {"start_ft": 0.0, "end_ft": L, "ecc_in": e if side == "right" else -e}
+                    row = {"start_ft": 0.0, "end_ft": L, "ecc_in": e * self.ledge_sign[side]}
                     for c, v in (("D", ledge_D_plf), ("Dnc", ledge_Dnc_plf), ("L", ledge_L_plf)):
                         if v:
                             row[c + "_plf"] = float(v)
@@ -123,6 +132,7 @@ class Girder(Product):
 
 
 class InvertedTee(Girder):
+    CHECK_DEFAULTS = {'bearing': {'start.width_in': 20.0, 'end.width_in': 20.0}, 'dap': {'bars.As.size': '#9', 'bars.As.qty': 4, 'bars.As.legs': 1, 'bars.Ash.size': '#10', 'bars.Ash.qty': 6, 'bars.Ash.legs': 1, 'bars.Av.size': '#8', 'bars.Av.qty': 2, 'bars.Av.legs': 2, 'bars.Ah.size': '#7', 'bars.Ah.qty': 2, 'bars.Ah.legs': 2}}
     key = "inverted_tee"
     title = "T-girder (inverted tee)"
     short = "Ledges both sides carrying tees or slabs; ledge loads, torsion, haunch and topping."

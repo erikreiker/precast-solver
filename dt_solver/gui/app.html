@@ -15,10 +15,11 @@
   <label class="sr-only" for="designName">Design name</label>
   <input class="name-input" id="designName" placeholder="Design name" autocomplete="off">
   <span class="spacer"></span>
-  <div class="seg" role="tablist" aria-label="View">
-    <button type="button" role="tab" id="viewInputs" aria-selected="true">Inputs</button>
-    <button type="button" role="tab" id="viewResults" aria-selected="false">Results</button>
+  <div class="seg" role="group" aria-label="View">
+    <button type="button" id="viewInputs" aria-pressed="true">Inputs</button>
+    <button type="button" id="viewResults" aria-pressed="false">Results</button>
   </div>
+  <button class="btn" id="newBtn" type="button" title="Start a new design from the template">New</button>
   <button class="btn" id="openBtn" type="button">Open…</button>
   <input type="file" id="fileIn" accept=".ebf,.json" hidden>
   <button class="btn" id="saveBtn" type="button" title="Save the design as .json (Ctrl+S)">Save .json</button>
@@ -29,6 +30,7 @@
   <nav class="outline" id="outline" aria-label="Design steps"></nav>
   <main id="main" tabindex="-1"></main>
   <aside class="drawings" id="drawings" aria-label="Drawings and section properties">
+    <button class="btn small draw-toggle" id="drawToggle" type="button" aria-expanded="true" aria-controls="drawings">Hide drawings</button>
     <div class="card drawing"><h3>Cross-section</h3>
       <div id="secSvg" role="img" aria-label="Cross-section drawing"></div><div class="legend" id="secLegend"></div><p class="note" id="secDesc" style="margin:6px 0 0"></p></div>
     <div class="card drawing"><h3>Elevation <span class="sp"></span><span class="note">vertical scale exaggerated</span></h3>

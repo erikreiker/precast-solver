@@ -219,7 +219,8 @@ def analyze(model):
     summ = summarize(prod, dt, s, res)
     from dt_solver import checks as extra_checks
     titles = {name: getattr(mod, "TITLE", name) for name, mod in extra_checks.modules()}
-    return {"product": prod.key, "summary": sm, "pass": summ["pass"], "governing": summ["governing"],
+    return {"product": prod.key, "summary": sm, "pass": summ["pass"], "verdict": summ["verdict"],
+            "required": summ["required"], "governing": summ["governing"],
             "checks": summ["checks"], "highlights": summ["highlights"], "warnings": dt.warnings,
             "messages": [m for k in res if k != "extras" for m in res[k].messages],
             "extras": res.get("extras", {}), "extras_titles": titles,
@@ -270,7 +271,7 @@ def validate_model(model):
     try:
         dt = from_dict(model)
         for w in validate(dt):
-            issues.append({"level": "warning", "message": w})
+            issues.append({"level": "info" if w.startswith("release limits") else "warning", "message": w})
     except KeyError as e:
         issues.append({"level": "error", "message": f"missing value: {e.args[0]}", "key": e.args[0]})
     except (ValueError, TypeError, ZeroDivisionError, IndexError, AttributeError) as e:
@@ -312,10 +313,22 @@ def import_ebf(raw):
         os.remove(path)
 
 
+def canonical(model):
+    """Any JSON design (shorthand such as strands.rows_in, debond, lift_in, mild groups) -> the explicit form the
+    GUI edits, every value filled in; name, source and switched-off checks are kept."""
+    out = to_dict(from_dict(model))
+    for k in ("name", "source"):
+        if k in model:
+            out[k] = model[k]
+    off = {k: v for k, v in (model.get("extras") or {}).items() if isinstance(v, dict) and v.get("enabled") is False}
+    if off:
+        out.setdefault("extras", {}).update(off)
+    return out
+
+
 def open_file(raw, name=""):
     if name.lower().endswith(".json") or raw.lstrip()[:1] in (b"{", b"\xef"):
-        model = json.loads(raw.decode("utf-8-sig"))
-        from_dict(model)    # readable?
+        model = canonical(json.loads(raw.decode("utf-8-sig")))
     else:
         model = import_ebf(raw)
         if name:

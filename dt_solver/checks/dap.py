@@ -531,29 +531,48 @@ def run(solver, res, opts):
 
 # ---------------------------------------------------------------- output
 
+class CheckRow(tuple):
+    """(name, ok, detail) -- unpacks as the plain 3-tuple every caller expects -- carrying the
+    utilization (demand / capacity) and, for a design requirement, the reinforcement required."""
+    def __new__(cls, name, ok, detail, util=None, status=None, required=None):
+        t = super().__new__(cls, (name, ok, detail))
+        t.util, t.status, t.required = util, status, required
+        return t
+
+    def as_dict(self):
+        return {"name": self[0], "ok": self[1], "detail": self[2], "util": self.util, "status": self.status,
+                "required": self.required}
+
+
 def checks(out):
+    """Rows (CheckRow) with util = required / provided (or Vu / phiVn)."""
     rows = []
     for side, r in out["ends"].items():
         p = f"dap {side}"
         if r.get("no_demand"):
-            rows.append((f"{p}: demand", r["ok"], "uplift: net upward reaction, dap not designed for it"
-                         if r["uplift"] else "no dap demand (zero reaction)"))
+            rows.append(CheckRow(f"{p}: demand", r["ok"], "uplift: net upward reaction, dap not designed for it"
+                                 if r["uplift"] else "no dap demand (zero reaction)", 0.0 if r["ok"] else None))
             continue
         auto = out.get("design", "auto") == "auto"
         rows += [
-            (f"{p}: As (flexure / direct shear)", r["util_As"] <= 1.0,
-             f"{r['As_req']:.3f} / {r['As_prov']:.3f} in2 (flexure {r['As_flexure']:.3f}, shear {r['As_shear']:.3f})"),
-            (f"{p}: Ah (horizontal)", r["util_Ah"] <= 1.0, f"{r['Ah_req']:.3f} / {r['Ah_prov']:.3f} in2"),
-            (f"{p}: Ash (hanger)", r["util_Ash"] <= 1.0, f"{r['Ash_req']:.3f} / {r['Ash_prov']:.3f} in2"),
-            (f"{p}: Av (extended end)", r["util_Av"] <= 1.0, f"{r['Av_req']:.3f} / {r['Av_prov']:.3f} in2"),
-            (f"{p}: diagonal tension phiVn", r["util_shear"] <= 1.0,
-             f"Vu {r['Vu'] / 1000:.1f} / phiVn {r['phiVn'] / 1000:.1f} kip"
-             + (" (uses required Av and Ah, as Eriksson; provide Ah >= Av)" if auto else " (provided Av, Ah)")),
-            (f"{p}: direct shear limit" + NOT_ERIKSSON, r["util_shear_friction_max"] <= 1.0,
-             f"Vu {r['Vu'] / 1000:.1f} / phi Vn,max {r['phiVn_shear_friction_max'] / 1000:.1f} kip "
-             f"(ACI 318-14 Table 22.9.4.4 on bn h = {r['Acr']:.0f} in2)"),
-            (f"{p}: shear span a/d <= 1" + NOT_ERIKSSON, r["a_over_d"] <= 1.0,
-             f"a {r['a']:.2f} / d {r['d']:.2f} in = {r['a_over_d']:.2f}"),
+            CheckRow(f"{p}: As (flexure / direct shear)", r["util_As"] <= 1.0,
+                     f"{r['As_req']:.3f} / {r['As_prov']:.3f} in2 (flexure {r['As_flexure']:.3f}, shear {r['As_shear']:.3f})",
+                     r["util_As"]),
+            CheckRow(f"{p}: Ah (horizontal)", r["util_Ah"] <= 1.0, f"{r['Ah_req']:.3f} / {r['Ah_prov']:.3f} in2",
+                     r["util_Ah"]),
+            CheckRow(f"{p}: Ash (hanger)", r["util_Ash"] <= 1.0, f"{r['Ash_req']:.3f} / {r['Ash_prov']:.3f} in2",
+                     r["util_Ash"]),
+            CheckRow(f"{p}: Av (extended end)", r["util_Av"] <= 1.0, f"{r['Av_req']:.3f} / {r['Av_prov']:.3f} in2",
+                     r["util_Av"]),
+            CheckRow(f"{p}: diagonal tension phiVn", r["util_shear"] <= 1.0,
+                     f"Vu {r['Vu'] / 1000:.1f} / phiVn {r['phiVn'] / 1000:.1f} kip"
+                     + (" (uses required Av and Ah, as Eriksson; provide Ah >= Av)" if auto else " (provided Av, Ah)"),
+                     r["util_shear"]),
+            CheckRow(f"{p}: direct shear limit" + NOT_ERIKSSON, r["util_shear_friction_max"] <= 1.0,
+                     f"Vu {r['Vu'] / 1000:.1f} / phi Vn,max {r['phiVn_shear_friction_max'] / 1000:.1f} kip "
+                     f"(ACI 318-14 Table 22.9.4.4 on bn h = {r['Acr']:.0f} in2)", r["util_shear_friction_max"]),
+            CheckRow(f"{p}: shear span a/d <= 1" + NOT_ERIKSSON, r["a_over_d"] <= 1.0,
+                     f"a {r['a']:.2f} / d {r['d']:.2f} in = {r['a_over_d']:.2f}", r["a_over_d"]),
         ]
     return rows
 
