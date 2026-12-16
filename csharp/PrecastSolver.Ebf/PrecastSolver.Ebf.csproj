@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <!-- The ebf_api port: transactional read / edit / validate of Eriksson Beam .ebf files. -->
   <PropertyGroup>
     <TargetFrameworks>netstandard2.0;net8.0</TargetFrameworks>
@@ -14,5 +14,6 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="PrecastSolver.Tests" />
+    <InternalsVisibleTo Include="ebf" />
   </ItemGroup>
 </Project>

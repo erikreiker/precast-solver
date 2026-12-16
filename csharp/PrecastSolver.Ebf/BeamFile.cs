@@ -276,7 +276,7 @@ namespace PrecastSolver.Ebf
                             {
                                 // stem k -> new stem k; the last stem stays the last stem
                                 int j = k == oldStems.Count - 1 ? newStems.Count - 1 : Math.Min(k, newStems.Count - 1);
-                                S(p + ".Elevation", Py.At(newStems, j));
+                                S(p + ".Elevation", newStems[j < 0 ? j + newStems.Count : j]);
                                 break;
                             }
                         }

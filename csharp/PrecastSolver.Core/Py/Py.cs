@@ -439,6 +439,9 @@ namespace PrecastSolver
         static (BigInteger q, int k) RoundSig(double a, int p)
         {
             int k = (int)Math.Floor(Math.Log10(a));
+            // log10 is inexact next to powers of ten: settle k exactly so that 10^k <= a < 10^(k+1)
+            while (CompareToPow10(a, k) < 0) k--;
+            while (CompareToPow10(a, k + 1) >= 0) k++;
             for (int iter = 0; iter < 3; iter++)
             {
                 var q = RoundScaled(a, p - 1 - k);
@@ -449,6 +452,20 @@ namespace PrecastSolver
             }
             var qq = RoundScaled(a, p - 1 - k);
             return (qq, k);
+        }
+
+        /// <summary>Exact sign of (a - 10^k) for a finite a &gt; 0.</summary>
+        static int CompareToPow10(double a, int k)
+        {
+            long bits = BitConverter.DoubleToInt64Bits(a);
+            int e = (int)((bits >> 52) & 0x7FF);
+            long frac = bits & 0xFFFFFFFFFFFFFL;
+            BigInteger mant; int e2;
+            if (e == 0) { mant = frac; e2 = -1074; } else { mant = frac | (1L << 52); e2 = e - 1075; }
+            BigInteger lhs = mant, rhs = BigInteger.One;          // compare mant * 2^e2 with 10^k
+            if (e2 >= 0) lhs <<= e2; else rhs <<= -e2;
+            if (k >= 0) rhs *= BigInteger.Pow(10, k); else lhs *= BigInteger.Pow(10, -k);
+            return lhs.CompareTo(rhs);
         }
 
         /// <summary>round-half-even of |x| x 10^n to an integer, on the exact binary value (n may be negative). Sign kept.</summary>

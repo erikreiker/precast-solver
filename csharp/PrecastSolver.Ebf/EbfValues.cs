@@ -150,11 +150,11 @@ namespace PrecastSolver.Ebf
             double a = Math.Abs(value);
             // shortest round-trip digits; .NET Framework's "R" uses 15 digits when they round-trip,
             // otherwise 17
-            var parts = Py.F(a, ".14e").Split('e');
+            var parts = FormatE(a, 14).Split('e');
             string mant = parts[0], exp = parts[1];
             if (ParseExact(mant + "e" + exp) != a)
             {
-                parts = Py.F(a, ".16e").Split('e');
+                parts = FormatE(a, 16).Split('e');
                 mant = parts[0]; exp = parts[1];
             }
             string digits = mant.Replace(".", "").TrimEnd('0');
@@ -177,6 +177,39 @@ namespace PrecastSolver.Ebf
             }
             string m = digits.Substring(0, 1) + (digits.Length > 1 ? "." + digits.Substring(1) : "");
             return sign + m + "E" + (e > 0 ? "+" : "-") + Math.Abs(e).ToString("00", Inv);
+        }
+
+        /// <summary>Python's f"{a:.{prec}e}" for a finite a > 0, correctly rounded (half to even on the exact binary
+        /// value), on every runtime: "9.99999999999999e+13".</summary>
+        internal static string FormatE(double a, int prec)
+        {
+            long bits = BitConverter.DoubleToInt64Bits(a);
+            int bexp = (int)((bits >> 52) & 0x7FF);
+            long frac = bits & 0xFFFFFFFFFFFFFL;
+            BigInteger m = bexp == 0 ? frac : frac | (1L << 52);
+            int e2 = bexp == 0 ? -1074 : bexp - 1075;
+            // a = D x 10^p exactly
+            BigInteger D;
+            int p;
+            if (e2 >= 0) { D = m << e2; p = 0; }
+            else { D = m * BigInteger.Pow(5, -e2); p = e2; }
+            string s = D.ToString(Inv);
+            int keep = prec + 1;
+            int exp10 = s.Length - 1 + p;
+            string digits;
+            if (s.Length <= keep) digits = s.PadRight(keep, '0');
+            else
+            {
+                var head = BigInteger.Parse(s.Substring(0, keep), Inv);
+                string rest = s.Substring(keep);
+                int first = rest[0] - '0';
+                bool restNonZero = rest.Substring(1).TrimEnd('0').Length > 0;
+                if (first > 5 || (first == 5 && (restNonZero || !head.IsEven))) head += 1;
+                digits = head.ToString(Inv);
+                if (digits.Length > keep) { digits = digits.Substring(0, keep); exp10++; }   // 9.99.. rounded up to 10.0..
+            }
+            string mant = prec > 0 ? digits[0] + "." + digits.Substring(1) : digits.Substring(0, 1);
+            return mant + "e" + (exp10 < 0 ? "-" : "+") + Math.Abs(exp10).ToString("00", Inv);
         }
 
         static double ParseExact(string s)

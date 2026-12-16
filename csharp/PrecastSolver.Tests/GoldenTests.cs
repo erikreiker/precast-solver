@@ -13,10 +13,15 @@ namespace PrecastSolver.Tests
     /// Filter one design: dotnet test --filter "DisplayName~case_dt01"</summary>
     public class GoldenTests
     {
+        static string ThisFile([System.Runtime.CompilerServices.CallerFilePath] string p = "") => p;
+
         public static string Root
         {
             get
             {
+                // the source tree first (builds may put the binaries anywhere, e.g. --artifacts-path)
+                var src = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(ThisFile())!, "..", "golden"));
+                if (Directory.Exists(Path.Combine(src, "out"))) return src;
                 var d = new DirectoryInfo(AppContext.BaseDirectory);
                 while (d != null && !Directory.Exists(Path.Combine(d.FullName, "golden", "out"))) d = d.Parent;
                 if (d == null) throw new DirectoryNotFoundException("csharp/golden/out not found: run python csharp\\golden\\make_golden.py");

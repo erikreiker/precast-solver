@@ -170,10 +170,14 @@ namespace PrecastSolver.Ebf
             var fs = fields.Value;
             if (!(fs is PyDict fd))
             {
-                if (fs is List<object?> fl)
+                // `for k in fields` iterates a list's items or a string's characters before `.items()` fails
+                IEnumerable<object?>? items = fs is List<object?> fl ? fl
+                    : fs is string str ? str.Select(ch => (object?)ch.ToString()) : null;
+                if (items == null) throw new PyTypeError($"'{PyV.TypeName(fs)}' object is not iterable");
+                foreach (var k in items)
                 {
-                    foreach (var k in fl)
-                        if (!(k is string ks && ProjectFields.Has(ks))) throw new EbfError($"unknown project field {Repr(k)}; valid: {ListRepr(ProjectFields.Keys)}");
+                    if (k is PyDict || k is List<object?>) throw new PyTypeError($"unhashable type: '{PyV.TypeName(k)}'");
+                    if (!(k is string ks && ProjectFields.Has(ks))) throw new EbfError($"unknown project field {Repr(k)}; valid: {ListRepr(ProjectFields.Keys)}");
                 }
                 throw new PyAttributeError($"'{PyV.TypeName(fs)}' object has no attribute 'items'");
             }

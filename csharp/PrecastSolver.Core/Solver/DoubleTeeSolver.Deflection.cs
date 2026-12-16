@@ -1,4 +1,4 @@
-// Port of dt_solver/solver.py: cracking_moment, inplace_deflections, _fibre_section,
+﻿// Port of dt_solver/solver.py: cracking_moment, inplace_deflections, _fibre_section,
 // _sustained_composite_moment, cracked_point, _live_deflection, _deflection_summary.
 // Line-by-line translation; see csharp/PORTING.md.
 using System;
@@ -259,7 +259,7 @@ namespace PrecastSolver
                 ks.Add(k_dl - k_d);
                 dfps.Add(cracked ? new[] { d_fps, x } : new[] { 0.0, x });
             }
-            var mx = MaxTuple(dfps);
+            var mx = Solver.NearMax(dfps, t => t[0], t => t[1]);   // solver.near_max (plateaus: largest x)
             LastDfps = (mx[0], mx[1]);
             if (bilinear)
             {
@@ -360,7 +360,7 @@ namespace PrecastSolver
             double[] dfps;
             var dd = d.Get("delta_fps") as PyDict;
             if (dd != null && dd.Count > 0)
-                dfps = MaxTuple(dd.Values.Select(TupleToArray));
+                dfps = Solver.NearMax(dd.Values.Select(TupleToArray), t => t[0], t => t[1]);
             else
                 dfps = new[] { 0.0, 0.0 };
             res.Summary["delta_fps_psi"] = dfps[0];

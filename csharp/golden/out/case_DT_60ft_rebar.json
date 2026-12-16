@@ -132,7 +132,7 @@
     "required": null,
     "stage": null,
     "status": "pass",
-    "util": 0.3781588303985441,
+    "util": 0.37815883039854364,
     "util_label": "stress / limit"
    },
    {
@@ -4658,7 +4658,7 @@
    "delta_fps_psi": 35102.320263306145,
    "erection_camber_in": 0.43331702644265735,
    "fc_sust_limit_psi": 2250.0,
-   "fc_sust_psi": 850.8573683967242,
+   "fc_sust_psi": 850.8573683967232,
    "fc_total_at_xr": 0.5,
    "fc_total_limit_psi": 3000.0,
    "fc_total_psi": 861.151721068725,

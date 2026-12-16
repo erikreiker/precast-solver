@@ -1610,10 +1610,24 @@ function setView(v) {
 
 function save() {
   if (!model) return;
-  download((model.name || "design") + ".json", JSON.stringify(model, null, 1), "application/json");
-  addRecent(KEY, model, result && !stale ? result.verdict !== "fail" : null);
-  unsaved = false;
-  status("Saved " + (model.name || "design") + ".json");
+  const name = (model.name || "design") + ".json";
+  const done = (as) => {
+    addRecent(KEY, model, result && !stale ? result.verdict !== "fail" : null);
+    unsaved = false;
+    status("Saved " + (as || name));
+  };
+  const host = window.chrome && window.chrome.webview;   // inside Revit: the host's Save As can be cancelled
+  if (host) {
+    const onMsg = (e) => {
+      const m = e.data || {};
+      if (m.type !== "download") return;
+      host.removeEventListener("message", onMsg);
+      if (m.saved) done(m.name); else status("Save cancelled");
+    };
+    host.addEventListener("message", onMsg);
+  }
+  download(name, JSON.stringify(model, null, 1), "application/json");
+  if (!host) done();
 }
 
 function normalizeModel(m) {
@@ -1696,6 +1710,13 @@ async function newDesign() {
   };
   $("openBtn").onclick = () => $("fileIn").click();
   $("fileIn").onchange = (e) => { const f = e.target.files[0]; if (f) openInApp(f); e.target.value = ""; };
+  // drop a .json / .ebf anywhere on the page to open it (as on the start page)
+  document.addEventListener("dragover", (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) e.preventDefault(); });
+  document.addEventListener("drop", (e) => {
+    const f = e.dataTransfer && e.dataTransfer.files[0];
+    if (!f) return;
+    e.preventDefault(); openInApp(f);
+  });
   let lastRecent = 0;
   setInterval(() => {
     if (dirty && model) {

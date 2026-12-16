@@ -17,7 +17,9 @@ namespace PrecastSolver.Tests.Checks
         {
             get
             {
-                // the test binaries under csharp\, or PRECAST_CSHARP_DIR (the csharp folder) when built elsewhere
+                // the source tree (as GoldenTests.Root), else the test binaries under csharp\ or PRECAST_CSHARP_DIR
+                var src = Path.Combine(GoldenTests.Root, "checks");
+                if (File.Exists(Path.Combine(src, "checks_unit.json"))) return src;
                 var d = new DirectoryInfo(Environment.GetEnvironmentVariable("PRECAST_CSHARP_DIR") ?? AppContext.BaseDirectory);
                 while (d != null && !File.Exists(Path.Combine(d.FullName, "golden", "checks", "checks_unit.json"))) d = d.Parent;
                 if (d == null) throw new DirectoryNotFoundException("csharp/golden/checks not found: run python csharp\\golden\\checks\\make_checks_golden.py");

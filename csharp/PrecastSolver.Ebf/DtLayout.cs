@@ -1,0 +1,84 @@
+// The dt_solver pieces beam.py borrows to lay the steel out the way Eriksson does: ebf_import.shape_from /
+// strands_from (Core's EbfImport), shape.geometry(), and the small private helpers validate._inside and
+// ebf_import._height / _spread / _wires (ported here because Core keeps them internal).
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace PrecastSolver.Ebf
+{
+    internal static class DtLayout
+    {
+        /// <summary>Core does not know RawFloat: hand it plain doubles.</summary>
+        static object? Plain(object? v)
+        {
+            switch (v)
+            {
+                case RawFloat r: return r.Value;
+                case PyDict d:
+                {
+                    var o = new PyDict();
+                    foreach (var kv in d) o[kv.Key] = Plain(kv.Value);
+                    return o;
+                }
+                case List<object?> l: return l.Select(Plain).ToList();
+                default: return v;
+            }
+        }
+
+        /// <summary>dt_solver.ebf_import.shape_from</summary>
+        public static Shape ShapeFrom(PyDict typicalSection) => EbfImport.ShapeFrom((PyDict)Plain(typicalSection)!);
+
+        /// <summary>shape.geometry()</summary>
+        public static Geometry Geometry(Shape shape) => shape.Geometry();
+
+        /// <summary>[(s.x, s.y) for s in strands_from(groups, shape)]</summary>
+        public static List<(double x, double y)> StrandsFrom(List<object?> groups, Shape shape) =>
+            EbfImport.StrandsFrom((List<object?>)Plain(groups)!, shape).Select(s => (s.X, s.Y)).ToList();
+
+        /// <summary>validate._inside: point in polygon (ray casting); points on the edge count as inside.</summary>
+        public static bool InsidePoly(IList<(double, double)> poly, double x, double y)
+        {
+            int n = poly.Count;
+            bool inside = false;
+            for (int i = 0; i < n; i++)
+            {
+                var (x0, y0) = poly[i];
+                var (x1, y1) = poly[(i + 1) % n];
+                double dist = Math.Sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
+                if (Math.Min(x0, x1) - 1e-9 <= x && x <= Math.Max(x0, x1) + 1e-9 && Math.Min(y0, y1) - 1e-9 <= y && y <= Math.Max(y0, y1) + 1e-9
+                    && Math.Abs((x1 - x0) * (y - y0) - (y1 - y0) * (x - x0)) < 1e-6 * Math.Max(1.0, dist))
+                    return true;
+                if ((y0 > y) != (y1 > y))
+                {
+                    if (x < x0 + (y - y0) * (x1 - x0) / (y1 - y0)) inside = !inside;
+                }
+            }
+            return inside;
+        }
+
+        /// <summary>ebf_import._height: datumed height (Datum 0 = from the top, 1 = from the bottom) -> above the bottom.</summary>
+        public static double Height(PyDict loc, double H) =>
+            PyV.Eq(loc.Get("Datum", 1L), 0L) ? H - PyV.D(loc["Location"]) : PyV.D(loc["Location"]);
+
+        /// <summary>ebf_import._spread</summary>
+        public static List<double> Spread(double a, double b, long n)
+        {
+            if (n == 1) return new List<double> { a };
+            var r = new List<double>();
+            for (long k = 0; k < n; k++) r.Add(a + (b - a) * k / (n - 1));
+            return r;
+        }
+
+        /// <summary>ebf_import._wires: wire positions at `spacing`, centred in [a, b] (as Eriksson lays out mesh).</summary>
+        public static List<double> Wires(double a, double b, double spacing)
+        {
+            if (spacing <= 0 || b < a) return new List<double>();
+            long n = (long)((b - a) / spacing + 1e-9);
+            double off = (b - a - n * spacing) / 2;
+            var r = new List<double>();
+            for (long k = 0; k <= n; k++) r.Add(a + off + k * spacing);
+            return r;
+        }
+    }
+}

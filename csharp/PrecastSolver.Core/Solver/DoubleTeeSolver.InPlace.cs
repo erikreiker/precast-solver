@@ -1,4 +1,4 @@
-// Port of dt_solver/solver.py: DoubleTeeSolver.inplace and its helpers (_shear_checks, _crack_control,
+﻿// Port of dt_solver/solver.py: DoubleTeeSolver.inplace and its helpers (_shear_checks, _crack_control,
 // _hs_context, _horizontal_shear, _service_summary, _strength_summary, _hs_summary, _beyond_critical).
 // Line-by-line translation; see csharp/PORTING.md.
 using System;
@@ -604,8 +604,8 @@ namespace PrecastSolver
             double lim_u = c.ClassU * con.LightweightLambda * sq;
             double lim_t = c.ClassT * con.LightweightLambda * sq;
             string cls = ft <= lim_u ? "U" : (ft <= lim_t ? "T" : "C");
-            var comp = Py.MaxBy(all, t => t.r.D("comp_total"));
-            var sust = Py.MaxBy(all, t => t.r.D("comp_sustained"));
+            var comp = Solver.NearMax(all, t => t.r.D("comp_total"));   // solver.near_max (first of a plateau)
+            var sust = Solver.NearMax(all, t => t.r.D("comp_sustained"));
             res.Summary["ft_any_psi"] = Py.Max(all.Select(t => t.r.D("tension")));
             res.Summary["service_class"] = cls;
             res.Summary["ft_psi"] = ft;

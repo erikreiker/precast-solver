@@ -29,6 +29,16 @@ def strand_stress(eps, fpu, Eps):
     return Eps * eps if eps <= 0.0076 else (250.0 - 0.04 / (eps - 0.0064)) * 1000.0
 
 
+def near_max(items, key, tie=None, rel=1e-9):
+    """max(items, key=key) that is not swayed by round-off: of the items within rel x max(|peak|, 1) of the
+    peak, the first (tie=None) or the one with the largest tie(item). A plateau (a symmetric member, the
+    flat stretch between harp points) then reports the same location in every implementation."""
+    items = list(items)
+    top = max(key(t) for t in items)
+    near = [t for t in items if key(t) >= top - rel * max(abs(top), 1.0)]
+    return near[0] if tie is None else max(near, key=tie)
+
+
 def beta1(fc):
     return min(0.85, max(0.65, 0.85 - 0.05 * (fc - 4000.0) / 1000.0))
 
@@ -1579,8 +1589,8 @@ class DoubleTeeSolver:
         lim_u = c.class_u * con.lightweight_lambda * sq
         lim_t = c.class_t * con.lightweight_lambda * sq
         cls = "U" if ft <= lim_u else ("T" if ft <= lim_t else "C")
-        comp = max(((r["comp_total"], l, r) for l, rows in res.combos.items() for r in rows), key=lambda t: t[0])
-        sust = max(((r["comp_sustained"], l, r) for l, rows in res.combos.items() for r in rows), key=lambda t: t[0])
+        comp = near_max(((r["comp_total"], l, r) for l, rows in res.combos.items() for r in rows), key=lambda t: t[0])
+        sust = near_max(((r["comp_sustained"], l, r) for l, rows in res.combos.items() for r in rows), key=lambda t: t[0])
         res.summary.update({
             "ft_any_psi": max(r["tension"] for rows in res.combos.values() for r in rows),
             "service_class": cls, "ft_psi": ft, "ft_at_xr": worst[1]["xr"], "ft_combo": worst[0],
@@ -1984,7 +1994,7 @@ class DoubleTeeSolver:
             k_dl, d_fps, cracked = self.cracked_point(i, st, Mnc, Mdc, Mdc + Ml)
             ks.append(k_dl - k_d)
             dfps.append((d_fps, x) if cracked else (0.0, x))
-        self._last_dfps = max(dfps)
+        self._last_dfps = near_max(dfps, key=lambda t: t[0], tie=lambda t: t[1])
         if bilinear:
             frac = min(1.0, max(0.0, frac))
             self._last_cracked_fraction = frac
@@ -2051,7 +2061,7 @@ class DoubleTeeSolver:
             "erection_camber_in": d["erection_net_in"],
         })
         res.summary["defl_total_down_in"] = min(0.0, total)
-        dfps = max(d["delta_fps"].values()) if d.get("delta_fps") else (0.0, 0.0)
+        dfps = near_max(d["delta_fps"].values(), key=lambda t: t[0], tie=lambda t: t[1]) if d.get("delta_fps") else (0.0, 0.0)
         res.summary["delta_fps_psi"], res.summary["delta_fps_at_x"] = dfps
         if res.summary.get("service_class") == "C" and dfps[0] > 36000:
             res.messages.append(f"Class C failure: delta fps {dfps[0] / 1000:.1f} ksi exceeds 36 ksi")

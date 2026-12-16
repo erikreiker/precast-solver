@@ -427,25 +427,26 @@ namespace PrecastSolver.Ebf
 
         // ---- draping
 
-        List<(double x, double h)> DrapePoints(object? x1, object? h1, object? x2, object? h2)
+        /// <summary>x stays the value given (a location read from the file keeps its spelling, as in Python).</summary>
+        List<(object? x, double h)> DrapePoints(object? x1, object? h1, object? x2, object? h2)
         {
             double L = LengthIn;
             var H = SectionHeightIn();
             var pts = new List<(object? x, object? h)> { (x1, h1) };
             if (x2 != null) pts.Add((x2, h2 ?? h1));
-            var out_ = new List<(double, double)>();
+            var out_ = new List<(object?, double)>();
             foreach (var (x, h0) in pts)
             {
                 if (!(0 < D(x) && D(x) < L)) throw new EbfError($"hold-down at {Str(x)} in is not inside the {Str(L)} in member");
                 var h = Positive(h0, "height_in");
                 if (Tn(H) && h >= H!.Value) throw new EbfError($"drape height {Str(h)} in is above the {Str(H.Value)} in section");
-                out_.Add((D(x), h));
+                out_.Add((x, h));
             }
-            if (out_.Count == 2 && out_[1].Item1 <= out_[0].Item1) throw new EbfError("the second hold-down must be after the first");
+            if (out_.Count == 2 && D(out_[1].Item1) <= D(out_[0].Item1)) throw new EbfError("the second hold-down must be after the first");
             return out_;
         }
 
-        void WriteDrape(string p, List<(double x, double h)> pts, List<object?> ids)
+        void WriteDrape(string p, List<(object? x, double h)> pts, List<object?> ids)
         {
             S(p + ".DrapePoints", (long)pts.Count);
             S(p + ".FirstLocation.Datum", 0L);

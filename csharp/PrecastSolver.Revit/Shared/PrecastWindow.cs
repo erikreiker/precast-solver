@@ -1,4 +1,4 @@
-// The Precast Solver window: a WPF Window holding a WebView2 that shows the unchanged GUI pages
+﻿// The Precast Solver window: a WPF Window holding a WebView2 that shows the unchanged GUI pages
 // (dt_solver/gui/home.html, app.html, static/*) from the virtual origin https://precast.app/.
 //
 // Shared between the Revit add-in and the standalone test host (PrecastSolver.Revit.Host links this file).
@@ -161,6 +161,7 @@ namespace PrecastSolver.Revit
         void OnDownloadStarting(object? sender, CoreWebView2DownloadStartingEventArgs e)
         {
             CoreWebView2Deferral deferral = e.GetDeferral();
+            string? saved = null;
             Dispatcher.BeginInvoke(new Action(() =>
             {
                 try
@@ -189,6 +190,7 @@ namespace PrecastSolver.Revit
                         e.ResultFilePath = dlg.FileName;
                         e.Handled = true;   // no download flyout
                         _lastSaveDir = Path.GetDirectoryName(dlg.FileName);
+                        saved = Path.GetFileName(dlg.FileName);
                     }
                     else
                     {
@@ -202,6 +204,13 @@ namespace PrecastSolver.Revit
                 finally
                 {
                     deferral.Complete();
+                    // tell the page whether the file was written (app.js save() waits for this in the host)
+                    try
+                    {
+                        (sender as CoreWebView2)?.PostWebMessageAsJson(PrecastSolver.PyJson.Dumps(PrecastSolver.PyDict.Of(
+                            "type", "download", "saved", saved != null, "name", saved)));
+                    }
+                    catch (Exception) { }
                 }
             }));
         }
