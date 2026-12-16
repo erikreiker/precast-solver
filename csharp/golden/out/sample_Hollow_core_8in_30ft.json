@@ -9,7 +9,7 @@
     "required": null,
     "stage": "transfer",
     "status": "pass",
-    "util": 0.38311758525486883,
+    "util": 0.3831175852548647,
     "util_label": "stress / limit"
    },
    {
@@ -20,7 +20,7 @@
     "required": null,
     "stage": "transfer",
     "status": "pass",
-    "util": 0.4314306639983645,
+    "util": 0.43143066399836416,
     "util_label": "stress / limit"
    },
    {
@@ -31,7 +31,7 @@
     "required": null,
     "stage": "stripping",
     "status": "pass",
-    "util": 0.3514197257481672,
+    "util": 0.3514197257481657,
     "util_label": "stress / limit"
    },
    {
@@ -42,7 +42,7 @@
     "required": null,
     "stage": "stripping",
     "status": "pass",
-    "util": 0.4144298599129636,
+    "util": 0.41442985991296294,
     "util_label": "stress / limit"
    },
    {
@@ -2403,7 +2403,7 @@
   ],
   "pass": false,
   "product": "hollow_core",
-  "report": "HOLLOW CORE: 8 in hollow core\n  Length 30.00 ft, span 30.00 ft, 9 strands (0.52 in, Aps 1.503 in2), pull 0.75 fpu\n  Hollow core: 96 x 8 in, 8 ellipse cores 3 x 4 in\n  Topping 2 in x 96 in, f'c 4000 psi (composite)\n  f'c 6000 psi, f'ci 3500 psi, Ec 4,695,980, Eci 3,586,620 psi\n  Forces and capacities are for the whole 96 in slab; per foot of width multiply by 0.1250\n  Strength combinations: 1.4D; 1.2D + 1.6L + 0.5R; 1.2D + 1.0L + 1.6R\n\nRESULT: FAIL  - governing: total deflection, utilization 1.23 (1.85 in down (allow 1.50 in))\nKEY RESULTS (Hollow core slab)\n  Flexure Mu / phiMn                   0.89   Mu 198 / phiMn 222 kip-ft (whole slab)\n  Shear Vu / phiVc                     0.44   no stirrups required\n  Service tension                 Class T   bottom 652 psi (U <= 581, T <= 930)\n  Camber at release          0.26 in down   erection 0.51 in down, long-term 1.39 in down\n  Live deflection            0.46 in down   L/785, allow 1.00 in\n  Per foot of width              \u00d7 0.1250   Mu 24.8, phiMn 27.8 kip-ft/ft\n\nSECTION PROPERTIES            A (in2)   yb (in)     I (in4)    Sb (in3)    St (in3)\n  Precast gross                692.6     4.000        4021      1005.2      1005.2\n  Precast transformed          700.4     3.978        4051      1018.5      1007.3\n  Composite gross              849.4     4.923        7269      1476.5      1431.6\n  Composite transformed        857.2     4.896        7335      1498.0      1437.1\n  V/S 3.692 in, self weight 721 plf, topping 200 plf\n\nPRESTRESS LOSSES AT MIDSPAN (PCI Design Handbook)\n  ES 1456  CR 0  SH 5554  RE 4776 psi  ->  total 11785 psi (5.8%), fse 190715 psi, Pe 286.6 kip\n\nTRANSFER       max tension     68 /   177 psi at x/L 0.900;  max compression    906 /  2100 psi at x/L 0.900\nSTRIPPING      max tension    125 /   355 psi at x/L 0.930;  max compression    870 /  2100 psi at x/L 0.900\nCONSTRUCTION   max tension    221 /   581 psi at x/L 0.500;  max compression   1076 /  3600 psi at x/L 0.500\n\nIN-PLACE SERVICE\n  Bottom tension 652 psi (1.0D + 1.0L, x/L 0.50) -> Class T  (U <= 581, T <= 930); max tension any fibre 652 psi\n  Compression total 1333 / 3600 psi, sustained 1150 / 2700 psi\n  Cracked section: delta fps 12.7 ksi (Class C limit 36 ksi)\n\nIN-PLACE STRENGTH\n  Flexure  Mu 198.2 kip-ft, phiMn 222.3 kip-ft (midspan), Mu/phiMn 0.892 at x/L 0.50 (1.2D + 1.6L + 0.5R); fps (T/Aps) 267.0 ksi\n           1.2 Mcr = 173.1 kip-ft <= phiMn\n  Shear    Vu,max 26.4 kip; governing Vu/phiVn 0.441 at x/L 0.880 (Vu 20.1, phiVn 45.5 kip); Vs req'd max 0.0 kip\n  Horizontal shear vuh 43.0 psi -> smooth, no ties (<= phi 80)\n\nDEFLECTION (in, + up)\n  Release camber -0.26, at erection -0.51, long-term dead -1.39\n  Live -0.46 (allow 1.00, L/785), total -1.85 (allow 1.50)\n\nTENTH POINTS (in-place, governing combinations)\n   x/L    Mu k-ft  phiMn k-ft   Vu k  phiVn k   Vci k   Vcw k  f_bot psi  f_top psi    fse ksi\n   0.00       0.0        0.0    26.4     93.7     nan   124.9          0         -0      202.5\n   0.10      71.4      142.3    21.1     50.8    67.8   176.3       -347       -387      183.4\n   0.20     126.8      217.0    15.9     45.5    60.7   187.9         90       -801      186.7\n   0.30     166.5      222.2    10.6     45.5    60.7   196.1        402      -1096      189.0\n   0.40     190.3      222.2     5.3     45.5    60.7   201.1        589      -1274      190.4\n   0.50     198.2      222.3     0.0     45.5    60.7   202.7        652      -1333      190.7\n   0.60     190.3      222.2     5.3     45.5    60.7   201.1        589      -1274      190.4\n   0.70     166.5      222.2    10.6     45.5    60.7   196.1        402      -1096      189.0\n   0.80     126.8      217.0    15.9     45.5    60.7   187.9         90       -801      186.7\n   0.90      71.4      142.3    21.1     50.8    67.8   176.3       -347       -387      183.4\n   1.00      -0.0        0.0    26.4     93.7     nan   124.9         -0          0      202.5\n\nMESSAGES\n  - Total deflection exceeds the allowable limit\n\nCHECKS\n  ok   transfer tension                0.38  68 / 177 psi\n  ok   transfer compression            0.43  906 / 2100 psi\n  ok   stripping tension               0.35  125 / 355 psi\n  ok   stripping compression           0.41  870 / 2100 psi\n  ok   construction tension            0.38  221 / 581 psi\n  ok   construction compression        0.30  1076 / 3600 psi\n  ok   flexure                         0.89  Mu 198.2 / phiMn 222.3 kip-ft\n  ok   1.2 Mcr                         0.78  1.2 Mcr 173.1 / phiMn 222.3 kip-ft (midspan)\n  ok   shear section                   0.00  Vs req 0.0 / max 285.5 kip (ACI 22.5.1.2) at x/L 0.000\n  ok   service class                   0.70  Class T (ft 652 psi; U <= 581, T <= 930)\n  ok   compression                     0.43  1333 / 3600 psi\n  ok   live deflection                 0.46  0.46 in down (allow 1.00 in)\n  FAIL total deflection                1.23  1.85 in down (allow 1.50 in)\n  ok   horizontal shear (ACI 16.4)           vuh 43 psi <= phi*80 = 60 psi: no ties (roughened surface)\n  ok   shear (concrete)                0.44  Vu/phiVc 0.441 - no stirrups required\n\nRESULT: FAIL (total deflection)\n",
+  "report": "HOLLOW CORE: 8 in hollow core\n  Length 30.00 ft, span 30.00 ft, 9 strands (0.52 in, Aps 1.503 in2), pull 0.75 fpu\n  Hollow core: 96 x 8 in, 8 ellipse cores 3 x 4 in\n  Topping 2 in x 96 in, f'c 4000 psi (composite)\n  f'c 6000 psi, f'ci 3500 psi, Ec 4,695,980, Eci 3,586,620 psi\n  Forces and capacities are for the whole 96 in slab; per foot of width multiply by 0.1250\n  Strength combinations: 1.4D; 1.2D + 1.6L + 0.5R; 1.2D + 1.0L + 1.6R\n\nRESULT: FAIL  - governing: total deflection, utilization 1.23 (1.85 in down (allow 1.50 in))\nKEY RESULTS (Hollow core slab)\n  Flexure Mu / phiMn                   0.89   Mu 198 / phiMn 222 kip-ft (whole slab)\n  Shear Vu / phiVc                     0.44   no stirrups required\n  Service tension                 Class T   bottom 652 psi (U <= 581, T <= 930)\n  Camber at release          0.26 in down   erection 0.51 in down, long-term 1.39 in down\n  Live deflection            0.46 in down   L/785, allow 1.00 in\n  Per foot of width              \u00d7 0.1250   Mu 24.8, phiMn 27.8 kip-ft/ft\n\nSECTION PROPERTIES            A (in2)   yb (in)     I (in4)    Sb (in3)    St (in3)\n  Precast gross                692.6     4.000        4021      1005.2      1005.2\n  Precast transformed          700.4     3.978        4051      1018.5      1007.3\n  Composite gross              849.4     4.923        7269      1476.5      1431.6\n  Composite transformed        857.2     4.896        7335      1498.0      1437.1\n  V/S 3.692 in, self weight 721 plf, topping 200 plf\n\nPRESTRESS LOSSES AT MIDSPAN (PCI Design Handbook)\n  ES 1456  CR 0  SH 5554  RE 4776 psi  ->  total 11785 psi (5.8%), fse 190715 psi, Pe 286.6 kip\n\nTRANSFER       max tension     68 /   177 psi at x/L 0.100;  max compression    906 /  2100 psi at x/L 0.100\nSTRIPPING      max tension    125 /   355 psi at x/L 0.070;  max compression    870 /  2100 psi at x/L 0.100\nCONSTRUCTION   max tension    221 /   581 psi at x/L 0.500;  max compression   1076 /  3600 psi at x/L 0.500\n\nIN-PLACE SERVICE\n  Bottom tension 652 psi (1.0D + 1.0L, x/L 0.50) -> Class T  (U <= 581, T <= 930); max tension any fibre 652 psi\n  Compression total 1333 / 3600 psi, sustained 1150 / 2700 psi\n  Cracked section: delta fps 12.7 ksi (Class C limit 36 ksi)\n\nIN-PLACE STRENGTH\n  Flexure  Mu 198.2 kip-ft, phiMn 222.3 kip-ft (midspan), Mu/phiMn 0.892 at x/L 0.50 (1.2D + 1.6L + 0.5R); fps (T/Aps) 267.0 ksi\n           1.2 Mcr = 173.1 kip-ft <= phiMn\n  Shear    Vu,max 26.4 kip; governing Vu/phiVn 0.441 at x/L 0.880 (Vu 20.1, phiVn 45.5 kip); Vs req'd max 0.0 kip\n  Horizontal shear vuh 43.0 psi -> smooth, no ties (<= phi 80)\n\nDEFLECTION (in, + up)\n  Release camber -0.26, at erection -0.51, long-term dead -1.39\n  Live -0.46 (allow 1.00, L/785), total -1.85 (allow 1.50)\n\nTENTH POINTS (in-place, governing combinations)\n   x/L    Mu k-ft  phiMn k-ft   Vu k  phiVn k   Vci k   Vcw k  f_bot psi  f_top psi    fse ksi\n   0.00       0.0        0.0    26.4     93.7     nan   124.9          0         -0      202.5\n   0.10      71.4      142.3    21.1     50.8    67.8   176.3       -347       -387      183.4\n   0.20     126.8      217.0    15.9     45.5    60.7   187.9         90       -801      186.7\n   0.30     166.5      222.2    10.6     45.5    60.7   196.1        402      -1096      189.0\n   0.40     190.3      222.2     5.3     45.5    60.7   201.1        589      -1274      190.4\n   0.50     198.2      222.3     0.0     45.5    60.7   202.7        652      -1333      190.7\n   0.60     190.3      222.2     5.3     45.5    60.7   201.1        589      -1274      190.4\n   0.70     166.5      222.2    10.6     45.5    60.7   196.1        402      -1096      189.0\n   0.80     126.8      217.0    15.9     45.5    60.7   187.9         90       -801      186.7\n   0.90      71.4      142.3    21.1     50.8    67.8   176.3       -347       -387      183.4\n   1.00      -0.0        0.0    26.4     93.7     nan   124.9         -0          0      202.5\n\nMESSAGES\n  - Total deflection exceeds the allowable limit\n\nCHECKS\n  ok   transfer tension                0.38  68 / 177 psi\n  ok   transfer compression            0.43  906 / 2100 psi\n  ok   stripping tension               0.35  125 / 355 psi\n  ok   stripping compression           0.41  870 / 2100 psi\n  ok   construction tension            0.38  221 / 581 psi\n  ok   construction compression        0.30  1076 / 3600 psi\n  ok   flexure                         0.89  Mu 198.2 / phiMn 222.3 kip-ft\n  ok   1.2 Mcr                         0.78  1.2 Mcr 173.1 / phiMn 222.3 kip-ft (midspan)\n  ok   shear section                   0.00  Vs req 0.0 / max 285.5 kip (ACI 22.5.1.2) at x/L 0.000\n  ok   service class                   0.70  Class T (ft 652 psi; U <= 581, T <= 930)\n  ok   compression                     0.43  1333 / 3600 psi\n  ok   live deflection                 0.46  0.46 in down (allow 1.00 in)\n  FAIL total deflection                1.23  1.85 in down (allow 1.50 in)\n  ok   horizontal shear (ACI 16.4)           vuh 43 psi <= phi*80 = 60 psi: no ties (roughened surface)\n  ok   shear (concrete)                0.44  Vu/phiVc 0.441 - no stirrups required\n\nRESULT: FAIL (total deflection)\n",
   "required": [],
   "service_limits": {
    "class_t": 929.51600308978,
@@ -3396,11 +3396,11 @@
      "As_prov_at_req": 0.0,
      "As_req_at_short": 0.0,
      "As_req_max": 0.0,
-     "compression_at_xr": 0.9,
+     "compression_at_xr": 0.1,
      "compression_limit_psi": 2100.0,
-     "max_compression_psi": 870.3027058172236,
-     "max_tension_psi": 124.74162809286862,
-     "tension_at_xr": 0.93,
+     "max_compression_psi": 870.3027058172222,
+     "max_tension_psi": 124.74162809286808,
+     "tension_at_xr": 0.07,
      "tension_limit_psi": 354.96478698597696,
      "tension_ok": true
     },
@@ -3946,11 +3946,11 @@
      "As_prov_at_req": 0.0,
      "As_req_at_short": 0.0,
      "As_req_max": 0.0,
-     "compression_at_xr": 0.9,
+     "compression_at_xr": 0.1,
      "compression_limit_psi": 2100.0,
-     "max_compression_psi": 906.0043943965654,
-     "max_tension_psi": 67.99662602028819,
-     "tension_at_xr": 0.9,
+     "max_compression_psi": 906.0043943965647,
+     "max_tension_psi": 67.99662602028747,
+     "tension_at_xr": 0.1,
      "tension_limit_psi": 177.48239349298848,
      "tension_ok": true
     },

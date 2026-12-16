@@ -1,12 +1,19 @@
-// Answers every request the GUI pages make to the virtual origin https://precast.app/ from
+// Answers every request the GUI pages make to the virtual origin https://precast-solver.invalid/ from
 // PrecastSolver.Api.ApiService.Handle, the in-process replacement of dt_solver/gui/server.py.
 // No sockets and no ports: WebView2 hands each request to WebResourceRequested and we build the response.
+// The origin uses the reserved .invalid TLD (RFC 2606), so a request that somehow escaped the handler could never
+// resolve to a real server on the internet.
+//
+// The solver calls (POST /api/analyze, /api/preview, /api/validate, /api/loadtable) run at most SolverConcurrency
+// at a time on the thread pool, so a user typing quickly cannot pile analyses up and slow Revit down; the others
+// queue. Static files and the cheap GET /api/* calls are not gated.
 //
 // Shared between the Revit add-in and the standalone test host (PrecastSolver.Revit.Host links this file).
 // It must not use the Revit API.
 using System;
 using System.IO;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Threading;
 using Microsoft.Web.WebView2.Core;
@@ -17,7 +24,7 @@ namespace PrecastSolver.Revit
     public static class PrecastAddress
     {
         /// <summary>The virtual origin the pages are served from. It never reaches the network.</summary>
-        public const string Origin = "https://precast.app";
+        public const string Origin = "https://precast-solver.invalid";
 
         /// <summary>Launcher page.</summary>
         public const string Home = "/";
@@ -40,9 +47,15 @@ namespace PrecastSolver.Revit
     /// <summary>Hooks a CoreWebView2 up to ApiService. Create it on the UI thread after CoreWebView2 is ready.</summary>
     public sealed class PrecastRequestHandler
     {
+        /// <summary>How many solver calls may run at once, across every window in the process.</summary>
+        public const int SolverConcurrency = 2;
+
+        static readonly SemaphoreSlim SolverGate = new SemaphoreSlim(SolverConcurrency, SolverConcurrency);
+
         readonly CoreWebView2 _core;
         readonly CoreWebView2Environment _env;
         readonly Dispatcher _dispatcher;
+        volatile bool _detached;
 
         public PrecastRequestHandler(CoreWebView2 core, CoreWebView2Environment env, Dispatcher dispatcher)
         {
@@ -55,7 +68,17 @@ namespace PrecastSolver.Revit
 
         public void Detach()
         {
-            _core.WebResourceRequested -= OnWebResourceRequested;
+            _detached = true;   // solver calls still queued at the gate are skipped
+            try { _core.WebResourceRequested -= OnWebResourceRequested; } catch (Exception) { }
+        }
+
+        /// <summary>The expensive calls: POST /api/analyze, /api/preview, /api/validate, /api/loadtable.</summary>
+        static bool IsSolverCall(string method, string pathAndQuery)
+        {
+            if (method != "POST") return false;
+            int q = pathAndQuery.IndexOf('?');
+            string path = (q >= 0 ? pathAndQuery.Substring(0, q) : pathAndQuery).TrimEnd('/');
+            return path == "/api/analyze" || path == "/api/preview" || path == "/api/validate" || path == "/api/loadtable";
         }
 
         void OnWebResourceRequested(object? sender, CoreWebView2WebResourceRequestedEventArgs e)
@@ -82,12 +105,65 @@ namespace PrecastSolver.Revit
 
             // ApiService is pure computation (no Revit API), so a background thread is safe and keeps Revit responsive
             // while analyze runs.
-            Task.Run(() => Call(method, pathAndQuery, body))
-                .ContinueWith(t =>
+            Task<ApiResponse> work;
+            try
+            {
+                work = IsSolverCall(method, pathAndQuery)
+                    ? Task.Run(() => CallGatedAsync(method, pathAndQuery, body))
+                    : Task.Run(() => Call(method, pathAndQuery, body));
+            }
+            catch (Exception ex)
+            {
+                Complete(e, deferral, Error(500, ex));
+                return;
+            }
+
+            work.ContinueWith(t =>
+            {
+                ApiResponse r = t.Status == TaskStatus.RanToCompletion ? t.Result : Error(500, t.Exception?.GetBaseException());
+                CompleteOnUiThread(e, deferral, r);
+            }, TaskScheduler.Default);
+        }
+
+        async Task<ApiResponse> CallGatedAsync(string method, string pathAndQuery, byte[] body)
+        {
+            await SolverGate.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                // The window closed while this call waited its turn: don't spend a solver slot on it.
+                if (_detached) return Error(503, null, "window closed");
+                return Call(method, pathAndQuery, body);
+            }
+            finally
+            {
+                SolverGate.Release();
+            }
+        }
+
+        // Called on a thread-pool thread. The deferral is completed on every path: on the UI thread when the
+        // dispatcher still runs, otherwise right here (the WebView is gone then, so there's nothing to answer).
+        void CompleteOnUiThread(CoreWebView2WebResourceRequestedEventArgs e, CoreWebView2Deferral deferral, ApiResponse r)
+        {
+            int done = 0;
+            void CompleteBare()
+            {
+                if (Interlocked.Exchange(ref done, 1) == 0)
+                    try { deferral.Complete(); } catch (Exception) { }
+            }
+            try
+            {
+                if (!_dispatcher.HasShutdownStarted)
                 {
-                    ApiResponse r = t.Status == TaskStatus.RanToCompletion ? t.Result : Error(500, t.Exception?.GetBaseException());
-                    _dispatcher.BeginInvoke(new Action(() => Complete(e, deferral, r)));
-                }, TaskScheduler.Default);
+                    DispatcherOperation op = _dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        if (Interlocked.Exchange(ref done, 1) == 0) Complete(e, deferral, r);
+                    }));
+                    op.Aborted += (s, a) => CompleteBare();   // the dispatcher shut down before running it
+                    if (op.Status != DispatcherOperationStatus.Aborted) return;
+                }
+            }
+            catch (Exception) { }
+            CompleteBare();
         }
 
         static ApiResponse Call(string method, string pathAndQuery, byte[] body)
@@ -131,9 +207,9 @@ namespace PrecastSolver.Revit
             return ms.ToArray();
         }
 
-        static ApiResponse Error(int status, Exception? ex)
+        static ApiResponse Error(int status, Exception? ex, string? text = null)
         {
-            string msg = ex == null ? "no response" : ex.GetType().Name + ": " + ex.Message;
+            string msg = text ?? (ex == null ? "no response" : ex.GetType().Name + ": " + ex.Message);
             string json = "{\"error\": " + JsonString(msg) + "}";
             return new ApiResponse { Status = status, ContentType = "application/json", Body = Encoding.UTF8.GetBytes(json) };
         }
@@ -164,6 +240,7 @@ namespace PrecastSolver.Revit
             400 => "Bad Request",
             404 => "Not Found",
             500 => "Internal Server Error",
+            503 => "Service Unavailable",
             _ => "Status " + status,
         };
     }

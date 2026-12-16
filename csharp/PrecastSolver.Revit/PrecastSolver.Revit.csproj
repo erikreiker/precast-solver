@@ -1,20 +1,32 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Revit 2025 add-in: hosts the unchanged GUI pages (dt_solver/gui) in WebView2 and answers their /api calls
-       in process from PrecastSolver.Core (ApiService). Deploy with deploy.ps1. -->
+  <!-- Revit add-in: hosts the unchanged GUI pages (dt_solver/gui) in WebView2 and answers their /api calls
+       in process from PrecastSolver.Core (ApiService). Deploy with deploy.ps1 -RevitYear <year>.
+         net8.0-windows  Revit 2025 (and later .NET 8 Revits)   uses PrecastSolver.Core net8.0
+         net48           Revit 2021-2024 (.NET Framework 4.8)   uses PrecastSolver.Core netstandard2.0 -->
   <PropertyGroup>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFrameworks>net8.0-windows;net48</TargetFrameworks>
     <UseWPF>true</UseWPF>
     <OutputType>Library</OutputType>
     <RootNamespace>PrecastSolver.Revit</RootNamespace>
     <AssemblyName>PrecastSolver.Revit</AssemblyName>
     <PlatformTarget>x64</PlatformTarget>
-    <EnableDynamicLoading>true</EnableDynamicLoading>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <RevitDir Condition="'$(RevitDir)' == ''">C:\Program Files\Autodesk\Revit 2025</RevitDir>
     <!-- override with -p:PrecastCoreProject=... to build against another copy of Core -->
     <PrecastCoreProject Condition="'$(PrecastCoreProject)' == ''">..\PrecastSolver.Core\PrecastSolver.Core.csproj</PrecastCoreProject>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net48'">
+    <!-- Copy every NuGet dependency (WebView2, System.Memory, ...) into the output: Revit only has what is in the add-in folder. -->
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+  </PropertyGroup>
+
+  <!-- ===================== Revit 2025, .NET 8 ===================== -->
   <!-- RevitAPI / RevitAPIUI to compile against.
        The Revit 2025 installed here is update 25.5, whose DLLs are built for .NET 10 (System.Runtime 10.0): a net8.0
        project cannot compile against them (CS1705), and an add-in built for .NET 10 would not load in Revit 2025.0-2025.4,
@@ -22,11 +34,11 @@
        NuGet (reference only, nothing is copied to the output); at run time the add-in binds to the RevitAPI.dll of
        whichever Revit 2025 loads it, on .NET 8 or .NET 10.
        -p:RevitApiFromInstall=true uses $(RevitDir)\RevitAPI.dll instead (works with a .NET 8 build of Revit 2025). -->
-  <ItemGroup Condition="'$(RevitApiFromInstall)' != 'true'">
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows' And '$(RevitApiFromInstall)' != 'true'">
     <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="2025.0.2" ExcludeAssets="runtime" PrivateAssets="all" />
     <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="2025.0.2" ExcludeAssets="runtime" PrivateAssets="all" />
   </ItemGroup>
-  <ItemGroup Condition="'$(RevitApiFromInstall)' == 'true'">
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows' And '$(RevitApiFromInstall)' == 'true'">
     <Reference Include="RevitAPI">
       <HintPath>$(RevitDir)\RevitAPI.dll</HintPath>
       <Private>false</Private>
@@ -36,9 +48,8 @@
       <Private>false</Private>
     </Reference>
   </ItemGroup>
-
-  <ItemGroup>
-    <!-- Revit's own copies; never copied to the output (Revit already loads them). -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">
+    <!-- Revit 2025's own copies; never copied to the output (Revit already loads them). -->
     <Reference Include="AdWindows">
       <HintPath>$(RevitDir)\AdWindows.dll</HintPath>
       <Private>false</Private>
@@ -51,6 +62,18 @@
       <HintPath>$(RevitDir)\Microsoft.Web.WebView2.Wpf.dll</HintPath>
       <Private>false</Private>
     </Reference>
+  </ItemGroup>
+
+  <!-- ===================== Revit 2021-2024, .NET Framework 4.8 ===================== -->
+  <!-- Compiled against the Revit 2024 API (reference only, never copied: Revit loads its own RevitAPI.dll).
+       Only API that already existed in Revit 2021 is used, so the same DLL loads in 2021, 2022, 2023 and 2024. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="2024.2.0" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="2024.2.0" ExcludeAssets="runtime" PrivateAssets="all" />
+    <!-- Revit 2021-2024 don't ship WebView2 for add-ins: bring the SDK (Core, Wpf, native WebView2Loader.dll).
+         Same SDK version as Revit 2025 ships. The Evergreen WebView2 Runtime itself comes with Windows 10/11. -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2045.28" />
+    <Reference Include="System.Drawing" />
   </ItemGroup>
 
   <ItemGroup>

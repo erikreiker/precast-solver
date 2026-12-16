@@ -184,7 +184,8 @@ namespace PrecastSolver
                 }
                 var t = _s.Substring(st, Pos - st);
                 if (!isFloat && long.TryParse(t, NumberStyles.AllowLeadingSign, Inv, out var l)) return l;
-                return double.Parse(t, NumberStyles.Float, Inv);
+                if (Py.TryParseFloat(t, out var dv)) return dv;
+                throw Err("Expecting value");
             }
             string Str()
             {

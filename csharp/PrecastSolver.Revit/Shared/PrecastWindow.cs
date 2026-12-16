@@ -88,7 +88,10 @@ namespace PrecastSolver.Revit
             try
             {
                 Directory.CreateDirectory(UserDataFolder);
-                _envTask ??= CoreWebView2Environment.CreateAsync(null, UserDataFolder, null);
+#if NETFRAMEWORK
+                UseOurWebView2Loader();
+#endif
+                _envTask ??=CoreWebView2Environment.CreateAsync(null, UserDataFolder, null);
                 _env = await _envTask;
 
                 _web = new WebView2 { DefaultBackgroundColor = System.Drawing.Color.White };
@@ -125,6 +128,31 @@ namespace PrecastSolver.Revit
             }
         }
 
+#if NETFRAMEWORK
+        // Revit 2021-2024 (.NET Framework): the add-in ships its own WebView2 SDK. The native WebView2Loader.dll sits next to
+        // this assembly, not next to Revit.exe where the default DLL search looks, so point WebView2 at it. Must run before
+        // the first environment is created in the process; if another add-in already loaded a loader, keep that one.
+        static bool _loaderSet;
+        static void UseOurWebView2Loader()
+        {
+            if (_loaderSet) return;
+            _loaderSet = true;
+            try
+            {
+                string dir = Path.GetDirectoryName(typeof(PrecastWindow).Assembly.Location) ?? "";
+                foreach (string candidate in new[] { dir, Path.Combine(dir, "runtimes", "win-x64", "native"), Path.Combine(dir, "x64") })
+                {
+                    if (File.Exists(Path.Combine(candidate, "WebView2Loader.dll")))
+                    {
+                        CoreWebView2Environment.SetLoaderDllFolderPath(candidate);
+                        return;
+                    }
+                }
+            }
+            catch (Exception) { }
+        }
+
+#endif
         void ShowError(string text)
         {
             if (_web != null) _web.Visibility = Visibility.Collapsed;
@@ -230,14 +258,14 @@ namespace PrecastSolver.Revit
             }
         }
 
+        // Order matters: stop and dispose the WebView first, and only then take the request handler off it. Detaching
+        // first would leave a moment in which a request to the virtual origin has no handler and goes to the network.
         void DisposeWebView()
         {
-            try
-            {
-                _handler?.Detach();
-                _web?.Dispose();
-            }
-            catch (Exception) { }
+            _ready = false;
+            try { _web?.CoreWebView2?.Stop(); } catch (Exception) { }
+            try { _web?.Dispose(); } catch (Exception) { }
+            try { _handler?.Detach(); } catch (Exception) { }
             _handler = null;
             _web = null;
             _ready = false;

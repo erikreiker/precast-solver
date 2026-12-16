@@ -1,4 +1,4 @@
-// beam.py: the operation registry (OPS, filled by the @op decorator in definition order) and schema().
+﻿// beam.py: the operation registry (OPS, filled by the @op decorator in definition order) and schema().
 // Each entry carries what Python reads from the method's signature (parameter names, annotation type names,
 // defaults) and from the decorator (description, parameter help), and an invoker that calls the C# method.
 using System;
@@ -75,13 +75,14 @@ namespace PrecastSolver.Ebf
         public static OpInfo? FindOp(string name) => Ops.FirstOrDefault(o => o.Name == name);
 
         static readonly object _lock = new object();
+        static volatile bool _ready;
 
         static void EnsureOps()
         {
-            if (_ops.Count > 0) return;
+            if (_ready) return;   // published only once Register() has finished (no half-built list seen by another thread)
             lock (_lock)
             {
-                if (_ops.Count == 0) Register();
+                if (!_ready) { Register(); _ready = true; }
             }
         }
 

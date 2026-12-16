@@ -43,7 +43,7 @@ namespace PrecastSolver
             if (double.IsNaN(x) || double.IsInfinity(x) || x == 0) return x;
             var q = RoundScaled(x, n);
             // q * 10^-n back to double, correctly rounded
-            return double.Parse(DigitsToFixed(q, n), Inv);
+            return ParseF(DigitsToFixed(q, n));
         }
 
         /// <summary>Python round(x) with no digits: half-even to an integer.</summary>
@@ -454,6 +454,85 @@ namespace PrecastSolver
             return (qq, k);
         }
 
+        /// <summary>Running on .NET Framework (Revit 2021-2024), where double formatting differs from .NET Core.</summary>
+        public static readonly bool IsNetFramework = typeof(object).Assembly.GetName().Name == "mscorlib";
+
+        /// <summary>Python float(text) for a decimal literal: correctly rounded on every runtime, "-0.0" stays negative.
+        /// (.NET Framework's double.Parse is not always correctly rounded and reads "-0" as +0.) False if not a decimal literal.</summary>
+        public static bool TryParseFloat(string s, out double value)
+        {
+            if (!IsNetFramework)
+                return double.TryParse(s, NumberStyles.Float, Inv, out value);
+            value = 0;
+            int i = 0, n = s.Length;
+            while (i < n && char.IsWhiteSpace(s[i])) i++;
+            while (n > i && char.IsWhiteSpace(s[n - 1])) n--;
+            bool neg = false;
+            if (i < n && (s[i] == '+' || s[i] == '-')) { neg = s[i] == '-'; i++; }
+            var digits = new StringBuilder();
+            int frac = 0; bool any = false;
+            while (i < n && s[i] >= '0' && s[i] <= '9') { digits.Append(s[i++]); any = true; }
+            if (i < n && s[i] == '.') { i++; while (i < n && s[i] >= '0' && s[i] <= '9') { digits.Append(s[i++]); frac++; any = true; } }
+            if (!any) return false;
+            long exp = 0;
+            if (i < n && (s[i] == 'e' || s[i] == 'E'))
+            {
+                i++; bool en = false, ed = false;
+                if (i < n && (s[i] == '+' || s[i] == '-')) { en = s[i] == '-'; i++; }
+                while (i < n && s[i] >= '0' && s[i] <= '9') { if (exp < 100000) exp = exp * 10 + (s[i] - '0'); i++; ed = true; }
+                if (!ed) return false;
+                if (en) exp = -exp;
+            }
+            if (i != n) return false;
+            value = FromDecimal(BigInteger.Parse(digits.ToString(), Inv), (int)Math.Max(Math.Min(exp - frac, 100000), -100000));
+            if (neg) value = -value;
+            return true;
+        }
+
+        /// <summary>N x 10^e10 rounded to the nearest double, ties to even (N &gt;= 0).</summary>
+        static double FromDecimal(BigInteger N, int e10)
+        {
+            if (N.IsZero) return 0.0;
+            if (e10 > 400) return double.PositiveInfinity;
+            if (e10 < -400 - N.ToString(Inv).Length) return 0.0;
+            BigInteger num = N, den = BigInteger.One;
+            if (e10 >= 0) num *= BigInteger.Pow(10, e10); else den = BigInteger.Pow(10, -e10);
+            long e2 = BitLen(num) - BitLen(den) - 53;
+            BigInteger q, r, d2;
+            while (true)
+            {
+                BigInteger n2 = num; d2 = den;
+                if (e2 >= 0) d2 <<= (int)e2; else n2 <<= (int)(-e2);
+                q = BigInteger.DivRem(n2, d2, out r);
+                if (q >= (BigInteger.One << 53)) { e2++; continue; }
+                if (q < (BigInteger.One << 52)) { e2--; continue; }
+                break;
+            }
+            if (e2 < -1074)
+            {
+                e2 = -1074; d2 = den;
+                q = BigInteger.DivRem(num << 1074, d2, out r);
+            }
+            var twice = r * 2;
+            if (twice > d2 || (twice == d2 && !q.IsEven)) q += 1;
+            if (q == (BigInteger.One << 53)) { q >>= 1; e2++; }
+            if (e2 + 52 > 1023) return double.PositiveInfinity;
+            long bits = q < (BigInteger.One << 52) ? (long)q : ((e2 + 52 + 1023) << 52) | ((long)q & 0xFFFFFFFFFFFFFL);
+            return BitConverter.Int64BitsToDouble(bits);
+        }
+
+        static double ParseF(string s) => TryParseFloat(s, out var v) ? v : throw new FormatException(s);
+
+        static long BitLen(BigInteger v)
+        {
+            var b = v.ToByteArray();
+            int top = b.Length - 1;
+            while (top > 0 && b[top] == 0) top--;
+            long len = top * 8L; int x = b[top];
+            while (x > 0) { len++; x >>= 1; }
+            return len;
+        }
+
         /// <summary>Exact sign of (a - 10^k) for a finite a &gt; 0.</summary>
         static int CompareToPow10(double a, int k)
         {
@@ -506,9 +585,24 @@ namespace PrecastSolver
         static (bool neg, string digits, int point) ShortestDigits(double x)
         {
             bool neg = x < 0;
-            string r = Math.Abs(x).ToString("R", Inv);     // .NET Core 3.0+: shortest round-trip
-            // round-trip check (older frameworks' "R" may not be shortest; fall back to G17 and trim)
-            if (double.Parse(r, Inv) != Math.Abs(x)) r = Math.Abs(x).ToString("G17", Inv);
+            string r;
+            if (!IsNetFramework) r = Math.Abs(x).ToString("R", Inv);     // .NET Core 3.0+: shortest round-trip, as Python
+            else
+            {
+                // .NET Framework's "R" is not the shortest (0.1/3 -> 17 digits). Python's repr is the shortest string that
+                // round-trips, the correctly rounded one among equals: try 15, 16, 17 correctly rounded digits.
+                double a = Math.Abs(x);
+                r = null!;
+                // (subnormals carry fewer bits: search from 1 digit there)
+                for (int p = a < 2.2250738585072014e-308 ? 1 : 15; p <= 17; p++)
+                {
+                    var (q, k) = RoundSig(a, p);
+                    string ds = q.ToString(Inv).TrimEnd('0');
+                    if (ds.Length == 0) ds = "0";
+                    string cand = ds.Substring(0, 1) + (ds.Length > 1 ? "." + ds.Substring(1) : "") + "E" + k.ToString(Inv);
+                    if (p == 17 || ParseF(cand) == a) { r = cand; break; }
+                }
+            }
             int ePos = r.IndexOfAny(new[] { 'E', 'e' });
             int exp = 0;
             string mant = r;
@@ -538,7 +632,7 @@ namespace PrecastSolver
                 case bool b: return b ? 1 : 0;
                 case string s:
                     var t = s.Trim();
-                    if (double.TryParse(t, NumberStyles.Float, Inv, out var v)) return v;
+                    if (TryParseFloat(t, out var v)) return v;
                     var tl = t.ToLowerInvariant();
                     if (tl == "inf" || tl == "+inf" || tl == "infinity") return double.PositiveInfinity;
                     if (tl == "-inf" || tl == "-infinity") return double.NegativeInfinity;

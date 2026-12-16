@@ -36,7 +36,16 @@ namespace PrecastSolver.Tests
             if (want is bool wb) { if (!(got is bool gb && gb == wb)) Add(path, want, got); return; }
             if (want is string ws)
             {
-                if (!(got is string gs) || !StrEq(ws, gs)) Add(path, want, got);
+                if (!(got is string gs)) { Add(path, want, got); return; }
+                if (StrEq(ws, gs)) return;
+                var wl2 = ws.Split('\n'); var gl2 = gs.Split('\n');
+                if (wl2.Length > 1 || gl2.Length > 1)
+                {
+                    int i = 0;
+                    while (i < wl2.Length && i < gl2.Length && StrEq(wl2[i], gl2[i])) i++;
+                    Diffs.Add($"{path} line {i + 1}: python {(i < wl2.Length ? wl2[i] : "<end>")} | C# {(i < gl2.Length ? gl2[i] : "<end>")}");
+                }
+                else Add(path, want, got);
                 return;
             }
             if (want is PyDict wd)
@@ -86,7 +95,9 @@ namespace PrecastSolver.Tests
         {
             if (a == b) return true;
             var ta = Num.Split(a); var tb = Num.Split(b);
-            if (ta.Length != tb.Length || !ta.SequenceEqual(tb)) return false;
+            // text between numbers must match; runs of spaces may differ in length (a "-0.0" vs "0.0" in a padded column)
+            static string Ws(string s) => Regex.Replace(s, " +", " ");
+            if (ta.Length != tb.Length || !ta.Select(Ws).SequenceEqual(tb.Select(Ws))) return false;
             var na = Num.Matches(a).Cast<Match>().Select(m => m.Value).ToList();
             var nb = Num.Matches(b).Cast<Match>().Select(m => m.Value).ToList();
             if (na.Count != nb.Count) return false;

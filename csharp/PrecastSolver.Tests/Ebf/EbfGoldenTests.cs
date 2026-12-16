@@ -1,4 +1,4 @@
-// Replays csharp/golden/ebf/ebf_golden.json (written by make_ebf_golden.py from the Python ebf_api): every
+﻿// Replays csharp/golden/ebf/ebf_golden.json (written by make_ebf_golden.py from the Python ebf_api): every
 // scenario's apply() results / error texts and file hashes step by step, then summary(), check() and strands();
 // schema(); net_double(); parse_path / format_path; flatten / get / validate / diff of a few files. Also the
 // byte-identical round trip of every verification/cases and verification/templates file.
@@ -87,7 +87,7 @@ namespace PrecastSolver.Tests.Ebf
             int n = 0;
             foreach (List<object?> pair in (List<object?>)Golden.Value["net_double"]!)
             {
-                var x = double.Parse((string)pair[0]!, NumberStyles.Float, CultureInfo.InvariantCulture);
+                Assert.True(Py.TryParseFloat((string)pair[0]!, out var x));   // correctly rounded on .NET Framework too
                 Assert.True((string)pair[1]! == EbfNum.NetDouble(x), $"{pair[0]}: expected {pair[1]}, got {EbfNum.NetDouble(x)}");
                 n++;
             }

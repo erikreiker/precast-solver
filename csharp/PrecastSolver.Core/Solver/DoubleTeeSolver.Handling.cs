@@ -1,4 +1,4 @@
-// Port of dt_solver/solver.py, class DoubleTeeSolver (part 1, SOLVER-A): release / handling stages and the
+﻿// Port of dt_solver/solver.py, class DoubleTeeSolver (part 1, SOLVER-A): release / handling stages and the
 // deflection helpers they use (_ps_curvature, _nearest, _load_curvature, handling_camber). See csharp/PORTING.md.
 using System;
 using System.Collections.Generic;
@@ -77,8 +77,8 @@ namespace PrecastSolver
                 rows.Add(row);
             }
             var res = new StageResult(stage, rows);
-            var worstT = Py.MaxBy(rows, p => Py.Div(p.D("tension"), p.D("tension_limit")));
-            var worstC = Py.MaxBy(rows, p => Py.Div(p.D("compression"), p.D("compression_limit")));
+            var worstT = Solver.NearMax(rows, p => Py.Div(p.D("tension"), p.D("tension_limit")));
+            var worstC = Solver.NearMax(rows, p => Py.Div(p.D("compression"), p.D("compression_limit")));
             res.Summary = new PyDict
             {
                 ["max_tension_psi"] = worstT["tension"],

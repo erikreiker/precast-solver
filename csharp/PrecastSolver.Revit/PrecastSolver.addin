@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Revit 2025 add-in manifest for Precast Solver. deploy.ps1 copies it to %APPDATA%\Autodesk\Revit\Addins\2025\
-     and the build output to %APPDATA%\Autodesk\Revit\Addins\2025\PrecastSolver\ (the path below is relative to this file). -->
+<!-- Revit add-in manifest for Precast Solver, the same for every year 2021-2025. deploy.ps1 -RevitYear <year> copies it
+     to %APPDATA%\Autodesk\Revit\Addins\<year>\ and the matching build (net8.0-windows for 2025, net48 for 2021-2024)
+     to %APPDATA%\Autodesk\Revit\Addins\<year>\PrecastSolver\ (the path below is relative to this file). -->
 <RevitAddIns>
   <AddIn Type="Application">
     <Name>Precast Solver</Name>

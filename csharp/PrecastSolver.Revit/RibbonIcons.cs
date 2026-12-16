@@ -20,7 +20,7 @@ namespace PrecastSolver.Revit
                 var text = new FormattedText(initials, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
                     new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Condensed),
                     size * (initials.Length > 2 ? 0.34 : 0.44), Brushes.White, 1.0);
-                dc.DrawText(text, new Point((size - text.Width) / 2, (size - text.Height) / 2));
+                dc.DrawText(text, new System.Windows.Point((size - text.Width) / 2, (size - text.Height) / 2));
             }
             var bmp = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
             bmp.Render(visual);

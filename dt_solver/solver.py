@@ -734,8 +734,8 @@ class DoubleTeeSolver:
                 "tension_limit": ten_lim, "compression_limit": comp_lim,
             })
         res = StageResult(stage, rows)
-        worst_t = max(rows, key=lambda p: p["tension"] / p["tension_limit"])
-        worst_c = max(rows, key=lambda p: p["compression"] / p["compression_limit"])
+        worst_t = near_max(rows, key=lambda p: p["tension"] / p["tension_limit"])
+        worst_c = near_max(rows, key=lambda p: p["compression"] / p["compression_limit"])
         res.summary = {
             "max_tension_psi": worst_t["tension"], "tension_limit_psi": worst_t["tension_limit"],
             "tension_at_xr": worst_t["xr"],

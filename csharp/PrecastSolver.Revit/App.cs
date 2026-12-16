@@ -1,4 +1,4 @@
-// Revit 2025 entry point: the "Precast" ribbon tab with the Design panel.
+// Revit entry point (2025 on .NET 8; 2021-2024 on .NET Framework 4.8): the "Precast" ribbon tab with the Design panel.
 using System;
 using System.IO;
 using System.Reflection;
@@ -54,10 +54,19 @@ namespace PrecastSolver.Revit
             };
         }
 
+        // AssemblyResolve only runs when the normal load failed, so this never replaces an assembly Revit already has.
         static Assembly? ResolveFromAddinFolder(object? sender, ResolveEventArgs args)
         {
             string name = new AssemblyName(args.Name).Name ?? "";
+#if NETFRAMEWORK
+            // Revit 2021-2024: the add-in ships its own dependencies (WebView2 SDK, System.Memory, ...), and their
+            // binding redirects (no app.config for an add-in) are emulated by loading whatever version is in the folder.
+            if (!name.StartsWith("PrecastSolver", StringComparison.OrdinalIgnoreCase) &&
+                !name.StartsWith("Microsoft.Web.WebView2", StringComparison.OrdinalIgnoreCase) &&
+                !name.StartsWith("System.", StringComparison.OrdinalIgnoreCase)) return null;
+#else
             if (!name.StartsWith("PrecastSolver", StringComparison.OrdinalIgnoreCase)) return null;
+#endif
             string path = Path.Combine(AddinDir, name + ".dll");
             return File.Exists(path) ? Assembly.LoadFrom(path) : null;
         }
