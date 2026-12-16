@@ -1,0 +1,126 @@
+{
+ "inputs": {
+  "AssumedBarDiameter": 0.875,
+  "AshCover": 0.0,
+  "LoadEccentricity": 1.5,
+  "NuVu": 0.2,
+  "ThinWebbedMember": false,
+  "ModifyConcreteExtents": false,
+  "Dapped": true,
+  "StartDap": {
+   "DapEnd": true,
+   "DeckHeldback": false,
+   "Height": 14.0,
+   "Length": 10.0
+  },
+  "EndDap": {
+   "DapEnd": false,
+   "DeckHeldback": false,
+   "Height": 0.0,
+   "Length": 0.0
+  }
+ },
+ "left": {
+  "ProgramOperation": "AutoDesign",
+  "ReinforcementScheme": "Cshaped",
+  "ConcreteExtents": {
+   "bn": 24.0,
+   "BottomLegWidth": 24.0,
+   "Cover": 1.0,
+   "DeckThickness": 0.0,
+   "h": 26.0,
+   "HangerSteelCover": 0.0,
+   "HoldDeckBack": false,
+   "PlateThickness": 0.5,
+   "RecessHeight": 14.0,
+   "RecessLength": 10.0,
+   "SectionHeight": 40.0,
+   "ThinStemmedMember": false,
+   "TopLegWidth": 24.0
+  },
+  "Loads": {
+   "eccentricity": 1.5,
+   "Nu": 28399.583228117554,
+   "PhiVn": 143.27987091966793,
+   "PhiVnLimit": 0.0,
+   "Vu": 172112.49959179986
+  },
+  "Materials": {
+   "fc": 8000.0,
+   "fy": 60000.0,
+   "lambda": 1.0,
+   "Mu": 1.4,
+   "Mue": 3.4,
+   "phi": 0.75,
+   "UseMuForMue": false
+  },
+  "Reinforcement": {
+   "AhDevelLength": 11.739356881873896,
+   "AsDevelLength": 38.15290986609016,
+   "AshDevelLength": 11.739356881873896,
+   "AssumedBarDiameter": 0.875,
+   "ds": 25.0625,
+   "AsCrackLocation": 14.9375,
+   "AshCrackLocation": 0.4375,
+   "NumberOfAhLegs": 2.0,
+   "Ah": {
+    "AsReq": 0.37497276599520674,
+    "AsProv": 0.8,
+    "Bar": "#4",
+    "Quantity": 2,
+    "Pass": false,
+    "Utilization": 2.1334882758131464
+   },
+   "An": {
+    "AsReq": 0.6311018495137234,
+    "AsProv": 0.0,
+    "Bar": "#5",
+    "Quantity": 0,
+    "Pass": false,
+    "Utilization": 0.0
+   },
+   "As_Flexure": {
+    "AsReq": 0.9503859301880132,
+    "AsProv": 0.31,
+    "Bar": "#5",
+    "Quantity": 1,
+    "Pass": false,
+    "Utilization": 0.32618328002675
+   },
+   "As_Shear": {
+    "AsReq": 1.3810473815041369,
+    "AsProv": 0.31,
+    "Bar": "#5",
+    "Quantity": 1,
+    "Pass": false,
+    "Utilization": 0.22446731672766393
+   },
+   "Ash": {
+    "AsReq": 3.824722213151108,
+    "AsProv": 0.6,
+    "Bar": "#7",
+    "Quantity": 1,
+    "Pass": false,
+    "Utilization": 0.15687413792743726
+   },
+   "Av": {
+    "AsReq": 1.0156978475981384,
+    "AsProv": 0.31,
+    "Bar": "#5",
+    "Quantity": 1,
+    "Pass": false,
+    "Utilization": 0.3052088775545498
+   }
+  },
+  "Results": {
+   "AhUtilization": 0.47,
+   "AshUtilization": 6.37,
+   "AsUtilization": 4.45,
+   "AvUtilization": 3.28,
+   "ShearUtilization": 1.2
+  }
+ },
+ "right": null,
+ "messages": [],
+ "file": "C:\\Users\\erikr\\Documents\\precast-solver\\verification\\cases\\T-L Beam dapped.ebf"
+}

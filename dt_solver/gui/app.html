@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Precast Solver</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the form</a>
+<header class="topbar">
+  <a class="brand" href="/" id="brand" title="All products">Precast Solver</a>
+  <span class="crumb" aria-hidden="true">/</span>
+  <span class="prod-title" id="prodTitle"></span>
+  <label class="sr-only" for="designName">Design name</label>
+  <input class="name-input" id="designName" placeholder="Design name" autocomplete="off">
+  <span class="spacer"></span>
+  <div class="seg" role="group" aria-label="View">
+    <button type="button" id="viewInputs" aria-pressed="true">Inputs</button>
+    <button type="button" id="viewResults" aria-pressed="false">Results</button>
+  </div>
+  <button class="btn" id="newBtn" type="button" title="Start a new design from the template">New</button>
+  <button class="btn" id="openBtn" type="button">Open…</button>
+  <input type="file" id="fileIn" accept=".ebf,.json" hidden>
+  <button class="btn" id="saveBtn" type="button" title="Save the design as .json (Ctrl+S)">Save .json</button>
+  <button class="btn" id="reportBtn" type="button">Export report</button>
+</header>
+
+<div class="layout" id="layout">
+  <nav class="outline" id="outline" aria-label="Design steps"></nav>
+  <main id="main" tabindex="-1"></main>
+  <aside class="drawings" id="drawings" aria-label="Drawings and section properties">
+    <button class="btn small draw-toggle" id="drawToggle" type="button" aria-expanded="true" aria-controls="drawings">Hide drawings</button>
+    <div class="card drawing"><h3>Cross-section</h3>
+      <div id="secSvg" role="img" aria-label="Cross-section drawing"></div><div class="legend" id="secLegend"></div><p class="note" id="secDesc" style="margin:6px 0 0"></p></div>
+    <div class="card drawing"><h3>Elevation <span class="sp"></span><span class="note">vertical scale exaggerated</span></h3>
+      <div id="elvSvg" role="img" aria-label="Member elevation drawing"></div><div class="legend" id="elvLegend"></div></div>
+    <div class="card"><h3>Section properties</h3><div id="props"></div></div>
+  </aside>
+</div>
+
+<footer class="statusbar" aria-live="polite">
+  <button class="btn primary" id="runBtn" type="button" title="Analyze (Ctrl+Enter)">▶ Analyze</button>
+  <span class="verdict-chip none" id="verdictChip">Not analyzed</span>
+  <span class="status-text" id="govText"></span>
+  <span class="stale" id="staleText" hidden>Inputs changed since the last analysis</span>
+  <span class="spacer"></span>
+  <span class="status-text" id="statusText"></span>
+  <span class="kbd" aria-hidden="true">Ctrl+Enter</span>
+</footer>
+<script src="/static/common.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

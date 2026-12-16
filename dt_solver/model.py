@@ -1,4 +1,4 @@
-﻿"""Input model for a precast, prestressed double tee.
+"""Input model for a precast, prestressed double tee.
 
 Units throughout: lb, in, psi (moments lb-in, line loads lb/in) -- the same units Eriksson Beam
 uses internally, so results compare directly. Helpers in `units` convert for reports.
@@ -107,6 +107,8 @@ class MildBar:
     start_anchor: str = "straight"  # straight | hook | headed (development at that bar end)
     end_anchor: str = "straight"
     use_for_flexure: bool = True    # mesh: Eriksson's "use line wires for phiMn"
+    cross_spacing: float = 0.0      # mesh: spacing of the sheet's cross wires (in; 0 = unknown); the wire
+                                    # develops over two cross wires, ld = max(ACI, 2 x spacing) (Eriksson)
 
 
 @dataclass
@@ -175,7 +177,8 @@ class LossOptions:
     Kcr: float = 2.0
     Ksh: float = 1.0
     # mixed pulls: "strand" = relaxation of each strand at its own pull (default, conservative for
-    # the main strands); "average" = one relaxation from the area-averaged pull, as Eriksson does
+    # the main strands); "average" = one relaxation from the mean pull of the strands transferred at
+    # each point (area x transferred fraction), as Eriksson does (.ebf imports)
     relaxation_pull: str = "strand"
 
 
@@ -214,10 +217,46 @@ class Criteria:
     defl_live_limit: float = 360.0
     check_shear_within_critical: bool = True   # also check sections between the support and h/2
     torsion_cover: float = 1.0                 # cover to the closed ties (torsion core)
-    torsion_method: str = "ACI"                # ACI (318-14 22.7) or PCI (Zia-Hsu, reduces Vc with torsion)
+    torsion_method: str = "ACI"                # ACI (318-14 22.7), PCI (Zia-Hsu, reduces Vc with torsion)
+                                               # or Slender (PCI slender spandrel, out-of-plane web bending)
+    # Eriksson's strand development in flexure: a partly developed strand is a reduced area
+    # (A f_dev / fps_ref) at its strain-compatible stress; False = stress capped at f_dev (ACI 25.4.8.3)
+    dev_area_model: bool = True
+    # effective stress of each strand with mixed pulls (e.g. 0.11 "dummy" strands): "absolute" = its
+    # jacking stress minus the loss (psi); "proportional" = Eriksson Beam: fpj_i (1 - TL / mean fpj),
+    # the same total force but more of it in the high-pull strands and a higher development stress for
+    # the low-pull ones (not conservative near the ends; .ebf imports)
+    mixed_pull_fse: str = "absolute"
+    # shear where the moment is hogging (overhangs, interior supports): "conservative" = d = max(tension-
+    # steel depth, 0.8h) and Mcre at the (tensile) top fibre; "eriksson" = Eriksson Beam's d = h + depth of
+    # the tension steel from the compression face and bottom-fibre Mcre (not conservative; .ebf imports)
+    shear_d_hogging: str = "conservative"
+    # live-load deflection of cracked (Class T / C) members (ACI 24.2.3.9): "pci" = PCI Design Handbook
+    # bilinear, cracked fraction (Ma - Mcr) / Ml with ONE Icr (cracked transformed section at the point of
+    # maximum moment) over the whole member - the default; "bilinear" = the same with Icr(x) varying along
+    # the member (Eriksson Beam's rule; less conservative; .ebf imports); "fibre" = staged
+    # strain-compatibility curvatures (no concrete tension beyond fr)
+    live_defl_cracked: str = "pci"
+    # prestress on the precast in the staged cracked analysis (delta fps, Icr): "eriksson" = Aps fdc,
+    # fdc = fse + n |fc at the strand centroid under the prestress and all sustained loads| (Eriksson
+    # Beam's cracked analysis; .ebf imports); "consistent" = Aps min(fse, fdc), the more cracked of the
+    # two, i.e. never less conservative than "eriksson"
+    cracked_prestress: str = "consistent"
+    # crack-control spacing (Table 24.3.2) with bars: the 5/6 factor applies when "tension_layer" =
+    # developed deformed bars (not mesh) in tension at or below the strand centroid, else 2/3; "any" =
+    # any bonded bar or mesh wire in tension (Eriksson Beam; .ebf imports)
+    crack_control_bars: str = "tension_layer"
+    torsion_xxy: Optional[float] = None       # user-defined sum(x^2 y), in^4 (None: from the section)
+    torsion_support_location: float = 12.0    # slender spandrel: bottom tieback height above the bottom, in
+    torsion_support_spacing: float = 72.0      # slender spandrel: bottom to top tieback, in
     strand_dev_multiplier: float = 1.0
     debond_dev_multiplier: float = 2.0
     mild_dev_multiplier: float = 1.0     # on the ACI 25.4.2.3 development length of bars
+    # horizontal shear at the topping interface (ACI 16.4 / PCI Design Handbook 5.3.5)
+    hs_demand: str = "total"         # total: Vu of all loads; composite: Vu of the loads on the composite section
+    hs_method: str = "ACI"           # ACI: vuh = Vu/(bv d); PCI: Fh = min(0.85 f'c A_topping, Aps fps) over lvh
+    hs_mue: bool = False             # roughened: shear friction with mu_e = 1000 lam bv d mu / Vuh <= 2.9
+    hs_fc: str = "precast"           # f'c for the interface limits: precast | weakest (precast, topping)
     service_combos: List[LoadCombination] = field(default_factory=list)
     strength_combos: List[LoadCombination] = field(default_factory=list)
     losses: LossOptions = field(default_factory=LossOptions)
@@ -255,6 +294,12 @@ class DoubleTee:
     unsymmetric_bending: bool = False  # laterally unrestrained unsymmetric section (e.g. stadium riser)
     warnings: List[str] = field(default_factory=list)  # input notes collected by validate() / importers
     source: str = "json"               # "ebf" for Eriksson files (some input checks become warnings)
+    # options of the design checks in dt_solver.checks (dapped ends, ledges, bearings, ...), by check name
+    extras: dict = field(default_factory=dict)
+    # user analysis points (Eriksson Settings.AnalysisPoints): distances from the left end of the member,
+    # in; added to the analysis stations of every stage, their rows flagged row["user_point"] = True
+    extra_points_in: List[float] = field(default_factory=list)
+    extra_point_labels: List[str] = field(default_factory=list)   # optional label per point
 
     @property
     def span(self):

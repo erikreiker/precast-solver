@@ -10,13 +10,24 @@ wind, handling stages, manual losses, lightweight concrete). Pure Python, no dep
 ## GUI
 
 Double-click `Start GUI.bat` in the project folder (or `python -m dt_solver gui`): it opens in the browser at
-http://127.0.0.1:8765/. Tabs for member, section (all types, live drawing with strands, draped strands, bars, cores,
-topping, shear webs), materials, strands (table with debonding and drape points + pattern generator), reinforcement
-(bars with a row generator, mesh wires, stirrup zones), loads (line / point loads and applied moments by case, with
-eccentricity; pattern live load), handling and criteria (limits, losses, multipliers, combinations). Analyze shows pass/fail with every check, key results,
-charts along the member (Mu vs φMn, Vu vs φVn, torsion, service and release stresses, prestress) and the full report;
-Load table runs a span sweep. Open .ebf (Eriksson) or .json, Save .json. Nothing is sent anywhere: the server only
-listens on 127.0.0.1.
+http://127.0.0.1:8765/ (nothing is sent anywhere: the server only listens on 127.0.0.1).
+
+- **Launcher** (`/`): one card per product -- double tee, T-girder (inverted tee), L-girder (L beam), spandrel,
+  then hollow core, stadium riser and custom polygon -- to start a new design; open an Eriksson `.ebf` or a saved
+  `.json` (the product is detected from the section type); recent designs (kept in the browser).
+- **Product app** (`/app/<product>`): numbered input steps on the left (errors / warnings shown per step), the
+  step's inputs in one column (labels above the fields, units in the field, help text, advanced options under
+  "More options"), and the live cross-section, member elevation (supports, lift points, strand profile and
+  debonding, bars, stirrups, loads, daps) and section properties on the right. Inputs are checked as you type
+  (`validate.py` plus the product's own checks). Design checks from `dt_solver\checks` (dapped ends, bearing, ...)
+  appear as their own steps when they apply to the product. Ledge reinforcement design (hanger, ledge flexure,
+  punching) is not part of the program; ledge loads are used for girder flexure, shear and torsion.
+- **Results**: PASS / FAIL with the governing check and its utilization, the product's key results (e.g. camber
+  for double tees, torsion for L-girders), every check sorted by utilization with a bar, then charts along the
+  member, stages, each design check's details, the report, a load table and messages. Save .json, Export report.
+- Forms come from `dt_solver\products` (`/api/product/<key>`), so scripts can use the same schema; see
+  `products\__init__.py` for the Python API (`products.get("double_tee").new(span_ft=60, ...)`) and
+  `python -m dt_solver products | new <product> -o design.json`.
 
 ## Use
 
@@ -26,6 +37,8 @@ python -m dt_solver analyze  "samples\Inverted T 50ft.json"
 python -m dt_solver analyze  "some Eriksson file.ebf"          # reads Eriksson Beam inputs directly
 python -m dt_solver loadtable "samples\DT 50ft demo.json" --spans 40:64:4 [--sdl 120] [--class-u] [--csv t.csv]
 python -m dt_solver verify                                      # re-check against the Eriksson references
+python -m dt_solver products                                    # list the products
+python -m dt_solver new double_tee --set span_ft=60 --set live_psf=50 -o design.json
 ```
 
 `Double tee - drop .json or .ebf here.bat` in the project folder runs `analyze` on dropped files.
@@ -54,22 +67,100 @@ fibre analysis, the shear bw·d (web polygons) and torsion.
 | Mild steel | Rebar groups and mesh wires: transformed section, strain-compatibility flexure (developed per ACI 25.4.2.3 / hooks / heads), cracked analysis, release tension steel |
 | Losses | PCI Design Handbook (Zia et al.) at every point; per-strand pull (mixed pulls); manual losses (Eriksson's split) |
 | Stages | Transfer and stripping (lift points), optional transportation/erection, construction, in-place |
-| Release tension | Beyond the limit: bonded reinforcement As = T / (0.5 fy ≤ 30 ksi) from the uncracked tension block (ACI 24.5.3.2.1), developed bars credited |
+| Release tension | Beyond the limit: bonded reinforcement As = T / (0.6 fy ≤ 30 ksi, as Eriksson — probed at fy 40/60/75 ksi) from the uncracked tension block (ACI 24.5.3.2.1), developed bars credited |
 | Service | Fibre stresses for every combination, total & sustained compression, topping, Class U/T/C |
-| Cracked section | Strain-compatibility fibre analysis (strands and bars): cracked live deflection and Δfps (36 ksi Class C limit) |
+| Cracked section | Staged strain-compatibility fibre analysis (strands and bars, no concrete tension): cracked transformed Icr per point, Δfps (36 ksi Class C limit) |
 | Flexure | Strain compatibility, PCI strand curve, development (ACI 25.4.8) and φ (21.2.3); biaxial for unsymmetric members; hogging capacity over interior supports / overhangs; 1.2Mcr |
 | Shear | Vci / Vcw + Vp (ACI 22.5.8.3), d = max(0.8h, tension-steel depth), provided stirrup zones (Vs, Av,min) or Av required |
-| Torsion | From load eccentricities; PCI Zia-Hsu (reduces Vc, Tc) or ACI 318-14 22.7; At/s and Aℓ |
-| Horizontal shear | vuh = Vu/(bv·d), bv = topping contact width |
-| Loads | Line and point loads by case with eccentricity, applied point moments, cantilevers, pattern live load (span / overhangs) |
-| Deflection | Release / erection / long-term camber with PCI multipliers, live and total along the whole member (overhang tips: 2 × overhang / n) |
+| Torsion | From load eccentricities, every Eriksson TorsionMethod: PCI Zia-Hsu (Tc, Vc reduction, At/s, Aℓ with 400x/fy term, φTn,max / φVn,max; Tc = Vc = 0 when Tu > φTn,max or Σx²y = 0), ACI 318-14 22.7 (θ = 37.5° prestressed, Aℓ ≥ 5√f'c Acp/fy − …, Tth, cross-section limit) and PCI slender spandrel (inner-face Asv/s and Aℓ, end/transition regions, tieback location/spacing); Σx²y user-defined or calculated (gross web + ledges) |
+| Horizontal shear | Check row (ties required with Av in²/ft, fail beyond φVnh,max); vuh = Vu/(bv·d) (total or composite-load demand), ACI 16.4 limits 80/260/500λ psi with Av,min and shear friction (μ = 1.0 rough / 0.6 smooth, optional μe), φVnh,max; PCI method Fh = min(0.85 f'c A_topping, Aps fps) over lvh |
+| Crack control | Δfps from the staged no-tension analysis; Class C with Δfps > 20 ksi → bonded-reinforcement spacing limit (ACI 24.3.2, 2/3 for strands only) |
+| Loads | Line and point loads by case with eccentricity, applied point moments, cantilevers, pattern live load (span / overhangs, and one-side eccentric live load for ledge torsion) |
+| Deflection | Release / erection / long-term camber with PCI multipliers, live and total along the whole member (cantilever tips longer than the depth: 2 × overhang / n; bearing stubs: span / n; downward only). Cracked members (Class T/C): PCI bilinear — cracked fraction f = max (Ma − Mcr)/Ml, Δ = (1 − f)·Δ(Ml/EcI) + f·Δ(Ml/EcIcr); `criteria.live_defl_cracked` "pci" (default) = one Icr, the cracked transformed section at the point of maximum moment, over the whole member; "bilinear" (.ebf imports, Eriksson) = Icr(x) at every point; "fibre" = staged no-tension curvatures. Messages flag a top cracked in a hogging zone and a bottom cracked under sustained load alone (dead-load deflection stays uncracked) |
+| Analysis points | `extra_points_in` (in from the left end) added to every stage's stations, rows flagged `user_point` |
 | Load combinations | Read from the .ebf with their include flags; wind combinations are also run with suction |
 | Load tables | Allowable uniform live load vs span with the controlling check |
 
-Not modelled: dapped ends (PCI 5.6) and ledge hanger / punching design (PCI 5.5) — a dapped .ebf is refused and
-ledge loads only produce the torsion check; bearing design; vibration; riser barriers; lateral (horizontal)
+Not modelled: ledge hanger / punching design — ledge loads only produce the torsion check; bearing design; vibration; riser barriers; lateral (horizontal)
 bending. Shoring and varying topping thickness are stored in some .ebf files but not used by Eriksson Beam v5.3
 either (unshored, mid-thickness topping).
+
+## Dapped ends
+
+`dt_solver\checks\dap.py` (JSON `"extras": {"dap": {...}}`, read from `StructuralModel.Dap` of an .ebf) designs
+either or both dapped ends to the PCI Design Handbook dapped-end method (7th ed. 5.6; the method is the same in
+the 8th ed., and Eriksson's own code class is named `PciDesignHandbook_7th.DapChecks`), per web, exactly as
+Eriksson Beam v5.3 reports it in `Results.InPlace.LeftDap / RightDap`:
+
+- **Inputs** (per end): dapped, dap height and length, deck held back; (shared) load eccentricity, Nu/Vu,
+  assumed bar diameter, hanger (Ash) cover, thin-webbed member, modify concrete extents; plus dt_solver
+  extras: provided bars (As, Ash, Av, Ah size / quantity / legs), φVn from required or provided bars, plate
+  thickness, μ, webs sharing the reaction, Vu / Nu overrides.
+- **Checked**: flexure + axial tension As = [Vu a/d + Nu h/d]/(φfy); direct shear As = 2Avf/3 + An,
+  Avf = Vu/(φ fy μe), An = Nu/(φfy), Ah = 0.5(As − An); hanger Ash = Vu/(φfy); extended-end diagonal tension
+  Av = [Vu/φ − 2λ√f'c bn d]/(2fy), φVn = φ[(Av + Ah) fy + 2λ√f'c bn d] (≤ φ5λ√f'c bn d for thin webs);
+  development of As (straight) and Ah / Ash (hooked); utilizations of the provided bars.
+- **Eriksson's rules found by probing** (not obvious from the Handbook): Vu = largest factored reaction ÷ 2 for
+  every tee (single, double and multi-stem alike), whole reaction for inverted tees, L beams, spandrels;
+  Nu = Nu/Vu × the largest factored *dead* reaction (not × Vu); φ = 0.75 fixed; fy = rebar yield;
+  h = precast height − dap height (− flange when the deck is held back), d = h − 0.5 in − db/2;
+  bn = mean web width between the dap and the underside of the flange; μe uses (web height − dap height),
+  λ on top of μ = 1.4λ, cap 3.4 (μ/λ ≥ 1.4) / 2.9 (≤ 1.0) / linear 3.4 − (1.4 − μ/λ)·5/24 between;
+  shear span a = eccentricity + Ash cover + db/2 (the dap length is not used); "auto design" keeps fixed
+  default bars (As 1 #5, Ash 1 #7, Av 1 #5, Ah 2 #4 × 2 legs) and puts the *required* Av and Ah in φVn;
+  As development = lesser of ACI 25.4.2.3 simplified and 25.4.2.4 general (ψt = 1.3, cb = 0.5 + db/2, Ktr = 0),
+  ≥ 12 in; hooks max(0.02 fy db/(λ√f'c), 8db, 6 in). Thin-webbed members also lose the member's own shear
+  capacity (Vc = Vs = 0, Vs required = Vu/φ) from the end over dap length + 2h — dt_solver does the same.
+- **Two modes.** `.ebf` input sets `eriksson: true` (all the rules above, exact parity). JSON / GUI input defaults
+  to the design mode (`eriksson: false`): webs = the real stem count (a single tee carries its whole reaction),
+  shear span a = load eccentricity if given, else the geometric reaction-to-hanger distance (dap length − support
+  distance from the end + Ash cover + db/2), μe ≥ μ, φVn from the *provided* Av and Ah (`design: "provided"`).
+  Both modes add rows marked "(dt_solver check, not in Eriksson)": the direct-shear limit
+  Vu ≤ φ·min(0.2f'c, 480 + 0.08f'c, 1600)·bn·h (ACI 318-14 Table 22.9.4.4, normalweight monolithic;
+  min(0.2f'c, 800) for lightweight) and a/d ≤ 1; development lengths are also given for the provided bar sizes
+  (Eriksson's assumed-diameter values kept alongside). Warnings: a = 0 or shorter than the reaction-to-hanger
+  distance, support not under the nib, auto design with Ah < Av, single tee designed for half the reaction (.ebf).
+  Invalid geometry (dap height ≤ 0 or reaching the flange / leaving no nib depth, length ≤ 0 or > L/2) raises a
+  ValueError; uplift at a dap is reported as "not designed for it"; sections the dap does not apply to are skipped
+  with a warning. Tests: `python verification\test_dap.py`.
+- Without "modify concrete extents" Eriksson's member analysis is unchanged by daps. **Known difference:** with
+  it, Eriksson removes the recess (section, strands, self weight) from the whole member analysis near the daps
+  (φMn → 0 there, flexure utilization 99); dt_solver applies the lower self weight to the dap reactions only
+  (dap results match) and warns. Verified cases: `DT 50ft dapped`, `… one end ecc`, `… deck held back`,
+  `… modified`, `T-Inverted T dapped`, `T-L Beam dapped`, `T-Spandrel dapped` (`verification\cases_dap.py`,
+  `extract_dap.py`, `check_dap.py`): every dap quantity matches to 0.01 %, utilizations to Eriksson's rounding.
+
+## Bearing design
+
+`dt_solver\checks\bearing.py` (JSON `"extras": {"bearing": {...}}`, read from `StructuralModel.Bearing` of every
+.ebf) checks the bearing at both supports for every included strength combination, per bearing point, to the PCI
+Design Handbook bearing-on-concrete / end-region provisions (8th ed. 5.3, unchanged from the 7th; Eriksson's
+code class is `PciDesignHandbook_7th.BearingChecks`), as Eriksson Beam v5.3 reports it in
+`Results.InPlace.Bearing.LeftBearing / RightBearing`:
+
+- **Inputs**: bearing length and width at each end, bearing points per end (Eriksson: 2 for a double tee),
+  friction coefficient μ, Nu/Vu, A1/A2, Cr override, concrete type (λ), fy; advanced: horizontal crack length
+  ld (21 in), μe cap (3.4), φ bearing (0.65), φ shear friction (0.75).
+- **Computed**: Vu = factored reaction ÷ bearing points; VuSus = its dead part (dead cases, plus roof when roof
+  is not live); Nu = (Nu/Vu)·VuSus; A1 = length × width, A2 = A1 ÷ (A1/A2);
+  Cr = (s·w/200)^(Nu/Vu); φBn = 0.65·0.85 f'c Cr A1 √(A2/A1); reinforcement required when Vu > φBn;
+  confinement steel required when Vu > 2·0.65·0.85 f'c A1; Avf = Vu/(φ fy μe), An = Nu/(φ fy), As = Avf + An,
+  Ash = As/μe (= As fy/(μe fys)); μe = φ·1000 λ Acr μ / Vu ≤ 3.4 with Acr = b·h (full depth incl. haunch and
+  topping); Acr for the horizontal crack = b·ld (reported); Vs = unfactored service reaction (reported).
+- **Eriksson's rules found by probing** (not obvious from the Handbook): Eriksson's s·w in Cr = min(lb²/2, 9 in²)
+  (lb = bearing length; the bearing width does not enter; Cr = 1 when Nu = 0); √(A2/A1) is not capped at 2;
+  φ = 0.65 / 0.75 fixed (not the member's resistance factors); μe cap 3.4 whatever μ (unlike the dap); λ from the
+  precast concrete type (normal 1.0, sand-lightweight 0.85, all-lightweight 0.75; a user-defined λ is ignored);
+  fy = rebar yield; ld = 21 in fixed; b = section width at 1 % of the depth above the bottom, except tees:
+  (n − 1)(s/2 + bw) for n stems at spacing s (bw = one stem's width there), bw/2 for a single stem; Eriksson's
+  "Utilization" field holds −φBn/Vu when no reinforcement is needed and As = Avf + An (in²) when it is
+  (dt_solver reports Vu/φBn plus that value); Vs counts the dead cases even when a combination has no dead factor
+  for roof. With a dap and "modify concrete extents" the dap concrete leaves the self weight and the crack planes
+  are taken on the nib (h − dap height).
+- **Verified**: every quantity of every combination at both ends of all cases (`verification\extract_bearing.py`,
+  `check_bearing.py`) plus `DT 50ft bearing pads`, `T-Inverted T bearing`, `T-L Beam bearing`,
+  `T-Spandrel bearing` (`verification\cases_bearing.py`: small pads, Cr below its cap, reinforcement and
+  confinement required, μe below its cap, offset supports, Nu/Vu, A1/A2, Cr override).
 
 ## Verification against Eriksson Beam
 
@@ -92,27 +183,127 @@ concrete; 0.75 pull; manual losses; 3-stem and single tee; 2 ft hollow core.
 - Rebar / mesh: transformed stresses, φMn (bars in strain compatibility, development-limited area, φ from the
   strands), shear d from the tension steel, release As required (≤ 0.25 %) and provided (exact).
 - Stirrup zones: Vs and φVn exact at every point. Point moments, pattern live load: exact.
+- Stem mesh with "use for Av" (Eriksson 'Av provided' mode): cross wires counted as Av/s = Σ wire area /
+  cross-wire spacing over the mesh length, φVn exact. Credited only when the sheet runs from about the strand
+  level to within d/4 of the compression face with cross wires at ≤ min(0.75h, 24 in) (ACI 25.7.1.4/25.7.1.5,
+  9.7.6.2.2; otherwise a warning), with the mesh fy capped at 80 ksi (ACI 20.2.2.4); in 'Av required' mode Eriksson ignores both stirrups and
+  mesh, as dt_solver does (warned). Mesh line wires develop over two cross wires, ld = max(ACI, 2 s, 8 in)
+  (Eriksson, s = 4 / 5 / 6 / 8 in → 8 / 10 / 12 / 16 in; φMn exact). Horizontal point moments: Eriksson's
+  results are identical with and without them unless lateral loads are included (not modelled; warned).
 - Cantilever: hogging φMn, Vu, live and total deflection at the tip match.
 
 Known differences (small, conservative or Eriksson-specific), each tagged KNOWN in `verify_all.py`:
 1. Relaxation before the in-place stage (transfer, construction): Magura's intrinsic relaxation; Eriksson's
-   time function differs (≈0.1–0.3 % on prestress force).
-2. Live deflection of partly cracked Class T/C members (D7). Eriksson's cracked fraction is PCI's 1 − Mcr/Ma at
-   midspan (reproduced exactly), but neither the Branson Ie nor the PCI bilinear rule with the cracked Icr
-   reproduces its deflection. dt_solver keeps the no-tension strain-compatibility analysis: equal for heavily
-   cracked tees (60 ft DT −2.84 vs −2.84 in), conservative when cracking is slight (55 ft DT −0.85 vs −0.57 in),
-   and 21 % low on a 3-strand 2 ft hollow core that fails its Class C Δfps limit anyway.
-3. Mixed strand pulls (spandrel with 0.11 "dummy" strands): relaxation per strand at its own pull by default;
-   `losses.relaxation_pull = "average"` reproduces Eriksson's midspan losses.
-4. Composite compression block with a haunch and a weaker topping (inverted tee / L beam, D8): φMn 0.3–1.4 %
-   above Eriksson; the debonded-strand development zone near x/L 0.15 differs by up to 5 %.
-5. Hogging zone at an interior support: Eriksson's shear d there is h + tension-steel depth (47.9 in on a 32 in
-   tee); dt_solver uses max(d, 0.8h), so φVn is lower (conservative). Eriksson's hogging cracking moment is not
-   reproduced; dt_solver uses first cracking at the top of the composite section.
+   time function differs (≈0.1–0.3 % on prestress force). Its RE is 0.73–0.79 × dt_solver's (DT 60 ft, DT 50 ft,
+   inverted tee at 8 h and 720 h) with ES identical; not a constant factor, nor Magura with fsi = fpj, fpy =
+   0.85 fpu or fsi / fpu in place of fsi / fpy (the implied log10 t differs between the cases).
+2. (Resolved) Live deflection of partly cracked Class T/C members (D7). Found from Eriksson's per-point result
+   objects (`ACI318_2014.GetACI318Parameters(point)`: `SectionProperties.CompositeCracked`,
+   `Cracking.CrackingMoment`, `Service.Deflections.*.percentCracked`): Eriksson uses the PCI bilinear rule
+   with a cracked I that varies along the member,
+   Δlive = (1 − f)·Δ(Ml / Ec I) + f·Δ(Ml / Ec Icr(x)), f = max over the points of (Ma − Mcr)/Ml (0..1, its
+   `percentCracked`; Ma the combination's total moment, Mcr the total moment cracking the bottom fibre at
+   7.5√f'c), both deflections integrated along the member. Icr(x) (`CompositeCracked.Izz`) is the transformed
+   I (about its own centroid) of the concrete in compression plus the steel (n·A; (n − 1)·A where the
+   concrete around it is in compression) in the staged no-tension state under the combination's total
+   moment, wherever the bottom fibre is in tension (fb > 0, not fr); the uncracked transformed I elsewhere.
+   The staged state is item 8's (prestress Aps·fdc on the precast for .ebf imports, bar shrinkage + creep).
+   With Eriksson's own Icr(x) the rule reproduces all 30 cracked combinations checked to 4 digits (DT, 3-stem
+   tee, hollow core, inverted tee topped / untopped, bars). With dt_solver's Icr: within 0.1–1.2 % of Eriksson
+   (DT 55 ft and 62 ft −0.3 %, inverted tee +1.2 %, 60 ft rebar −0.15 %, 2 ft hollow core −0.1 %); Icr itself
+   within 1.7–3.5 % where cracking is light (was 5–13 % before item 8's rule), exact on heavily cracked
+   sections. This Icr(x) rule is `criteria.live_defl_cracked = "bilinear"`, set by the .ebf import. The JSON /
+   GUI default is `"pci"`: the PCI Design Handbook bilinear with one Icr - the cracked section's at the point of
+   maximum moment - over the whole member (more conservative: DT 55 ft −0.711 in vs −0.570, DT 60 ft −3.25 vs
+   −2.84, inverted tee −0.398 vs −0.336). The old no-tension curvature method stays available as `"fibre"`
+   (conservative for lightly cracked tees, 21 % low on the 2 ft hollow core). Not covered by any mode (messages
+   only): a top cracked in a hogging zone, and a bottom cracked under sustained load alone (the dead / long-term
+   deflection then still uses the uncracked section).
+3. (Resolved for .ebf imports) Mixed strand pulls (spandrel with 0.11 "dummy" strands). Found from the
+   strength internals (`Strength.Flexure.Ap` = Σ A·f_dev/fpu, `Fps`, `PrestressDepth`) and the per-point
+   losses: Eriksson (a) takes relaxation at the mean pull of the strands at x, weighted by area × transferred
+   fraction (so RE falls inside the transfer zone, where the short-lt dummy strands weigh more; C = r/4.25 below
+   r = 0.54), and (b) splits the loss in proportion to the jacking stress, fse_i = fpj_i (1 − TL / fpj_mean(x)) -
+   the same total force as an absolute loss outside the transfer zone, but the dummy strands carry ~27 ksi instead of ~17 ksi, so their
+   lt (fse·db/3000) and development ramp change. The .ebf import sets `losses.relaxation_pull = "average"` and
+   `criteria.mixed_pull_fse = "proportional"`: spandrel φMn along the member within 0.18 % (was 3.67 % near the
+   ends), prestress force, losses, transfer / in-place stresses exact (all former KNOWN rows ok). JSON / GUI
+   models keep per-strand relaxation and absolute losses (lower force; physically the losses are strains, so
+   the dummy strands lose the same psi; item 12).
+4. (Resolved) Composite compression block (inverted tee / L beam, D8): β1 is taken for the area-weighted f'c
+   over the compression depth (topping + haunch + precast), which reproduces Eriksson's c, a and φMn (≤ 0.3 %).
+   Strand development follows Eriksson (`criteria.dev_area_model`, default on): the ACI 25.4.8.3 ramp to fpu
+   (lt = fse·db/3000), a partly developed strand acting as area A·f_dev/fpu at its strain-compatible stress.
+5. (Matched, option) Hogging zones (overhangs, interior supports): Eriksson's shear d there is h + the depth of
+   the hogging tension steel from the compression face (46.4 in on a 40 in inverted tee — larger than h), and
+   its Vci keeps the bottom-fibre Mcre with signed dead-load stresses. `criteria.shear_d_hogging = "eriksson"`
+   (set by the .ebf import; JSON / GUI default "conservative", item 12) reproduces both (IT overhang φVn within 0.03 %, DT cantilever Vc exact; Vci there 1–12 % high
+   but not governing). `"conservative"` keeps d = max(tension depth, 0.8h) and cracks the top fibre.
 6. Bar development: ACI 25.4.2.3 with (cb + Ktr)/db = 2.5, ψt = 1.3, ψs = 0.8 reproduces Eriksson for stem and
    ledger bars; for flange bars Eriksson's length is about 4 % longer (development zone only).
 7. Kcr for lightweight concrete: Eriksson keeps 2.0 (its lightweight case matches with 2.0), so dt_solver does
    too; PCI's 1.6 for sand-lightweight is not applied.
+8. (Resolved) Crack control Δfps (ACI 24.3.2) and the staged cracked state (Icr, item 2). Matched on
+   Eriksson's per-point `Service.DeltaFps`, `MaximumAllowableSpacing` and `CompositeCracked` over 10 DT cases
+   (four built for it: "DT 60ft creep", "DT 60ft rebar creep", "... h70", "DT 60ft rebar h40"):
+   - stage-1 prestress on the precast = Aps·fdc, fdc = fse + n·|fc at the strand centroid under the prestress,
+     the non-composite loads and the sustained composite loads (Dc, R when sustained) - Eriksson's
+     decompression force (`criteria.cracked_prestress = "eriksson"`, set by the .ebf import; JSON default
+     "consistent" = Aps·min(fse, fdc), the more cracked of the two, so never less conservative);
+   - bonded bars carry, besides their elastic share, the compression the concrete's shrinkage and creep put in
+     them, (SH + CR)·Es/Eps, which relieves the concrete (always on; it lowers the stage-1 precompression);
+   - spacing: Table 24.3.2 × 2/3 with strands only, × 5/6 when developed deformed bars (not mesh) in tension
+     lie in the tension-face layer (at or below the strand centroid); Eriksson applies 5/6 with any bonded
+     bar or mesh wire in tension (stem-mesh cases: 2/3 would be 20 % off), so the .ebf import sets
+     `criteria.crack_control_bars = "any"` (JSON default "tension_layer"); fs = Δfps, cc = cover of the steel
+     nearest the tension face; never below 0.
+   Δfps now within 1.2 % at every Class C point of every case (was 1–3 % with strands only, 9–30 % with bars),
+   spacing within 1.5 %. Ruled out on the way: nonlinear concrete, topping n = 1, a uniform P reduction, the
+   linear cracked formula n(M − Mdc)(c − y)/Icr, single-stage decompression variants, fdc from P and Mnc only
+   (fits creep but not the DT 55 ft / point loads). Eriksson reports crack width and depth as 0 (no crack-width
+   method active), so none is computed.
+9. (Resolved) Shear d near the ends of inverted tees / L beams: matched through the development model of item 4;
+   the L-beam Zia-Hsu Tc through Eriksson's Vci rule for 0.9D combinations (Mu − Md < 0 and Vu − Vd < 0: the
+   signed ratio Vi/Mmax is used). Remaining: the overhang beyond a bearing set back from the end (hogging d,
+   item 5 — "T-Inverted T bearing").
+10. Slender spandrel torsion (PCI 8th ed., Eriksson "SlenderSpandrel"): fitted to Eriksson on 6 tieback
+   layouts — Asv/s = Tu/(φ fy Dw k L), Aℓ = Asv/s · L, Dw = web − cover; end region (within h of an end) k = 2.4,
+   L = h − bottom tieback height (h when the top tieback is above 2h/3); beyond it k = 2.76, L = h.
+   Maximum torque (Eriksson TuMax, exact on 7 probes incl. f'c 8000): φ·1.13·λ√f'c·Dw·Lc², Lc = h − bottom
+   tieback when the top tieback is at or below 2h/3 (Eriksson's CheckLine22), else h; it is the slender
+   spandrel's φTn and drives the shear + torsion section check row.
+11. Deflection allowables: Eriksson checks every point against span/n (overhang tips included). dt_solver does the
+   same for bearing stubs shorter than the member depth, but checks a real cantilever tip against 2 × overhang/n
+   (stricter), and only downward movement counts. The check row reports value and allowable at the same point.
+12. Eriksson-matching choices that are not conservative are on only for .ebf imports (and verification);
+   JSON / GUI models default to the ACI / conservative choice: `shear_d_hogging` ("eriksson" on import,
+   "conservative" default; a message is written when a governing hogging shear row uses d > h),
+   `cracked_prestress` ("eriksson" on import, "consistent" default; item 8), `mixed_pull_fse` and
+   `losses.relaxation_pull` ("proportional" / "average" on import, "absolute" / "strand" default; item 3),
+   `live_defl_cracked` ("bilinear" on import, "pci" default; item 2), `crack_control_bars` ("any" on import,
+   "tension_layer" default; item 8). A JSON / GUI design with any of these
+   set to the Eriksson value gets a result message naming them. Criteria option values are validated on JSON
+   load (an unknown value such as "fiber" is an error). The
+   slender-spandrel torsion method of an Eriksson file is used for spandrel sections only (every Eriksson DT file
+   carries TorsionMethod 2; other sections use ACI, with a warning when they carry eccentric loads).
+13. ACI torsion maximum: dt_solver checks ACI 22.7.7.1 with Aoh (Eriksson's geometry ratio, matched). Eriksson's
+   TuMax is the same limit with Ao = 0.85 Aoh in place of Aoh (0.85² lower; 0.00–0.36 % on 3 cases); it is
+   reported per point as `Tu_max_eriksson` but not checked.
+14. Horizontal shear, ACI 318-14 Table 16.4.4.2: λ applies to the 260 row only (ties = (vuh/(φλ) − 260)·bv /
+   0.6fy; 80 and 500 psi without λ). Eriksson's handling of λ there could not be probed (it reports
+   HorizontalShear.Lambda 1.0, and a user-defined λ set through its API changed none of its results).
+15. Torsion live-load pattern (Eriksson PatternLiveLoads): only load case L is patterned (as Eriksson); a live line
+   load whose eccentricity changes sign is split at e = 0 and each part assigned to its side. Crack control
+   (Class C, ACI 24.3.2) is checked at the bottom (sagging) tension face only, as Eriksson reports it; a
+   cantilever's top face over the support is not checked.
+
+Other Eriksson options reproduced: user analysis points (`Settings.AnalysisPoints` → `extra_points_in`, rows
+flagged `user_point`; values at the points match Eriksson), pattern live load on ledges
+(`StructuralModel.PatternLiveLoads`: each live combination repeated with the eccentric live load on one side
+removed — Tu = 1.6·w·e·L/2 exactly as Eriksson), the torsion cross-section limit as a check row (Eriksson's
+"Section exceeds geometry limit for torsion" / "Tu > Tu,max", evaluated from the support when
+CheckShearTorsionWithinCriticalDistance is on, else from the critical section), legacy Eriksson 4.x files
+(the shipped templates: ConcreteFinal/ConcreteTopper blocks).
 
 Input checks and defaults:
 - `validate.py` rejects impossible input with a one-line message (strands, drape points or bars outside the
@@ -131,3 +322,25 @@ largest tension at any fibre; the summary shear is the largest positive Vu; the 
 applied to the camber from fpj − ES − RE (manual losses: half the final loss); a double-tee strand group fills
 the first and last stems only; hollow-core results are reported per foot in Eriksson (dt_solver keeps whole-slab
 values; `per_foot` converts).
+
+
+## Volume-change shortening (`checks/shortening.py`, double tees)
+
+A plug-in design check (see `checks/__init__.py`); formulas and their PCI Design Handbook / ACI 209R sources are
+in the module docstring. Matched black-box against Eriksson Beam v5.3's deflection-summary shortening
+(Results.Construction.Shortening), which Eriksson reports for every member; dt_solver runs it for double tees
+(the vibration analysis was dropped by the user).
+
+- Axial = integral of P/(At Eci) x (1 + Ct) + shrinkage: ACI 209R creep (2.35, t^0.6/(10 + t^0.6),
+  1.27 - 0.0067 H, 2/3 (1 + 1.13 e^(-0.54 V/S))) and shrinkage (780e-6, t/(55 + t) whatever the cure,
+  1.40 - 0.0102 H / 3.0 - 0.03 H, max(1.23 - 0.152 V/S, 0.2)); RH factors 1.0 at H <= 40 %; V/S = net area /
+  perimeter including voids; t = time at loading (days), L = member length.
+- Flexure = 2 yb tan(theta) at the bottom, -2 (h - yb) tan(theta) at the top, theta = half the curvature
+  integrated over the member (construction prestress about the transformed section, self weight only on the
+  in-place bearings, cantilevers included); with manual losses the prestress is fpj (1 - initial / 2).
+- With Eriksson's own construction prestress the formulas reproduce its values to 1e-6; end to end the
+  construction-stage relaxation (known difference 1) leaves ~0.15 % on the axial and ~0.5 % on the (small)
+  flexure terms. "Modify concrete extents" daps are not cut from the section (KNOWN, up to 4 % on flexure).
+- Verification: `verification\cases_shortening.py` builds humidity / age cases through Eriksson's API,
+  `extract_shortening.py` saves Eriksson's results (one case per .venv32 process), `check_shortening.py`
+  compares (also inside `python -m dt_solver verify`).

@@ -3,6 +3,12 @@
   python -m dt_solver analyze  DESIGN.(json|ebf) [--csv points.csv] [--json summary.json] [--brief]
   python -m dt_solver loadtable DESIGN.(json|ebf) --spans 40:70:5 [--sdl 120] [--class-u] [--csv out.csv]
   python -m dt_solver verify   [cases...]     compare against Eriksson Beam reference results
+  python -m dt_solver products                list the products (double tee, T-girder, L-girder, spandrel, ...)
+  python -m dt_solver new PRODUCT -o design.json [--set key=value ...] [--path dotted.path=value ...]
+                                              new design from the product's template; --set passes keyword
+                                              arguments of products.<product>.new() (e.g. --set span_ft=60
+                                              --set live_psf=50), --path sets any value of the JSON model
+  python -m dt_solver gui [--port 8765] [--no-browser]
 """
 import argparse
 import os
@@ -39,11 +45,57 @@ def main(argv=None):
     t.add_argument("--csv")
     v = sub.add_parser("verify", help="compare with Eriksson Beam reference runs")
     v.add_argument("cases", nargs="*")
+    sub.add_parser("products", help="list the products")
+    n = sub.add_parser("new", help="new design (JSON) from a product template")
+    n.add_argument("product")
+    n.add_argument("-o", "--out", help="output .json (default: print)")
+    n.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
+                   help="keyword argument of the product's new() (value parsed as JSON when possible)")
+    n.add_argument("--path", action="append", default=[], metavar="DOTTED.PATH=VALUE", help="set any model value")
     g = sub.add_parser("gui", help="open the input / results GUI in the browser")
     g.add_argument("--port", type=int, default=8765)
     g.add_argument("--no-browser", action="store_true")
     args = ap.parse_args(argv)
 
+    if args.cmd == "products":
+        from . import products
+        for p in products.PRODUCTS:
+            print(f"{p.key:15s} {p.title:28s} {p.short}")
+        return
+    if args.cmd == "new":
+        import inspect
+        import json
+        from . import products
+
+        def val(s):
+            try:
+                return json.loads(s)
+            except ValueError:
+                return s
+        prod = products.get(args.product)
+        kw = {}
+        for item in args.set:
+            k, _, v = item.partition("=")
+            kw[k.strip()] = val(v)
+        over = {}
+        for item in args.path:
+            k, _, v = item.partition("=")
+            over[k.strip()] = val(v)
+        if over:
+            kw["overrides"] = over
+        try:
+            m = prod.new(**kw)
+        except TypeError as e:
+            sig = ", ".join(p for p in inspect.signature(prod.new).parameters)
+            sys.exit(f"{e}\n{prod.key}.new() accepts: {sig}")
+        text = json.dumps(m, indent=1)
+        if args.out:
+            with open(args.out, "w", encoding="utf-8") as f:
+                f.write(text)
+            print(f"{prod.title} written to {args.out}")
+        else:
+            print(text)
+        return
     if args.cmd == "gui":
         from .gui.server import serve
         return serve(args.port, not args.no_browser)

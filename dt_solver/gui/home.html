@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Precast Solver</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <a class="brand" href="/" id="brand">Precast Solver</a>
+  <span class="spacer"></span>
+  <span class="muted">Runs on this computer only (127.0.0.1)</span>
+</header>
+<div class="home" id="content">
+  <h1>Start a design</h1>
+  <p class="lead">Pick the product to design. Each product opens its own app with inputs in the order you design it,
+    live section and elevation drawings, and results with the governing check first.</p>
+
+  <h2 id="main-h">Main products</h2>
+  <div class="cards" id="mainCards" aria-labelledby="main-h"></div>
+  <h2 id="other-h">Other sections</h2>
+  <div class="cards" id="otherCards" aria-labelledby="other-h"></div>
+
+  <h2 id="open-h">Open a design</h2>
+  <div class="drop" id="drop" aria-labelledby="open-h">
+    <p style="margin:0 0 10px">Drop an Eriksson Beam <b>.ebf</b> or a saved <b>.json</b> design here, or</p>
+    <button class="btn primary" id="openBtn" type="button">Choose a file…</button>
+    <input type="file" id="fileIn" accept=".ebf,.json" hidden>
+    <p class="note" style="margin:10px 0 0">The product is detected from the section type and the file opens in its app.</p>
+    <div id="openMsg" class="err" role="alert"></div>
+  </div>
+
+  <h2 id="recent-h">Recent designs</h2>
+  <div id="recent" aria-labelledby="recent-h"></div>
+</div>
+<script src="/static/common.js"></script>
+<script src="/static/home.js"></script>
+</body>
+</html>

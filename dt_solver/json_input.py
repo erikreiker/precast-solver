@@ -66,7 +66,7 @@ def shape_from_dict(sec):
 
 TOP_KEYS = {"name", "length_ft", "section", "concrete", "topping", "strands", "bearing", "loads", "stripping",
             "transportation", "erection", "criteria", "roof_as_live", "unsymmetric_bending", "stirrups", "mild",
-            "pattern_live", "source"}
+            "pattern_live", "source", "extras", "analysis_points", "extra_points_in"}
 
 # ASTM A615 bars: size -> (area in2, diameter in)
 BAR_SIZES = {3: (0.11, 0.375), 4: (0.20, 0.5), 5: (0.31, 0.625), 6: (0.44, 0.75), 7: (0.60, 0.875),
@@ -143,12 +143,14 @@ def mild_from_dict(m, L, shape):
         pts = [(p, w["at_in"]) for p in pos] if w.get("orientation", "horizontal") == "horizontal" else \
               [(w["at_in"], p) for p in pos]
         out += [MildBar(x, y, a, (4 * a / 3.14159265) ** 0.5, s, e, kind="mesh",
-                        use_for_flexure=w.get("use_for_flexure", True)) for x, y in pts]
+                        use_for_flexure=w.get("use_for_flexure", True),
+                        cross_spacing=w.get("cross_spacing_in", 0.0) or 0.0) for x, y in pts]
     for q in m.get("wires", []):   # individual mesh wires (as written by to_dict)
         a = q.get("area_in2", 0.04)
         s, e = span(q)
         out.append(MildBar(q["x_in"], q["y_in"], a, (4 * a / 3.14159265) ** 0.5, s, e, kind="mesh",
-                           use_for_flexure=q.get("use_for_flexure", True)))
+                           use_for_flexure=q.get("use_for_flexure", True),
+                           cross_spacing=q.get("cross_spacing_in", 0.0) or 0.0))
     unknown = set(m) - {"fy_psi", "Es_psi", "mesh_fy_psi", "bars", "groups", "mesh", "wires"}
     if unknown:
         raise ValueError(f"unknown mild key(s): {', '.join(sorted(unknown))}")
@@ -156,7 +158,54 @@ def mild_from_dict(m, L, shape):
 LOAD_ITEM_KEYS = {k + s for k in LOAD_KEYS for s in ("_plf", "_psf")} | {"lines", "points", "moments"}
 
 
+ROW_LISTS = ("strands.list", "strands.groups", "strands.draping", "mild.bars", "mild.groups", "mild.mesh", "mild.wires",
+             "stirrups.zones", "loads.lines", "loads.points", "loads.moments")
+
+
+def _drop_blanks(d):
+    """Blank (null) cells of table rows and blank uniform loads mean "not given" (the key's default), as
+    the GUI writes them. Returns a shallow-copied dict; the caller's model is not changed."""
+    d = dict(d)
+    for path in ROW_LISTS:
+        top, key = path.split(".")
+        rows = (d.get(top) or {}).get(key) if isinstance(d.get(top), dict) else None
+        if isinstance(rows, list):
+            d[top] = dict(d[top])
+            d[top][key] = [{k: v for k, v in r.items() if v is not None} if isinstance(r, dict) else r for r in rows]
+    if isinstance(d.get("loads"), dict):
+        d["loads"] = {k: v for k, v in d["loads"].items() if v is not None}
+    return d
+
+
+# allowed values of the criteria's string options (a typo such as "fiber" must not fall back silently)
+CRITERIA_ENUMS = {
+    "transfer_supports": ("lifts", "ends"),
+    "torsion_method": ("ACI", "PCI", "Slender"),
+    "mixed_pull_fse": ("absolute", "proportional"),
+    "shear_d_hogging": ("conservative", "eriksson"),
+    "live_defl_cracked": ("pci", "bilinear", "fibre"),
+    "cracked_prestress": ("consistent", "eriksson"),
+    "crack_control_bars": ("tension_layer", "any"),
+    "hs_demand": ("total", "composite"),
+    "hs_method": ("ACI", "PCI"),
+    "hs_fc": ("precast", "weakest"),
+}
+LOSS_ENUMS = {"method": ("PCI", "MANUAL"), "relaxation_pull": ("strand", "average")}
+
+
+def check_criteria_enums(crit):
+    """Raise ValueError for an unknown value of a string criteria option."""
+    bad = [f"criteria.{k} = {getattr(crit, k)!r} (allowed: {', '.join(v)})"
+           for k, v in CRITERIA_ENUMS.items() if getattr(crit, k, v[0]) not in v]
+    bad += [f"criteria.losses.{k} = {getattr(crit.losses, k)!r} (allowed: {', '.join(v)})"
+            for k, v in LOSS_ENUMS.items()
+            if (getattr(crit.losses, k, v[0]).upper() if k == "method" else getattr(crit.losses, k, v[0])) not in v]
+    if bad:
+        raise ValueError("unknown option value(s): " + "; ".join(bad))
+
+
 def from_dict(d):
+    d = _drop_blanks(d)
     unknown = set(d) - TOP_KEYS
     if unknown:
         raise ValueError(f"unknown input key(s): {', '.join(sorted(unknown))} (allowed: {', '.join(sorted(TOP_KEYS))})")
@@ -276,6 +325,7 @@ def from_dict(d):
     for k, v in cr.items():
         if hasattr(crit, k) and k not in ("losses", "service_combos", "strength_combos", "deflection"):
             setattr(crit, k, v)
+    check_criteria_enums(crit)
 
     def handling(key, default):
         h = d.get(key, {})
@@ -284,7 +334,7 @@ def from_dict(d):
                              h.get("multiplier", default[2]))
 
     mild = d.get("mild", {})
-    return DoubleTee(
+    member = DoubleTee(
         name=d.get("name", "double tee"), length=L, shape=shape, concrete=concrete, strands=strands,
         strand_steel=steel, topping=topping,
         bearing_start=b.get("start_in", 0.0), bearing_end=b.get("end_in", 0.0), bearing_length=b.get("length_in", 6.0),
@@ -303,9 +353,32 @@ def from_dict(d):
         rebar_steel=MildSteel(fy=mild.get("fy_psi", 60000.0), Es=mild.get("Es_psi", 29.0e6)),
         mesh_steel=MildSteel(fy=mild.get("mesh_fy_psi", mild.get("fy_psi", 60000.0)), Es=mild.get("Es_psi", 29.0e6)),
     )
+    # "extras": {"dap": {...}, "bearing": {...}} -- options of dt_solver.checks modules; a check with
+    # "enabled": false keeps its inputs but is not run (the GUI's check switch)
+    # user analysis locations (Eriksson's user points): "analysis_points": [{"x_ft", "label"}], or the
+    # bare "extra_points_in": [x, ...] (inches from the member start)
+    pts = [(float(p["x_ft"]) * 12.0, p.get("label") or "") for p in d.get("analysis_points", []) if p.get("x_ft") is not None]
+    pts += [(float(x), "") for x in d.get("extra_points_in", [])]
+    member.extra_points_in = [x for x, _ in pts]
+    member.extra_point_labels = [lab for _, lab in pts]
+    from . import checks
+    checks.from_dict(active_extras(d.get("extras")), member)
+    return member
 
 
 CASES = ("D", "Dnc", "L", "Lr", "S", "R", "W", "E")
+
+
+def active_extras(ex):
+    """extras without the checks switched off ("enabled": false); the "enabled" key removed."""
+    out = {}
+    for k, v in (ex or {}).items():
+        if isinstance(v, dict):
+            if v.get("enabled") is False:
+                continue
+            v = {kk: vv for kk, vv in v.items() if kk != "enabled"}
+        out[k] = v
+    return out
 
 
 def to_dict(dt):
@@ -348,8 +421,10 @@ def to_dict(dt):
                  "bars": [{"x_in": b.x, "y_in": b.y, "area_in2": b.area, "diameter_in": b.diameter,
                            "start_ft": b.start / 12.0, "end_ft": b.end / 12.0, "start_anchor": b.start_anchor,
                            "end_anchor": b.end_anchor} for b in dt.bars if b.kind == "rebar"],
-                 "mesh": [], "wires": [{"x_in": b.x, "y_in": b.y, "area_in2": b.area, "start_ft": b.start / 12.0,
-                                        "end_ft": b.end / 12.0, "use_for_flexure": b.use_for_flexure}
+                 # groups and mesh sheets are written out as bars and wires
+                 "groups": [], "mesh": [], "wires": [{"x_in": b.x, "y_in": b.y, "area_in2": b.area, "start_ft": b.start / 12.0,
+                                        "end_ft": b.end / 12.0, "use_for_flexure": b.use_for_flexure,
+                                        **({"cross_spacing_in": b.cross_spacing} if b.cross_spacing else {})}
                                        for b in dt.bars if b.kind == "mesh"]},
     }
     t = dt.topping
@@ -393,6 +468,16 @@ def to_dict(dt):
     crit["service_combos"] = [{"label": c.label, "factors": c.factors, "include": c.include} for c in cr.service_combos]
     crit["strength_combos"] = [{"label": c.label, "factors": c.factors, "include": c.include} for c in cr.strength_combos]
     out["criteria"] = crit
+    xs = list(getattr(dt, "extra_points_in", None) or [])
+    if xs:
+        labels = list(getattr(dt, "extra_point_labels", None) or [])
+        labels += [""] * (len(xs) - len(labels))
+        out["analysis_points"] = [dict({"x_ft": round(x / 12.0, 6)}, **({"label": lab} if lab else {}))
+                                  for x, lab in zip(xs, labels)]
+    from . import checks
+    extras = checks.to_dict(dt)
+    if extras:
+        out["extras"] = extras
     return out
 
 

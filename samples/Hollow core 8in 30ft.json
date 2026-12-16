@@ -1,0 +1,391 @@
+{
+ "name": "8 in hollow core",
+ "length_ft": 30.0,
+ "section": {
+  "width": 96.0,
+  "thickness": 8.0,
+  "core_count": 8,
+  "core_width": 3.0,
+  "core_height": 4.0,
+  "core_bottom": 2.0,
+  "first_core": 12.0,
+  "last_core": 12.0,
+  "core_shape": "ellipse",
+  "type": "hollow core"
+ },
+ "concrete": {
+  "fc_psi": 6000.0,
+  "fci_psi": 3500.0,
+  "unit_weight_pcf": 150.0,
+  "Ec_psi": 4695980.0,
+  "Eci_psi": 3586620.0,
+  "lambda": 1.0
+ },
+ "strands": {
+  "fpu_psi": 270000.0,
+  "Eps_psi": 29000000.0,
+  "pull": 0.75,
+  "low_relaxation": true,
+  "list": [
+   {
+    "x_in": 6.0,
+    "y_in": 2.0,
+    "area_in2": 0.167,
+    "diameter_in": 0.52,
+    "pull": 0.75,
+    "debond_start_in": 0.0,
+    "debond_end_in": 0.0
+   },
+   {
+    "x_in": 16.5,
+    "y_in": 2.0,
+    "area_in2": 0.167,
+    "diameter_in": 0.52,
+    "pull": 0.75,
+    "debond_start_in": 0.0,
+    "debond_end_in": 0.0
+   },
+   {
+    "x_in": 27.0,
+    "y_in": 2.0,
+    "area_in2": 0.167,
+    "diameter_in": 0.52,
+    "pull": 0.75,
+    "debond_start_in": 0.0,
+    "debond_end_in": 0.0
+   },
+   {
+    "x_in": 37.5,
+    "y_in": 2.0,
+    "area_in2": 0.167,
+    "diameter_in": 0.52,
+    "pull": 0.75,
+    "debond_start_in": 0.0,
+    "debond_end_in": 0.0
+   },
+   {
+    "x_in": 48.0,
+    "y_in": 2.0,
+    "area_in2": 0.167,
+    "diameter_in": 0.52,
+    "pull": 0.75,
+    "debond_start_in": 0.0,
+    "debond_end_in": 0.0
+   },
+   {
+    "x_in": 58.5,
+    "y_in": 2.0,
+    "area_in2": 0.167,
+    "diameter_in": 0.52,
+    "pull": 0.75,
+    "debond_start_in": 0.0,
+    "debond_end_in": 0.0
+   },
+   {
+    "x_in": 69.0,
+    "y_in": 2.0,
+    "area_in2": 0.167,
+    "diameter_in": 0.52,
+    "pull": 0.75,
+    "debond_start_in": 0.0,
+    "debond_end_in": 0.0
+   },
+   {
+    "x_in": 79.5,
+    "y_in": 2.0,
+    "area_in2": 0.167,
+    "diameter_in": 0.52,
+    "pull": 0.75,
+    "debond_start_in": 0.0,
+    "debond_end_in": 0.0
+   },
+   {
+    "x_in": 90.0,
+    "y_in": 2.0,
+    "area_in2": 0.167,
+    "diameter_in": 0.52,
+    "pull": 0.75,
+    "debond_start_in": 0.0,
+    "debond_end_in": 0.0
+   }
+  ]
+ },
+ "bearing": {
+  "start_in": 0.0,
+  "end_in": 0.0,
+  "length_in": 6.0
+ },
+ "roof_as_live": true,
+ "unsymmetric_bending": false,
+ "stirrups": {
+  "av_in2_per_ft": 0.0,
+  "zones": []
+ },
+ "mild": {
+  "fy_psi": 60000.0,
+  "Es_psi": 29000000.0,
+  "mesh_fy_psi": 60000.0,
+  "bars": [],
+  "mesh": [],
+  "wires": []
+ },
+ "topping": {
+  "thickness_in": 2.0,
+  "width_in": 96.0,
+  "fc_psi": 4000.0,
+  "unit_weight_pcf": 150.0,
+  "Ec_psi": 3834250.0,
+  "composite": true,
+  "add_weight": true,
+  "haunch_in": 0.0,
+  "haunch_width_in": 0.0,
+  "alignment": "center"
+ },
+ "loads": {
+  "lines": [
+   {
+    "start_ft": 0.0,
+    "end_ft": 30.0,
+    "ecc_in": 0.0,
+    "D_plf": 120.0,
+    "L_plf": 320.0
+   }
+  ],
+  "points": [],
+  "moments": []
+ },
+ "pattern_live": false,
+ "source": "json",
+ "stripping": {
+  "include": true,
+  "left_in": 24.0,
+  "right_in": 24.0,
+  "multiplier": 1.4
+ },
+ "transportation": {
+  "include": false,
+  "left_in": 24.0,
+  "right_in": 24.0,
+  "multiplier": 1.5
+ },
+ "erection": {
+  "include": false,
+  "left_in": 24.0,
+  "right_in": 24.0,
+  "multiplier": 1.2
+ },
+ "criteria": {
+  "phi_flexure": 0.9,
+  "phi_shear": 0.75,
+  "phi_compression": 0.65,
+  "ecu": 0.003,
+  "transfer_compression": 0.6,
+  "transfer_compression_end": 0.7,
+  "transfer_tension": 3.0,
+  "transfer_tension_end": 6.0,
+  "transfer_supports": "lifts",
+  "service_comp_total": 0.6,
+  "service_comp_sustained": 0.45,
+  "class_u": 7.5,
+  "class_t": 12.0,
+  "fr": 7.5,
+  "defl_total_limit": 240.0,
+  "defl_live_limit": 360.0,
+  "check_shear_within_critical": true,
+  "torsion_cover": 1.0,
+  "torsion_method": "ACI",
+  "strand_dev_multiplier": 1.0,
+  "debond_dev_multiplier": 2.0,
+  "mild_dev_multiplier": 1.0,
+  "losses": {
+   "method": "PCI",
+   "humidity": 70.0,
+   "time_release_hr": 8.0,
+   "time_erection_hr": 720.0,
+   "manual_initial": 0.15,
+   "manual_final": 0.08,
+   "Kes": 1.0,
+   "Kcir": 0.9,
+   "Kcr": 2.0,
+   "Ksh": 1.0,
+   "relaxation_pull": "strand"
+  },
+  "deflection": {
+   "erection_camber": 1.8,
+   "erection_sw": 1.85,
+   "inplace_camber": 2.45,
+   "inplace_camber_topped": 2.2,
+   "inplace_sw": 2.7,
+   "inplace_sw_topped": 2.4,
+   "inplace_topping": 2.3,
+   "inplace_dl": 3.0
+  },
+  "service_combos": [
+   {
+    "label": "1.0D",
+    "factors": {
+     "D": 1.0
+    },
+    "include": true
+   },
+   {
+    "label": "1.0D + 1.0L",
+    "factors": {
+     "D": 1.0,
+     "L": 1.0
+    },
+    "include": true
+   },
+   {
+    "label": "1.0D + 1.0R",
+    "factors": {
+     "D": 1.0,
+     "Lr": 1.0,
+     "R": 1.0
+    },
+    "include": true
+   },
+   {
+    "label": "1.0D + 0.75L + 0.75R",
+    "factors": {
+     "D": 1.0,
+     "L": 0.75,
+     "Lr": 0.75,
+     "R": 0.75
+    },
+    "include": true
+   },
+   {
+    "label": "1.0D + 0.6W",
+    "factors": {
+     "D": 1.0,
+     "W": 0.6
+    },
+    "include": false
+   },
+   {
+    "label": "1.0D + 0.7E",
+    "factors": {
+     "D": 1.0,
+     "E": 0.7
+    },
+    "include": false
+   },
+   {
+    "label": "1.0D + 0.75L + 0.45W + 0.75R",
+    "factors": {
+     "D": 1.0,
+     "L": 0.75,
+     "Lr": 0.75,
+     "R": 0.75,
+     "W": 0.44999999999999996
+    },
+    "include": false
+   },
+   {
+    "label": "1.0D + 0.75L + 0.525E + 0.75R",
+    "factors": {
+     "D": 1.0,
+     "L": 0.75,
+     "Lr": 0.75,
+     "R": 0.75,
+     "E": 0.5249999999999999
+    },
+    "include": false
+   },
+   {
+    "label": "0.6D + 0.6W",
+    "factors": {
+     "D": 0.6,
+     "W": 0.6
+    },
+    "include": false
+   },
+   {
+    "label": "0.6D + 0.7E",
+    "factors": {
+     "D": 0.6,
+     "E": 0.7
+    },
+    "include": false
+   }
+  ],
+  "strength_combos": [
+   {
+    "label": "1.4D",
+    "factors": {
+     "D": 1.4
+    },
+    "include": true
+   },
+   {
+    "label": "1.2D + 1.6L + 0.5R",
+    "factors": {
+     "D": 1.2,
+     "L": 1.6,
+     "Lr": 0.5,
+     "R": 0.5
+    },
+    "include": true
+   },
+   {
+    "label": "1.2D + 1.0L + 1.6R",
+    "factors": {
+     "D": 1.2,
+     "L": 1.0,
+     "Lr": 1.6,
+     "R": 1.6
+    },
+    "include": true
+   },
+   {
+    "label": "1.2D + 0.5W + 1.6R",
+    "factors": {
+     "D": 1.2,
+     "Lr": 1.6,
+     "R": 1.6,
+     "W": 0.5
+    },
+    "include": false
+   },
+   {
+    "label": "1.2D + 1.0L + 1.0W + 0.5R",
+    "factors": {
+     "D": 1.2,
+     "L": 1.0,
+     "Lr": 0.5,
+     "R": 0.5,
+     "W": 1.0
+    },
+    "include": false
+   },
+   {
+    "label": "1.2D + 1.0L + 1.0E + 0.2R",
+    "factors": {
+     "D": 1.2,
+     "L": 1.0,
+     "Lr": 0.2,
+     "R": 0.2,
+     "E": 1.0
+    },
+    "include": false
+   },
+   {
+    "label": "0.9D + 1.0W",
+    "factors": {
+     "D": 0.9,
+     "W": 1.0
+    },
+    "include": false
+   },
+   {
+    "label": "0.9D + 1.0E",
+    "factors": {
+     "D": 0.9,
+     "E": 1.0
+    },
+    "include": false
+   }
+  ]
+ }
+}

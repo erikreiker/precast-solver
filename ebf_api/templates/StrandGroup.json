@@ -1,0 +1,49 @@
+{
+  "type": "Eriksson.Core.Project.Beam.StrandGroup, ErikssonDataStructure, Version=5.1.2.0, Culture=neutral, PublicKeyToken=null",
+  "lists": [
+    "Reinforcement.StrandGroups"
+  ],
+  "source": "verification/cases/T-Inverted T.ebf : Reinforcement.StrandGroups[0]",
+  "object": {
+    "$id": "96",
+    "$type": "Eriksson.Core.Project.Beam.StrandGroup, ErikssonDataStructure, Version=5.1.2.0, Culture=neutral, PublicKeyToken=null",
+    "bottomChangedLast": true,
+    "leftChangedLast": false,
+    "BottomRowLocation": {
+      "$id": "97",
+      "$type": "Eriksson.Core.Project.Beam.DatumedHeightLocation, ErikssonDataStructure, Version=5.1.2.0, Culture=neutral, PublicKeyToken=null",
+      "Datum": 1,
+      "Location": 2.0,
+      "ID": "",
+      "Label": ""
+    },
+    "ColumnQuantity": 2,
+    "Diameter": 0.6,
+    "DrapingID": 0,
+    "EndDebondingLength": 0.0,
+    "LeftColumnLocation": {
+      "$id": "98",
+      "$type": "Eriksson.Core.Project.Beam.DatumedWidthLocation, ErikssonDataStructure, Version=5.1.2.0, Culture=neutral, PublicKeyToken=null",
+      "Datum": 0,
+      "Location": 2.0,
+      "ID": "",
+      "Label": ""
+    },
+    "PercentPull": 0.7,
+    "TotalArea": 0.868,
+    "RightColumnLocation": {
+      "$id": "99",
+      "$type": "Eriksson.Core.Project.Beam.DatumedWidthLocation, ErikssonDataStructure, Version=5.1.2.0, Culture=neutral, PublicKeyToken=null",
+      "Datum": 1,
+      "Location": 2.0,
+      "ID": "",
+      "Label": ""
+    },
+    "RowQuantity": 2,
+    "RowSpacing": 7.5,
+    "StartDebondingLength": 0.0,
+    "StrandDiameter": 5,
+    "ID": "1-4",
+    "Label": ""
+  }
+}

@@ -17,7 +17,8 @@ def evaluate(res, allow_class_t=True, allow_class_c=False):
     """Pass/fail of a full run (every stage, solver.checks) and the first failing criterion."""
     from .solver import checks
     ip = res["inplace"].summary
-    tests = [(n, ok) for n, ok, _ in checks(res)]
+    # member checks only: connection checks (dapped ends, bearing) are designed for the actual reactions
+    tests = [(n, ok) for n, ok, _ in checks({k: v for k, v in res.items() if k != "extras"})]
     tests.append(("service class", ip["service_class"] == "U" or (ip["service_class"] == "T" and allow_class_t)
                   or (ip["service_class"] == "C" and allow_class_c)))
     for name, ok in tests:
@@ -42,9 +43,35 @@ def check_loads_scalable(dt):
             raise ValueError("load table: the line load must be uniform over the full length.")
 
 
+def _rescale(d, old, new):
+    """New member length: full-length bars, wires and stirrup zones follow it, the others are clipped;
+    drape points scale with the length."""
+    from dataclasses import replace
+    bars = []
+    for b in d.bars:
+        end = new if b.end >= old - 1e-6 else min(b.end, new)
+        if b.start < end - 1e-6:
+            bars.append(replace(b, end=end))
+    d.bars = bars
+    zones = []
+    for z in d.stirrup_zones:
+        lim = new / 2 if z.symmetric else new
+        if z.start < lim - 1e-6:
+            zones.append(replace(z, length=min(z.length, lim - z.start)))
+    d.stirrup_zones = zones
+    for s in d.strands:
+        if s.profile:
+            s.profile = [(x * new / old, y) for x, y in s.profile]
+    d.point_moments = [m for m in d.point_moments if m.x <= new]
+
+
 def with_span_and_live(dt, span_ft, live_plf, sdl_plf=None):
+    if not span_ft or span_ft <= 0:
+        raise ValueError(f"load table: span {span_ft} ft is not positive")
     d = copy.deepcopy(dt)
+    old = d.length
     d.length = span_ft * 12.0 + d.bearing_start + d.bearing_end
+    _rescale(d, old, d.length)
     w = {}
     if d.line_loads:
         w = dict(d.line_loads[0].w_start)

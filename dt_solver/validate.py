@@ -42,6 +42,9 @@ def validate(dt):
     _num("bearing end", dt.bearing_end, 0.0)
     if dt.bearing_start + dt.bearing_end >= L:
         raise ValueError("bearings: start + end offsets must be less than the member length")
+    for xp in (getattr(dt, "extra_points_in", None) or []):
+        if not (-1e-6 <= float(xp) <= L + 1e-6):
+            raise ValueError(f"analysis point at {float(xp) / 12:.2f} ft is outside the member (0 to {L / 12:.2f} ft)")
     c = dt.concrete
     _num("concrete f'c", c.fc, 1000.0, 30000.0)
     _num("concrete f'ci", c.fci, 1.0, c.fc)

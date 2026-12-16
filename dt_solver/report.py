@@ -56,6 +56,7 @@ def text_report(dt, solver, res, tenth_points=True):
         w(f"  Forces and capacities are for the whole {12 / solver.per_foot:g} in slab; per foot of width multiply by {solver.per_foot:.4f}")
     w("  Strength combinations: " + "; ".join(c.label for c in dt.criteria.strength_combos if c.include))
     w("")
+    _key_results(dt, solver, res, w)
     ilab = "I_eff (in4)" if dt.unsymmetric_bending else "    I (in4)"
     w(f"SECTION PROPERTIES            A (in2)   yb (in) {ilab}    Sb (in3)    St (in3)")
     for lab, p in (("Precast gross", solver.nc_gross), ("Precast transformed", solver.nc),
@@ -149,7 +150,12 @@ def text_report(dt, solver, res, tenth_points=True):
             w(f"  {solver.xr[j]:5.2f} {_kft(mu['Mu']):9.1f} {_kft(cap[j]['phiMn']):10.1f} {_k(abs(vu['Vu'])):7.1f} {_k(vu['phiVn']):8.1f}"
               f" {_k(vci):7.1f} {_k(vu['Vcw']):7.1f} {fb:10.0f} {ft:10.0f} {fse / 1000:10.1f}")
         w("")
-    msgs = [m for k in res for m in res[k].messages]
+    msgs = [m for k in res if k != "extras" for m in res[k].messages]
+    from . import checks as extra_checks
+    for line in extra_checks.report_lines(res):
+        w(line)
+    if res.get("extras"):
+        w("")
     w("MESSAGES" if msgs else "MESSAGES: none")
     for m_ in msgs:
         w("  - " + m_)
@@ -157,13 +163,44 @@ def text_report(dt, solver, res, tenth_points=True):
     from .solver import checks
     cs = checks(res)
     w("CHECKS")
-    for name, ok, detail in cs:
-        w(f"  {'ok  ' if ok else 'FAIL'} {name:24s} {detail}")
+    from .products.results import check_rows
+    for r in check_rows(res):
+        u = f"{r['util']:5.2f}" if r["util"] is not None else "     "
+        st = {"pass": "ok  ", "fail": "FAIL", "info": "note", "required": "REQ "}[r["status"]]
+        w(f"  {st} {r['name']:30s} {u}  {r['detail']}".translate(ASCII))
     failed = [n for n, ok, _ in cs if not ok]
     stirrups = s["shear_util"] > 1.0
     w("")
     w("RESULT: " + ("FAIL (" + ", ".join(failed) + ")" if failed else "PASS" + (" - shear reinforcement required" if stirrups else "")))
     return "\n".join(out) + "\n"
+
+
+ASCII = str.maketrans({"\u03c6": "phi", "\u2264": "<=", "\u2265": ">=", "\u00b2": "2", "\u2113": "l", "\u2013": "-",
+                       "\u221a": "sqrt ", "\u0394": "d"})
+
+
+def _key_results(dt, solver, res, w0):
+    w = lambda s: w0(s.translate(ASCII))
+    """Overall result, governing check and the product's highlights, first in the report."""
+    from . import products
+    from .products.results import summarize
+    try:
+        prod = products.for_member(dt)
+    except KeyError:
+        prod = None
+    sm = summarize(prod, dt, solver, res)
+    g = sm["governing"]
+    title = prod.title if prod else dt.shape.kind
+    head = {"pass": "PASS", "required": "PASS - reinforcement required", "fail": "FAIL"}[sm["verdict"]]
+    w(f"RESULT: {head}" + (f"  - governing: {g['name']}"
+      + (f", utilization {g['util']:.2f}" if g["util"] is not None else "") + f" ({g['detail']})" if g else ""))
+    for rq in sm["required"]:
+        w(f"  required: {rq['check']}: " + ", ".join(f"{k} {v:.3f}" if isinstance(v, float) else f"{k}" for k, v in
+                                                     rq["required"].items()))
+    w(f"KEY RESULTS ({title})")
+    for h in sm["highlights"]:
+        w(f"  {h['label']:24s} {h['value']:>14s}   {h['detail']}")
+    w("")
 
 
 def points_csv(solver, res, path):
@@ -190,5 +227,8 @@ def points_csv(solver, res, path):
 def summary_json(dt, res):
     out = {"name": dt.name}
     for k, v in res.items():
+        if k == "extras":
+            out[k] = v
+            continue
         out[k] = {"summary": v.summary, "messages": v.messages}
     return json.dumps(out, indent=1, default=float)

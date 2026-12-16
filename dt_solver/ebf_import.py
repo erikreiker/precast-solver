@@ -225,14 +225,15 @@ def bars_from(reinf, shape, L):
         for x, y in pts:
             if inside(x, y):
                 out.append(MildBar(x, y, w.get("Area", 0.0), w.get("Diameter", 0.0), s, e, kind="mesh",
-                                   use_for_flexure=bool(m.get("UseLineWiresPhiMn", True))))
+                                   use_for_flexure=bool(m.get("UseLineWiresPhiMn", True)),
+                                   cross_spacing=(m.get("CrossWire") or {}).get("Spacing", 0.0) or 0.0))
     return out
 
 
 BAR_AREA = [0.11, 0.20, 0.31, 0.44, 0.60, 0.79, 1.00, 1.27, 1.56]   # MildSizes #3..#11
 
 
-def stirrups_from(reinf, shape, L):
+def stirrups_from(reinf, shape, L, strands=(), h_total=None, fy_t=60000.0, fy_mesh=60000.0, warn=None):
     """Transverse reinforcement zones used for shear, when Eriksson's mode is 'Av provided'."""
     tr = reinf.get("TransverseReinforcement") or {}
     if tr.get("TransverseMode", 0) != 1:
@@ -252,6 +253,34 @@ def stirrups_from(reinf, shape, L):
         if t["StartLocation"].get("Datum", 0) == 1:   # measured from the end: zone runs toward the start
             x0 -= length
         out.append(StirrupZone(x0, length, s, a, bool(t.get("Symmetric", False))))
+    # vertical (stem) mesh with UseForAv: its cross wires are stirrups over the mesh length (Eriksson,
+    # 'Av provided' mode only: Av/s = wire area / cross-wire spacing per sheet, summed over the sheets).
+    # Credited only when the sheet can act as shear reinforcement (ACI 25.7.1.4 / 25.7.1.5: from about
+    # the strand level to within d/4 of the compression face; 9.7.6.2.2: spacing <= min(0.75 h, 24 in)).
+    H = shape.height
+    h = h_total or H
+    A = sum(st.area for st in strands)
+    ycg = sum(st.area * st.y_at(L / 2) for st in strands) / A if A else 0.0
+    d = max(h - ycg, 0.8 * h)
+    # Vs from mesh with the mesh yield (ACI 20.2.2.4: <= 80 ksi for welded deformed wire); the zone area
+    # is scaled so that Vs = Av fy_t d / s with the member's transverse-steel fy gives that force
+    k_fy = min(fy_mesh, 80000.0) / fy_t if fy_t else 1.0
+    for m in reinf.get("Mesh", []) or []:
+        w = m.get("CrossWire") or {}
+        s = w.get("Spacing", 0.0) or 0.0
+        if not m.get("UseForAv") or m.get("Orientation", 1) != 0 or s <= 0:
+            continue
+        y0, y1 = m.get("StartPositionInCrossSection", 0.0), H - m.get("EndPositionInCrossSection", 0.0)
+        ok = y0 <= ycg + 1.0 and h - y1 <= d / 4 + 1e-6 and s <= min(0.75 * h, 24.0) + 1e-9
+        if not ok:
+            if warn is not None:
+                warn.append(f"stem mesh at x = {m.get('Elevation', 0.0):g} in marked 'use for Av' is not credited "
+                            "as shear reinforcement: it must run from about the strand level to within d/4 of "
+                            "the compression face with cross wires at <= min(0.75h, 24 in) (ACI 25.7.1, 9.7.6.2.2)")
+            continue
+        x0, x1 = m.get("StartPositionDownLength", 0.0), L - m.get("EndPositionDownLength", 0.0)
+        # StirrupZone credits one spacing beyond its first / last stirrup: the mesh covers exactly [x0, x1]
+        out.append(StirrupZone(x0 + s, max(x1 - x0 - 2 * s, 0.0), s, w.get("Area", 0.0) * k_fy, False))
     return out
 
 
@@ -266,6 +295,34 @@ def load_ebf(path):
     L = float(ce["Length"])
     ts = ce["TypicalSection"]
     dc = p["DesignCriteria"]
+    legacy_warn = []
+    if "Concrete" not in dc:
+        # Eriksson 4.x files (e.g. the shipped templates): ConcreteFinal / ConcreteInitial / ConcreteTopper
+        fin, tpr = dc.get("ConcreteFinal") or {}, dc.get("ConcreteTopper") or {}
+        fp, ip = fin.get("FinalProperties") or {}, fin.get("InitialProperties") or {}
+        wc = dc.get("UnitWeight") or fin.get("UnitWeight") or 150.0
+        tp_ = tpr.get("FinalProperties") or {}
+        dc = dict(dc, Concrete={
+            "Precast": {"Fc": fp.get("Fc") or fin.get("Fc", 5000.0), "Fci": ip.get("Fc", 3500.0), "Wc": wc,
+                        "Ec": fp.get("Ec") or fin.get("ElasticModulus"), "Eci": ip.get("Ec"), "CalculatedLambda": 1.0},
+            "Topping": {"Fc": tp_.get("Fc") or tpr.get("Fc", 4000.0), "Wc": tpr.get("UnitWeight", wc),
+                        "Ec": tp_.get("Ec") or tpr.get("ElasticModulus")}})
+        p = dict(p, DesignCriteria=dc)
+        # name every value that was not in the file and was defaulted
+        dflt = []
+        if not (fp.get("Fc") or fin.get("Fc")):
+            dflt.append("precast f'c 5000 psi")
+        if not ip.get("Fc"):
+            dflt.append("f'ci 3500 psi")
+        if not (dc.get("UnitWeight") or fin.get("UnitWeight")):
+            dflt.append("unit weight 150 pcf")
+        if not (tp_.get("Fc") or tpr.get("Fc")):
+            dflt.append("topping f'c 4000 psi")
+        if not (fp.get("Ec") or fin.get("ElasticModulus")):
+            dflt.append("Ec from f'c (ACI)")
+        legacy_warn.append(f"Eriksson {p.get('FileVersion', '4.x')} file: concrete read from the legacy "
+                           "ConcreteFinal/ConcreteInitial/ConcreteTopper blocks (normal weight, lambda 1.0)"
+                           + ("; defaults used: " + ", ".join(dflt) if dflt else "; no defaults needed"))
     pre = dc["Concrete"]["Precast"]
     shape = shape_from(ts)
     concrete = Concrete(fc=pre["Fc"], fci=pre["Fci"], unit_weight=pre["Wc"], Ec=pre.get("Ec") or None,
@@ -355,6 +412,10 @@ def load_ebf(path):
     ao = dc["AnalysisOptions"]
     m = ao["DeflectionMultipliers"]
     rf = dc["ResistanceFactors"]
+    tmethod = {1: "PCI", 2: "Slender"}.get(ao.get("TorsionMethod", 0), "ACI")
+    slender_dropped = tmethod == "Slender" and getattr(shape, "kind", "") != "spandrel"
+    if slender_dropped:
+        tmethod = "ACI"
     crit = Criteria(
         phi_flexure=rf["Tension"], phi_shear=rf["Shear"], phi_compression=rf["Compression"], ecu=ao.get("Ecu", 0.003),
         transfer_compression=sr["Transfer"]["CompressionAllOtherLocations"],
@@ -368,16 +429,39 @@ def load_ebf(path):
         defl_total_limit=sr["DeflectionLimit"], defl_live_limit=sr["LLDeflectionLimit"],
         strand_dev_multiplier=ao.get("StrandDevelopmentMultiplier", 1.0),
         torsion_cover=ao.get("TorsionCover", 1.0) or 1.0,
-        torsion_method="PCI" if ao.get("TorsionMethod", 2) == 1 else "ACI",
+        # Eriksson TorsionMethods: 0 ACI, 1 ZiaHsu, 2 SlenderSpandrel
+        # (SlenderSpandrel is used for spandrel sections only: every Eriksson DT file carries 2)
+        torsion_method=tmethod,
+        # Eriksson's hogging-zone shear d (h + tension depth) and bottom-fibre Mcre: unconservative,
+        # used for .ebf imports only (JSON / GUI default "conservative")
+        shear_d_hogging="eriksson",
+        # Eriksson's cracked analysis (delta fps, Icr): prestress Aps fdc on the precast (not
+        # conservative where creep is large; .ebf imports only)
+        cracked_prestress="eriksson",
+        # Eriksson's live deflection: PCI bilinear with Icr(x) along the member
+        live_defl_cracked="bilinear",
+        # Eriksson's crack-control 5/6 factor: any bonded bar or mesh wire in tension
+        crack_control_bars="any",
+        # Eriksson's per-strand stress with mixed pulls: fpj_i (1 - TL / mean fpj)
+        mixed_pull_fse="proportional",
+        torsion_xxy=(ao.get("TorsionXXY", 0.0) or 0.0) if ao.get("XXYCalculationMethod", 1) == 0 else None,
+        torsion_support_location=ao.get("TorsionSupportLocation", 12.0),
+        torsion_support_spacing=ao.get("TorsionSupportSpacing", 72.0),
         debond_dev_multiplier=ao.get("StrandDebondingMultiplier", 2.0),
         mild_dev_multiplier=ao.get("MildDevelopmentMultiplier", 1.0) or 1.0,
+        hs_demand="composite" if ao.get("HorizontalShearDemand", 0) == 1 else "total",
+        hs_method="PCI" if ao.get("HorizontalShearMethod", 0) == 1 else "ACI",
+        hs_mue=bool(ao.get("UseMueHorizontalShear", False)),
+        hs_fc="weakest" if ao.get("ShearTopping", 0) == 2 else "precast",
         service_combos=combos("ServiceCombinations"),
         strength_combos=combos("StrengthCombinations"),
         losses=LossOptions(method="MANUAL" if lp.get("LossMethod", 0) == 2 else "PCI",
                            humidity=lp["Humidity"], time_release_hr=lp.get("TimeAtStripping", 1 / 3) * 24,
                            time_erection_hr=lp.get("TimeAtLoading", 30.0) * 24,
                            manual_initial=lp.get("ManualInitialLosses", 0.15),
-                           manual_final=lp.get("ManualFinalLosses", 0.08)),
+                           manual_final=lp.get("ManualFinalLosses", 0.08),
+                           # Eriksson: relaxation of mixed pulls at the mean pull (lower total loss)
+                           relaxation_pull="average"),
         deflection=DeflectionMultipliers(
             erection_camber=m["Erection"]["Camber"], erection_sw=m["Erection"]["SW"],
             inplace_camber=m["Inplace"]["Camber"], inplace_camber_topped=m["Inplace"]["Camber_topped"],
@@ -385,6 +469,10 @@ def load_ebf(path):
             inplace_topping=m["Inplace"]["Topping"], inplace_dl=m["Inplace"]["DL"]),
     )
     warnings = unsupported(p, tp)
+    zones = stirrups_from(reinf, shape, L, strands=strands,
+                          h_total=shape.height + (getattr(topping, "thickness", 0.0) or 0.0),
+                          fy_t=dc["TransverseSteel"]["Yield"],
+                          fy_mesh=(dc.get("MeshSteel") or dc["TransverseSteel"])["Yield"], warn=warnings)
     dt = DoubleTee(
         name=os.path.splitext(os.path.basename(path))[0], length=L, shape=shape, concrete=concrete,
         strands=strands,
@@ -392,7 +480,7 @@ def load_ebf(path):
                                  low_relaxation=lp.get("StrandType", 0) == 0),
         mild=MildSteel(fy=dc["TransverseSteel"]["Yield"], Es=dc["TransverseSteel"]["ElasticModulus"]),
         bars=bars_from(reinf, shape, L),
-        stirrup_zones=stirrups_from(reinf, shape, L),
+        stirrup_zones=zones,
         rebar_steel=_steel(dc.get("RebarSteel") or dc["TransverseSteel"]),
         mesh_steel=_steel(dc.get("MeshSteel") or dc["TransverseSteel"]),
         topping=topping,
@@ -406,9 +494,33 @@ def load_ebf(path):
         criteria=crit, roof_as_live=roof_as_live,
         # Eriksson bends stadium risers about their inclined axis (no lateral restraint)
         unsymmetric_bending=shape.kind == "stadium riser",
-        warnings=warnings, source="ebf",
+        warnings=legacy_warn + warnings, source="ebf",
+        extra_points_in=analysis_points(p, L),
     )
+    if slender_dropped and (any(ll.ecc_start or ll.ecc_end for ll in dt.line_loads)
+                            or any(pl.ecc for pl in dt.point_loads)):
+        dt.warnings.append("torsion: the file asks for Eriksson's slender-spandrel method, which applies to "
+                           "spandrels only; ACI 318-14 22.7 is used for this section")
+    from . import checks
+    checks.from_ebf(p, dt)
     return dt
+
+
+def analysis_points(p, L):
+    """User analysis points (Settings.AnalysisPoints.AnalysisPoints, Eriksson PointData: AbsoluteLocation
+    from the left end, RelativeLocation = x / PieceLength), in inches from the left end."""
+    ap = ((p.get("Settings") or {}).get("AnalysisPoints") or {}).get("AnalysisPoints") or []
+    if isinstance(ap, dict):
+        ap = ap.get("$values", [])
+    out = []
+    for q in ap:
+        pl = q.get("PieceLength") or 0.0
+        x = q.get("AbsoluteLocation")
+        if pl and abs(pl - L) > 1e-6 and q.get("RelativeLocation") is not None:
+            x = q["RelativeLocation"] * L
+        if x is not None and -1e-6 <= x <= L + 1e-6:
+            out.append(float(x))
+    return out
 
 
 def unsupported(p, tp):
@@ -417,18 +529,28 @@ def unsupported(p, tp):
     r, sm = p["Reinforcement"], p["StructuralModel"]
     stop, warn = [], []
     if any(cm.get("Orientation", 0) != 0 for cm in sm.get("PointMoments", []) or []):
-        warn.append("horizontal (lateral) point moments are not modelled")
+        # without IncludeLateralLoads Eriksson v5.3 does not use them either (every result identical
+        # without them, DT and spandrel); with it they enter its lateral analysis (warned below)
+        warn.append("horizontal (lateral) point moments are ignored (as Eriksson Beam v5.3 does unless "
+                    "lateral loads are included)")
     if sm.get("ShoringType", 0):
         warn.append("shoring is stored in the file but Eriksson Beam v5.3 does not use it; analysed unshored")
-    if (sm.get("Dap") or {}).get("Dapped"):
-        stop.append("dapped ends")
+    dap = sm.get("Dap") or {}
+    dapped = dap.get("Dapped") or any((dap.get(k) or {}).get("DapEnd") for k in ("StartDap", "EndDap"))
+    if dapped:
+        from . import checks
+        if "dap" not in dict(checks.modules()):
+            stop.append("dapped ends")
     if stop:
         raise NotImplementedError("not modelled by dt_solver, results would be wrong: " + ", ".join(stop))
     tr = r.get("TransverseReinforcement") or {}
     if tr.get("TransverseEntity") and tr.get("TransverseMode", 0) != 1:
         warn.append("stirrups in the file are ignored: Eriksson's transverse mode is 'Av required' (Av required is reported)")
-    if any(m.get("UseForAv") for m in r.get("Mesh", []) or []):
-        warn.append("mesh used for Av is not counted as shear reinforcement")
+    if any(m.get("UseForAv") and m.get("Orientation", 1) != 0 for m in r.get("Mesh", []) or []):
+        warn.append("horizontal mesh marked 'use for Av' is not counted as shear reinforcement (stem mesh is)")
+    if (any(m.get("UseForAv") and m.get("Orientation", 1) == 0 for m in r.get("Mesh", []) or [])
+            and tr.get("TransverseMode", 0) != 1):
+        warn.append("stem mesh marked 'use for Av' is ignored: Eriksson's transverse mode is 'Av required'")
     if sm.get("IncludeLateralLoads"):
         warn.append("lateral (horizontal) loads are not modelled; only vertical loads and torsion are analysed")
     if tp.get("IsIncluded") and (abs(tp.get("StartThickness", 0) - tp.get("MidThickness", 0)) > 1e-6

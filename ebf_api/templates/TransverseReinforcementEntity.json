@@ -1,0 +1,38 @@
+{
+  "type": "Eriksson.Core.Project.Beam.TransverseReinforcementEntity, ErikssonDataStructure, Version=5.1.2.0, Culture=neutral, PublicKeyToken=null",
+  "lists": [
+    "Reinforcement.TransverseReinforcement.TransverseEntity"
+  ],
+  "source": "verification/cases/DT 60ft stirrups.ebf : Reinforcement.TransverseReinforcement.TransverseEntity[0]",
+  "object": {
+    "$id": "96",
+    "$type": "Eriksson.Core.Project.Beam.TransverseReinforcementEntity, ErikssonDataStructure, Version=5.1.2.0, Culture=neutral, PublicKeyToken=null",
+    "_barArea": 0.11,
+    "UseForTorsion": null,
+    "Area": 0.22,
+    "BarSize": 0,
+    "BottomCover": 0.0,
+    "EndCondition1": 0,
+    "EndCondition2": 0,
+    "LeftCover": 0.0,
+    "Legs": 2,
+    "Quantity": 13,
+    "RightCover": 0.0,
+    "Shape": 5,
+    "Spacing": 6.0,
+    "StartLocation": {
+      "$id": "97",
+      "$type": "Eriksson.Core.Project.Beam.DatumedLengthLocation, ErikssonDataStructure, Version=5.1.2.0, Culture=neutral, PublicKeyToken=null",
+      "Datum": 0,
+      "Location": 2.0,
+      "ID": "",
+      "Label": ""
+    },
+    "Symmetric": true,
+    "TopCover": 0.0,
+    "UseForShear": true,
+    "UseForInnerTorsion": false,
+    "UseForOuterTorsion": false,
+    "ZoneLength": 72.0
+  }
+}

@@ -16,8 +16,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 556 | 556 | +0 | ok |
 | fc total (psi) | 847 | 847 | -0 | ok |
 | fc sustained (psi) | 847 | 847 | -0 | ok |
-| live defl (in) | -0.57 | -0.28 | -0.30 (+107.1%) | KNOWN |
-| total defl (in) | -0.77 | -0.48 | -0.30 (+62.5%) | KNOWN |
+| live defl (in) | -0.28 | -0.28 | +0.00 | ok |
+| total defl (in) | -0.48 | -0.48 | -0.00 | ok |
 | losses (%) | 6.7 | 6.7 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -25,9 +25,37 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 |---|---:|---|
 | transfer stresses | 0.23% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.24% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.63e+04 | 2.63e+04 | +0.002665 | ok - worst: end, 1.4D |
+| Vu sustained (lb) | 2.254e+04 | 2.254e+04 | +0.002285 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| service reaction (lb) | 1.879e+04 | 1.879e+04 | +0.001904 | ok - worst: end, 1.4D |
+| Nu (lb) | 5260 | 5260 | +0.0005331 | ok - worst: end, 1.4D |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.6891 | 0.6891 | -1.033e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 6.853e+04 | 6.853e+04 | -0.001027 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Utilization | -2.034 | -2.034 | +2.061e-07 | ok - worst: end, 1.4D |
+| Acr vertical crack (in2) | 2084 | 2084 | -5.959e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 1250 | 1250 | -2.743e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1719 | 0.1719 | +1.742e-08 | ok - worst: end, 1.4D |
+| An (in2) | 0.1169 | 0.1169 | +1.185e-08 | ok - worst: end, 1.4D |
+| Ash (in2) | 0.08493 | 0.08493 | +8.608e-09 | ok - worst: end, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
 
 ## DT 40ft
 
@@ -52,9 +80,50 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 |---|---:|---|
 | transfer stresses | 0.14% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.20% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.349e+04 | 2.349e+04 | -0.001452 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| Vu sustained (lb) | 1.549e+04 | 1.549e+04 | +0.0007258 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| service reaction (lb) | 1.791e+04 | 1.791e+04 | -0.0009796 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| Nu (lb) | 3098 | 3098 | +0.0001452 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.6643 | 0.6643 | -1.149e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 6.607e+04 | 6.607e+04 | -0.001143 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Utilization | -2.96 | -2.96 | +1.387e-07 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1535 | 0.1535 | -9.491e-09 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| An (in2) | 0.08032 | 0.08032 | +3.763e-09 | ok - worst: start, 1.4D |
+| Ash (in2) | 0.0654 | 0.0654 | -3.243e-09 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.1703 | 0.1706 | -0.000217 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.04878 | -0.04897 | +0.0001879 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.1084 | 0.1088 | -0.0004176 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.1216 | 0.1216 | -2.902e-05 | ok - construction prestress (README known difference 1) |
+| total at bottom (in) | 0.2787 | 0.2794 | -0.0006346 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.1706 | 0.1706 | -5.551e-17 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.04897 | -0.04897 | +2.832e-10 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1088 | 0.1088 | -6.294e-10 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1216 | 0.1216 | +2.832e-10 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.2794 | 0.2794 | -6.294e-10 | ok - same formulas, Eriksson's prestress |
 
 ## DT 45ft
 
@@ -79,9 +148,50 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 |---|---:|---|
 | transfer stresses | 0.15% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.20% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.033e+04 | 2.033e+04 | +0.002402 | ok - worst: end, 1.4D |
+| Vu sustained (lb) | 2.033e+04 | 2.033e+04 | +0.002402 | ok - worst: end, 1.4D |
+| service reaction (lb) | 1.452e+04 | 1.452e+04 | +0.001716 | ok - worst: end, 1.4D |
+| Nu (lb) | 3485 | 3485 | +0.0004117 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.6643 | 0.6643 | -1.114e-08 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 6.607e+04 | 6.607e+04 | -0.001108 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| Utilization | -2.631 | -2.631 | +3.108e-07 | ok - worst: end, 1.4D |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1329 | 0.1329 | +1.57e-08 | ok - worst: end, 1.4D |
+| An (in2) | 0.07745 | 0.07745 | +9.149e-09 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| Ash (in2) | 0.06566 | 0.06566 | +7.756e-09 | ok - worst: end, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.1933 | 0.1935 | -0.000236 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.04999 | -0.05019 | +0.0002081 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.1111 | 0.1116 | -0.0004625 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.1433 | 0.1433 | -2.791e-05 | ok - construction prestress (README known difference 1) |
+| total at bottom (in) | 0.3044 | 0.3051 | -0.0006985 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.1935 | 0.1935 | -1.11e-16 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.05019 | -0.05019 | +8.27e-12 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1116 | 0.1116 | -1.838e-11 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1433 | 0.1433 | +8.27e-12 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.3051 | 0.3051 | -1.838e-11 | ok - same formulas, Eriksson's prestress |
 
 ## DT 48ft pull75 fci4500
 
@@ -106,9 +216,50 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 |---|---:|---|
 | transfer stresses | 0.24% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.19% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.169e+04 | 2.169e+04 | +0.002578 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 2.169e+04 | 2.169e+04 | +0.002578 | ok - worst: start, 1.4D |
+| service reaction (lb) | 1.549e+04 | 1.549e+04 | +0.001841 | ok - worst: start, 1.4D |
+| Nu (lb) | 3718 | 3718 | +0.0004419 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.6643 | 0.6643 | -1.084e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 6.607e+04 | 6.607e+04 | -0.001078 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Utilization | -2.466 | -2.466 | +2.932e-07 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1417 | 0.1417 | +1.685e-08 | ok - worst: start, 1.4D |
+| An (in2) | 0.08261 | 0.08261 | +9.821e-09 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Ash (in2) | 0.07004 | 0.07004 | +8.326e-09 | ok - worst: start, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.1869 | 0.1872 | -0.0003143 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.04175 | -0.04204 | +0.0002911 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.09278 | 0.09343 | -0.0006469 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.1452 | 0.1452 | -2.319e-05 | ok - construction prestress (README known difference 1) |
+| total at bottom (in) | 0.2797 | 0.2807 | -0.0009612 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.1872 | 0.1872 | +0 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.04204 | -0.04204 | +2.359e-11 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.09343 | 0.09343 | -5.243e-11 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1452 | 0.1452 | +2.359e-11 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.2807 | 0.2807 | -5.243e-11 | ok - same formulas, Eriksson's prestress |
 
 ## DT 50ft 0.6 strands
 
@@ -133,9 +284,50 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 |---|---:|---|
 | transfer stresses | 0.16% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.21% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
+| service reaction (lb) | 1.614e+04 | 1.614e+04 | +0.001934 | ok - worst: start, 1.4D |
+| Nu (lb) | 4518 | 4518 | +0.0005414 | ok - worst: start, 1.4D |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.7051 | 0.7051 | -1.236e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 7.012e+04 | 7.012e+04 | -0.00123 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Utilization | -2.368 | -2.368 | +2.837e-07 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1476 | 0.1476 | +1.769e-08 | ok - worst: start, 1.4D |
+| An (in2) | 0.1004 | 0.1004 | +1.203e-08 | ok - worst: start, 1.4D |
+| Ash (in2) | 0.07295 | 0.07295 | +8.742e-09 | ok - worst: start, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.2261 | 0.2264 | -0.000322 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.06328 | -0.06357 | +0.0002876 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.1406 | 0.1413 | -0.0006391 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.1628 | 0.1628 | -3.437e-05 | ok - construction prestress (README known difference 1) |
+| total at bottom (in) | 0.3667 | 0.3677 | -0.0009611 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.2264 | 0.2264 | +5.551e-17 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.06357 | -0.06357 | +1.676e-11 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1413 | 0.1413 | -3.726e-11 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1628 | 0.1628 | +1.676e-11 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.3677 | 0.3677 | -3.726e-11 | ok - same formulas, Eriksson's prestress |
 
 ## DT 50ft 750
 
@@ -160,9 +352,619 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 |---|---:|---|
 | transfer stresses | 0.18% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.19% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
+| service reaction (lb) | 1.614e+04 | 1.614e+04 | +0.001934 | ok - worst: start, 1.4D |
+| Nu (lb) | 4518 | 4518 | +0.0005414 | ok - worst: start, 1.4D |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.7051 | 0.7051 | -1.236e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 7.012e+04 | 7.012e+04 | -0.00123 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Utilization | -2.368 | -2.368 | +2.837e-07 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1476 | 0.1476 | +1.769e-08 | ok - worst: start, 1.4D |
+| An (in2) | 0.1004 | 0.1004 | +1.203e-08 | ok - worst: start, 1.4D |
+| Ash (in2) | 0.07295 | 0.07295 | +8.742e-09 | ok - worst: start, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.2164 | 0.2167 | -0.0003049 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.04902 | -0.04928 | +0.0002599 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.1089 | 0.1095 | -0.0005775 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.1673 | 0.1674 | -4.506e-05 | ok - construction prestress (README known difference 1) |
+| total at bottom (in) | 0.3253 | 0.3262 | -0.0008824 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.2167 | 0.2167 | -2.776e-17 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.04928 | -0.04928 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1095 | 0.1095 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1674 | 0.1674 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.3262 | 0.3262 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
+
+## DT 50ft bearing pads
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 859.1 | 859.1 | -0.0 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
+| Mu/phiMn | 0.972 | 0.972 | +0.000 | ok |
+| fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
+| Vu (kip) | 68.7 | 68.7 | +0.0 | ok |
+| Vs req'd (kip) | 2.6 | 2.6 | -0.0 | ok |
+| vuh (psi) | 18.7 | 18.7 | -0.0 | ok |
+| ft any fibre (psi) | 506 | 506 | +0 | ok |
+| fc total (psi) | 944 | 944 | -0 | ok |
+| fc sustained (psi) | 944 | 944 | -0 | ok |
+| live defl (in) | -0.23 | -0.23 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | -0.00 | ok |
+| losses (%) | 9.7 | 9.7 | -0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.18% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 3.436e+04 | 3.436e+04 | -0.03752 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| Vu sustained (lb) | 2.259e+04 | 2.259e+04 | -0.02349 | ok - worst: end, 1.4D |
+| service reaction (lb) | 2.551e+04 | 2.551e+04 | -0.02764 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| Nu (lb) | 6777 | 6777 | -0.007047 | ok - worst: end, 1.4D |
+| A1 (in2) | 12 | 12 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 24 | 24 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.5266 | 0.5266 | -1.541e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 2.469e+04 | 2.469e+04 | -0.0007225 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Utilization | 0.6077 | 0.6077 | -1.166e-06 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 1.596 | 1.596 | +1.696e-06 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| mu_e (Ash) | 1.596 | 1.596 | +1.696e-06 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| Avf (in2) | 0.4786 | 0.4786 | -1.031e-06 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| An (in2) | 0.1506 | 0.1506 | -1.566e-07 | ok - worst: end, 1.4D |
+| Ash (in2) | 0.3808 | 0.3808 | -1.135e-06 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | True | True | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.2164 | 0.2167 | -0.0003047 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.04902 | -0.04928 | +0.0002597 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.1089 | 0.1095 | -0.0005772 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.1673 | 0.1674 | -4.5e-05 | ok - construction prestress (README known difference 1) |
+| total at bottom (in) | 0.3253 | 0.3262 | -0.0008819 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.2167 | 0.2167 | -2.776e-17 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.04928 | -0.04928 | +3.758e-10 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1095 | 0.1095 | -8.351e-10 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1674 | 0.1674 | +3.758e-10 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.3262 | 0.3262 | -8.351e-10 | ok - same formulas, Eriksson's prestress |
+
+## DT 50ft dapped deck held back
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1034.1 | 1034.1 | +0.0 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
+| Mu/phiMn | 1.170 | 1.170 | +0.000 | ok |
+| fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
+| Vu (kip) | 82.7 | 82.7 | +0.0 | ok |
+| Vs req'd (kip) | 110.3 | 110.3 | +0.0 | ok |
+| vuh (psi) | 22.5 | 22.5 | +0.0 | ok |
+| ft any fibre (psi) | 829 | 829 | +0 | ok |
+| fc total (psi) | 944 | 944 | -0 | ok |
+| fc sustained (psi) | 944 | 944 | -0 | ok |
+| live defl (in) | -1.27 | -1.27 | +0.00 | ok |
+| total defl (in) | -1.16 | -1.16 | -0.00 | ok |
+| losses (%) | 9.7 | 9.7 | -0.0 | ok |
+| service class | T | T | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.18% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| dap | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| start: Vu (lb) | 4.136e+04 | 4.136e+04 | +0.002385 | ok |
+| start: Nu (lb) | 4518 | 4518 | +0.0005414 | ok |
+| start: nib h (in) | 16 | 16 | +0 | ok |
+| start: d (in) | 15.19 | 15.19 | +0 | ok |
+| start: bn (in) | 7.217 | 7.217 | +0 | ok |
+| start: mu | 1.4 | 1.4 | +0 | ok |
+| start: mu_e | 2.931 | 2.931 | -1.69e-07 | ok |
+| start: fc (psi) | 5000 | 5000 | +0 | ok |
+| start: fy (psi) | 6e+04 | 6e+04 | +0 | ok |
+| start: An req (in2) | 0.1004 | 0.1004 | +1.203e-08 | ok |
+| start: As flexure req (in2) | 0.1247 | 0.1247 | +1.377e-08 | ok |
+| start: As shear req (in2) | 0.3095 | 0.3095 | +3.614e-08 | ok |
+| start: Ah req (in2) | 0.1045 | 0.1045 | +1.206e-08 | ok |
+| start: Ash req (in2) | 0.9192 | 0.9192 | +5.301e-08 | ok |
+| start: Av req (in2) | 0.3304 | 0.3304 | +2.65e-08 | ok |
+| start: phiVn (kip) | 29.06 | 29.06 | +0 | ok |
+| start: phiVn thin-web limit (kip) | 29.06 | 29.06 | +0 | ok |
+| start: As provided (in2) | 0.31 | 0.31 | +0 | ok |
+| start: Ah provided (in2) | 0.8 | 0.8 | +0 | ok |
+| start: Ash provided (in2) | 0.6 | 0.6 | +0 | ok |
+| start: Av provided (in2) | 0.31 | 0.31 | +0 | ok |
+| start: As crack location (in) | 14.81 | 14.81 | +0 | ok |
+| start: Ash crack location (in) | 0.3125 | 0.3125 | +0 | ok |
+| start: As development (in) | 27.58 | 27.58 | +0 | ok |
+| start: Ah development (in) | 10.61 | 10.61 | +1.776e-15 | ok |
+| start: Ash development (in) | 10.61 | 10.61 | +1.776e-15 | ok |
+| start: As utilization | 0.9982 | 1 | -0.001759 | ok - Eriksson rounds to 0.01 |
+| start: Ah utilization | 0.1307 | 0.13 | +0.0006604 | ok - Eriksson rounds to 0.01 |
+| start: Ash utilization | 1.532 | 1.53 | +0.001944 | ok - Eriksson rounds to 0.01 |
+| start: Av utilization | 1.066 | 1.07 | -0.004146 | ok - Eriksson rounds to 0.01 |
+| start: shear utilization | 1.423 | 1.42 | +0.003205 | ok - Eriksson rounds to 0.01 |
+| end: Vu (lb) | 4.136e+04 | 4.136e+04 | +0.00216 | ok |
+| end: Nu (lb) | 4518 | 4518 | +0.0005115 | ok |
+| end: nib h (in) | 14 | 14 | +0 | ok |
+| end: d (in) | 13.19 | 13.19 | +0 | ok |
+| end: bn (in) | 7.283 | 7.283 | +0 | ok |
+| end: mu | 1.4 | 1.4 | +0 | ok |
+| end: mu_e | 2.588 | 2.588 | -1.351e-07 | ok |
+| end: fc (psi) | 5000 | 5000 | +0 | ok |
+| end: fy (psi) | 6e+04 | 6e+04 | +0 | ok |
+| end: An req (in2) | 0.1004 | 0.1004 | +1.137e-08 | ok |
+| end: As flexure req (in2) | 0.1284 | 0.1284 | +1.32e-08 | ok |
+| end: As shear req (in2) | 0.3371 | 0.3371 | +3.609e-08 | ok |
+| end: Ah req (in2) | 0.1184 | 0.1184 | +1.236e-08 | ok |
+| end: Ash req (in2) | 0.9192 | 0.9192 | +4.799e-08 | ok |
+| end: Av req (in2) | 0.3464 | 0.3464 | +2.4e-08 | ok |
+| end: phiVn (kip) | 25.47 | 25.47 | +0 | ok |
+| end: phiVn thin-web limit (kip) | 25.47 | 25.47 | +0 | ok |
+| end: As provided (in2) | 0.31 | 0.31 | +0 | ok |
+| end: Ah provided (in2) | 0.8 | 0.8 | +0 | ok |
+| end: Ash provided (in2) | 0.6 | 0.6 | +0 | ok |
+| end: Av provided (in2) | 0.31 | 0.31 | +0 | ok |
+| end: As crack location (in) | 16.81 | 16.81 | +0 | ok |
+| end: Ash crack location (in) | 0.3125 | 0.3125 | +0 | ok |
+| end: As development (in) | 27.58 | 27.58 | +0 | ok |
+| end: Ah development (in) | 10.61 | 10.61 | +1.776e-15 | ok |
+| end: Ash development (in) | 10.61 | 10.61 | +1.776e-15 | ok |
+| end: As utilization | 1.088 | 1.09 | -0.002474 | ok - Eriksson rounds to 0.01 |
+| end: Ah utilization | 0.148 | 0.15 | -0.002041 | ok - Eriksson rounds to 0.01 |
+| end: Ash utilization | 1.532 | 1.53 | +0.001944 | ok - Eriksson rounds to 0.01 |
+| end: Av utilization | 1.117 | 1.12 | -0.002618 | ok - Eriksson rounds to 0.01 |
+| end: shear utilization | 1.624 | 1.62 | +0.004044 | ok - Eriksson rounds to 0.01 |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
+| service reaction (lb) | 1.614e+04 | 1.614e+04 | +0.001934 | ok - worst: start, 1.4D |
+| Nu (lb) | 4518 | 4518 | +0.0005414 | ok - worst: start, 1.4D |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.748 | 0.748 | -1.35e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 7.439e+04 | 7.439e+04 | -0.001343 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Utilization | -2.368 | -2.368 | +2.837e-07 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1476 | 0.1476 | +1.769e-08 | ok - worst: start, 1.4D |
+| An (in2) | 0.1004 | 0.1004 | +1.203e-08 | ok - worst: start, 1.4D |
+| Ash (in2) | 0.07295 | 0.07295 | +8.742e-09 | ok - worst: start, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.2164 | 0.2167 | -0.0003049 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.04902 | -0.04928 | +0.0002599 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.1089 | 0.1095 | -0.0005775 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.1673 | 0.1674 | -4.506e-05 | ok - construction prestress (README known difference 1) |
+| total at bottom (in) | 0.3253 | 0.3262 | -0.0008824 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.2167 | 0.2167 | -2.776e-17 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.04928 | -0.04928 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1095 | 0.1095 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1674 | 0.1674 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.3262 | 0.3262 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
+
+## DT 50ft dapped modified
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 859.1 | 859.0 | +0.0 | ok |
+| phiMn (kip-ft) | 883.9 | 0.0 | +883.9 | KNOWN |
+| Mu/phiMn | 0.972 | 99.000 | -98.028 (-99.0%) | KNOWN |
+| fps (ksi) | 269.5 | 0.0 | +269.5 | KNOWN |
+| Vu (kip) | 68.7 | 68.6 | +0.1 (+0.2%) | KNOWN |
+| Vs req'd (kip) | 2.6 | 61.3 | -58.7 (-95.7%) | KNOWN |
+| vuh (psi) | 18.7 | 33.2 | -14.5 (-43.6%) | KNOWN |
+| ft any fibre (psi) | 506 | 506 | +0 | ok |
+| fc total (psi) | 944 | 881 | +63 (+7.2%) | KNOWN |
+| fc sustained (psi) | 944 | 881 | +63 (+7.2%) | KNOWN |
+| live defl (in) | -0.23 | -0.23 | +0.00 | ok |
+| total defl (in) | -0.12 | -0.13 | +0.00 | ok |
+| losses (%) | 9.7 | 9.7 | -0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 557.74% | KNOWN |
+| in-place stresses | 709.71% | KNOWN |
+| phiMn along member | 1252.87% | KNOWN |
+| phiVn along member | 211.90% | KNOWN |
+| final prestress force | 5995.12% | KNOWN |
+| horizontal shear vuh | 43.75% | KNOWN |
+| horizontal shear Av required | 43.75% | KNOWN |
+| horizontal shear phiVnh max | 77.78% | KNOWN |
+| crack control required (points differing) | 0 | ok |
+
+| dap | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| start: Vu (lb) | 3.429e+04 | 3.429e+04 | -1.684e-05 | ok |
+| start: Nu (lb) | 4501 | 4501 | -3.929e-06 | ok |
+| start: nib h (in) | 18 | 18 | +0 | ok |
+| start: d (in) | 17.5 | 17.5 | +0 | ok |
+| start: bn (in) | 7.217 | 7.217 | +0 | ok |
+| start: mu | 1.4 | 1.4 | +0 | ok |
+| start: mu_e | 3.4 | 3.4 | +0 | ok |
+| start: fc (psi) | 5000 | 5000 | +0 | ok |
+| start: fy (psi) | 6e+04 | 6e+04 | +0 | ok |
+| start: An req (in2) | 0.1 | 0.1 | -8.732e-11 | ok |
+| start: As flexure req (in2) | 0.1029 | 0.1029 | -8.982e-11 | ok |
+| start: As shear req (in2) | 0.2494 | 0.2494 | -1.607e-10 | ok |
+| start: Ah req (in2) | 0.07471 | 0.07471 | -3.669e-11 | ok |
+| start: Ash req (in2) | 0.762 | 0.762 | -3.742e-10 | ok |
+| start: Av req (in2) | 0.2322 | 0.2322 | -1.871e-10 | ok |
+| start: phiVn (kip) | 27.2 | 27.2 | -1.007e-08 | ok |
+| start: phiVn thin-web limit (kip) | 0 | 0 | +0 | ok |
+| start: As provided (in2) | 0.31 | 0.31 | +0 | ok |
+| start: Ah provided (in2) | 0.8 | 0.8 | +0 | ok |
+| start: Ash provided (in2) | 0.6 | 0.6 | +0 | ok |
+| start: Av provided (in2) | 0.31 | 0.31 | +0 | ok |
+| start: As crack location (in) | 14.5 | 14.5 | +0 | ok |
+| start: Ash crack location (in) | 0 | 0 | +0 | ok |
+| start: As development (in) | 12 | 12 | +0 | ok |
+| start: Ah development (in) | 6 | 6 | +0 | ok |
+| start: Ash development (in) | 6 | 6 | +0 | ok |
+| start: As utilization | 0.8046 | 0.8 | +0.004625 | ok - Eriksson rounds to 0.01 |
+| start: Ah utilization | 0.09338 | 0.09 | +0.003382 | ok - Eriksson rounds to 0.01 |
+| start: Ash utilization | 1.27 | 1.27 | -1.029e-06 | ok - Eriksson rounds to 0.01 |
+| start: Av utilization | 0.7489 | 0.75 | -0.001085 | ok - Eriksson rounds to 0.01 |
+| start: shear utilization | 1.26 | 1.26 | +0.000458 | ok - Eriksson rounds to 0.01 |
+| end: Vu (lb) | 3.429e+04 | 3.429e+04 | -3.363e-05 | ok |
+| end: Nu (lb) | 4501 | 4501 | -4.998e-06 | ok |
+| end: nib h (in) | 18 | 18 | +0 | ok |
+| end: d (in) | 17.5 | 17.5 | +0 | ok |
+| end: bn (in) | 7.217 | 7.217 | +0 | ok |
+| end: mu | 1.4 | 1.4 | +0 | ok |
+| end: mu_e | 3.4 | 3.4 | +0 | ok |
+| end: fc (psi) | 5000 | 5000 | +0 | ok |
+| end: fy (psi) | 6e+04 | 6e+04 | +0 | ok |
+| end: An req (in2) | 0.1 | 0.1 | -1.111e-10 | ok |
+| end: As flexure req (in2) | 0.1029 | 0.1029 | -1.142e-10 | ok |
+| end: As shear req (in2) | 0.2494 | 0.2494 | -2.576e-10 | ok |
+| end: Ah req (in2) | 0.07471 | 0.07471 | -7.326e-11 | ok |
+| end: Ash req (in2) | 0.762 | 0.762 | -7.472e-10 | ok |
+| end: Av req (in2) | 0.2322 | 0.2322 | -3.736e-10 | ok |
+| end: phiVn (kip) | 27.2 | 27.2 | -2.011e-08 | ok |
+| end: phiVn thin-web limit (kip) | 0 | 0 | +0 | ok |
+| end: As provided (in2) | 0.31 | 0.31 | +0 | ok |
+| end: Ah provided (in2) | 0.8 | 0.8 | +0 | ok |
+| end: Ash provided (in2) | 0.6 | 0.6 | +0 | ok |
+| end: Av provided (in2) | 0.31 | 0.31 | +0 | ok |
+| end: As crack location (in) | 14.5 | 14.5 | +0 | ok |
+| end: Ash crack location (in) | 0 | 0 | +0 | ok |
+| end: As development (in) | 12 | 12 | +0 | ok |
+| end: Ah development (in) | 6 | 6 | +0 | ok |
+| end: Ash development (in) | 6 | 6 | +0 | ok |
+| end: As utilization | 0.8046 | 0.8 | +0.004625 | ok - Eriksson rounds to 0.01 |
+| end: Ah utilization | 0.09338 | 0.09 | +0.003382 | ok - Eriksson rounds to 0.01 |
+| end: Ash utilization | 1.27 | 1.27 | -1.029e-06 | ok - Eriksson rounds to 0.01 |
+| end: Av utilization | 0.7489 | 0.75 | -0.001085 | ok - Eriksson rounds to 0.01 |
+| end: shear utilization | 1.26 | 1.26 | +0.000458 | ok - Eriksson rounds to 0.01 |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.25e+04 | 2.25e+04 | -2.499e-05 | ok - worst: end, 1.4D |
+| Vu sustained (lb) | 2.25e+04 | 2.25e+04 | -2.499e-05 | ok - worst: end, 1.4D |
+| service reaction (lb) | 1.607e+04 | 1.607e+04 | -1.785e-05 | ok - worst: end, 1.4D |
+| Nu (lb) | 4501 | 4501 | -4.998e-06 | ok - worst: end, 1.4D |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.7055 | 0.7055 | +9.4e-11 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 7.016e+04 | 7.016e+04 | +9.348e-06 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Utilization | -2.377 | -2.377 | -2.639e-09 | ok - worst: end, 1.4D |
+| Acr vertical crack (in2) | 896.6 | 896.6 | -5.654e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 896.6 | 896.6 | -1.384e-05 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1471 | 0.1471 | -1.633e-10 | ok - worst: end, 1.4D |
+| An (in2) | 0.1 | 0.1 | -1.111e-10 | ok - worst: end, 1.4D |
+| Ash (in2) | 0.07268 | 0.07268 | -8.07e-11 | ok - worst: end, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.2164 | 0.2142 | +0.002113 | KNOWN - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.04902 | -0.04696 | -0.00206 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.1089 | 0.1044 | +0.004577 | KNOWN - construction prestress (README known difference 1) |
+| total at top (in) | 0.1673 | 0.1673 | +5.36e-05 | ok - construction prestress (README known difference 1) |
+| total at bottom (in) | 0.3253 | 0.3186 | +0.00669 | KNOWN - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.2141 | 0.2142 | -0.0001345 | KNOWN - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.04695 | -0.04696 | +1.192e-05 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1043 | 0.1044 | -2.649e-05 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1672 | 0.1673 | -0.0001226 | KNOWN - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.3184 | 0.3186 | -0.000161 | KNOWN - same formulas, Eriksson's prestress |
+
+## DT 50ft dapped one end ecc
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 859.1 | 859.1 | +0.0 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
+| Mu/phiMn | 0.972 | 0.972 | +0.000 | ok |
+| fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
+| Vu (kip) | 68.7 | 68.7 | +0.0 | ok |
+| Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
+| vuh (psi) | 18.7 | 18.7 | +0.0 | ok |
+| ft any fibre (psi) | 506 | 506 | +0 | ok |
+| fc total (psi) | 944 | 944 | -0 | ok |
+| fc sustained (psi) | 944 | 944 | -0 | ok |
+| live defl (in) | -0.23 | -0.23 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | -0.00 | ok |
+| losses (%) | 9.7 | 9.7 | -0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.18% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| dap | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| start: Vu (lb) | 3.436e+04 | 3.436e+04 | +0.002394 | ok |
+| start: Nu (lb) | 5647 | 5647 | +0.0006768 | ok |
+| start: nib h (in) | 20 | 20 | +0 | ok |
+| start: d (in) | 19.12 | 19.12 | +0 | ok |
+| start: bn (in) | 7.15 | 7.15 | +0 | ok |
+| start: mu | 1.4 | 1.4 | +0 | ok |
+| start: mu_e | 3.4 | 3.4 | +0 | ok |
+| start: fc (psi) | 5000 | 5000 | +0 | ok |
+| start: fy (psi) | 6e+04 | 6e+04 | +0 | ok |
+| start: An req (in2) | 0.1255 | 0.1255 | +1.504e-08 | ok |
+| start: As flexure req (in2) | 0.266 | 0.266 | +2.511e-08 | ok |
+| start: As shear req (in2) | 0.2752 | 0.2752 | +2.547e-08 | ok |
+| start: Ah req (in2) | 0.07486 | 0.07486 | +5.215e-09 | ok |
+| start: Ash req (in2) | 0.7636 | 0.7636 | +5.319e-08 | ok |
+| start: Av req (in2) | 0.2207 | 0.2207 | +2.66e-08 | ok |
+| start: phiVn (kip) | 27.8 | 27.8 | +1.431e-06 | ok |
+| start: phiVn thin-web limit (kip) | 0 | 0 | +0 | ok |
+| start: As provided (in2) | 0.31 | 0.31 | +0 | ok |
+| start: Ah provided (in2) | 0.8 | 0.8 | +0 | ok |
+| start: Ash provided (in2) | 0.6 | 0.6 | +0 | ok |
+| start: Av provided (in2) | 0.31 | 0.31 | +0 | ok |
+| start: As crack location (in) | 12.88 | 12.88 | +0 | ok |
+| start: Ash crack location (in) | 1.375 | 1.375 | +0 | ok |
+| start: As development (in) | 33.09 | 33.09 | -7.105e-15 | ok |
+| start: Ah development (in) | 12.73 | 12.73 | +1.776e-15 | ok |
+| start: Ash development (in) | 12.73 | 12.73 | +1.776e-15 | ok |
+| start: As utilization | 0.8878 | 0.89 | -0.002176 | ok - Eriksson rounds to 0.01 |
+| start: Ah utilization | 0.09358 | 0.09 | +0.00358 | ok - Eriksson rounds to 0.01 |
+| start: Ash utilization | 1.273 | 1.27 | +0.002685 | ok - Eriksson rounds to 0.01 |
+| start: Av utilization | 0.7118 | 0.71 | +0.001779 | ok - Eriksson rounds to 0.01 |
+| start: shear utilization | 1.236 | 1.24 | -0.00403 | ok - Eriksson rounds to 0.01 |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
+| service reaction (lb) | 1.614e+04 | 1.614e+04 | +0.001934 | ok - worst: start, 1.4D |
+| Nu (lb) | 4518 | 4518 | +0.0005414 | ok - worst: start, 1.4D |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.7051 | 0.7051 | -1.236e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 7.012e+04 | 7.012e+04 | -0.00123 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Utilization | -2.368 | -2.368 | +2.837e-07 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1476 | 0.1476 | +1.769e-08 | ok - worst: start, 1.4D |
+| An (in2) | 0.1004 | 0.1004 | +1.203e-08 | ok - worst: start, 1.4D |
+| Ash (in2) | 0.07295 | 0.07295 | +8.742e-09 | ok - worst: start, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.2164 | 0.2167 | -0.0003049 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.04902 | -0.04928 | +0.0002599 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.1089 | 0.1095 | -0.0005775 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.1673 | 0.1674 | -4.506e-05 | ok - construction prestress (README known difference 1) |
+| total at bottom (in) | 0.3253 | 0.3262 | -0.0008824 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.2167 | 0.2167 | -2.776e-17 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.04928 | -0.04928 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1095 | 0.1095 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1674 | 0.1674 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.3262 | 0.3262 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
+
+## DT 50ft dapped
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 859.1 | 859.1 | +0.0 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
+| Mu/phiMn | 0.972 | 0.972 | +0.000 | ok |
+| fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
+| Vu (kip) | 68.7 | 68.7 | +0.0 | ok |
+| Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
+| vuh (psi) | 18.7 | 18.7 | +0.0 | ok |
+| ft any fibre (psi) | 506 | 506 | +0 | ok |
+| fc total (psi) | 944 | 944 | -0 | ok |
+| fc sustained (psi) | 944 | 944 | -0 | ok |
+| live defl (in) | -0.23 | -0.23 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | -0.00 | ok |
+| losses (%) | 9.7 | 9.7 | -0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.18% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| dap | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| start: Vu (lb) | 3.436e+04 | 3.436e+04 | +0.002394 | ok |
+| start: Nu (lb) | 4518 | 4518 | +0.0005414 | ok |
+| start: nib h (in) | 18 | 18 | +0 | ok |
+| start: d (in) | 17.5 | 17.5 | +0 | ok |
+| start: bn (in) | 7.217 | 7.217 | +0 | ok |
+| start: mu | 1.4 | 1.4 | +0 | ok |
+| start: mu_e | 3.4 | 3.4 | +0 | ok |
+| start: fc (psi) | 5000 | 5000 | +0 | ok |
+| start: fy (psi) | 6e+04 | 6e+04 | +0 | ok |
+| start: An req (in2) | 0.1004 | 0.1004 | +1.203e-08 | ok |
+| start: As flexure req (in2) | 0.1033 | 0.1033 | +1.238e-08 | ok |
+| start: As shear req (in2) | 0.2501 | 0.2501 | +2.246e-08 | ok |
+| start: Ah req (in2) | 0.07486 | 0.07486 | +5.215e-09 | ok |
+| start: Ash req (in2) | 0.7636 | 0.7636 | +5.319e-08 | ok |
+| start: Av req (in2) | 0.233 | 0.233 | +2.66e-08 | ok |
+| start: phiVn (kip) | 27.25 | 27.25 | +1.431e-06 | ok |
+| start: phiVn thin-web limit (kip) | 0 | 0 | +0 | ok |
+| start: As provided (in2) | 0.31 | 0.31 | +0 | ok |
+| start: Ah provided (in2) | 0.8 | 0.8 | +0 | ok |
+| start: Ash provided (in2) | 0.6 | 0.6 | +0 | ok |
+| start: Av provided (in2) | 0.31 | 0.31 | +0 | ok |
+| start: As crack location (in) | 14.5 | 14.5 | +0 | ok |
+| start: Ash crack location (in) | 0 | 0 | +0 | ok |
+| start: As development (in) | 12 | 12 | +0 | ok |
+| start: Ah development (in) | 6 | 6 | +0 | ok |
+| start: Ash development (in) | 6 | 6 | +0 | ok |
+| start: As utilization | 0.8069 | 0.81 | -0.003143 | ok - Eriksson rounds to 0.01 |
+| start: Ah utilization | 0.09358 | 0.09 | +0.00358 | ok - Eriksson rounds to 0.01 |
+| start: Ash utilization | 1.273 | 1.27 | +0.002685 | ok - Eriksson rounds to 0.01 |
+| start: Av utilization | 0.7515 | 0.75 | +0.001514 | ok - Eriksson rounds to 0.01 |
+| start: shear utilization | 1.261 | 1.26 | +0.001113 | ok - Eriksson rounds to 0.01 |
+| end: Vu (lb) | 3.436e+04 | 3.436e+04 | +0.002217 | ok |
+| end: Nu (lb) | 4518 | 4518 | +0.0005115 | ok |
+| end: nib h (in) | 18 | 18 | +0 | ok |
+| end: d (in) | 17.5 | 17.5 | +0 | ok |
+| end: bn (in) | 7.217 | 7.217 | +0 | ok |
+| end: mu | 1.4 | 1.4 | +0 | ok |
+| end: mu_e | 3.4 | 3.4 | +0 | ok |
+| end: fc (psi) | 5000 | 5000 | +0 | ok |
+| end: fy (psi) | 6e+04 | 6e+04 | +0 | ok |
+| end: An req (in2) | 0.1004 | 0.1004 | +1.137e-08 | ok |
+| end: As flexure req (in2) | 0.1033 | 0.1033 | +1.169e-08 | ok |
+| end: As shear req (in2) | 0.2501 | 0.2501 | +2.102e-08 | ok |
+| end: Ah req (in2) | 0.07486 | 0.07486 | +4.829e-09 | ok |
+| end: Ash req (in2) | 0.7636 | 0.7636 | +4.926e-08 | ok |
+| end: Av req (in2) | 0.233 | 0.233 | +2.463e-08 | ok |
+| end: phiVn (kip) | 27.25 | 27.25 | +1.326e-06 | ok |
+| end: phiVn thin-web limit (kip) | 0 | 0 | +0 | ok |
+| end: As provided (in2) | 0.31 | 0.31 | +0 | ok |
+| end: Ah provided (in2) | 0.8 | 0.8 | +0 | ok |
+| end: Ash provided (in2) | 0.6 | 0.6 | +0 | ok |
+| end: Av provided (in2) | 0.31 | 0.31 | +0 | ok |
+| end: As crack location (in) | 14.5 | 14.5 | +0 | ok |
+| end: Ash crack location (in) | 0 | 0 | +0 | ok |
+| end: As development (in) | 12 | 12 | +0 | ok |
+| end: Ah development (in) | 6 | 6 | +0 | ok |
+| end: Ash development (in) | 6 | 6 | +0 | ok |
+| end: As utilization | 0.8069 | 0.81 | -0.003143 | ok - Eriksson rounds to 0.01 |
+| end: Ah utilization | 0.09358 | 0.09 | +0.00358 | ok - Eriksson rounds to 0.01 |
+| end: Ash utilization | 1.273 | 1.27 | +0.002685 | ok - Eriksson rounds to 0.01 |
+| end: Av utilization | 0.7515 | 0.75 | +0.001514 | ok - Eriksson rounds to 0.01 |
+| end: shear utilization | 1.261 | 1.26 | +0.001113 | ok - Eriksson rounds to 0.01 |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
+| service reaction (lb) | 1.614e+04 | 1.614e+04 | +0.001934 | ok - worst: start, 1.4D |
+| Nu (lb) | 4518 | 4518 | +0.0005414 | ok - worst: start, 1.4D |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.7051 | 0.7051 | -1.236e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 7.012e+04 | 7.012e+04 | -0.00123 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Utilization | -2.368 | -2.368 | +2.837e-07 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1476 | 0.1476 | +1.769e-08 | ok - worst: start, 1.4D |
+| An (in2) | 0.1004 | 0.1004 | +1.203e-08 | ok - worst: start, 1.4D |
+| Ash (in2) | 0.07295 | 0.07295 | +8.742e-09 | ok - worst: start, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.2164 | 0.2167 | -0.0003049 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.04902 | -0.04928 | +0.0002599 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.1089 | 0.1095 | -0.0005775 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.1673 | 0.1674 | -4.506e-05 | ok - construction prestress (README known difference 1) |
+| total at bottom (in) | 0.3253 | 0.3262 | -0.0008824 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.2167 | 0.2167 | -2.776e-17 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.04928 | -0.04928 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1095 | 0.1095 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1674 | 0.1674 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.3262 | 0.3262 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
 
 ## DT 50ft handling
 
@@ -187,9 +989,50 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 |---|---:|---|
 | transfer stresses | 0.18% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.19% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
+| service reaction (lb) | 1.614e+04 | 1.614e+04 | +0.001934 | ok - worst: start, 1.4D |
+| Nu (lb) | 4518 | 4518 | +0.0005414 | ok - worst: start, 1.4D |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.7051 | 0.7051 | -1.236e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 7.012e+04 | 7.012e+04 | -0.00123 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Utilization | -2.368 | -2.368 | +2.837e-07 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1476 | 0.1476 | +1.769e-08 | ok - worst: start, 1.4D |
+| An (in2) | 0.1004 | 0.1004 | +1.203e-08 | ok - worst: start, 1.4D |
+| Ash (in2) | 0.07295 | 0.07295 | +8.742e-09 | ok - worst: start, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.2164 | 0.2167 | -0.0003049 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.04902 | -0.04928 | +0.0002599 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.1089 | 0.1095 | -0.0005775 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.1673 | 0.1674 | -4.506e-05 | ok - construction prestress (README known difference 1) |
+| total at bottom (in) | 0.3253 | 0.3262 | -0.0008824 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.2167 | 0.2167 | -2.776e-17 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.04928 | -0.04928 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1095 | 0.1095 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1674 | 0.1674 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.3262 | 0.3262 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
 
 ## DT 50ft harped 2pt
 
@@ -214,9 +1057,125 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 |---|---:|---|
 | transfer stresses | 0.17% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.20% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
+| service reaction (lb) | 1.614e+04 | 1.614e+04 | +0.001934 | ok - worst: start, 1.4D |
+| Nu (lb) | 4518 | 4518 | +0.0005414 | ok - worst: start, 1.4D |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.7051 | 0.7051 | -1.236e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 7.012e+04 | 7.012e+04 | -0.00123 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Utilization | -2.368 | -2.368 | +2.837e-07 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1476 | 0.1476 | +1.769e-08 | ok - worst: start, 1.4D |
+| An (in2) | 0.1004 | 0.1004 | +1.203e-08 | ok - worst: start, 1.4D |
+| Ash (in2) | 0.07295 | 0.07295 | +8.742e-09 | ok - worst: start, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.216 | 0.2163 | -0.0003054 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.05387 | -0.05414 | +0.0002763 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.1197 | 0.1203 | -0.0006139 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.1622 | 0.1622 | -2.919e-05 | ok - construction prestress (README known difference 1) |
+| total at bottom (in) | 0.3357 | 0.3367 | -0.0009194 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.2163 | 0.2163 | -2.776e-17 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.05414 | -0.05414 | +1.683e-11 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1203 | 0.1203 | -3.741e-11 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1622 | 0.1622 | +1.683e-11 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.3367 | 0.3367 | -3.741e-11 | ok - same formulas, Eriksson's prestress |
+
+## DT 50ft horizontal moment
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 859.1 | 859.1 | +0.0 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
+| Mu/phiMn | 0.972 | 0.972 | +0.000 | ok |
+| fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
+| Vu (kip) | 68.7 | 68.7 | +0.0 | ok |
+| Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
+| vuh (psi) | 18.7 | 18.7 | +0.0 | ok |
+| ft any fibre (psi) | 506 | 506 | +0 | ok |
+| fc total (psi) | 944 | 944 | -0 | ok |
+| fc sustained (psi) | 944 | 944 | -0 | ok |
+| live defl (in) | -0.23 | -0.23 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | -0.00 | ok |
+| losses (%) | 9.7 | 9.7 | -0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.18% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+## DT 50ft humid 90 60 days
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 859.1 | 859.1 | +0.0 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
+| Mu/phiMn | 0.972 | 0.972 | +0.000 | ok |
+| fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
+| Vu (kip) | 68.7 | 68.7 | +0.0 | ok |
+| Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
+| vuh (psi) | 18.7 | 18.7 | +0.0 | ok |
+| ft any fibre (psi) | 466 | 466 | +0 | ok |
+| fc total (psi) | 976 | 976 | -0 | ok |
+| fc sustained (psi) | 976 | 976 | -0 | ok |
+| live defl (in) | -0.23 | -0.23 | -0.00 | ok |
+| total defl (in) | -0.13 | -0.12 | -0.00 | ok |
+| losses (%) | 7.5 | 7.5 | -0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.15% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.1787 | 0.179 | -0.0002988 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.0489 | -0.04916 | +0.0002512 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.1087 | 0.1092 | -0.0005583 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.1298 | 0.1299 | -4.757e-05 | ok - construction prestress (README known difference 1) |
+| total at bottom (in) | 0.2874 | 0.2883 | -0.0008571 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.179 | 0.179 | +1.11e-16 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.04916 | -0.04916 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1092 | 0.1092 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1299 | 0.1299 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.2883 | 0.2883 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
 
 ## DT 50ft lightweight
 
@@ -241,9 +1200,50 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 |---|---:|---|
 | transfer stresses | 0.15% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.20% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.007e+04 | 2.007e+04 | +0.002587 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 1.72e+04 | 1.72e+04 | +0.002217 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| service reaction (lb) | 1.433e+04 | 1.433e+04 | +0.001848 | ok - worst: start, 1.4D |
+| Nu (lb) | 4013 | 4013 | +0.0005173 | ok - worst: start, 1.4D |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.718 | 0.718 | -1.446e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 7.14e+04 | 7.14e+04 | -0.001438 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Utilization | -2.665 | -2.665 | +3.436e-07 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1312 | 0.1312 | +1.691e-08 | ok - worst: start, 1.4D |
+| An (in2) | 0.08919 | 0.08919 | +1.15e-08 | ok - worst: start, 1.4D |
+| Ash (in2) | 0.06481 | 0.06481 | +8.353e-09 | ok - worst: start, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.2554 | 0.2558 | -0.0003908 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.07637 | -0.0767 | +0.0003244 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.1697 | 0.1705 | -0.0007209 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.179 | 0.1791 | -6.643e-05 | ok - construction prestress (README known difference 1) |
+| total at bottom (in) | 0.4251 | 0.4262 | -0.001112 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.2558 | 0.2558 | +0 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.0767 | -0.0767 | +8.058e-12 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1705 | 0.1705 | -1.791e-11 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1791 | 0.1791 | +8.058e-12 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.4262 | 0.4262 | -1.791e-11 | ok - same formulas, Eriksson's prestress |
 
 ## DT 50ft manual losses
 
@@ -259,8 +1259,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 547 | 547 | +0 | ok |
 | fc total (psi) | 980 | 980 | -0 | ok |
 | fc sustained (psi) | 980 | 980 | -0 | ok |
-| live defl (in) | -0.43 | -0.27 | -0.16 (+57.9%) | KNOWN |
-| total defl (in) | -0.34 | -0.18 | -0.16 (+88.9%) | KNOWN |
+| live defl (in) | -0.27 | -0.27 | -0.00 | ok |
+| total defl (in) | -0.18 | -0.18 | -0.00 | ok |
 | losses (%) | 12.0 | 12.0 | +0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -268,9 +1268,50 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 |---|---:|---|
 | transfer stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.21% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
+| service reaction (lb) | 1.614e+04 | 1.614e+04 | +0.001934 | ok - worst: start, 1.4D |
+| Nu (lb) | 4518 | 4518 | +0.0005414 | ok - worst: start, 1.4D |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.7051 | 0.7051 | -1.236e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 7.012e+04 | 7.012e+04 | -0.00123 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Utilization | -2.368 | -2.368 | +2.837e-07 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1476 | 0.1476 | +1.769e-08 | ok - worst: start, 1.4D |
+| An (in2) | 0.1004 | 0.1004 | +1.203e-08 | ok - worst: start, 1.4D |
+| Ash (in2) | 0.07295 | 0.07295 | +8.742e-09 | ok - worst: start, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.2163 | 0.2162 | +4.776e-05 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.04897 | -0.04893 | -4.085e-05 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.1088 | 0.1087 | +9.079e-05 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.1673 | 0.1673 | +6.902e-06 | ok |
+| total at bottom (in) | 0.3251 | 0.325 | +0.0001385 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.2162 | 0.2162 | +0 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.04893 | -0.04893 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1087 | 0.1087 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1673 | 0.1673 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.325 | 0.325 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
 
 ## DT 50ft mesh
 
@@ -297,9 +1338,50 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.21% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
+| service reaction (lb) | 1.614e+04 | 1.614e+04 | +0.001934 | ok - worst: start, 1.4D |
+| Nu (lb) | 4518 | 4518 | +0.0005414 | ok - worst: start, 1.4D |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.7051 | 0.7051 | -1.236e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 7.012e+04 | 7.012e+04 | -0.00123 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Utilization | -2.368 | -2.368 | +2.837e-07 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1476 | 0.1476 | +1.769e-08 | ok - worst: start, 1.4D |
+| An (in2) | 0.1004 | 0.1004 | +1.203e-08 | ok - worst: start, 1.4D |
+| Ash (in2) | 0.07295 | 0.07295 | +8.742e-09 | ok - worst: start, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.2158 | 0.2161 | -0.0003031 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.04893 | -0.04919 | +0.0002591 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.1087 | 0.1093 | -0.0005757 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.1669 | 0.1669 | -4.408e-05 | ok - construction prestress (README known difference 1) |
+| total at bottom (in) | 0.3245 | 0.3254 | -0.0008789 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.2161 | 0.2161 | +5.551e-17 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.04919 | -0.04919 | +1.683e-11 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1093 | 0.1093 | -3.74e-11 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1669 | 0.1669 | +1.683e-11 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.3254 | 0.3254 | -3.74e-11 | ok - same formulas, Eriksson's prestress |
 
 ## DT 50ft point loads
 
@@ -315,8 +1397,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 935 | 935 | -0 | ok |
 | fc total (psi) | 930 | 930 | +0 | ok |
 | fc sustained (psi) | 930 | 930 | +0 | ok |
-| live defl (in) | -1.74 | -1.56 | -0.18 (+11.8%) | KNOWN |
-| total defl (in) | -1.76 | -1.58 | -0.18 (+11.7%) | KNOWN |
+| live defl (in) | -1.55 | -1.56 | +0.00 | ok |
+| total defl (in) | -1.58 | -1.58 | +0.00 | ok |
 | losses (%) | 8.9 | 8.9 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -324,9 +1406,52 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 |---|---:|---|
 | transfer stresses | 0.18% | ok |
 | in-place stresses | 0.04% | ok |
-| phiMn along member | 0.19% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.02% | ok |
+| horizontal shear Av required | 0.01% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| delta fps (crack-control points) | 0.77% | ok |
+| crack spacing limit | 1.17% | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 4.096e+04 | 4.096e+04 | -0.5051 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Vu sustained (lb) | 2.469e+04 | 2.469e+04 | -0.3018 | ok - worst: start, 1.4D |
+| service reaction (lb) | 3.001e+04 | 3.001e+04 | -0.3696 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Nu (lb) | 4232 | 4233 | -0.05174 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.7196 | 0.7196 | -8.268e-08 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 7.157e+04 | 7.157e+04 | -0.008223 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| Utilization | -1.762 | -1.762 | -2.167e-05 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.2677 | 0.2677 | -3.301e-06 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| An (in2) | 0.1097 | 0.1097 | -1.341e-06 | ok - worst: start, 1.4D |
+| Ash (in2) | 0.1064 | 0.1064 | -1.309e-06 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.2164 | 0.2167 | -0.0003049 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.04902 | -0.04928 | +0.0002599 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.1089 | 0.1095 | -0.0005775 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.1673 | 0.1674 | -4.506e-05 | ok - construction prestress (README known difference 1) |
+| total at bottom (in) | 0.3253 | 0.3262 | -0.0008824 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.2167 | 0.2167 | -2.776e-17 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.04928 | -0.04928 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1095 | 0.1095 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1674 | 0.1674 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.3262 | 0.3262 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
 
 ## DT 50ft point moment
 
@@ -351,9 +1476,50 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 |---|---:|---|
 | transfer stresses | 0.18% | ok |
 | in-place stresses | 0.03% | ok |
-| phiMn along member | 0.19% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.01% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.271e+04 | 2.271e+04 | -0.1485 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 1.946e+04 | 1.946e+04 | -0.1273 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| service reaction (lb) | 1.622e+04 | 1.622e+04 | -0.106 | ok - worst: start, 1.4D |
+| Nu (lb) | 3892 | 3893 | -0.02545 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.7037 | 0.7037 | -1.127e-08 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 6.998e+04 | 6.998e+04 | -0.00112 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| Utilization | -2.356 | -2.356 | -1.54e-05 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1484 | 0.1484 | -9.703e-07 | ok - worst: start, 1.4D |
+| An (in2) | 0.1009 | 0.1009 | -6.598e-07 | ok - worst: start, 1.4D |
+| Ash (in2) | 0.07333 | 0.07333 | -4.795e-07 | ok - worst: start, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.2164 | 0.2167 | -0.0003049 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.04902 | -0.04928 | +0.0002599 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.1089 | 0.1095 | -0.0005775 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.1673 | 0.1674 | -4.506e-05 | ok - construction prestress (README known difference 1) |
+| total at bottom (in) | 0.3253 | 0.3262 | -0.0008824 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.2167 | 0.2167 | -2.776e-17 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.04928 | -0.04928 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1095 | 0.1095 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1674 | 0.1674 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.3262 | 0.3262 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
 
 ## DT 50ft pull75
 
@@ -378,9 +1544,50 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 |---|---:|---|
 | transfer stresses | 0.23% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.21% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
+| service reaction (lb) | 1.614e+04 | 1.614e+04 | +0.001934 | ok - worst: start, 1.4D |
+| Nu (lb) | 4518 | 4518 | +0.0005414 | ok - worst: start, 1.4D |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.7051 | 0.7051 | -1.236e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 7.012e+04 | 7.012e+04 | -0.00123 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Utilization | -2.368 | -2.368 | +2.837e-07 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1476 | 0.1476 | +1.769e-08 | ok - worst: start, 1.4D |
+| An (in2) | 0.1004 | 0.1004 | +1.203e-08 | ok - worst: start, 1.4D |
+| Ash (in2) | 0.07295 | 0.07295 | +8.742e-09 | ok - worst: start, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.2229 | 0.2233 | -0.0004122 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.05463 | -0.05498 | +0.000351 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.1214 | 0.1222 | -0.0007801 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.1683 | 0.1684 | -6.116e-05 | ok - construction prestress (README known difference 1) |
+| total at bottom (in) | 0.3443 | 0.3455 | -0.001192 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.2233 | 0.2233 | -5.551e-17 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.05498 | -0.05498 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1222 | 0.1222 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1684 | 0.1684 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.3455 | 0.3455 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
 
 ## DT 50ft rebar
 
@@ -407,9 +1614,50 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.24% | ok |
+| phiMn along member | 0.13% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
+| service reaction (lb) | 1.614e+04 | 1.614e+04 | +0.001934 | ok - worst: start, 1.4D |
+| Nu (lb) | 4518 | 4518 | +0.0005414 | ok - worst: start, 1.4D |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.7051 | 0.7051 | -1.236e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 7.012e+04 | 7.012e+04 | -0.00123 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Utilization | -2.368 | -2.368 | +2.837e-07 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1476 | 0.1476 | +1.769e-08 | ok - worst: start, 1.4D |
+| An (in2) | 0.1004 | 0.1004 | +1.203e-08 | ok - worst: start, 1.4D |
+| Ash (in2) | 0.07295 | 0.07295 | +8.742e-09 | ok - worst: start, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.2147 | 0.215 | -0.0002972 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.04727 | -0.04752 | +0.0002509 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.105 | 0.1056 | -0.0005576 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.1674 | 0.1674 | -4.626e-05 | ok - construction prestress (README known difference 1) |
+| total at bottom (in) | 0.3197 | 0.3206 | -0.0008548 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.215 | 0.215 | -2.776e-17 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.04752 | -0.04752 | +1.636e-11 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1056 | 0.1056 | -3.637e-11 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1674 | 0.1674 | +1.636e-11 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.3206 | 0.3206 | -3.637e-11 | ok - same formulas, Eriksson's prestress |
 
 ## DT 50ft untopped
 
@@ -434,9 +1682,78 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 |---|---:|---|
 | transfer stresses | 0.18% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.19% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 1.296e+04 | 1.296e+04 | -1.386e-05 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Vu sustained (lb) | 1.279e+04 | 1.279e+04 | -1.142e-05 | ok - worst: start, 1.4D |
+| service reaction (lb) | 1.039e+04 | 1.039e+04 | -1.07e-05 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Nu (lb) | 2558 | 2558 | -2.285e-06 | ok - worst: start, 1.4D |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.5918 | 0.5918 | +1.646e-10 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 5.886e+04 | 5.886e+04 | +1.637e-05 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| Utilization | -4.541 | -4.541 | -4.436e-09 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Acr vertical crack (in2) | 1337 | 1337 | -5.039e-10 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -3.307e-10 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.08472 | 0.08472 | -9.059e-11 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| An (in2) | 0.05684 | 0.05684 | -5.077e-11 | ok - worst: start, 1.4D |
+| Ash (in2) | 0.03925 | 0.03925 | -3.944e-11 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.2164 | 0.2167 | -0.0003049 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.04902 | -0.04928 | +0.0002599 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.1089 | 0.1095 | -0.0005775 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.1673 | 0.1674 | -4.506e-05 | ok - construction prestress (README known difference 1) |
+| total at bottom (in) | 0.3253 | 0.3262 | -0.0008824 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.2167 | 0.2167 | -2.776e-17 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.04928 | -0.04928 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1095 | 0.1095 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1674 | 0.1674 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.3262 | 0.3262 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
+
+## DT 50ft user points
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 859.1 | 859.1 | +0.0 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
+| Mu/phiMn | 0.972 | 0.972 | +0.000 | ok |
+| fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
+| Vu (kip) | 68.7 | 68.7 | +0.0 | ok |
+| Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
+| vuh (psi) | 18.7 | 18.7 | +0.0 | ok |
+| ft any fibre (psi) | 506 | 506 | +0 | ok |
+| fc total (psi) | 944 | 944 | -0 | ok |
+| fc sustained (psi) | 944 | 944 | -0 | ok |
+| live defl (in) | -0.23 | -0.23 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | -0.00 | ok |
+| losses (%) | 9.7 | 9.7 | -0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.18% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
 
 ## DT 50ft wind pressure suction
 
@@ -461,9 +1778,50 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 |---|---:|---|
 | transfer stresses | 0.18% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.19% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
+| service reaction (lb) | 1.614e+04 | 1.614e+04 | +0.001934 | ok - worst: start, 1.4D |
+| Nu (lb) | 4518 | 4518 | +0.0005414 | ok - worst: start, 1.4D |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.7051 | 0.7051 | -1.236e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 7.012e+04 | 7.012e+04 | -0.00123 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Utilization | -2.368 | -2.368 | +2.837e-07 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1476 | 0.1476 | +1.769e-08 | ok - worst: start, 1.4D |
+| An (in2) | 0.1004 | 0.1004 | +1.203e-08 | ok - worst: start, 1.4D |
+| Ash (in2) | 0.07295 | 0.07295 | +8.742e-09 | ok - worst: start, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.2164 | 0.2167 | -0.0003049 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.04902 | -0.04928 | +0.0002599 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.1089 | 0.1095 | -0.0005775 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.1673 | 0.1674 | -4.506e-05 | ok - construction prestress (README known difference 1) |
+| total at bottom (in) | 0.3253 | 0.3262 | -0.0008824 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.2167 | 0.2167 | -2.776e-17 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.04928 | -0.04928 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1095 | 0.1095 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1674 | 0.1674 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.3262 | 0.3262 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
 
 ## DT 55ft
 
@@ -479,8 +1837,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 640 | 640 | +0 | ok |
 | fc total (psi) | 891 | 891 | -0 | ok |
 | fc sustained (psi) | 891 | 891 | -0 | ok |
-| live defl (in) | -0.85 | -0.57 | -0.28 (+48.1%) | KNOWN |
-| total defl (in) | -1.09 | -0.81 | -0.28 (+34.0%) | KNOWN |
+| live defl (in) | -0.57 | -0.57 | +0.00 | ok |
+| total defl (in) | -0.81 | -0.81 | +0.00 | ok |
 | losses (%) | 7.7 | 7.7 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -488,9 +1846,50 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 |---|---:|---|
 | transfer stresses | 0.21% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.20% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.485e+04 | 2.485e+04 | +0.00294 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 2.13e+04 | 2.13e+04 | +0.00252 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| service reaction (lb) | 1.775e+04 | 1.775e+04 | +0.0021 | ok - worst: start, 1.4D |
+| Nu (lb) | 4260 | 4260 | +0.000504 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.6643 | 0.6643 | -1.081e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 6.607e+04 | 6.607e+04 | -0.001075 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Utilization | -2.153 | -2.153 | +2.547e-07 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1624 | 0.1624 | +1.922e-08 | ok - worst: start, 1.4D |
+| An (in2) | 0.09466 | 0.09466 | +1.12e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Ash (in2) | 0.08025 | 0.08025 | +9.496e-09 | ok - worst: start, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.2395 | 0.2398 | -0.0003052 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.04565 | -0.04592 | +0.0002707 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.1015 | 0.1021 | -0.0006015 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.1939 | 0.1939 | -3.455e-05 | ok - construction prestress (README known difference 1) |
+| total at bottom (in) | 0.341 | 0.3419 | -0.0009067 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.2398 | 0.2398 | +0 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.04592 | -0.04592 | -6.998e-13 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1021 | 0.1021 | +1.555e-12 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1939 | 0.1939 | -6.997e-13 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.3419 | 0.3419 | +1.555e-12 | ok - same formulas, Eriksson's prestress |
 
 ## DT 56ft bearing offset roof
 
@@ -515,9 +1914,50 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 |---|---:|---|
 | transfer stresses | 0.19% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.26% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.687e+04 | 2.687e+04 | +0.003004 | ok - worst: end, 1.4D |
+| Vu sustained (lb) | 2.687e+04 | 2.687e+04 | +0.003004 | ok - worst: end, 1.4D |
+| service reaction (lb) | 2.549e+04 | 2.549e+04 | +0.002145 | ok - worst: end, 1.4D |
+| Nu (lb) | 5374 | 5374 | +0.0006007 | ok - worst: end, 1.4D |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.5378 | 0.5378 | +1.11e-16 | ok - worst: end, 1.4D |
+| phiBn (lb) | 5.349e+04 | 5.349e+04 | +1.455e-11 | ok - worst: end, 1.4D |
+| Utilization | -1.991 | -1.991 | +2.225e-07 | ok - worst: end, 1.4D |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1756 | 0.1756 | +1.963e-08 | ok - worst: end, 1.4D |
+| An (in2) | 0.1194 | 0.1194 | +1.335e-08 | ok - worst: end, 1.4D |
+| Ash (in2) | 0.08677 | 0.08677 | +9.7e-09 | ok - worst: end, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.2682 | 0.2685 | -0.0003516 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.06021 | -0.0605 | +0.0002821 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.1338 | 0.1344 | -0.0006269 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.2079 | 0.208 | -6.95e-05 | ok - construction prestress (README known difference 1) |
+| total at bottom (in) | 0.402 | 0.403 | -0.0009784 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.2685 | 0.2685 | +0 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.0605 | -0.0605 | +1.255e-11 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1344 | 0.1344 | -2.789e-11 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.208 | 0.208 | +1.255e-11 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.403 | 0.403 | -2.789e-11 | ok - same formulas, Eriksson's prestress |
 
 ## DT 60ft cantilever pattern
 
@@ -529,7 +1969,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 60.1 | 60.1 | +0.0 | ok |
 | Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
-| vuh (psi) | 17.0 | 16.4 | +0.6 (+3.9%) | KNOWN |
+| vuh (psi) | 16.4 | 16.4 | +0.0 | ok |
 | ft any fibre (psi) | 352 | 352 | +0 | ok |
 | fc total (psi) | 1538 | 1538 | +0 | ok |
 | fc sustained (psi) | 1491 | 1491 | +0 | ok |
@@ -544,9 +1984,50 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.81% | ok |
-| phiVn along member | 17.51% | KNOWN |
+| phiMn along member | 0.55% | ok |
+| phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.03% | ok |
+| horizontal shear Av required | 0.03% | ok |
+| horizontal shear phiVnh max | 0.03% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 1.941e+04 | 1.941e+04 | +0.002311 | ok - worst: start, 1.2D + 1.6L + 0.5R (live on overhangs) |
+| Vu sustained (lb) | 2.294e+04 | 2.294e+04 | +0.002697 | ok - worst: start, 1.4D |
+| service reaction (lb) | 1.623e+04 | 1.623e+04 | +0.001926 | ok - worst: start, 1.2D + 1.6L + 0.5R (live on overhangs) |
+| Nu (lb) | 4587 | 4587 | +0.0005395 | ok - worst: start, 1.4D |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.6396 | 0.6396 | -1.144e-08 | ok - worst: end, 1.2D + 1.6L + 0.5R (live on span) |
+| phiBn (lb) | 6.361e+04 | 6.361e+04 | -0.001138 | ok - worst: end, 1.2D + 1.6L + 0.5R (live on span) |
+| Utilization | -2.733 | -2.733 | +3.229e-07 | ok - worst: start, 1.2D + 1.6L + 0.5R (live on overhangs) |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1269 | 0.1269 | +1.51e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R (live on overhangs) |
+| An (in2) | 0.08738 | 0.08738 | +1.028e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Ash (in2) | 0.06302 | 0.06302 | +7.465e-09 | ok - worst: start, 1.2D + 1.6L + 0.5R (live on overhangs) |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.2606 | 0.2609 | -0.0003314 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.06745 | -0.06775 | +0.0003054 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.1499 | 0.1506 | -0.0006787 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.1932 | 0.1932 | -2.605e-05 | ok - construction prestress (README known difference 1) |
+| total at bottom (in) | 0.4105 | 0.4115 | -0.00101 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.2609 | 0.2609 | +0 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.06775 | -0.06775 | +4.778e-08 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1506 | 0.1506 | -1.062e-07 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1932 | 0.1932 | +4.778e-08 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.4115 | 0.4115 | -1.062e-07 | ok - same formulas, Eriksson's prestress |
 
 ## DT 60ft cantilever
 
@@ -558,7 +2039,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 59.6 | 59.6 | +0.0 | ok |
 | Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
-| vuh (psi) | 17.0 | 16.2 | +0.8 (+4.8%) | KNOWN |
+| vuh (psi) | 16.2 | 16.2 | +0.0 | ok |
 | ft any fibre (psi) | 329 | 329 | +0 | ok |
 | fc total (psi) | 1538 | 1538 | +0 | ok |
 | fc sustained (psi) | 1491 | 1491 | +0 | ok |
@@ -573,9 +2054,129 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.81% | ok |
-| phiVn along member | 17.51% | KNOWN |
+| phiMn along member | 0.55% | ok |
+| phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.03% | ok |
+| horizontal shear Av required | 0.03% | ok |
+| horizontal shear phiVnh max | 0.03% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.294e+04 | 2.294e+04 | +0.002697 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 2.294e+04 | 2.294e+04 | +0.002697 | ok - worst: start, 1.4D |
+| service reaction (lb) | 1.638e+04 | 1.638e+04 | +0.001927 | ok - worst: start, 1.4D |
+| Nu (lb) | 4587 | 4587 | +0.0005395 | ok - worst: start, 1.4D |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.6643 | 0.6643 | -1.087e-08 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 6.607e+04 | 6.607e+04 | -0.001081 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| Utilization | -2.332 | -2.332 | +2.742e-07 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1499 | 0.1499 | +1.763e-08 | ok - worst: start, 1.4D |
+| An (in2) | 0.08738 | 0.08738 | +1.028e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Ash (in2) | 0.07408 | 0.07408 | +8.711e-09 | ok - worst: start, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.2606 | 0.2609 | -0.0003314 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.06745 | -0.06775 | +0.0003054 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.1499 | 0.1506 | -0.0006787 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.1932 | 0.1932 | -2.605e-05 | ok - construction prestress (README known difference 1) |
+| total at bottom (in) | 0.4105 | 0.4115 | -0.00101 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.2609 | 0.2609 | +0 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.06775 | -0.06775 | +4.778e-08 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1506 | 0.1506 | -1.062e-07 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1932 | 0.1932 | +4.778e-08 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.4115 | 0.4115 | -1.062e-07 | ok - same formulas, Eriksson's prestress |
+
+## DT 60ft creep
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1109.2 | 1109.3 | -0.0 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
+| Mu/phiMn | 1.255 | 1.255 | +0.000 | ok |
+| fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
+| Vu (kip) | 73.9 | 73.9 | +0.0 | ok |
+| Vs req'd (kip) | 9.6 | 9.6 | +0.0 | ok |
+| vuh (psi) | 20.1 | 20.1 | -0.0 | ok |
+| ft any fibre (psi) | 945 | 945 | +0 | ok |
+| fc total (psi) | 986 | 986 | +0 | ok |
+| fc sustained (psi) | 986 | 986 | +0 | ok |
+| live defl (in) | -2.62 | -2.62 | +0.00 | ok |
+| total defl (in) | -2.17 | -2.17 | -0.00 | ok |
+| losses (%) | 13.3 | 13.3 | +0.0 | ok |
+| service class | C | C | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.30% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| delta fps (crack-control points) | 0.21% | ok |
+| crack spacing limit | 0.31% | ok |
+
+## DT 60ft dry 35 10 days
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1057.0 | 1057.0 | +0.0 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
+| Mu/phiMn | 1.196 | 1.196 | +0.000 | ok |
+| fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
+| Vu (kip) | 70.5 | 70.5 | +0.0 | ok |
+| Vs req'd (kip) | 5.5 | 5.5 | +0.0 | ok |
+| vuh (psi) | 19.2 | 19.2 | +0.0 | ok |
+| ft any fibre (psi) | 1138 | 1138 | +0 | ok |
+| fc total (psi) | 874 | 874 | +0 | ok |
+| fc sustained (psi) | 848 | 848 | -0 | ok |
+| live defl (in) | -3.25 | -3.25 | -0.00 | ok |
+| total defl (in) | -4.03 | -4.02 | -0.00 | ok |
+| losses (%) | 10.9 | 10.9 | +0.0 | ok |
+| service class | C | C | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.31% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| delta fps (crack-control points) | 0.46% | ok |
+| crack spacing limit | 0.74% | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.2044 | 0.2047 | -0.0003339 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.03987 | -0.04019 | +0.0003208 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.08861 | 0.08932 | -0.000713 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.1645 | 0.1645 | -1.308e-05 | ok |
+| total at bottom (in) | 0.293 | 0.294 | -0.001047 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.2047 | 0.2047 | +8.327e-17 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.04019 | -0.04019 | +1.966e-12 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.08932 | 0.08932 | -4.369e-12 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1645 | 0.1645 | +1.966e-12 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.294 | 0.294 | -4.369e-12 | ok - same formulas, Eriksson's prestress |
 
 ## DT 60ft harped 1pt
 
@@ -591,8 +2192,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 879 | 879 | +0 | ok |
 | fc total (psi) | 904 | 904 | -0 | ok |
 | fc sustained (psi) | 904 | 904 | -0 | ok |
-| live defl (in) | -1.99 | -1.73 | -0.26 (+14.8%) | KNOWN |
-| total defl (in) | -2.53 | -2.27 | -0.26 (+11.3%) | KNOWN |
+| live defl (in) | -1.73 | -1.73 | +0.00 | ok |
+| total defl (in) | -2.27 | -2.27 | +0.00 | ok |
 | losses (%) | 7.7 | 7.7 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -600,9 +2201,217 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 |---|---:|---|
 | transfer stresses | 0.23% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.19% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| delta fps (crack-control points) | 0.51% | ok |
+| crack spacing limit | 0.73% | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.711e+04 | 2.711e+04 | +0.003211 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 2.711e+04 | 2.711e+04 | +0.003211 | ok - worst: start, 1.4D |
+| service reaction (lb) | 1.936e+04 | 1.936e+04 | +0.002293 | ok - worst: start, 1.4D |
+| Nu (lb) | 4647 | 4647 | +0.0005504 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.6643 | 0.6643 | -1.114e-08 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 6.607e+04 | 6.607e+04 | -0.001108 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| Utilization | -1.973 | -1.973 | +2.337e-07 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1772 | 0.1772 | +2.099e-08 | ok - worst: start, 1.4D |
+| An (in2) | 0.1033 | 0.1033 | +1.223e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Ash (in2) | 0.08754 | 0.08754 | +1.037e-08 | ok - worst: start, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.2624 | 0.2627 | -0.0003539 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.04818 | -0.04852 | +0.0003405 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.1071 | 0.1078 | -0.0007567 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.2142 | 0.2142 | -1.335e-05 | ok |
+| total at bottom (in) | 0.3694 | 0.3705 | -0.001111 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.2627 | 0.2627 | +0 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.04852 | -0.04852 | +1.957e-12 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1078 | 0.1078 | -4.349e-12 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.2142 | 0.2142 | +1.957e-12 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.3705 | 0.3705 | -4.349e-12 | ok - same formulas, Eriksson's prestress |
+
+## DT 60ft mesh Av provided
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1057.0 | 1057.0 | +0.0 | ok |
+| phiMn (kip-ft) | 916.4 | 916.4 | -0.0 | ok |
+| Mu/phiMn | 1.153 | 1.153 | +0.000 | ok |
+| fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
+| Vu (kip) | 70.5 | 70.5 | +0.0 | ok |
+| Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
+| vuh (psi) | 19.2 | 19.2 | +0.0 | ok |
+| ft any fibre (psi) | 1064 | 1064 | +0 | ok |
+| fc total (psi) | 881 | 881 | -0 | ok |
+| fc sustained (psi) | 881 | 881 | -0 | ok |
+| live defl (in) | -2.59 | -2.59 | +0.00 | ok |
+| total defl (in) | -3.36 | -3.36 | +0.00 | ok |
+| losses (%) | 7.0 | 7.0 | +0.0 | ok |
+| service class | C | C | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.26% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| delta fps (crack-control points) | 0.52% | ok |
+| crack spacing limit | 0.73% | ok |
+
+## DT 60ft mesh Av
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1057.0 | 1057.0 | +0.0 | ok |
+| phiMn (kip-ft) | 916.4 | 916.4 | -0.0 | ok |
+| Mu/phiMn | 1.153 | 1.153 | +0.000 | ok |
+| fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
+| Vu (kip) | 70.5 | 70.5 | +0.0 | ok |
+| Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
+| vuh (psi) | 19.2 | 19.2 | +0.0 | ok |
+| ft any fibre (psi) | 1064 | 1064 | +0 | ok |
+| fc total (psi) | 881 | 881 | -0 | ok |
+| fc sustained (psi) | 881 | 881 | -0 | ok |
+| live defl (in) | -2.59 | -2.59 | +0.00 | ok |
+| total defl (in) | -3.36 | -3.36 | +0.00 | ok |
+| losses (%) | 7.0 | 7.0 | +0.0 | ok |
+| service class | C | C | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.26% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| delta fps (crack-control points) | 0.52% | ok |
+| crack spacing limit | 0.73% | ok |
+
+## DT 60ft rebar creep h70
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1109.2 | 1109.3 | -0.0 | ok |
+| phiMn (kip-ft) | 1051.4 | 1051.5 | -0.0 | ok |
+| Mu/phiMn | 1.055 | 1.055 | +0.000 | ok |
+| fps (ksi) | 269.4 | 269.4 | -0.0 | ok |
+| Vu (kip) | 73.9 | 73.9 | +0.0 | ok |
+| Vs req'd (kip) | 9.6 | 9.6 | +0.0 | ok |
+| vuh (psi) | 20.1 | 20.1 | -0.0 | ok |
+| ft any fibre (psi) | 851 | 851 | +0 | ok |
+| fc total (psi) | 994 | 994 | +0 | ok |
+| fc sustained (psi) | 994 | 994 | +0 | ok |
+| live defl (in) | -1.46 | -1.46 | +0.00 | ok |
+| total defl (in) | -1.06 | -1.06 | +0.00 | ok |
+| losses (%) | 9.8 | 9.8 | +0.0 | ok |
+| service class | C | C | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.26% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| delta fps (crack-control points) | 0.68% | ok |
+| crack spacing limit | 0.89% | ok |
+
+## DT 60ft rebar creep
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1109.2 | 1109.3 | -0.0 | ok |
+| phiMn (kip-ft) | 1051.4 | 1051.4 | -0.0 | ok |
+| Mu/phiMn | 1.055 | 1.055 | +0.000 | ok |
+| fps (ksi) | 269.4 | 269.4 | -0.0 | ok |
+| Vu (kip) | 73.9 | 73.9 | +0.0 | ok |
+| Vs req'd (kip) | 9.6 | 9.6 | +0.0 | ok |
+| vuh (psi) | 20.1 | 20.1 | -0.0 | ok |
+| ft any fibre (psi) | 908 | 908 | +0 | ok |
+| fc total (psi) | 949 | 949 | +0 | ok |
+| fc sustained (psi) | 949 | 949 | +0 | ok |
+| live defl (in) | -1.64 | -1.65 | +0.01 | ok |
+| total defl (in) | -1.24 | -1.24 | +0.00 | ok |
+| losses (%) | 13.1 | 13.1 | +0.0 | ok |
+| service class | C | C | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.31% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| delta fps (crack-control points) | 0.17% | ok |
+| crack spacing limit | 0.23% | ok |
+
+## DT 60ft rebar h40
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1057.0 | 1057.0 | +0.0 | ok |
+| phiMn (kip-ft) | 1051.4 | 1051.4 | -0.0 | ok |
+| Mu/phiMn | 1.005 | 1.005 | +0.000 | ok |
+| fps (ksi) | 269.4 | 269.4 | -0.0 | ok |
+| Vu (kip) | 70.5 | 70.5 | +0.0 | ok |
+| Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
+| vuh (psi) | 19.2 | 19.2 | +0.0 | ok |
+| ft any fibre (psi) | 1085 | 1085 | +0 | ok |
+| fc total (psi) | 868 | 868 | +0 | ok |
+| fc sustained (psi) | 824 | 824 | -0 | ok |
+| live defl (in) | -1.80 | -1.81 | +0.00 | ok |
+| total defl (in) | -2.58 | -2.58 | -0.00 | ok |
+| losses (%) | 10.3 | 10.3 | +0.0 | ok |
+| service class | C | C | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.31% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| delta fps (crack-control points) | 1.13% | ok |
+| crack spacing limit | 1.47% | ok |
 
 ## DT 60ft rebar
 
@@ -618,8 +2427,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 1028 | 1028 | +0 | ok |
 | fc total (psi) | 861 | 861 | +0 | ok |
 | fc sustained (psi) | 851 | 851 | -0 | ok |
-| live defl (in) | -1.62 | -1.60 | -0.02 (+1.2%) | ok |
-| total defl (in) | -2.39 | -2.37 | -0.02 (+0.9%) | ok |
+| live defl (in) | -1.59 | -1.60 | +0.00 | ok |
+| total defl (in) | -2.37 | -2.37 | +0.00 | ok |
 | losses (%) | 7.0 | 7.0 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -627,9 +2436,217 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 |---|---:|---|
 | transfer stresses | 0.26% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.21% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| delta fps (crack-control points) | 0.33% | ok |
+| crack spacing limit | 0.41% | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.711e+04 | 2.711e+04 | +0.003211 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 2.711e+04 | 2.711e+04 | +0.003211 | ok - worst: start, 1.4D |
+| service reaction (lb) | 1.936e+04 | 1.936e+04 | +0.002293 | ok - worst: start, 1.4D |
+| Nu (lb) | 4647 | 4647 | +0.0005504 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.6643 | 0.6643 | -1.114e-08 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 6.607e+04 | 6.607e+04 | -0.001108 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| Utilization | -1.973 | -1.973 | +2.337e-07 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1772 | 0.1772 | +2.099e-08 | ok - worst: start, 1.4D |
+| An (in2) | 0.1033 | 0.1033 | +1.223e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Ash (in2) | 0.08754 | 0.08754 | +1.037e-08 | ok - worst: start, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.2617 | 0.262 | -0.0003562 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.03717 | -0.03747 | +0.0003033 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.0826 | 0.08327 | -0.0006741 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.2245 | 0.2246 | -5.282e-05 | ok - construction prestress (README known difference 1) |
+| total at bottom (in) | 0.3443 | 0.3453 | -0.00103 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.262 | 0.262 | -5.551e-17 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.03747 | -0.03747 | +1.901e-12 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.08327 | 0.08327 | -4.225e-12 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.2246 | 0.2246 | +1.901e-12 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.3453 | 0.3453 | -4.225e-12 | ok - same formulas, Eriksson's prestress |
+
+## DT 60ft stem mesh s4
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1057.0 | 1057.0 | +0.0 | ok |
+| phiMn (kip-ft) | 916.4 | 916.4 | -0.0 | ok |
+| Mu/phiMn | 1.153 | 1.153 | +0.000 | ok |
+| fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
+| Vu (kip) | 70.5 | 70.5 | +0.0 | ok |
+| Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
+| vuh (psi) | 19.2 | 19.2 | +0.0 | ok |
+| ft any fibre (psi) | 1064 | 1064 | +0 | ok |
+| fc total (psi) | 881 | 881 | -0 | ok |
+| fc sustained (psi) | 881 | 881 | -0 | ok |
+| live defl (in) | -2.59 | -2.59 | +0.00 | ok |
+| total defl (in) | -3.36 | -3.36 | +0.00 | ok |
+| losses (%) | 7.0 | 7.0 | +0.0 | ok |
+| service class | C | C | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.26% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| delta fps (crack-control points) | 0.52% | ok |
+| crack spacing limit | 0.73% | ok |
+
+## DT 60ft stem mesh s5
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1057.0 | 1057.0 | +0.0 | ok |
+| phiMn (kip-ft) | 916.4 | 916.4 | -0.0 | ok |
+| Mu/phiMn | 1.153 | 1.153 | +0.000 | ok |
+| fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
+| Vu (kip) | 70.5 | 70.5 | +0.0 | ok |
+| Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
+| vuh (psi) | 19.2 | 19.2 | +0.0 | ok |
+| ft any fibre (psi) | 1064 | 1064 | +0 | ok |
+| fc total (psi) | 881 | 881 | -0 | ok |
+| fc sustained (psi) | 881 | 881 | -0 | ok |
+| live defl (in) | -2.59 | -2.59 | +0.00 | ok |
+| total defl (in) | -3.36 | -3.36 | +0.00 | ok |
+| losses (%) | 7.0 | 7.0 | +0.0 | ok |
+| service class | C | C | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.26% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| delta fps (crack-control points) | 0.52% | ok |
+| crack spacing limit | 0.73% | ok |
+
+## DT 60ft stem mesh s6
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1057.0 | 1057.0 | +0.0 | ok |
+| phiMn (kip-ft) | 916.4 | 916.4 | -0.0 | ok |
+| Mu/phiMn | 1.153 | 1.153 | +0.000 | ok |
+| fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
+| Vu (kip) | 70.5 | 70.5 | +0.0 | ok |
+| Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
+| vuh (psi) | 19.2 | 19.2 | +0.0 | ok |
+| ft any fibre (psi) | 1064 | 1064 | +0 | ok |
+| fc total (psi) | 881 | 881 | -0 | ok |
+| fc sustained (psi) | 881 | 881 | -0 | ok |
+| live defl (in) | -2.59 | -2.59 | +0.00 | ok |
+| total defl (in) | -3.36 | -3.36 | +0.00 | ok |
+| losses (%) | 7.0 | 7.0 | +0.0 | ok |
+| service class | C | C | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.26% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| delta fps (crack-control points) | 0.52% | ok |
+| crack spacing limit | 0.73% | ok |
+
+## DT 60ft stem mesh s8
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1057.0 | 1057.0 | +0.0 | ok |
+| phiMn (kip-ft) | 916.4 | 916.4 | -0.0 | ok |
+| Mu/phiMn | 1.153 | 1.153 | +0.000 | ok |
+| fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
+| Vu (kip) | 70.5 | 70.5 | +0.0 | ok |
+| Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
+| vuh (psi) | 19.2 | 19.2 | +0.0 | ok |
+| ft any fibre (psi) | 1064 | 1064 | +0 | ok |
+| fc total (psi) | 881 | 881 | -0 | ok |
+| fc sustained (psi) | 881 | 881 | -0 | ok |
+| live defl (in) | -2.59 | -2.59 | +0.00 | ok |
+| total defl (in) | -3.36 | -3.36 | +0.00 | ok |
+| losses (%) | 7.0 | 7.0 | +0.0 | ok |
+| service class | C | C | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.26% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| delta fps (crack-control points) | 0.52% | ok |
+| crack spacing limit | 0.73% | ok |
+
+## DT 60ft stirrups Av required
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1057.0 | 1057.0 | +0.0 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
+| Mu/phiMn | 1.196 | 1.196 | +0.000 | ok |
+| fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
+| Vu (kip) | 70.5 | 70.5 | +0.0 | ok |
+| Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
+| vuh (psi) | 19.2 | 19.2 | +0.0 | ok |
+| ft any fibre (psi) | 1068 | 1068 | +0 | ok |
+| fc total (psi) | 885 | 885 | -0 | ok |
+| fc sustained (psi) | 885 | 885 | -0 | ok |
+| live defl (in) | -2.84 | -2.84 | +0.00 | ok |
+| total defl (in) | -3.62 | -3.62 | +0.00 | ok |
+| losses (%) | 7.1 | 7.1 | +0.0 | ok |
+| service class | C | C | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.26% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| delta fps (crack-control points) | 0.48% | ok |
+| crack spacing limit | 0.70% | ok |
 
 ## DT 60ft stirrups
 
@@ -645,8 +2662,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 1068 | 1068 | +0 | ok |
 | fc total (psi) | 885 | 885 | -0 | ok |
 | fc sustained (psi) | 885 | 885 | -0 | ok |
-| live defl (in) | -2.84 | -2.84 | +0.01 | ok |
-| total defl (in) | -3.61 | -3.62 | +0.01 | ok |
+| live defl (in) | -2.84 | -2.84 | +0.00 | ok |
+| total defl (in) | -3.62 | -3.62 | +0.00 | ok |
 | losses (%) | 7.1 | 7.1 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -654,9 +2671,52 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 |---|---:|---|
 | transfer stresses | 0.26% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.20% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| delta fps (crack-control points) | 0.48% | ok |
+| crack spacing limit | 0.70% | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.711e+04 | 2.711e+04 | +0.003211 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 2.711e+04 | 2.711e+04 | +0.003211 | ok - worst: start, 1.4D |
+| service reaction (lb) | 1.936e+04 | 1.936e+04 | +0.002293 | ok - worst: start, 1.4D |
+| Nu (lb) | 4647 | 4647 | +0.0005504 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.6643 | 0.6643 | -1.114e-08 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 6.607e+04 | 6.607e+04 | -0.001108 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| Utilization | -1.973 | -1.973 | +2.337e-07 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1772 | 0.1772 | +2.099e-08 | ok - worst: start, 1.4D |
+| An (in2) | 0.1033 | 0.1033 | +1.223e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Ash (in2) | 0.08754 | 0.08754 | +1.037e-08 | ok - worst: start, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.2628 | 0.2632 | -0.0003582 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.03964 | -0.03995 | +0.0003165 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.08808 | 0.08879 | -0.0007033 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.2232 | 0.2232 | -4.172e-05 | ok - construction prestress (README known difference 1) |
+| total at bottom (in) | 0.3509 | 0.352 | -0.001062 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.2632 | 0.2632 | +5.551e-17 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.03995 | -0.03995 | +1.966e-12 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.08879 | 0.08879 | -4.37e-12 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.2232 | 0.2232 | +1.966e-12 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.352 | 0.352 | -4.37e-12 | ok - same formulas, Eriksson's prestress |
 
 ## DT 60ft
 
@@ -672,8 +2732,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 1068 | 1068 | +0 | ok |
 | fc total (psi) | 885 | 885 | -0 | ok |
 | fc sustained (psi) | 885 | 885 | -0 | ok |
-| live defl (in) | -2.84 | -2.84 | +0.01 | ok |
-| total defl (in) | -3.61 | -3.62 | +0.01 | ok |
+| live defl (in) | -2.84 | -2.84 | +0.00 | ok |
+| total defl (in) | -3.62 | -3.62 | +0.00 | ok |
 | losses (%) | 7.1 | 7.1 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -681,9 +2741,52 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 |---|---:|---|
 | transfer stresses | 0.26% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.20% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| delta fps (crack-control points) | 0.48% | ok |
+| crack spacing limit | 0.70% | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.711e+04 | 2.711e+04 | +0.003211 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 2.711e+04 | 2.711e+04 | +0.003211 | ok - worst: start, 1.4D |
+| service reaction (lb) | 1.936e+04 | 1.936e+04 | +0.002293 | ok - worst: start, 1.4D |
+| Nu (lb) | 4647 | 4647 | +0.0005504 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.6643 | 0.6643 | -1.114e-08 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 6.607e+04 | 6.607e+04 | -0.001108 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| Utilization | -1.973 | -1.973 | +2.337e-07 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1772 | 0.1772 | +2.099e-08 | ok - worst: start, 1.4D |
+| An (in2) | 0.1033 | 0.1033 | +1.223e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Ash (in2) | 0.08754 | 0.08754 | +1.037e-08 | ok - worst: start, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.2628 | 0.2632 | -0.0003582 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.03964 | -0.03995 | +0.0003165 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.08808 | 0.08879 | -0.0007033 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.2232 | 0.2232 | -4.172e-05 | ok - construction prestress (README known difference 1) |
+| total at bottom (in) | 0.3509 | 0.352 | -0.001062 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.2632 | 0.2632 | +5.551e-17 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.03995 | -0.03995 | +1.966e-12 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.08879 | 0.08879 | -4.37e-12 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.2232 | 0.2232 | +1.966e-12 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.352 | 0.352 | -4.37e-12 | ok - same formulas, Eriksson's prestress |
 
 ## DT 62ft 16 strands
 
@@ -699,8 +2802,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 575 | 575 | +0 | ok |
 | fc total (psi) | 1608 | 1608 | -0 | ok |
 | fc sustained (psi) | 1608 | 1608 | -0 | ok |
-| live defl (in) | -0.46 | -0.36 | -0.10 (+28.4%) | KNOWN |
-| total defl (in) | -0.78 | -0.67 | -0.10 (+15.3%) | KNOWN |
+| live defl (in) | -0.36 | -0.36 | +0.00 | ok |
+| total defl (in) | -0.67 | -0.67 | +0.00 | ok |
 | losses (%) | 10.2 | 10.2 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -708,9 +2811,50 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 |---|---:|---|
 | transfer stresses | 0.20% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.44% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.801e+04 | 2.801e+04 | +0.003396 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 2.401e+04 | 2.401e+04 | +0.002911 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| service reaction (lb) | 2.001e+04 | 2.001e+04 | +0.002426 | ok - worst: start, 1.4D |
+| Nu (lb) | 4802 | 4802 | +0.0005822 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.6448 | 0.6448 | -9.555e-09 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 6.412e+04 | 6.412e+04 | -0.0009503 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Utilization | -1.909 | -1.909 | +2.315e-07 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1831 | 0.1831 | +2.22e-08 | ok - worst: start, 1.4D |
+| An (in2) | 0.1067 | 0.1067 | +1.294e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Ash (in2) | 0.09046 | 0.09046 | +1.097e-08 | ok - worst: start, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.3575 | 0.3581 | -0.0006166 | ok - construction prestress (README known difference 1) |
+| flexure at top (in) | -0.07449 | -0.07493 | +0.0004366 | ok - construction prestress (README known difference 1) |
+| flexure at bottom (in) | 0.1656 | 0.1665 | -0.0009702 | ok - construction prestress (README known difference 1) |
+| total at top (in) | 0.283 | 0.2831 | -0.00018 | ok - construction prestress (README known difference 1) |
+| total at bottom (in) | 0.523 | 0.5246 | -0.001587 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) (Eriksson P) | 0.3581 | 0.3581 | +0 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.07493 | -0.07493 | +3.118e-12 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1665 | 0.1665 | -6.93e-12 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.2831 | 0.2831 | +3.119e-12 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.5246 | 0.5246 | -6.93e-12 | ok - same formulas, Eriksson's prestress |
 
 ## Single tee 50ft
 
@@ -737,9 +2881,37 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As required | 0.12% | ok |
 | release As provided | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.49% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 1.235e+04 | 1.235e+04 | +0.00133 | ok - worst: end, 1.4D |
+| Vu sustained (lb) | 1.235e+04 | 1.235e+04 | +0.00133 | ok - worst: end, 1.4D |
+| service reaction (lb) | 8824 | 8824 | +0.0009501 | ok - worst: end, 1.4D |
+| Nu (lb) | 2471 | 2471 | +0.000266 | ok - worst: end, 1.4D |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.7197 | 0.7197 | -1.197e-08 | ok - worst: end, 1.2D + 1.0L + 1.6R |
+| phiBn (lb) | 7.157e+04 | 7.157e+04 | -0.00119 | ok - worst: end, 1.2D + 1.0L + 1.6R |
+| Utilization | -4.33 | -4.33 | +4.661e-07 | ok - worst: end, 1.4D |
+| Acr vertical crack (in2) | 101 | 101 | -2.898e-06 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 60.62 | 60.62 | -7.013e-09 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.08074 | 0.08074 | +8.693e-09 | ok - worst: end, 1.4D |
+| An (in2) | 0.05491 | 0.05491 | +5.911e-09 | ok - worst: end, 1.4D |
+| Ash (in2) | 0.0399 | 0.0399 | +4.296e-09 | ok - worst: end, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
 
 ## T-Hollow Core 2ft
 
@@ -755,8 +2927,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 1529 | 1529 | +0 | ok |
 | fc total (psi) | 2038 | 2038 | +0 | ok |
 | fc sustained (psi) | 1307 | 1307 | +0 | ok |
-| live defl (in) | -4.35 | -5.54 | +1.19 (-21.4%) | KNOWN |
-| total defl (in) | -5.86 | -7.05 | +1.19 (-16.8%) | KNOWN |
+| live defl (in) | -5.53 | -5.54 | +0.01 | ok |
+| total defl (in) | -7.04 | -7.05 | +0.01 | ok |
 | losses (%) | 6.9 | 6.9 | -0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -764,9 +2936,39 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 |---|---:|---|
 | transfer stresses | 0.30% | ok |
 | in-place stresses | 0.04% | ok |
-| phiMn along member | 2.32% | KNOWN |
+| phiMn along member | 0.02% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| delta fps (crack-control points) | 1.02% | ok |
+| crack spacing limit | 1.31% | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 7358 | 7358 | +0.08431 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 6307 | 6307 | +0.07227 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| service reaction (lb) | 5256 | 5255 | +0.06022 | ok - worst: start, 1.4D |
+| Nu (lb) | 1472 | 1472 | +0.01686 | ok - worst: start, 1.4D |
+| A1 (in2) | 573 | 573 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 573 | 573 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.756 | 0.756 | -1.329e-06 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 1.436e+06 | 1.436e+06 | -2.525 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| Utilization | -138.8 | -138.8 | +0.001591 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 240 | 240 | -2.4e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 504 | 504 | -5.548e-11 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.04809 | 0.04809 | +5.51e-07 | ok - worst: start, 1.4D |
+| An (in2) | 0.0327 | 0.0327 | +3.747e-07 | ok - worst: start, 1.4D |
+| Ash (in2) | 0.02376 | 0.02376 | +2.723e-07 | ok - worst: start, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 6000 | 6000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
 
 ## T-Hollow Core Slab
 
@@ -782,8 +2984,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 652 | 652 | +0 | ok |
 | fc total (psi) | 1333 | 1333 | +0 | ok |
 | fc sustained (psi) | 1150 | 1150 | +0 | ok |
-| live defl (in) | -0.58 | -0.37 | -0.21 (+57.8%) | KNOWN |
-| total defl (in) | -1.97 | -1.76 | -0.21 (+12.1%) | KNOWN |
+| live defl (in) | -0.37 | -0.37 | -0.00 | ok |
+| total defl (in) | -1.76 | -1.76 | -0.00 | ok |
 | losses (%) | 5.8 | 5.8 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -791,26 +2993,347 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 |---|---:|---|
 | transfer stresses | 0.33% | ok |
 | in-place stresses | 0.04% | ok |
-| phiMn along member | 1.64% | KNOWN |
+| phiMn along member | 0.01% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
 
-## T-Inverted T top steel
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.187e+04 | 2.187e+04 | +0.3371 | ok - worst: end, 1.4D |
+| Vu sustained (lb) | 2.187e+04 | 2.187e+04 | +0.3371 | ok - worst: end, 1.4D |
+| service reaction (lb) | 1.562e+04 | 1.562e+04 | +0.2408 | ok - worst: end, 1.4D |
+| Nu (lb) | 3749 | 3749 | +0.05779 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| A1 (in2) | 573 | 573 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 573 | 573 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.6441 | 0.6441 | -1.269e-06 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 1.223e+06 | 1.223e+06 | -2.411 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Utilization | -46.71 | -46.71 | +0.00072 | ok - worst: end, 1.4D |
+| Acr vertical crack (in2) | 960 | 960 | -9.6e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 2016 | 2016 | -2.219e-10 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1429 | 0.1429 | +2.203e-06 | ok - worst: end, 1.4D |
+| An (in2) | 0.0972 | 0.0972 | +1.498e-06 | ok - worst: end, 1.4D |
+| Ash (in2) | 0.07063 | 0.07063 | +1.089e-06 | ok - worst: end, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 6000 | 6000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+## T-Inverted T bearing
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 3692.1 | 3692.1 | +0.0 | ok |
+| phiMn (kip-ft) | 4729.6 | 4733.2 | -3.6 (-0.1%) | ok |
+| Mu/phiMn | 0.778 | 0.777 | +0.001 | ok |
+| fps (ksi) | 253.4 | 253.6 | -0.2 (-0.1%) | ok |
+| Vu (kip) | 301.5 | 301.5 | +0.0 | ok |
+| Vs req'd (kip) | 161.6 | 161.6 | +0.0 | ok |
+| vuh (psi) | 392.6 | 392.6 | +0.0 | ok |
+| ft any fibre (psi) | 794 | 794 | +0 | ok |
+| fc total (psi) | 2971 | 2971 | +0 | ok |
+| fc sustained (psi) | 2361 | 2361 | +0 | ok |
+| live defl (in) | -0.25 | -0.25 | -0.00 | ok |
+| total defl (in) | -1.14 | -1.13 | -0.00 | ok |
+| losses (%) | 12.0 | 12.0 | -0.0 | ok |
+| service class | T | T | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.10% | ok |
+| release As required | 0.17% | ok |
+| release As provided | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.11% | ok |
+| phiVn along member | 0.07% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.07% | ok |
+| horizontal shear Av required | 0.38% | ok |
+| horizontal shear phiVnh max | 0.07% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.402e+05 | 2.402e+05 | +0.001127 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 1.544e+05 | 1.544e+05 | +0.0007243 | ok - worst: start, 0.9D + 1.0W |
+| service reaction (lb) | 1.716e+05 | 1.716e+05 | +0.0008047 | ok - worst: start, 1.4D |
+| Nu (lb) | 3.089e+04 | 3.089e+04 | +0.0001449 | ok - worst: start, 0.9D + 1.0W |
+| A1 (in2) | 33 | 33 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 16.5 | 16.5 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.5956 | 0.5956 | -4.711e-10 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 6.143e+04 | 6.143e+04 | -4.859e-05 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Utilization | 3.263 | 3.263 | +7.285e-08 | ok - worst: start, 1.2D + 1.0L + 1.0W + 0.5R |
+| Acr vertical crack (in2) | 1800 | 1800 | -4e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 840 | 840 | -4.655e-10 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.372 | 3.372 | -9.074e-08 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.372 | 3.372 | -9.074e-08 | ok - worst: start, 1.4D |
+| Avf (in2) | 1.583 | 1.583 | +5.003e-08 | ok - worst: start, 1.4D |
+| An (in2) | 0.6864 | 0.6864 | +3.219e-09 | ok - worst: start, 0.9D + 1.0W |
+| Ash (in2) | 1.179 | 1.179 | +5.661e-08 | ok - worst: start, 1.2D + 1.0L + 1.0W + 0.5R |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 8000 | 8000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | True | True | same | ok |
+| confinement required | False | False | same | ok |
+
+## T-Inverted T dapped
 
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 3847.5 | 3847.5 | +0.0 | ok |
-| phiMn (kip-ft) | 4795.5 | 4780.3 | +15.2 (+0.3%) | ok |
-| Mu/phiMn | 0.802 | 0.805 | -0.003 (-0.3%) | ok |
-| fps (ksi) | 255.5 | 254.2 | +1.3 (+0.5%) | ok |
+| phiMn (kip-ft) | 4755.5 | 4758.9 | -3.3 (-0.1%) | ok |
+| Mu/phiMn | 0.809 | 0.808 | +0.001 | ok |
+| fps (ksi) | 253.5 | 253.7 | -0.2 (-0.1%) | ok |
+| Vu (kip) | 307.8 | 307.8 | +0.0 | ok |
+| Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
+| vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
+| ft any fibre (psi) | 917 | 917 | +0 | ok |
+| fc total (psi) | 3129 | 3129 | +0 | ok |
+| fc sustained (psi) | 2493 | 2493 | +0 | ok |
+| live defl (in) | -0.34 | -0.33 | -0.00 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| losses (%) | 11.5 | 11.5 | -0.0 | ok |
+| service class | T | T | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.10% | ok |
+| release As required | 0.17% | ok |
+| release As provided | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.11% | ok |
+| phiVn along member | 0.03% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.03% | ok |
+| horizontal shear Av required | 0.21% | ok |
+| horizontal shear phiVnh max | 0.03% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| dap | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| start: Vu (lb) | 3.078e+05 | 3.078e+05 | +0.00113 | ok |
+| start: Nu (lb) | 4.905e+04 | 4.905e+04 | +0.0002327 | ok |
+| start: nib h (in) | 24 | 24 | +0 | ok |
+| start: d (in) | 23 | 23 | +0 | ok |
+| start: bn (in) | 24 | 24 | +0 | ok |
+| start: mu | 1.4 | 1.4 | +0 | ok |
+| start: mu_e | 1.965 | 1.965 | -7.212e-09 | ok |
+| start: fc (psi) | 8000 | 8000 | +0 | ok |
+| start: fy (psi) | 6e+04 | 6e+04 | +0 | ok |
+| start: An req (in2) | 1.09 | 1.09 | +5.172e-09 | ok |
+| start: As flexure req (in2) | 1.732 | 1.732 | +7.58e-09 | ok |
+| start: As shear req (in2) | 3.411 | 3.411 | +2.221e-08 | ok |
+| start: Ah req (in2) | 1.16 | 1.16 | +8.517e-09 | ok |
+| start: Ash req (in2) | 6.84 | 6.84 | +2.51e-08 | ok |
+| start: Av req (in2) | 2.597 | 2.597 | +1.255e-08 | ok |
+| start: phiVn (kip) | 243.1 | 243.1 | +9.481e-07 | ok |
+| start: phiVn thin-web limit (kip) | 0 | 0 | +0 | ok |
+| start: As provided (in2) | 0.31 | 0.31 | +0 | ok |
+| start: Ah provided (in2) | 0.8 | 0.8 | +0 | ok |
+| start: Ash provided (in2) | 0.6 | 0.6 | +0 | ok |
+| start: Av provided (in2) | 0.31 | 0.31 | +0 | ok |
+| start: As crack location (in) | 17 | 17 | +0 | ok |
+| start: Ash crack location (in) | 2 | 2 | +0 | ok |
+| start: As development (in) | 43.6 | 43.6 | +0 | ok |
+| start: Ah development (in) | 13.42 | 13.42 | +0 | ok |
+| start: Ash development (in) | 13.42 | 13.42 | +0 | ok |
+| start: As utilization | 11 | 11 | +0.002065 | ok - Eriksson rounds to 0.01 |
+| start: Ah utilization | 1.45 | 1.45 | +0.0004464 | ok - Eriksson rounds to 0.01 |
+| start: Ash utilization | 11.4 | 11.4 | +0 | ok - Eriksson rounds to 0.01 |
+| start: Av utilization | 8.378 | 8.38 | -0.002171 | ok - Eriksson rounds to 0.01 |
+| start: shear utilization | 1.266 | 1.27 | -0.004091 | ok - Eriksson rounds to 0.01 |
+| end: Vu (lb) | 3.078e+05 | 3.078e+05 | +0.0005464 | ok |
+| end: Nu (lb) | 4.905e+04 | 4.905e+04 | +0.0001465 | ok |
+| end: nib h (in) | 24 | 24 | +0 | ok |
+| end: d (in) | 23 | 23 | +0 | ok |
+| end: bn (in) | 24 | 24 | +0 | ok |
+| end: mu | 1.4 | 1.4 | +0 | ok |
+| end: mu_e | 1.965 | 1.965 | -3.488e-09 | ok |
+| end: fc (psi) | 8000 | 8000 | +0 | ok |
+| end: fy (psi) | 6e+04 | 6e+04 | +0 | ok |
+| end: An req (in2) | 1.09 | 1.09 | +3.255e-09 | ok |
+| end: As flexure req (in2) | 1.732 | 1.732 | +4.453e-09 | ok |
+| end: As shear req (in2) | 3.411 | 3.411 | +1.149e-08 | ok |
+| end: Ah req (in2) | 1.16 | 1.16 | +4.12e-09 | ok |
+| end: Ash req (in2) | 6.84 | 6.84 | +1.214e-08 | ok |
+| end: Av req (in2) | 2.597 | 2.597 | +6.071e-09 | ok |
+| end: phiVn (kip) | 243.1 | 243.1 | +4.586e-07 | ok |
+| end: phiVn thin-web limit (kip) | 0 | 0 | +0 | ok |
+| end: As provided (in2) | 0.31 | 0.31 | +0 | ok |
+| end: Ah provided (in2) | 0.8 | 0.8 | +0 | ok |
+| end: Ash provided (in2) | 0.6 | 0.6 | +0 | ok |
+| end: Av provided (in2) | 0.31 | 0.31 | +0 | ok |
+| end: As crack location (in) | 17 | 17 | +0 | ok |
+| end: Ash crack location (in) | 2 | 2 | +0 | ok |
+| end: As development (in) | 43.6 | 43.6 | +0 | ok |
+| end: Ah development (in) | 13.42 | 13.42 | +0 | ok |
+| end: Ash development (in) | 13.42 | 13.42 | +0 | ok |
+| end: As utilization | 11 | 11 | +0.002065 | ok - Eriksson rounds to 0.01 |
+| end: Ah utilization | 1.45 | 1.45 | +0.0004464 | ok - Eriksson rounds to 0.01 |
+| end: Ash utilization | 11.4 | 11.4 | +0 | ok - Eriksson rounds to 0.01 |
+| end: Av utilization | 8.378 | 8.38 | -0.002171 | ok - Eriksson rounds to 0.01 |
+| end: shear utilization | 1.266 | 1.27 | -0.004091 | ok - Eriksson rounds to 0.01 |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.102e+05 | 2.102e+05 | +0.0009974 | ok - worst: start, 1.2D + 0.5W + 1.6R (suction) |
+| Vu sustained (lb) | 2.102e+05 | 2.102e+05 | +0.0009974 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| service reaction (lb) | 1.752e+05 | 1.752e+05 | +0.0008312 | ok - worst: start, 1.4D |
+| Nu (lb) | 4.204e+04 | 4.204e+04 | +0.0001995 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| A1 (in2) | 237 | 237 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 237 | 237 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.6463 | 0.6463 | -3.761e-10 | ok - worst: start, 1.2D + 1.0L + 1.0W + 0.5R |
+| phiBn (lb) | 6.77e+05 | 6.77e+05 | -0.0003939 | ok - worst: start, 1.2D + 1.0L + 1.0W + 0.5R |
+| Utilization | -3.574 | -3.574 | +1.696e-08 | ok - worst: start, 0.9D + 1.0W (suction) |
+| Acr vertical crack (in2) | 1800 | 1800 | -4e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 840 | 840 | -4.655e-10 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 1.374 | 1.374 | +6.519e-09 | ok - worst: start, 1.2D + 0.5W + 1.6R (suction) |
+| An (in2) | 0.9342 | 0.9342 | +4.433e-09 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Ash (in2) | 0.5091 | 0.5091 | +2.416e-09 | ok - worst: start, 0.9D + 1.0W (suction) |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 8000 | 8000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+## T-Inverted T hs PCI
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 3847.5 | 3847.5 | +0.0 | ok |
+| phiMn (kip-ft) | 4755.5 | 4758.9 | -3.3 (-0.1%) | ok |
+| Mu/phiMn | 0.809 | 0.808 | +0.001 | ok |
+| fps (ksi) | 253.5 | 253.7 | -0.2 (-0.1%) | ok |
+| Vu (kip) | 307.8 | 307.8 | +0.0 | ok |
+| Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
+| vuh (psi) | 124.7 | 124.7 | +0.0 | ok |
+| ft any fibre (psi) | 917 | 917 | +0 | ok |
+| fc total (psi) | 3129 | 3129 | +0 | ok |
+| fc sustained (psi) | 2493 | 2493 | +0 | ok |
+| live defl (in) | -0.34 | -0.33 | -0.00 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| losses (%) | 11.5 | 11.5 | -0.0 | ok |
+| service class | T | T | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.10% | ok |
+| release As required | 0.17% | ok |
+| release As provided | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.11% | ok |
+| phiVn along member | 0.03% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+## T-Inverted T hs composite
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 3847.5 | 3847.5 | +0.0 | ok |
+| phiMn (kip-ft) | 4755.5 | 4758.9 | -3.3 (-0.1%) | ok |
+| Mu/phiMn | 0.809 | 0.808 | +0.001 | ok |
+| fps (ksi) | 253.5 | 253.7 | -0.2 (-0.1%) | ok |
+| Vu (kip) | 307.8 | 307.8 | +0.0 | ok |
+| Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
+| vuh (psi) | 150.9 | 150.9 | -0.0 | ok |
+| ft any fibre (psi) | 917 | 917 | +0 | ok |
+| fc total (psi) | 3129 | 3129 | +0 | ok |
+| fc sustained (psi) | 2493 | 2493 | +0 | ok |
+| live defl (in) | -0.34 | -0.33 | -0.00 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| losses (%) | 11.5 | 11.5 | -0.0 | ok |
+| service class | T | T | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.10% | ok |
+| release As required | 0.17% | ok |
+| release As provided | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.11% | ok |
+| phiVn along member | 0.03% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.03% | ok |
+| horizontal shear Av required | 0.03% | ok |
+| horizontal shear phiVnh max | 0.03% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+## T-Inverted T hs mue
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 3847.5 | 3847.5 | +0.0 | ok |
+| phiMn (kip-ft) | 4755.5 | 4758.9 | -3.3 (-0.1%) | ok |
+| Mu/phiMn | 0.809 | 0.808 | +0.001 | ok |
+| fps (ksi) | 253.5 | 253.7 | -0.2 (-0.1%) | ok |
+| Vu (kip) | 307.8 | 307.8 | +0.0 | ok |
+| Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
+| vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
+| ft any fibre (psi) | 917 | 917 | +0 | ok |
+| fc total (psi) | 3129 | 3129 | +0 | ok |
+| fc sustained (psi) | 2493 | 2493 | +0 | ok |
+| live defl (in) | -0.34 | -0.33 | -0.00 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| losses (%) | 11.5 | 11.5 | -0.0 | ok |
+| service class | T | T | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.10% | ok |
+| release As required | 0.17% | ok |
+| release As provided | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.11% | ok |
+| phiVn along member | 0.03% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.03% | ok |
+| horizontal shear Av required | 0.21% | ok |
+| horizontal shear phiVnh max | 0.03% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+## T-Inverted T top steel fy40
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 3847.5 | 3847.5 | +0.0 | ok |
+| phiMn (kip-ft) | 4780.9 | 4780.3 | +0.7 (+0.0%) | ok |
+| Mu/phiMn | 0.805 | 0.805 | -0.000 | ok |
+| fps (ksi) | 254.2 | 254.2 | -0.0 | ok |
 | Vu (kip) | 307.8 | 307.8 | +0.0 | ok |
 | Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
 | vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
 | ft any fibre (psi) | 894 | 894 | +0 | ok |
 | fc total (psi) | 3060 | 3060 | +0 | ok |
 | fc sustained (psi) | 2431 | 2431 | +0 | ok |
-| live defl (in) | -0.35 | -0.32 | -0.03 (+9.7%) | KNOWN |
-| total defl (in) | -1.36 | -1.33 | -0.03 (+2.4%) | ok |
+| live defl (in) | -0.32 | -0.32 | -0.00 | ok |
+| total defl (in) | -1.34 | -1.33 | -0.00 | ok |
 | losses (%) | 11.6 | 11.6 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -820,9 +3343,148 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As required | 0.17% | ok |
 | release As provided | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 2.58% | KNOWN |
-| phiVn along member | 2.18% | KNOWN |
+| phiMn along member | 0.04% | ok |
+| phiVn along member | 0.01% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.01% | ok |
+| horizontal shear Av required | 0.06% | ok |
+| horizontal shear phiVnh max | 0.01% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+## T-Inverted T top steel fy75
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 3847.5 | 3847.5 | +0.0 | ok |
+| phiMn (kip-ft) | 4780.9 | 4780.3 | +0.6 (+0.0%) | ok |
+| Mu/phiMn | 0.805 | 0.805 | -0.000 | ok |
+| fps (ksi) | 254.2 | 254.2 | -0.0 | ok |
+| Vu (kip) | 307.8 | 307.8 | +0.0 | ok |
+| Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
+| vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
+| ft any fibre (psi) | 894 | 894 | +0 | ok |
+| fc total (psi) | 3060 | 3060 | +0 | ok |
+| fc sustained (psi) | 2431 | 2431 | +0 | ok |
+| live defl (in) | -0.32 | -0.32 | -0.00 | ok |
+| total defl (in) | -1.34 | -1.33 | -0.00 | ok |
+| losses (%) | 11.6 | 11.6 | -0.0 | ok |
+| service class | T | T | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.10% | ok |
+| release As required | 0.17% | ok |
+| release As provided | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.04% | ok |
+| phiVn along member | 0.01% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.01% | ok |
+| horizontal shear Av required | 0.06% | ok |
+| horizontal shear phiVnh max | 0.01% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+## T-Inverted T top steel
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 3847.5 | 3847.5 | +0.0 | ok |
+| phiMn (kip-ft) | 4780.9 | 4780.3 | +0.6 (+0.0%) | ok |
+| Mu/phiMn | 0.805 | 0.805 | -0.000 | ok |
+| fps (ksi) | 254.2 | 254.2 | -0.0 | ok |
+| Vu (kip) | 307.8 | 307.8 | +0.0 | ok |
+| Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
+| vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
+| ft any fibre (psi) | 894 | 894 | +0 | ok |
+| fc total (psi) | 3060 | 3060 | +0 | ok |
+| fc sustained (psi) | 2431 | 2431 | +0 | ok |
+| live defl (in) | -0.32 | -0.32 | -0.00 | ok |
+| total defl (in) | -1.34 | -1.33 | -0.00 | ok |
+| losses (%) | 11.6 | 11.6 | -0.0 | ok |
+| service class | T | T | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.10% | ok |
+| release As required | 0.17% | ok |
+| release As provided | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.04% | ok |
+| phiVn along member | 0.01% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.01% | ok |
+| horizontal shear Av required | 0.06% | ok |
+| horizontal shear phiVnh max | 0.01% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.102e+05 | 2.102e+05 | +0.0009974 | ok - worst: start, 1.2D + 0.5W + 1.6R (suction) |
+| Vu sustained (lb) | 2.102e+05 | 2.102e+05 | +0.0009974 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| service reaction (lb) | 1.752e+05 | 1.752e+05 | +0.0008312 | ok - worst: start, 1.4D |
+| Nu (lb) | 4.204e+04 | 4.204e+04 | +0.0001995 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| A1 (in2) | 237 | 237 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 237 | 237 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.6463 | 0.6463 | -3.761e-10 | ok - worst: start, 1.2D + 1.0L + 1.0W + 0.5R |
+| phiBn (lb) | 6.77e+05 | 6.77e+05 | -0.0003939 | ok - worst: start, 1.2D + 1.0L + 1.0W + 0.5R |
+| Utilization | -3.574 | -3.574 | +1.696e-08 | ok - worst: start, 0.9D + 1.0W (suction) |
+| Acr vertical crack (in2) | 1800 | 1800 | -4e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 840 | 840 | -4.655e-10 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 1.374 | 1.374 | +6.519e-09 | ok - worst: start, 1.2D + 0.5W + 1.6R (suction) |
+| An (in2) | 0.9342 | 0.9342 | +4.433e-09 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Ash (in2) | 0.5091 | 0.5091 | +2.416e-09 | ok - worst: start, 0.9D + 1.0W (suction) |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 8000 | 8000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+## T-Inverted T torsion ACI
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 3847.5 | 3847.5 | +0.0 | ok |
+| phiMn (kip-ft) | 4755.5 | 4758.9 | -3.3 (-0.1%) | ok |
+| Mu/phiMn | 0.809 | 0.808 | +0.001 | ok |
+| fps (ksi) | 253.5 | 253.7 | -0.2 (-0.1%) | ok |
+| Vu (kip) | 307.8 | 307.8 | +0.0 | ok |
+| Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
+| vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
+| ft any fibre (psi) | 917 | 917 | +0 | ok |
+| fc total (psi) | 3129 | 3129 | +0 | ok |
+| fc sustained (psi) | 2493 | 2493 | +0 | ok |
+| live defl (in) | -0.34 | -0.33 | -0.00 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| losses (%) | 11.5 | 11.5 | -0.0 | ok |
+| service class | T | T | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.10% | ok |
+| release As required | 0.17% | ok |
+| release As provided | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.11% | ok |
+| phiVn along member | 0.03% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.03% | ok |
+| horizontal shear Av required | 0.21% | ok |
+| horizontal shear phiVnh max | 0.03% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion TuMax (ACI, Eriksson Ao) | 0.01% | ok |
+| crack control required (points differing) | 0 | ok |
 
 ## T-Inverted T untopped
 
@@ -838,8 +3500,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 1128 | 1128 | -0 | ok |
 | fc total (psi) | 3735 | 3735 | -0 | ok |
 | fc sustained (psi) | 2505 | 2505 | -0 | ok |
-| live defl (in) | -0.69 | -0.71 | +0.02 (-2.5%) | ok |
-| total defl (in) | -1.59 | -1.61 | +0.02 (-1.0%) | ok |
+| live defl (in) | -0.70 | -0.71 | +0.00 | ok |
+| total defl (in) | -1.61 | -1.61 | -0.00 | ok |
 | losses (%) | 11.7 | 11.7 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -849,26 +3511,90 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As required | 0.17% | ok |
 | release As provided | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 4.94% | KNOWN |
-| phiVn along member | 3.84% | KNOWN |
+| phiMn along member | 0.92% | ok |
+| phiVn along member | 0.02% | ok |
 | final prestress force | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 1.515e+05 | 1.515e+05 | -0.0005063 | ok - worst: end, 0.9D + 1.0W (suction) |
+| Vu sustained (lb) | 1.515e+05 | 1.515e+05 | -0.0005063 | ok - worst: end, 0.9D + 1.0W |
+| service reaction (lb) | 1.683e+05 | 1.683e+05 | -0.0005626 | ok - worst: end, 1.4D |
+| Nu (lb) | 4.039e+04 | 4.039e+04 | -0.000135 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| A1 (in2) | 237 | 237 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 237 | 237 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.6497 | 0.6497 | +4.828e-10 | ok - worst: end, 1.2D + 1.0L + 1.0W + 0.5R |
+| phiBn (lb) | 6.805e+05 | 6.805e+05 | +0.0005058 | ok - worst: end, 1.2D + 1.0L + 1.0W + 0.5R |
+| Utilization | -2.79 | -2.79 | -9.326e-09 | ok - worst: end, 1.2D + 0.5W + 1.6R (suction) |
+| Acr vertical crack (in2) | 1600 | 1600 | +5.343e-10 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 840 | 840 | +2.806e-10 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.99 | 0.99 | -3.309e-09 | ok - worst: end, 0.9D + 1.0W (suction) |
+| An (in2) | 0.8976 | 0.8976 | -3e-09 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| Ash (in2) | 0.4892 | 0.4892 | -1.635e-09 | ok - worst: end, 0.9D + 1.0W (suction) |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 8000 | 8000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+## T-Inverted T user points
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 3847.5 | 3847.5 | -0.0 | ok |
+| phiMn (kip-ft) | 4755.5 | 4758.9 | -3.3 (-0.1%) | ok |
+| Mu/phiMn | 0.809 | 0.808 | +0.001 | ok |
+| fps (ksi) | 253.5 | 253.7 | -0.2 (-0.1%) | ok |
+| Vu (kip) | 307.8 | 307.8 | -0.0 | ok |
+| Vs req'd (kip) | 170.0 | 170.0 | -0.0 | ok |
+| vuh (psi) | 400.8 | 400.8 | -0.0 | ok |
+| ft any fibre (psi) | 917 | 917 | -0 | ok |
+| fc total (psi) | 3129 | 3129 | -0 | ok |
+| fc sustained (psi) | 2493 | 2493 | -0 | ok |
+| live defl (in) | -0.34 | -0.33 | -0.00 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| losses (%) | 11.5 | 11.5 | +0.0 | ok |
+| service class | T | T | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.10% | ok |
+| release As required | 0.17% | ok |
+| release As provided | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.11% | ok |
+| phiVn along member | 0.03% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.03% | ok |
+| horizontal shear Av required | 0.21% | ok |
+| horizontal shear phiVnh max | 0.03% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
 
 ## T-Inverted T
 
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 3847.5 | 3847.5 | +0.0 | ok |
-| phiMn (kip-ft) | 4775.1 | 4758.9 | +16.2 (+0.3%) | ok |
-| Mu/phiMn | 0.806 | 0.808 | -0.003 (-0.3%) | ok |
-| fps (ksi) | 255.0 | 253.7 | +1.4 (+0.5%) | ok |
+| phiMn (kip-ft) | 4755.5 | 4758.9 | -3.3 (-0.1%) | ok |
+| Mu/phiMn | 0.809 | 0.808 | +0.001 | ok |
+| fps (ksi) | 253.5 | 253.7 | -0.2 (-0.1%) | ok |
 | Vu (kip) | 307.8 | 307.8 | +0.0 | ok |
 | Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
 | vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
 | ft any fibre (psi) | 917 | 917 | +0 | ok |
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
-| live defl (in) | -0.36 | -0.33 | -0.03 (+8.7%) | KNOWN |
-| total defl (in) | -1.42 | -1.39 | -0.03 (+2.2%) | ok |
+| live defl (in) | -0.34 | -0.33 | -0.00 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
 | losses (%) | 11.5 | 11.5 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -878,18 +3604,203 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As required | 0.17% | ok |
 | release As provided | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 2.71% | KNOWN |
-| phiVn along member | 2.29% | KNOWN |
+| phiMn along member | 0.11% | ok |
+| phiVn along member | 0.03% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.03% | ok |
+| horizontal shear Av required | 0.21% | ok |
+| horizontal shear phiVnh max | 0.03% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.102e+05 | 2.102e+05 | +0.0009974 | ok - worst: start, 1.2D + 0.5W + 1.6R (suction) |
+| Vu sustained (lb) | 2.102e+05 | 2.102e+05 | +0.0009974 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| service reaction (lb) | 1.752e+05 | 1.752e+05 | +0.0008312 | ok - worst: start, 1.4D |
+| Nu (lb) | 4.204e+04 | 4.204e+04 | +0.0001995 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| A1 (in2) | 237 | 237 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 237 | 237 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.6463 | 0.6463 | -3.761e-10 | ok - worst: start, 1.2D + 1.0L + 1.0W + 0.5R |
+| phiBn (lb) | 6.77e+05 | 6.77e+05 | -0.0003939 | ok - worst: start, 1.2D + 1.0L + 1.0W + 0.5R |
+| Utilization | -3.574 | -3.574 | +1.696e-08 | ok - worst: start, 0.9D + 1.0W (suction) |
+| Acr vertical crack (in2) | 1800 | 1800 | -4e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 840 | 840 | -4.655e-10 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 1.374 | 1.374 | +6.519e-09 | ok - worst: start, 1.2D + 0.5W + 1.6R (suction) |
+| An (in2) | 0.9342 | 0.9342 | +4.433e-09 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Ash (in2) | 0.5091 | 0.5091 | +2.416e-09 | ok - worst: start, 0.9D + 1.0W (suction) |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 8000 | 8000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+## T-L Beam bearing
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 2108.0 | 2108.0 | +0.0 | ok |
+| phiMn (kip-ft) | 3798.2 | 3802.1 | -3.9 (-0.1%) | ok |
+| Mu/phiMn | 0.550 | 0.550 | +0.001 | ok |
+| fps (ksi) | 250.4 | 250.7 | -0.3 (-0.1%) | ok |
+| Vu (kip) | 170.4 | 170.4 | +0.0 | ok |
+| Vs req'd (kip) | 137.4 | 137.4 | -0.0 | ok |
+| vuh (psi) | 221.8 | 221.8 | +0.0 | ok |
+| ft any fibre (psi) | 390 | 390 | -0 | ok |
+| fc total (psi) | 1675 | 1675 | -0 | ok |
+| fc sustained (psi) | 1675 | 1675 | -0 | ok |
+| live defl (in) | -0.14 | -0.14 | -0.00 | ok |
+| total defl (in) | -0.13 | -0.13 | -0.00 | ok |
+| losses (%) | 14.2 | 14.2 | -0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.11% | ok |
+| release As required | 0.18% | ok |
+| release As provided | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.15% | ok |
+| phiVn along member | 0.01% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.01% | ok |
+| horizontal shear Av required | 0.01% | ok |
+| horizontal shear phiVnh max | 0.01% | ok |
+| torsion At/s required | 0.76% | ok |
+| torsion Al required | 0.02% | ok |
+| torsion Tc / Tmin | 0.02% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 1.205e+05 | 1.205e+05 | +0.0009886 | ok - worst: end, 1.2D + 0.5W + 1.6R (suction) |
+| Vu sustained (lb) | 9.036e+04 | 9.036e+04 | +0.0007415 | ok - worst: end, 0.9D + 1.0W |
+| service reaction (lb) | 1.004e+05 | 1.004e+05 | +0.0008238 | ok - worst: end, 1.4D |
+| Nu (lb) | 4.518e+04 | 4.518e+04 | +0.0003707 | ok - worst: end, 0.9D + 1.0W |
+| A1 (in2) | 100 | 100 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 100 | 100 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.334 | 0.334 | -1.438e-09 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 1.476e+05 | 1.476e+05 | -0.0006357 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Utilization | -1.084 | -1.084 | +9.174e-09 | ok - worst: start, 0.9D + 1.0W |
+| Acr vertical crack (in2) | 1440 | 1440 | -3.2e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 672 | 672 | -7.401e-11 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.9187 | 0.9187 | +7.538e-09 | ok - worst: end, 1.4D |
+| An (in2) | 1.339 | 1.339 | +1.098e-08 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| Ash (in2) | 0.469 | 0.469 | +3.848e-09 | ok - worst: end, 0.9D + 1.0W (suction) |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 8000 | 8000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | True | True | same | ok |
+| confinement required | False | False | same | ok |
+
+## T-L Beam dapped
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 2151.4 | 2151.4 | +0.0 | ok |
+| phiMn (kip-ft) | 3812.1 | 3815.9 | -3.8 (-0.1%) | ok |
+| Mu/phiMn | 0.561 | 0.560 | +0.001 | ok |
+| fps (ksi) | 250.5 | 250.7 | -0.2 (-0.1%) | ok |
+| Vu (kip) | 172.1 | 172.1 | +0.0 | ok |
+| Vs req'd (kip) | 139.7 | 139.7 | +0.0 | ok |
+| vuh (psi) | 224.1 | 224.1 | +0.0 | ok |
+| ft any fibre (psi) | 343 | 343 | -0 | ok |
+| fc total (psi) | 1703 | 1703 | +0 | ok |
+| fc sustained (psi) | 1640 | 1640 | -0 | ok |
+| live defl (in) | -0.15 | -0.15 | -0.00 | ok |
+| total defl (in) | -0.18 | -0.18 | -0.00 | ok |
+| losses (%) | 14.1 | 14.1 | -0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.11% | ok |
+| release As required | 0.18% | ok |
+| release As provided | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.15% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.01% | ok |
+| horizontal shear Av required | 0.01% | ok |
+| horizontal shear phiVnh max | 0.01% | ok |
+| torsion At/s required | 0.02% | ok |
+| torsion Al required | 0.01% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| dap | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| start: Vu (lb) | 1.721e+05 | 1.721e+05 | +0.0004082 | ok |
+| start: Nu (lb) | 2.84e+04 | 2.84e+04 | +0.0001052 | ok |
+| start: nib h (in) | 26 | 26 | +0 | ok |
+| start: d (in) | 25.06 | 25.06 | +0 | ok |
+| start: bn (in) | 24 | 24 | +0 | ok |
+| start: mu | 1.4 | 1.4 | +0 | ok |
+| start: mu_e | 3.4 | 3.4 | +0 | ok |
+| start: fc (psi) | 8000 | 8000 | +0 | ok |
+| start: fy (psi) | 6e+04 | 6e+04 | +0 | ok |
+| start: An req (in2) | 0.6311 | 0.6311 | +2.338e-09 | ok |
+| start: As flexure req (in2) | 0.9504 | 0.9504 | +3.127e-09 | ok |
+| start: As shear req (in2) | 1.381 | 1.381 | +4.117e-09 | ok |
+| start: Ah req (in2) | 0.375 | 0.375 | +8.893e-10 | ok |
+| start: Ash req (in2) | 3.825 | 3.825 | +9.071e-09 | ok |
+| start: Av req (in2) | 1.016 | 1.016 | +4.536e-09 | ok |
+| start: phiVn (kip) | 143.3 | 143.3 | +2.441e-07 | ok |
+| start: phiVn thin-web limit (kip) | 0 | 0 | +0 | ok |
+| start: As provided (in2) | 0.31 | 0.31 | +0 | ok |
+| start: Ah provided (in2) | 0.8 | 0.8 | +0 | ok |
+| start: Ash provided (in2) | 0.6 | 0.6 | +0 | ok |
+| start: Av provided (in2) | 0.31 | 0.31 | +0 | ok |
+| start: As crack location (in) | 14.94 | 14.94 | +0 | ok |
+| start: Ash crack location (in) | 0.4375 | 0.4375 | +0 | ok |
+| start: As development (in) | 38.15 | 38.15 | -7.105e-15 | ok |
+| start: Ah development (in) | 11.74 | 11.74 | +0 | ok |
+| start: Ash development (in) | 11.74 | 11.74 | +0 | ok |
+| start: As utilization | 4.455 | 4.45 | +0.004992 | ok - Eriksson rounds to 0.01 |
+| start: Ah utilization | 0.4687 | 0.47 | -0.001284 | ok - Eriksson rounds to 0.01 |
+| start: Ash utilization | 6.375 | 6.37 | +0.004537 | ok - Eriksson rounds to 0.01 |
+| start: Av utilization | 3.276 | 3.28 | -0.003555 | ok - Eriksson rounds to 0.01 |
+| start: shear utilization | 1.201 | 1.2 | +0.001233 | ok - Eriksson rounds to 0.01 |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 1.217e+05 | 1.217e+05 | +0.0004509 | ok - worst: start, 1.2D + 0.5W + 1.6R (suction) |
+| Vu sustained (lb) | 1.217e+05 | 1.217e+05 | +0.0004509 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| service reaction (lb) | 1.014e+05 | 1.014e+05 | +0.0003758 | ok - worst: start, 1.4D |
+| Nu (lb) | 2.84e+04 | 2.84e+04 | +0.0001052 | ok - worst: start, 1.4D |
+| A1 (in2) | 237 | 237 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 237 | 237 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.637 | 0.637 | -3.952e-10 | ok - worst: start, 1.2D + 1.0L + 1.0W + 0.5R |
+| phiBn (lb) | 6.673e+05 | 6.673e+05 | -0.000414 | ok - worst: start, 1.2D + 1.0L + 1.0W + 0.5R |
+| Utilization | -4.629 | -4.629 | +1.715e-08 | ok - worst: start, 1.2D + 0.5W + 1.6R (suction) |
+| Acr vertical crack (in2) | 1440 | 1440 | -3.2e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 672 | 672 | -7.401e-11 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.7955 | 0.7955 | +2.947e-09 | ok - worst: start, 1.2D + 0.5W + 1.6R (suction) |
+| An (in2) | 0.6311 | 0.6311 | +2.338e-09 | ok - worst: start, 1.4D |
+| Ash (in2) | 0.2948 | 0.2948 | +1.092e-09 | ok - worst: start, 0.9D + 1.0W (suction) |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 8000 | 8000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
 
 ## T-L Beam top steel
 
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 2151.4 | 2151.4 | +0.0 | ok |
-| phiMn (kip-ft) | 3879.3 | 3828.0 | +51.3 (+1.3%) | KNOWN |
-| Mu/phiMn | 0.555 | 0.558 | -0.004 (-0.7%) | KNOWN |
-| fps (ksi) | 253.0 | 251.1 | +1.9 (+0.8%) | ok |
+| phiMn (kip-ft) | 3826.6 | 3828.0 | -1.5 (-0.0%) | ok |
+| Mu/phiMn | 0.559 | 0.558 | +0.000 | ok |
+| fps (ksi) | 250.9 | 251.1 | -0.2 (-0.1%) | ok |
 | Vu (kip) | 172.1 | 172.1 | +0.0 | ok |
 | Vs req'd (kip) | 139.7 | 139.7 | +0.0 | ok |
 | vuh (psi) | 224.1 | 224.1 | +0.0 | ok |
@@ -907,17 +3818,84 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As required | 0.18% | ok |
 | release As provided | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 2.93% | KNOWN |
-| phiVn along member | 0.67% | ok |
+| phiMn along member | 0.09% | ok |
+| phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.01% | ok |
+| horizontal shear Av required | 0.01% | ok |
+| horizontal shear phiVnh max | 0.01% | ok |
+| torsion At/s required | 0.07% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 1.217e+05 | 1.217e+05 | +0.0004509 | ok - worst: start, 1.2D + 0.5W + 1.6R (suction) |
+| Vu sustained (lb) | 1.217e+05 | 1.217e+05 | +0.0004509 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| service reaction (lb) | 1.014e+05 | 1.014e+05 | +0.0003758 | ok - worst: start, 1.4D |
+| Nu (lb) | 2.84e+04 | 2.84e+04 | +0.0001052 | ok - worst: start, 1.4D |
+| A1 (in2) | 237 | 237 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 237 | 237 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.637 | 0.637 | -3.952e-10 | ok - worst: start, 1.2D + 1.0L + 1.0W + 0.5R |
+| phiBn (lb) | 6.673e+05 | 6.673e+05 | -0.000414 | ok - worst: start, 1.2D + 1.0L + 1.0W + 0.5R |
+| Utilization | -4.629 | -4.629 | +1.715e-08 | ok - worst: start, 1.2D + 0.5W + 1.6R (suction) |
+| Acr vertical crack (in2) | 1440 | 1440 | -3.2e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 672 | 672 | -7.401e-11 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.7955 | 0.7955 | +2.947e-09 | ok - worst: start, 1.2D + 0.5W + 1.6R (suction) |
+| An (in2) | 0.6311 | 0.6311 | +2.338e-09 | ok - worst: start, 1.4D |
+| Ash (in2) | 0.2948 | 0.2948 | +1.092e-09 | ok - worst: start, 0.9D + 1.0W (suction) |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 8000 | 8000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+## T-L Beam torsion ACI
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 2151.4 | 2151.4 | +0.0 | ok |
+| phiMn (kip-ft) | 3812.1 | 3815.9 | -3.8 (-0.1%) | ok |
+| Mu/phiMn | 0.561 | 0.560 | +0.001 | ok |
+| fps (ksi) | 250.5 | 250.7 | -0.2 (-0.1%) | ok |
+| Vu (kip) | 172.1 | 172.1 | +0.0 | ok |
+| Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
+| vuh (psi) | 224.1 | 224.1 | +0.0 | ok |
+| ft any fibre (psi) | 343 | 343 | -0 | ok |
+| fc total (psi) | 1703 | 1703 | +0 | ok |
+| fc sustained (psi) | 1640 | 1640 | -0 | ok |
+| live defl (in) | -0.15 | -0.15 | -0.00 | ok |
+| total defl (in) | -0.18 | -0.18 | -0.00 | ok |
+| losses (%) | 14.1 | 14.1 | -0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.11% | ok |
+| release As required | 0.18% | ok |
+| release As provided | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.15% | ok |
+| phiVn along member | 0.01% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.01% | ok |
+| horizontal shear Av required | 0.01% | ok |
+| horizontal shear phiVnh max | 0.01% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion TuMax (ACI, Eriksson Ao) | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
 
 ## T-L Beam untopped
 
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 2083.4 | 2083.4 | -0.0 | ok |
-| phiMn (kip-ft) | 3383.9 | 3361.7 | +22.2 (+0.7%) | KNOWN |
-| Mu/phiMn | 0.616 | 0.616 | -0.000 | ok |
+| phiMn (kip-ft) | 3355.8 | 3361.7 | -5.8 (-0.2%) | ok |
+| Mu/phiMn | 0.617 | 0.616 | +0.001 (+0.2%) | ok |
 | fps (ksi) | 246.2 | 246.5 | -0.4 (-0.1%) | ok |
 | Vu (kip) | 166.7 | 166.7 | -0.0 | ok |
 | Vs req'd (kip) | 134.9 | 134.9 | -0.0 | ok |
@@ -936,18 +3914,46 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As required | 0.18% | ok |
 | release As provided | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 3.61% | KNOWN |
-| phiVn along member | 0.76% | ok |
+| phiMn along member | 0.23% | ok |
+| phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| torsion At/s required | 0.03% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 8.721e+04 | 8.721e+04 | -0.0002519 | ok - worst: end, 0.9D + 1.0W (suction) |
+| Vu sustained (lb) | 8.721e+04 | 8.721e+04 | -0.0002519 | ok - worst: end, 0.9D + 1.0W |
+| service reaction (lb) | 9.69e+04 | 9.69e+04 | -0.0002799 | ok - worst: end, 1.4D |
+| Nu (lb) | 2.326e+04 | 2.326e+04 | -6.716e-05 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| A1 (in2) | 237 | 237 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 237 | 237 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.6488 | 0.6488 | +1.526e-10 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 6.796e+05 | 6.796e+05 | +0.0001599 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| Utilization | -4.845 | -4.845 | -1.399e-08 | ok - worst: end, 1.2D + 0.5W + 1.6R (suction) |
+| Acr vertical crack (in2) | 1280 | 1280 | -1.41e-10 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 672 | 672 | -7.401e-11 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.57 | 0.57 | -1.646e-09 | ok - worst: end, 0.9D + 1.0W (suction) |
+| An (in2) | 0.5168 | 0.5168 | -1.493e-09 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| Ash (in2) | 0.2816 | 0.2816 | -8.134e-10 | ok - worst: end, 0.9D + 1.0W (suction) |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 8000 | 8000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
 
 ## T-L Beam
 
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 2151.4 | 2151.4 | +0.0 | ok |
-| phiMn (kip-ft) | 3867.9 | 3815.9 | +52.1 (+1.4%) | KNOWN |
-| Mu/phiMn | 0.556 | 0.560 | -0.004 (-0.7%) | KNOWN |
-| fps (ksi) | 252.8 | 250.7 | +2.0 (+0.8%) | ok |
+| phiMn (kip-ft) | 3812.1 | 3815.9 | -3.8 (-0.1%) | ok |
+| Mu/phiMn | 0.561 | 0.560 | +0.001 | ok |
+| fps (ksi) | 250.5 | 250.7 | -0.2 (-0.1%) | ok |
 | Vu (kip) | 172.1 | 172.1 | +0.0 | ok |
 | Vs req'd (kip) | 139.7 | 139.7 | +0.0 | ok |
 | vuh (psi) | 224.1 | 224.1 | +0.0 | ok |
@@ -965,36 +3971,549 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As required | 0.18% | ok |
 | release As provided | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 2.93% | KNOWN |
-| phiVn along member | 0.67% | ok |
+| phiMn along member | 0.15% | ok |
+| phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.01% | ok |
+| horizontal shear Av required | 0.01% | ok |
+| horizontal shear phiVnh max | 0.01% | ok |
+| torsion At/s required | 0.02% | ok |
+| torsion Al required | 0.01% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 1.217e+05 | 1.217e+05 | +0.0004509 | ok - worst: start, 1.2D + 0.5W + 1.6R (suction) |
+| Vu sustained (lb) | 1.217e+05 | 1.217e+05 | +0.0004509 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| service reaction (lb) | 1.014e+05 | 1.014e+05 | +0.0003758 | ok - worst: start, 1.4D |
+| Nu (lb) | 2.84e+04 | 2.84e+04 | +0.0001052 | ok - worst: start, 1.4D |
+| A1 (in2) | 237 | 237 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 237 | 237 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.637 | 0.637 | -3.952e-10 | ok - worst: start, 1.2D + 1.0L + 1.0W + 0.5R |
+| phiBn (lb) | 6.673e+05 | 6.673e+05 | -0.000414 | ok - worst: start, 1.2D + 1.0L + 1.0W + 0.5R |
+| Utilization | -4.629 | -4.629 | +1.715e-08 | ok - worst: start, 1.2D + 0.5W + 1.6R (suction) |
+| Acr vertical crack (in2) | 1440 | 1440 | -3.2e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 672 | 672 | -7.401e-11 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.7955 | 0.7955 | +2.947e-09 | ok - worst: start, 1.2D + 0.5W + 1.6R (suction) |
+| An (in2) | 0.6311 | 0.6311 | +2.338e-09 | ok - worst: start, 1.4D |
+| Ash (in2) | 0.2948 | 0.2948 | +1.092e-09 | ok - worst: start, 0.9D + 1.0W (suction) |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 8000 | 8000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+## T-Spandrel bearing
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1525.5 | 1525.5 | +0.0 | ok |
+| phiMn (kip-ft) | 2290.7 | 2292.9 | -2.2 (-0.1%) | ok |
+| Mu/phiMn | 0.666 | 0.665 | +0.001 | ok |
+| fps (ksi) | 236.8 | 236.9 | -0.1 (-0.0%) | ok |
+| Vu (kip) | 203.4 | 203.4 | -0.0 | ok |
+| Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
+| vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
+| ft any fibre (psi) | 266 | 266 | +0 | ok |
+| fc total (psi) | 1138 | 1138 | +0 | ok |
+| fc sustained (psi) | 547 | 547 | +0 | ok |
+| live defl (in) | -0.03 | -0.03 | -0.00 | ok |
+| total defl (in) | -0.06 | -0.06 | -0.00 | ok |
+| losses (%) | 8.5 | 8.5 | -0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.55% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.18% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion TuMax (slender) | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.034e+05 | 2.034e+05 | +0.1571 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| Vu sustained (lb) | 8.12e+04 | 8.12e+04 | +0.06261 | ok - worst: end, 1.4D |
+| service reaction (lb) | 1.416e+05 | 1.416e+05 | +0.1094 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| Nu (lb) | 2.03e+04 | 2.03e+04 | +0.01565 | ok - worst: end, 1.4D |
+| A1 (in2) | 40 | 40 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 40 | 40 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.7 | 0.7 | +0 | ok - worst: start, 1.4D |
+| phiBn (lb) | 9.282e+04 | 9.282e+04 | +0 | ok - worst: start, 1.4D |
+| Utilization | 1.716 | 1.716 | +1.325e-06 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| Acr vertical crack (in2) | 1440 | 1440 | -1.587e-10 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 336 | 336 | -3.701e-11 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 1.329 | 1.329 | +1.027e-06 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| An (in2) | 0.4511 | 0.4511 | +3.478e-07 | ok - worst: end, 1.4D |
+| Ash (in2) | 0.5047 | 0.5047 | +3.897e-07 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 6000 | 6000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+## T-Spandrel dapped
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1525.5 | 1525.5 | -0.0 | ok |
+| phiMn (kip-ft) | 2290.7 | 2292.9 | -2.2 (-0.1%) | ok |
+| Mu/phiMn | 0.666 | 0.665 | +0.001 | ok |
+| fps (ksi) | 236.8 | 236.9 | -0.1 (-0.0%) | ok |
+| Vu (kip) | 203.4 | 203.4 | +0.0 | ok |
+| Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
+| vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
+| ft any fibre (psi) | 266 | 266 | -0 | ok |
+| fc total (psi) | 1138 | 1138 | -0 | ok |
+| fc sustained (psi) | 547 | 547 | -0 | ok |
+| live defl (in) | -0.03 | -0.03 | -0.00 | ok |
+| total defl (in) | -0.06 | -0.06 | -0.00 | ok |
+| losses (%) | 8.5 | 8.5 | +0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.55% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.18% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion TuMax (slender) | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| dap | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| start: Vu (lb) | 2.034e+05 | 2.034e+05 | +0.1203 | ok |
+| start: Nu (lb) | 2.436e+04 | 2.436e+04 | +0.01479 | ok |
+| start: nib h (in) | 70 | 70 | +0 | ok |
+| start: d (in) | 69.25 | 69.25 | +0 | ok |
+| start: bn (in) | 8 | 8 | +0 | ok |
+| start: mu | 1.4 | 1.4 | +0 | ok |
+| start: mu_e | 2.891 | 2.891 | -1.71e-06 | ok |
+| start: fc (psi) | 6000 | 6000 | +0 | ok |
+| start: fy (psi) | 6e+04 | 6e+04 | +0 | ok |
+| start: An req (in2) | 0.5413 | 0.5413 | +3.286e-07 | ok |
+| start: As flexure req (in2) | 0.5635 | 0.5635 | +3.418e-07 | ok |
+| start: As shear req (in2) | 1.584 | 1.584 | +1.562e-06 | ok |
+| start: Ah req (in2) | 0.5212 | 0.5212 | +6.165e-07 | ok |
+| start: Ash req (in2) | 4.52 | 4.52 | +2.673e-06 | ok |
+| start: Av req (in2) | 1.545 | 1.545 | +1.337e-06 | ok |
+| start: phiVn (kip) | 157.3 | 157.3 | +8.789e-05 | ok |
+| start: phiVn thin-web limit (kip) | 0 | 0 | +0 | ok |
+| start: As provided (in2) | 0.31 | 0.31 | +0 | ok |
+| start: Ah provided (in2) | 0.8 | 0.8 | +0 | ok |
+| start: Ash provided (in2) | 0.6 | 0.6 | +0 | ok |
+| start: Av provided (in2) | 0.31 | 0.31 | +0 | ok |
+| start: As crack location (in) | 20.75 | 20.75 | +0 | ok |
+| start: Ash crack location (in) | 0.25 | 0.25 | +0 | ok |
+| start: As development (in) | 20.14 | 20.14 | +0 | ok |
+| start: Ah development (in) | 7.746 | 7.746 | +0 | ok |
+| start: Ash development (in) | 7.746 | 7.746 | +0 | ok |
+| start: As utilization | 5.109 | 5.11 | -0.001288 | ok - Eriksson rounds to 0.01 |
+| start: Ah utilization | 0.6515 | 0.65 | +0.00148 | ok - Eriksson rounds to 0.01 |
+| start: Ash utilization | 7.533 | 7.53 | +0.003333 | ok - Eriksson rounds to 0.01 |
+| start: Av utilization | 4.983 | 4.98 | +0.003191 | ok - Eriksson rounds to 0.01 |
+| start: shear utilization | 1.293 | 1.29 | +0.00276 | ok - Eriksson rounds to 0.01 |
+| end: Vu (lb) | 2.034e+05 | 2.034e+05 | -0.02076 | ok |
+| end: Nu (lb) | 2.436e+04 | 2.436e+04 | -0.002486 | ok |
+| end: nib h (in) | 72 | 72 | +0 | ok |
+| end: d (in) | 71.25 | 71.25 | +0 | ok |
+| end: bn (in) | 8 | 8 | +0 | ok |
+| end: mu | 1.4 | 1.4 | +0 | ok |
+| end: mu_e | 2.973 | 2.973 | +3.034e-07 | ok |
+| end: fc (psi) | 6000 | 6000 | +0 | ok |
+| end: fy (psi) | 6e+04 | 6e+04 | +0 | ok |
+| end: An req (in2) | 0.5413 | 0.5413 | -5.524e-08 | ok |
+| end: As flexure req (in2) | 0.5629 | 0.5629 | -5.744e-08 | ok |
+| end: As shear req (in2) | 1.555 | 1.555 | -2.621e-07 | ok |
+| end: Ah req (in2) | 0.5067 | 0.5067 | -1.034e-07 | ok |
+| end: Ash req (in2) | 4.52 | 4.52 | -4.612e-07 | ok |
+| end: Av req (in2) | 1.524 | 1.524 | -2.306e-07 | ok |
+| end: phiVn (kip) | 157.6 | 157.6 | -1.503e-05 | ok |
+| end: phiVn thin-web limit (kip) | 0 | 0 | +0 | ok |
+| end: As provided (in2) | 0.31 | 0.31 | +0 | ok |
+| end: Ah provided (in2) | 0.8 | 0.8 | +0 | ok |
+| end: Ash provided (in2) | 0.6 | 0.6 | +0 | ok |
+| end: Av provided (in2) | 0.31 | 0.31 | +0 | ok |
+| end: As crack location (in) | 18.75 | 18.75 | +0 | ok |
+| end: Ash crack location (in) | 0.25 | 0.25 | +0 | ok |
+| end: As development (in) | 20.14 | 20.14 | +0 | ok |
+| end: Ah development (in) | 7.746 | 7.746 | +0 | ok |
+| end: Ash development (in) | 7.746 | 7.746 | +0 | ok |
+| end: As utilization | 5.015 | 5.02 | -0.00469 | ok - Eriksson rounds to 0.01 |
+| end: Ah utilization | 0.6334 | 0.63 | +0.003383 | ok - Eriksson rounds to 0.01 |
+| end: Ash utilization | 7.533 | 7.53 | +0.003333 | ok - Eriksson rounds to 0.01 |
+| end: Av utilization | 4.917 | 4.92 | -0.003441 | ok - Eriksson rounds to 0.01 |
+| end: shear utilization | 1.29 | 1.29 | +0.0004798 | ok - Eriksson rounds to 0.01 |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 8.12e+04 | 8.12e+04 | +0.04929 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 8.12e+04 | 8.12e+04 | +0.04929 | ok - worst: start, 1.4D |
+| service reaction (lb) | 5.8e+04 | 5.8e+04 | +0.03521 | ok - worst: start, 1.4D |
+| Nu (lb) | 1.624e+04 | 1.624e+04 | +0.009858 | ok - worst: start, 1.4D |
+| A1 (in2) | 93 | 93 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 93 | 93 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.7545 | 0.7545 | -2.748e-09 | ok - worst: start, 1.2D + 1.0L + 1.6R |
+| phiBn (lb) | 2.326e+05 | 2.326e+05 | -0.0008473 | ok - worst: start, 1.2D + 1.0L + 1.6R |
+| Utilization | -2.042 | -2.042 | +1.24e-06 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 1440 | 1440 | -1.587e-10 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 336 | 336 | -3.701e-11 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.5307 | 0.5307 | +3.222e-07 | ok - worst: start, 1.4D |
+| An (in2) | 0.3093 | 0.3093 | +1.878e-07 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Ash (in2) | 0.2622 | 0.2622 | +1.592e-07 | ok - worst: start, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 6000 | 6000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+## T-Spandrel horizontal moment
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1525.5 | 1525.5 | -0.0 | ok |
+| phiMn (kip-ft) | 2290.7 | 2292.9 | -2.2 (-0.1%) | ok |
+| Mu/phiMn | 0.666 | 0.665 | +0.001 | ok |
+| fps (ksi) | 236.8 | 236.9 | -0.1 (-0.0%) | ok |
+| Vu (kip) | 203.4 | 203.4 | +0.0 | ok |
+| Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
+| vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
+| ft any fibre (psi) | 266 | 266 | -0 | ok |
+| fc total (psi) | 1138 | 1138 | -0 | ok |
+| fc sustained (psi) | 547 | 547 | -0 | ok |
+| live defl (in) | -0.03 | -0.03 | -0.00 | ok |
+| total defl (in) | -0.06 | -0.06 | -0.00 | ok |
+| losses (%) | 8.5 | 8.5 | +0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.55% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.18% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion TuMax (slender) | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+## T-Spandrel slender fc8000
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1525.5 | 1525.5 | -0.0 | ok |
+| phiMn (kip-ft) | 2350.0 | 2351.9 | -1.9 (-0.1%) | ok |
+| Mu/phiMn | 0.649 | 0.649 | +0.001 | ok |
+| fps (ksi) | 238.0 | 238.1 | -0.1 | ok |
+| Vu (kip) | 203.4 | 203.4 | +0.0 | ok |
+| Vs req'd (kip) | 90.9 | 90.9 | -0.0 | ok |
+| vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
+| ft any fibre (psi) | 266 | 266 | -0 | ok |
+| fc total (psi) | 1138 | 1138 | -0 | ok |
+| fc sustained (psi) | 547 | 547 | -0 | ok |
+| live defl (in) | -0.03 | -0.03 | -0.00 | ok |
+| total defl (in) | -0.06 | -0.06 | -0.00 | ok |
+| losses (%) | 8.5 | 8.5 | +0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.55% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.17% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion TuMax (slender) | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+## T-Spandrel slender loc6 only
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1525.5 | 1525.5 | -0.0 | ok |
+| phiMn (kip-ft) | 2290.7 | 2292.9 | -2.2 (-0.1%) | ok |
+| Mu/phiMn | 0.666 | 0.665 | +0.001 | ok |
+| fps (ksi) | 236.8 | 236.9 | -0.1 (-0.0%) | ok |
+| Vu (kip) | 203.4 | 203.4 | +0.0 | ok |
+| Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
+| vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
+| ft any fibre (psi) | 266 | 266 | -0 | ok |
+| fc total (psi) | 1138 | 1138 | -0 | ok |
+| fc sustained (psi) | 547 | 547 | -0 | ok |
+| live defl (in) | -0.03 | -0.03 | -0.00 | ok |
+| total defl (in) | -0.06 | -0.06 | -0.00 | ok |
+| losses (%) | 8.5 | 8.5 | +0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.55% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.18% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion TuMax (slender) | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+## T-Spandrel slender s36 loc24
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1525.5 | 1525.5 | -0.0 | ok |
+| phiMn (kip-ft) | 2290.7 | 2292.9 | -2.2 (-0.1%) | ok |
+| Mu/phiMn | 0.666 | 0.665 | +0.001 | ok |
+| fps (ksi) | 236.8 | 236.9 | -0.1 (-0.0%) | ok |
+| Vu (kip) | 203.4 | 203.4 | +0.0 | ok |
+| Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
+| vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
+| ft any fibre (psi) | 266 | 266 | -0 | ok |
+| fc total (psi) | 1138 | 1138 | -0 | ok |
+| fc sustained (psi) | 547 | 547 | -0 | ok |
+| live defl (in) | -0.03 | -0.03 | -0.00 | ok |
+| total defl (in) | -0.06 | -0.06 | -0.00 | ok |
+| losses (%) | 8.5 | 8.5 | +0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.55% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.18% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion TuMax (slender) | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+## T-Spandrel slender s48 only
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1525.5 | 1525.5 | -0.0 | ok |
+| phiMn (kip-ft) | 2290.7 | 2292.9 | -2.2 (-0.1%) | ok |
+| Mu/phiMn | 0.666 | 0.665 | +0.001 | ok |
+| fps (ksi) | 236.8 | 236.9 | -0.1 (-0.0%) | ok |
+| Vu (kip) | 203.4 | 203.4 | +0.0 | ok |
+| Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
+| vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
+| ft any fibre (psi) | 266 | 266 | -0 | ok |
+| fc total (psi) | 1138 | 1138 | -0 | ok |
+| fc sustained (psi) | 547 | 547 | -0 | ok |
+| live defl (in) | -0.03 | -0.03 | -0.00 | ok |
+| total defl (in) | -0.06 | -0.06 | -0.00 | ok |
+| losses (%) | 8.5 | 8.5 | +0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.55% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.18% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion TuMax (slender) | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+## T-Spandrel slender s48
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1525.5 | 1525.5 | -0.0 | ok |
+| phiMn (kip-ft) | 2290.7 | 2292.9 | -2.2 (-0.1%) | ok |
+| Mu/phiMn | 0.666 | 0.665 | +0.001 | ok |
+| fps (ksi) | 236.8 | 236.9 | -0.1 (-0.0%) | ok |
+| Vu (kip) | 203.4 | 203.4 | +0.0 | ok |
+| Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
+| vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
+| ft any fibre (psi) | 266 | 266 | -0 | ok |
+| fc total (psi) | 1138 | 1138 | -0 | ok |
+| fc sustained (psi) | 547 | 547 | -0 | ok |
+| live defl (in) | -0.03 | -0.03 | -0.00 | ok |
+| total defl (in) | -0.06 | -0.06 | -0.00 | ok |
+| losses (%) | 8.5 | 8.5 | +0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.55% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.18% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion TuMax (slender) | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+## T-Spandrel slender s60
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1525.5 | 1525.5 | -0.0 | ok |
+| phiMn (kip-ft) | 2290.7 | 2292.9 | -2.2 (-0.1%) | ok |
+| Mu/phiMn | 0.666 | 0.665 | +0.001 | ok |
+| fps (ksi) | 236.8 | 236.9 | -0.1 (-0.0%) | ok |
+| Vu (kip) | 203.4 | 203.4 | +0.0 | ok |
+| Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
+| vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
+| ft any fibre (psi) | 266 | 266 | -0 | ok |
+| fc total (psi) | 1138 | 1138 | -0 | ok |
+| fc sustained (psi) | 547 | 547 | -0 | ok |
+| live defl (in) | -0.03 | -0.03 | -0.00 | ok |
+| total defl (in) | -0.06 | -0.06 | -0.00 | ok |
+| losses (%) | 8.5 | 8.5 | +0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.55% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.18% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion TuMax (slender) | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+## T-Spandrel torsion ACI
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1525.5 | 1525.5 | -0.0 | ok |
+| phiMn (kip-ft) | 2290.7 | 2292.9 | -2.2 (-0.1%) | ok |
+| Mu/phiMn | 0.666 | 0.665 | +0.001 | ok |
+| fps (ksi) | 236.8 | 236.9 | -0.1 (-0.0%) | ok |
+| Vu (kip) | 203.4 | 203.4 | +0.0 | ok |
+| Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
+| vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
+| ft any fibre (psi) | 266 | 266 | -0 | ok |
+| fc total (psi) | 1138 | 1138 | -0 | ok |
+| fc sustained (psi) | 547 | 547 | -0 | ok |
+| live defl (in) | -0.03 | -0.03 | -0.00 | ok |
+| total defl (in) | -0.06 | -0.06 | -0.00 | ok |
+| losses (%) | 8.5 | 8.5 | +0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.55% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.18% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion TuMax (ACI, Eriksson Ao) | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+## T-Spandrel torsion ZiaHsu
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1525.5 | 1525.5 | -0.0 | ok |
+| phiMn (kip-ft) | 2290.7 | 2292.9 | -2.2 (-0.1%) | ok |
+| Mu/phiMn | 0.666 | 0.665 | +0.001 | ok |
+| fps (ksi) | 236.8 | 236.9 | -0.1 (-0.0%) | ok |
+| Vu (kip) | 203.4 | 203.4 | +0.0 | ok |
+| Vs req'd (kip) | 271.2 | 271.2 | -0.0 | ok |
+| vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
+| ft any fibre (psi) | 266 | 266 | -0 | ok |
+| fc total (psi) | 1138 | 1138 | -0 | ok |
+| fc sustained (psi) | 547 | 547 | -0 | ok |
+| live defl (in) | -0.03 | -0.03 | -0.00 | ok |
+| total defl (in) | -0.06 | -0.06 | -0.00 | ok |
+| losses (%) | 8.5 | 8.5 | +0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.55% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.18% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
 
 ## T-Spandrel
 
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1525.5 | 1525.5 | -0.0 | ok |
-| phiMn (kip-ft) | 2290.1 | 2292.9 | -2.8 (-0.1%) | ok |
+| phiMn (kip-ft) | 2290.7 | 2292.9 | -2.2 (-0.1%) | ok |
 | Mu/phiMn | 0.666 | 0.665 | +0.001 | ok |
-| fps (ksi) | 236.8 | 236.9 | -0.1 | ok |
+| fps (ksi) | 236.8 | 236.9 | -0.1 (-0.0%) | ok |
 | Vu (kip) | 203.4 | 203.4 | +0.0 | ok |
 | Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
-| ft any fibre (psi) | 276 | 266 | +10 (+3.6%) | KNOWN |
-| fc total (psi) | 1143 | 1138 | +5 (+0.4%) | ok |
-| fc sustained (psi) | 552 | 547 | +5 (+0.9%) | ok |
+| ft any fibre (psi) | 266 | 266 | -0 | ok |
+| fc total (psi) | 1138 | 1138 | -0 | ok |
+| fc sustained (psi) | 547 | 547 | -0 | ok |
 | live defl (in) | -0.03 | -0.03 | -0.00 | ok |
 | total defl (in) | -0.06 | -0.06 | -0.00 | ok |
-| losses (%) | 9.3 | 8.5 | +0.8 (+9.7%) | KNOWN |
+| losses (%) | 8.5 | 8.5 | +0.0 | ok |
 | service class | U | U | same | ok |
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 7.14% | KNOWN |
-| in-place stresses | 19.41% | KNOWN |
-| phiMn along member | 2.32% | KNOWN |
-| phiVn along member | 0.86% | ok |
-| final prestress force | 6.69% | KNOWN |
+| transfer stresses | 0.55% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.18% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion TuMax (slender) | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 8.12e+04 | 8.12e+04 | +0.04929 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 8.12e+04 | 8.12e+04 | +0.04929 | ok - worst: start, 1.4D |
+| service reaction (lb) | 5.8e+04 | 5.8e+04 | +0.03521 | ok - worst: start, 1.4D |
+| Nu (lb) | 1.624e+04 | 1.624e+04 | +0.009858 | ok - worst: start, 1.4D |
+| A1 (in2) | 93 | 93 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 93 | 93 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.7545 | 0.7545 | -2.748e-09 | ok - worst: start, 1.2D + 1.0L + 1.6R |
+| phiBn (lb) | 2.326e+05 | 2.326e+05 | -0.0008473 | ok - worst: start, 1.2D + 1.0L + 1.6R |
+| Utilization | -2.042 | -2.042 | +1.24e-06 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 1440 | 1440 | -1.587e-10 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 336 | 336 | -3.701e-11 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.5307 | 0.5307 | +3.222e-07 | ok - worst: start, 1.4D |
+| An (in2) | 0.3093 | 0.3093 | +1.878e-07 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Ash (in2) | 0.2622 | 0.2622 | +1.592e-07 | ok - worst: start, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 6000 | 6000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
 
 ## T-Stadium Riser
 
@@ -1021,9 +4540,106 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As required | 0.24% | ok |
 | release As provided | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 1.58% | KNOWN |
+| phiMn along member | 0.04% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 1.852e+04 | 1.852e+04 | -1.573e-05 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 1.852e+04 | 1.852e+04 | -1.573e-05 | ok - worst: start, 1.4D |
+| service reaction (lb) | 1.323e+04 | 1.323e+04 | -1.123e-05 | ok - worst: start, 1.4D |
+| Nu (lb) | 3703 | 3703 | -3.145e-06 | ok - worst: start, 1.4D |
+| A1 (in2) | 69 | 69 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 69 | 69 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.73 | 0.73 | -1.269e-10 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 1.67e+05 | 1.67e+05 | -2.902e-05 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| Utilization | -6.644 | -6.644 | -5.643e-09 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 238.8 | 238.8 | -4.421e-10 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 105.6 | 105.6 | -1.955e-10 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.121 | 0.121 | -1.028e-10 | ok - worst: start, 1.4D |
+| An (in2) | 0.07054 | 0.07054 | -5.99e-11 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Ash (in2) | 0.0598 | 0.0598 | -5.078e-11 | ok - worst: start, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 6000 | 6000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+## T-girder template pattern
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 3847.5 | 3847.5 | +0.0 | ok |
+| phiMn (kip-ft) | 4755.5 | 4758.9 | -3.3 (-0.1%) | ok |
+| Mu/phiMn | 0.809 | 0.808 | +0.001 | ok |
+| fps (ksi) | 253.5 | 253.7 | -0.2 (-0.1%) | ok |
+| Vu (kip) | 307.8 | 307.8 | +0.0 | ok |
+| Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
+| vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
+| ft any fibre (psi) | 917 | 917 | +0 | ok |
+| fc total (psi) | 3129 | 3129 | +0 | ok |
+| fc sustained (psi) | 2493 | 2493 | +0 | ok |
+| live defl (in) | -0.34 | -0.33 | -0.00 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| losses (%) | 11.5 | 11.5 | -0.0 | ok |
+| service class | T | T | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.10% | ok |
+| release As required | 0.17% | ok |
+| release As provided | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.11% | ok |
+| phiVn along member | 0.03% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.03% | ok |
+| horizontal shear Av required | 0.21% | ok |
+| horizontal shear phiVnh max | 0.03% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
+## T-girder template
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 3847.5 | 3847.5 | +0.0 | ok |
+| phiMn (kip-ft) | 4755.5 | 4758.9 | -3.3 (-0.1%) | ok |
+| Mu/phiMn | 0.809 | 0.808 | +0.001 | ok |
+| fps (ksi) | 253.5 | 253.7 | -0.2 (-0.1%) | ok |
+| Vu (kip) | 307.8 | 307.8 | +0.0 | ok |
+| Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
+| vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
+| ft any fibre (psi) | 917 | 917 | +0 | ok |
+| fc total (psi) | 3129 | 3129 | +0 | ok |
+| fc sustained (psi) | 2493 | 2493 | +0 | ok |
+| live defl (in) | -0.34 | -0.33 | -0.00 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| losses (%) | 11.5 | 11.5 | -0.0 | ok |
+| service class | T | T | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.10% | ok |
+| release As required | 0.17% | ok |
+| release As provided | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.11% | ok |
+| phiVn along member | 0.03% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.03% | ok |
+| horizontal shear Av required | 0.21% | ok |
+| horizontal shear phiVnh max | 0.03% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
 
 ## Overall
 

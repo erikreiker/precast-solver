@@ -34,9 +34,11 @@ Double tee solver (dt_solver) - independent of Eriksson Beam
     .venv32\Scripts\python.exe -m dt_solver analyze "samples\DT 50ft demo.json"
     .venv32\Scripts\python.exe -m dt_solver loadtable "samples\DT 50ft demo.json" --spans 40:64:4
     .venv32\Scripts\python.exe -m dt_solver verify      (compare with Eriksson; writes verification\results.md)
-  Start GUI.bat opens the input screens in the browser (http://127.0.0.1:8765/): sections, strands with
-  debonding and drape points, reinforcement (bars, mesh, stirrup zones), loads (line, point, moments,
-  pattern live), handling, criteria. Open .ebf / .json, save .json.
+  Start GUI.bat opens the GUI in the browser (http://127.0.0.1:8765/): pick a product (double tee,
+  T-girder, L-girder, spandrel, hollow core, stadium riser, custom section) or open an .ebf / .json; each
+  product opens its own app with the inputs in numbered steps (one column), live section and elevation
+  drawings, and results with PASS/FAIL and the governing check first. Save .json, Export report.
+  New designs from the command line: python -m dt_solver products / python -m dt_solver new double_tee -o d.json
   It reads harped strands, rebar, mesh, stirrups, point moments, cantilevers and pattern live load from
   Eriksson files; dapped ends are not modelled (such files are refused).
   New verification cases: verification\make_api_cases.py (edits a file through Eriksson's own API, needs

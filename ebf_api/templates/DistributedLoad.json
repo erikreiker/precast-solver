@@ -1,0 +1,58 @@
+{
+  "type": "Eriksson.Core.Project.Beam.DistributedLoad, ErikssonDataStructure, Version=5.1.2.0, Culture=neutral, PublicKeyToken=null",
+  "lists": [
+    "StructuralModel.DistributedLoads"
+  ],
+  "source": "verification/cases/DT 50ft 750.ebf : StructuralModel.DistributedLoads[0]",
+  "object": {
+    "$id": "123",
+    "$type": "Eriksson.Core.Project.Beam.DistributedLoad, ErikssonDataStructure, Version=5.1.2.0, Culture=neutral, PublicKeyToken=null",
+    "DontDistribute": null,
+    "DistributeToAdjacent": true,
+    "EndLoad": {
+      "$id": "124",
+      "$type": "Eriksson.Core.Project.Beam.ConcentratedLoad, ErikssonDataStructure, Version=5.1.2.0, Culture=neutral, PublicKeyToken=null",
+      "DontDistribute": false,
+      "DistributeToAdjacent": false,
+      "Topping": 0.0,
+      "Datum": 1,
+      "DeadComposite": 120.0,
+      "DeadNonComposite": 0.0,
+      "Eccentricity": 0.0,
+      "Live": 750.0,
+      "Location": 0.0,
+      "Orientation": 0,
+      "Pressure": 0.0,
+      "Roof": 0.0,
+      "Seismic": 0.0,
+      "Suction": 0.0,
+      "ID": "",
+      "Label": ""
+    },
+    "LoadType": 0,
+    "Orientation": 0,
+    "StartLoad": {
+      "$id": "125",
+      "$type": "Eriksson.Core.Project.Beam.ConcentratedLoad, ErikssonDataStructure, Version=5.1.2.0, Culture=neutral, PublicKeyToken=null",
+      "DontDistribute": false,
+      "DistributeToAdjacent": false,
+      "Topping": 0.0,
+      "Datum": 0,
+      "DeadComposite": 120.0,
+      "DeadNonComposite": 0.0,
+      "Eccentricity": 0.0,
+      "Live": 750.0,
+      "Location": 0.0,
+      "Orientation": 0,
+      "Pressure": 0.0,
+      "Roof": 0.0,
+      "Seismic": 0.0,
+      "Suction": 0.0,
+      "ID": "",
+      "Label": ""
+    },
+    "TributaryWidth": 0.0,
+    "ID": "L1",
+    "Label": ""
+  }
+}

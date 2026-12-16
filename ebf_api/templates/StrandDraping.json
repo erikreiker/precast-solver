@@ -1,0 +1,42 @@
+{
+  "type": "Eriksson.Core.Project.Beam.StrandDraping, ErikssonDataStructure, Version=5.1.2.0, Culture=neutral, PublicKeyToken=null",
+  "lists": [
+    "Reinforcement.Draping"
+  ],
+  "source": "verification/cases/DT 50ft harped 2pt.ebf : Reinforcement.Draping[0]",
+  "object": {
+    "$id": "98",
+    "$type": "Eriksson.Core.Project.Beam.StrandDraping, ErikssonDataStructure, Version=5.1.2.0, Culture=neutral, PublicKeyToken=null",
+    "DrapePoints": 2,
+    "FirstHeight": 3.0,
+    "FirstLocation": {
+      "$id": "99",
+      "$type": "Eriksson.Core.Project.Beam.DatumedLengthLocation, ErikssonDataStructure, Version=5.1.2.0, Culture=neutral, PublicKeyToken=null",
+      "Datum": 0,
+      "Location": 240.0,
+      "ID": "",
+      "Label": ""
+    },
+    "FirstPointEnabled": true,
+    "SecondHeight": 3.0,
+    "SecondLocation": {
+      "$id": "100",
+      "$type": "Eriksson.Core.Project.Beam.DatumedLengthLocation, ErikssonDataStructure, Version=5.1.2.0, Culture=neutral, PublicKeyToken=null",
+      "Datum": 0,
+      "Location": 360.0,
+      "ID": "",
+      "Label": ""
+    },
+    "SecondPointEnabled": true,
+    "StrandDiameter": 0,
+    "StrandIDs": {
+      "$type": "System.Collections.ObjectModel.ObservableCollection`1[[System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]], System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "$values": [
+        9,
+        10
+      ]
+    },
+    "ID": "",
+    "Label": ""
+  }
+}

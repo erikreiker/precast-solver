@@ -1,0 +1,22 @@
+{
+  "type": "Eriksson.Core.Project.Beam.Debonding, ErikssonDataStructure, Version=5.1.2.0, Culture=neutral, PublicKeyToken=null",
+  "lists": [
+    "Reinforcement.Debonding"
+  ],
+  "source": "verification/cases/DT 50ft 750.ebf : Reinforcement.Debonding[0]",
+  "object": {
+    "$id": "97",
+    "$type": "Eriksson.Core.Project.Beam.Debonding, ErikssonDataStructure, Version=5.1.2.0, Culture=neutral, PublicKeyToken=null",
+    "EndDebondingLength": 60.0,
+    "StartDebondingLength": 60.0,
+    "StrandIDs": {
+      "$type": "System.Collections.ObjectModel.ObservableCollection`1[[System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]], System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "$values": [
+        3,
+        4
+      ]
+    },
+    "ID": "",
+    "Label": ""
+  }
+}
