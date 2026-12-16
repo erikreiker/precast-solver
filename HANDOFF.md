@@ -4,6 +4,49 @@ Goal: `dt_solver` should do everything Eriksson Beam v5.3 does for pretensioned 
 feature checked against Eriksson's own engine. Pure Python solver + local browser GUI; Eriksson is only used
 to build and check verification cases.
 
+## C# / Revit port: continue on the work computer (branch `csharp-port`)
+
+Branch `csharp-port` builds on `feature-parity`. It adds `csharp/`, a C# port of the solver, checks, products, GUI API and `ebf_api`, plus a Revit add-in that shows the same GUI pages in WebView2. Read `csharp/README.md` and `csharp/PORTING.md`.
+
+**Status.** Done and pushed:
+- 624/624 tests pass on net8.0 and on net48. That includes the golden replay of the Python API over 104 designs.
+- The add-in builds for Revit 2025 (net8.0-windows) and Revit 2021–2024 (net48) with 0 warnings.
+
+**On the work computer:**
+1. Check out the branch:
+   ```powershell
+   git fetch; git checkout csharp-port
+   ```
+2. Install the .NET 8 SDK if it is not there. A per-user install needs no admin:
+   ```powershell
+   & ([scriptblock]::Create((iwr https://dot.net/v1/dotnet-install.ps1 -UseBasicParsing))) -Channel 8.0 -InstallDir "$env:USERPROFILE\.dotnet"
+   ```
+3. Run the tests:
+   ```powershell
+   & "$env:USERPROFILE\.dotnet\dotnet.exe" test csharp\PrecastSolver.Tests
+   ```
+4. Close Revit, then install the add-in. Use the work computer's Revit year:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File csharp\PrecastSolver.Revit\deploy.ps1 -RevitYear 2025
+   ```
+5. In Revit, check:
+   - the **Precast** tab and its buttons
+   - opening a `.json` and a `.ebf`
+   - Analyze
+   - Save (the Save As dialog)
+   - Export report
+
+**Not yet done or tested:**
+- The add-in has never been loaded inside Revit. It has only run in the standalone host (`PrecastSolver.Revit.Host`).
+- The net48 build (2021–2024) is only compiled.
+- The Revit-model link (reading and writing piece parameters) is not built. `PrecastSolver.Revit/AnalyzeSelectedPieceCommand.cs` is the stub, and its comment maps piece parameters onto the JSON model.
+- The add-in compiles against the Nice3point.Revit.Api reference packages, because the Revit 2025.5 API DLLs are built for .NET 10. If the work computer's Revit API DLLs are net8, `-p:RevitApiFromInstall=true` uses them instead.
+
+**When the Python changes,** regenerate the C# reference and re-test:
+```powershell
+python csharp\golden\make_golden.py
+```
+
 ## State at handoff (updated 2026-12-16, branch `feature-parity`)
 
 Scope set by the user: **double tees, T-girders (inverted tee), L-girders, spandrels** only. Other sections
