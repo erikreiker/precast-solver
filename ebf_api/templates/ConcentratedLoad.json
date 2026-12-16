@@ -1,0 +1,28 @@
+{
+  "type": "Eriksson.Core.Project.Beam.ConcentratedLoad, ErikssonDataStructure, Version=5.1.2.0, Culture=neutral, PublicKeyToken=null",
+  "lists": [
+    "StructuralModel.ConcentratedLoads",
+    "StructuralModel.PointMoments"
+  ],
+  "source": "verification/cases/DT 50ft point loads.ebf : StructuralModel.ConcentratedLoads[0]",
+  "object": {
+    "$id": "123",
+    "$type": "Eriksson.Core.Project.Beam.ConcentratedLoad, ErikssonDataStructure, Version=5.1.2.0, Culture=neutral, PublicKeyToken=null",
+    "DontDistribute": null,
+    "DistributeToAdjacent": false,
+    "Topping": 0.0,
+    "Datum": 0,
+    "DeadComposite": 2000.0,
+    "DeadNonComposite": 0.0,
+    "Eccentricity": 0.0,
+    "Live": 4000.0,
+    "Location": 150.0,
+    "Orientation": 0,
+    "Pressure": 0.0,
+    "Roof": 0.0,
+    "Seismic": 0.0,
+    "Suction": 0.0,
+    "ID": "",
+    "Label": ""
+  }
+}

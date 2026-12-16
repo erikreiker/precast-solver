@@ -1,0 +1,45 @@
+{
+  "type": "Eriksson.Core.Project.Beam.Mesh, ErikssonDataStructure, Version=5.1.2.0, Culture=neutral, PublicKeyToken=null",
+  "lists": [
+    "Reinforcement.Mesh"
+  ],
+  "source": "verification/cases/DT 50ft mesh.ebf : Reinforcement.Mesh[0]",
+  "object": {
+    "$id": "98",
+    "$type": "Eriksson.Core.Project.Beam.Mesh, ErikssonDataStructure, Version=5.1.2.0, Culture=neutral, PublicKeyToken=null",
+    "UseCrossWiresPhiVn": null,
+    "BarType": 0,
+    "CrossWire": {
+      "$id": "99",
+      "$type": "Eriksson.Core.Project.Beam.Wire, ErikssonDataStructure, Version=5.1.2.0, Culture=neutral, PublicKeyToken=null",
+      "Area": 0.04,
+      "BarType": 0,
+      "Diameter": 0.22567583341910252,
+      "Spacing": 6.0,
+      "ID": "",
+      "Label": ""
+    },
+    "Elevation": 31.0,
+    "EndPositionDownLength": 6.0,
+    "EndPositionInCrossSection": 6.0,
+    "LineWire": {
+      "$id": "100",
+      "$type": "Eriksson.Core.Project.Beam.Wire, ErikssonDataStructure, Version=5.1.2.0, Culture=neutral, PublicKeyToken=null",
+      "Area": 0.04,
+      "BarType": 0,
+      "Diameter": 0.22567583341910252,
+      "Spacing": 12.0,
+      "ID": "",
+      "Label": ""
+    },
+    "Orientation": 1,
+    "StartPositionDownLength": 6.0,
+    "StartPositionInCrossSection": 6.0,
+    "UseForAv": false,
+    "UseForAtI": false,
+    "UseForAtO": false,
+    "UseLineWiresPhiMn": true,
+    "ID": "",
+    "Label": ""
+  }
+}

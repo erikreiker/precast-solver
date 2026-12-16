@@ -1,0 +1,25 @@
+{
+  "type": "Eriksson.Core.Force.LoadCombination, ErikssonDataStructure, Version=5.1.2.0, Culture=neutral, PublicKeyToken=null",
+  "lists": [
+    "DesignCriteria.ServiceCombinations",
+    "DesignCriteria.StrengthCombinations"
+  ],
+  "source": "verification/cases/DT 50ft 750.ebf : DesignCriteria.ServiceCombinations[0]",
+  "object": {
+    "$id": "55",
+    "$type": "Eriksson.Core.Force.LoadCombination, ErikssonDataStructure, Version=5.1.2.0, Culture=neutral, PublicKeyToken=null",
+    "O": 0.0,
+    "D": 1.0,
+    "E": 0.0,
+    "H_Max": 0.0,
+    "H_Min": 0.0,
+    "IncludeCombination": true,
+    "L": 0.0,
+    "Label": "1.0D",
+    "Lr": 0.0,
+    "R": 0.0,
+    "T": 0.0,
+    "W": 0.0,
+    "ID": ""
+  }
+}
