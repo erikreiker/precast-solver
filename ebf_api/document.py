@@ -33,6 +33,28 @@ class EbfError(ValueError):
     """Bad path, bad value or a file Eriksson would not accept."""
 
 
+# Field-name rules applied by EbfDocument.set (low-level writes): enum ranges from Eriksson's .NET
+# enums (checked with the 32-bit runtime), and fields that cannot be negative.
+ENUM_RANGES = {
+    "Datum": (0, 1), "StrandDiameter": (0, 7), "Size": (0, 133), "BarSize": (0, 133), "Shape": (0, 12),
+    "Orientation": (0, 1), "BarType": (0, 1), "StartCondition": (0, 4), "EndCondition": (0, 4),
+    "EndCondition1": (0, 7), "EndCondition2": (0, 7), "LossMethod": (0, 2), "StrandType": (0, 1),
+    "CureMethod": (0, 1), "LossLocations": (0, 1), "ConcreteType": (0, 2), "LambdaCalculationMethod": (0, 1),
+    "TransverseMode": (0, 1), "SupportType": (0, 1), "PickPoints": (0, 2), "DownwardFace": (0, 3),
+    "ToppingType": (0, 1), "ToppingAlignment": (0, 3), "CalculateWidthMethod": (0, 1), "LoadType": (0, 1),
+    "FpuEnum": (0, 1), "StemSide": (0, 1), "TorsionMethod": (0, 2), "SimplySupportedDuration": (0, 4),
+    "SectionType": (0, 10), "_coreshape": (0, 1), "CoreShape": (0, 1), "Strength": (0, 1), "StressLimit": (0, 1)}
+MIN_ONE = {"RowQuantity", "ColumnQuantity", "StemQuantity", "NumberOfRises", "Legs", "DrapePoints"}
+NON_NEGATIVE = {
+    "Length", "Location", "RowSpacing", "Spacing", "ZoneLength", "Quantity", "Area", "Diameter", "TotalArea",
+    "StartDebondingLength", "EndDebondingLength", "FlangeWidth", "FlangeThickness", "StemHeight", "StemTopWidth",
+    "StemBottomWidth", "StemSpacing", "StemWidth", "StemThickness", "FlangeLeftThickness", "FlangeRightThickness",
+    "CoreQuantity", "_coreQuantity", "Width", "MidThickness", "StartThickness", "EndThickness", "Height",
+    "Fc", "Fci", "Wc", "Ec", "Eci", "Humidity", "LoadMultiplier", "LeftLiftLocation", "RightLiftLocation",
+    "Elevation", "StartPositionInCrossSection", "EndPositionInCrossSection", "StartPositionDownLength",
+    "EndPositionDownLength", "PercentPull", "FirstHeight", "SecondHeight"}
+
+
 # ---------------------------------------------------------------- numbers kept as written
 
 class RawFloat(float):
@@ -85,7 +107,7 @@ def net_double(value):
     return f"{sign}{m}E{'+' if e > 0 else '-'}{abs(e):02d}"
 
 
-_NEWTONSOFT_EXTRA_ESCAPES = {"\u0085": "\\u0085", "â€¨": "\\u2028", "â€©": "\\u2029"}
+_NEWTONSOFT_EXTRA_ESCAPES = {"\u0085": "\\u0085", "\u2028": "\\u2028", "\u2029": "\\u2029"}
 
 
 def _dump_str(s):
@@ -232,12 +254,13 @@ class EbfDocument:
 
     @classmethod
     def from_bytes(cls, data):
-        text = data.decode("utf-8", errors="surrogatepass")
-        if text.startswith("ï»¿"):
-            text = text[1:]
+        bom = data.startswith(b"\xef\xbb\xbf")   # Eriksson writes none; accept one (as eriksson_beam.codec)
+        text = (data[3:] if bom else data).decode("utf-8", errors="surrogatepass")
         if not text or ord(text[0]) - JSON_SHIFT != ord("{"):
             raise EbfError("not a shifted-JSON .ebf file (legacy BinaryFormatter files are not supported)")
-        return cls(loads(shift(text, -JSON_SHIFT)), original_bytes=data)
+        doc = cls(loads(shift(text, -JSON_SHIFT)), original_bytes=data)
+        doc._bom = bom
+        return doc
 
     @classmethod
     def from_json_text(cls, text):
@@ -250,7 +273,8 @@ class EbfDocument:
 
     def to_bytes(self):
         text = self.to_json_text()
-        return shift(text, JSON_SHIFT).encode("utf-8", errors="surrogatepass")
+        data = shift(text, JSON_SHIFT).encode("utf-8", errors="surrogatepass")
+        return b"\xef\xbb\xbf" + data if getattr(self, "_bom", False) else data
 
     def save(self, path=None):
         path = path or self.path
@@ -268,6 +292,14 @@ class EbfDocument:
     @property
     def modified(self):
         return self._dirty
+
+    def transaction(self):
+        """Context manager: if the block raises, the document is put back exactly as it was.
+
+            with doc.transaction():
+                doc.set(...); doc.add(...)
+        """
+        return _Transaction(self)
 
     def copy(self):
         return EbfDocument(copy.deepcopy(self.root), self._original, self.path)
@@ -429,6 +461,7 @@ class EbfDocument:
             raise EbfError(f"{path}: $type / $id / $ref / $values are bookkeeping and cannot be set")
         cur = self.deref(cont[key])
         new = self._coerce(path, cur, value)
+        _check_field(path, key, new)
         if isinstance(cur, dict):   # list of scalars inside a $values wrapper
             if cur["$values"] != new:
                 cur["$values"][:] = new
@@ -546,20 +579,21 @@ class EbfDocument:
         return out
 
     def new_object(self, list_path=None, type_name=None):
-        """A fresh object for the list at `list_path` (or of `type_name`): a clone of the list's
-        last item, else the bundled template (an object Eriksson wrote for that list), else a
-        clone of any same-type object elsewhere in this file.
+        """A fresh object for the list at `list_path` (or of `type_name`): the bundled template
+        (an object Eriksson wrote for that list), else a clone of the list's last item, else a clone
+        of any same-type object elsewhere in this file. Loads, load factors and strand-id lists
+        are reset (zero / empty, combinations included); other fields keep the template's values.
         It is not inserted yet (see add)."""
         items = self.items_of(self.node(list_path)) if list_path else None
+        if type_name is None and list_path:
+            type_name = self._element_type(list_path)
+        if load_template(list_path=list_path, type_name=type_name) is not None:
+            return self._from_template(list_path, type_name)
         if items:
             last = self.deref(items[-1])
             if isinstance(last, dict) and (type_name is None or short_type(last.get("$type")) == short_type(type_name)
                                            or last.get("$type") == type_name):
                 return self.clone(last)
-        if type_name is None and list_path:
-            type_name = self._element_type(list_path)
-        if load_template(list_path=list_path, type_name=type_name) is not None:
-            return self._from_template(list_path, type_name)
         if type_name:
             found = self.find_by_type(type_name)
             if found:
@@ -627,17 +661,20 @@ class EbfDocument:
         if items is None:
             raise EbfError(f"{list_path}: not a list")
         if obj is None:
-            obj = self.new_object(list_path, type_name)
+            obj = _reset(self.new_object(list_path, type_name))
         if index is None:
             index = len(items)
         elif index < 0:
             index += len(items) + 1
-        items.insert(index, obj)
-        self._reindex()
-        self._dirty = True
-        lp = format_path(parse_path(list_path))
-        for rel, v in (values or {}).items():
-            self.set(f"{lp}[{index}].{rel}" if not rel.startswith("[") else f"{lp}[{index}]{rel}", v)
+        if not 0 <= index <= len(items):
+            raise EbfError(f"{list_path}: index out of range")
+        with self.transaction():
+            items.insert(index, obj)
+            self._reindex()
+            self._dirty = True
+            lp = format_path(parse_path(list_path))
+            for rel, v in (values or {}).items():
+                self.set(f"{lp}[{index}].{rel}" if not rel.startswith("[") else f"{lp}[{index}]{rel}", v)
         return index
 
     def append_value(self, list_path, value):
@@ -776,6 +813,11 @@ class EbfDocument:
                     seen.add(n["$id"])
                 if "$values" in n and not isinstance(n["$values"], list):
                     problems.append("$values that is not a list")
+                ids = n.get("StrandIDs")
+                if isinstance(ids, dict) and isinstance(ids.get("$values"), list):
+                    v = ids["$values"]
+                    if any(isinstance(i, bool) or not isinstance(i, int) or i < 1 for i in v) or len(set(v)) != len(v):
+                        problems.append(f"StrandIDs {v} must be unique positive whole numbers")
                 keys = list(n.keys())
                 # Newtonsoft needs $id / $type first in an object
                 meta = [k for k in keys if k in ("$id", "$type")]
@@ -868,6 +910,65 @@ class EbfDocument:
                                        and math.isnan(a[k]) and math.isnan(b[k])):
                 out.append({"path": k, "a": a[k], "b": b[k]})
         return out
+
+
+class _Transaction:
+    def __init__(self, doc):
+        self.doc = doc
+
+    def __enter__(self):
+        self.root = copy.deepcopy(self.doc.root)
+        self.dirty = self.doc._dirty
+        return self.doc
+
+    def __exit__(self, exc_type, exc, tb):
+        if exc_type is not None:
+            self.doc.root = self.root
+            self.doc._dirty = self.dirty
+            self.doc._reindex()
+        return False
+
+
+_LOAD_FIELDS = ("DeadComposite", "DeadNonComposite", "Live", "Roof", "Seismic", "Pressure", "Suction", "Topping")
+_FACTOR_FIELDS = ("O", "D", "E", "H_Max", "H_Min", "L", "Lr", "R", "T", "W")
+
+
+def _reset(obj):
+    """Clear what must not be inherited from a template / cloned item: loads, load factors
+    (a new combination is included), strand id lists."""
+    def zero(d, fields):
+        for f in fields:
+            if f in d and isinstance(d[f], float):
+                d[f] = 0.0
+    t = short_type(obj.get("$type", "")) if isinstance(obj, dict) else ""
+    if t == "LoadCombination":
+        zero(obj, _FACTOR_FIELDS)
+        if "IncludeCombination" in obj:
+            obj["IncludeCombination"] = True
+        if "Label" in obj:
+            obj["Label"] = ""
+    elif t == "ConcentratedLoad":
+        zero(obj, _LOAD_FIELDS)
+    elif t == "DistributedLoad":
+        for end in ("StartLoad", "EndLoad"):
+            if isinstance(obj.get(end), dict):
+                zero(obj[end], _LOAD_FIELDS)
+    if isinstance(obj, dict) and isinstance(obj.get("StrandIDs"), dict) and "$values" in obj["StrandIDs"]:
+        obj["StrandIDs"]["$values"] = []
+    return obj
+
+
+def _check_field(path, key, value):
+    if not isinstance(key, str) or isinstance(value, (bool, list, dict, str)) or value is None:
+        return
+    if key in ENUM_RANGES:
+        lo, hi = ENUM_RANGES[key]
+        if not lo <= value <= hi:
+            raise EbfError(f"{path}: {value} is not a valid {key} (allowed {lo}..{hi})")
+    if key in MIN_ONE and value < 1:
+        raise EbfError(f"{path}: must be at least 1, got {value}")
+    if key in NON_NEGATIVE and value < 0:
+        raise EbfError(f"{path}: cannot be negative, got {value}")
 
 
 def _num(path, text):

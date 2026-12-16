@@ -17,6 +17,11 @@ from dt_solver.ebf_import import load_ebf  # noqa: E402
 CASES = os.path.join(ROOT, "verification", "cases")
 
 
+def read_bytes(path):
+    with open(path, "rb") as f:
+        return f.read()
+
+
 def case(name):
     return os.path.join(CASES, name + ".ebf")
 
@@ -253,9 +258,21 @@ class HighLevel(TempDirCase):
         b = BeamFile.open(case("T-Inverted T"))      # debonded 22, 24, 27, 29 in group 2 (ids 21-30, 10 columns)
         b.edit_strand_group(2, columns=8, left_in=11.5, right_in=11.5)
         self.assertEqual(b.doc.get("Reinforcement.Debonding[0].StrandIDs"), [22, 24, 27])   # column 9 is gone
-        b.edit_strand_group(0, rows=3)                # 2 more strands before group 2
+        before = b.to_bytes()
+        with self.assertRaises(EbfError):             # a third row at y=17 in, x=2 in is beside the stem
+            b.edit_strand_group(0, rows=3)
+        self.assertEqual(b.to_bytes(), before)
+        b.edit_strand_group(0, columns=3, right_in=2.0)   # 2 more strands before group 2
         self.assertEqual(b.doc.get("Reinforcement.Debonding[0].StrandIDs"), [24, 26, 29])
-        self.assertEqual(b.doc.get("Reinforcement.StrandGroups[2].ID"), "23-30")
+        g2 = b.summary()["strand_groups"][2]
+        self.assertEqual((g2["ids"], g2["first_id"], g2["last_id"]), ("23-30", 23, 30))   # computed, not stored
+        self.assertEqual(b.doc.get("Reinforcement.StrandGroups[2].ID"), "21-28")   # untouched group: text kept
+        self.assertEqual(b.doc.get("Reinforcement.StrandGroups[0].ID"), "1-6")     # edited group: rewritten
+        st = b.strands()
+        self.assertEqual(len(st), 32)
+        self.assertEqual([s["id"] for s in st if s["debonded"]], [24, 26, 29])
+        self.assertEqual({s["group"] for s in st if s["id"] in (23, 30)}, {2})
+        self.assertEqual((st[0]["x_in"], st[0]["y_in"]), (2.0, 2.0))
         _, dt = self.roundtrip(b)
         self.assertEqual(len(dt.strands), 32)
         self.assertEqual([s.id for s in dt.strands if s.debond_start], [24, 26, 29])
@@ -352,8 +369,18 @@ class HighLevel(TempDirCase):
         self.assertNotIn("1.4D only", [c["label"] for c in b.summary()["combinations"]["strength"]])
 
     def test_dap_and_ledge(self):
-        b = BeamFile.open(case("DT 50ft 750"))
-        b.set_dap("start", length_in=8.0, height_in=16.0)
+        b = BeamFile.open(case("DT 50ft 750"))              # 32 in deep, 2 in flange
+        r = b.set_dap("start", length_in=8.0, recess_height_in=14.0)
+        self.assertEqual(r, {"recess_height_in": 14.0, "nib_height_in": 18.0})
+        self.assertEqual(b.doc.get("StructuralModel.Dap.StartDap.Height"), 14.0)   # Eriksson: recess height
+        b.set_dap("end", length_in=8.0, nib_height_in=16.0, deck_held_back=True)   # 32 - 2 - 16 = 14
+        self.assertEqual(b.doc.get("StructuralModel.Dap.EndDap.Height"), 14.0)
+        self.assertEqual(b.summary()["dap"]["end"]["nib_height_in"], 16.0)
+        with self.assertRaises(EbfError):
+            b.set_dap("start", length_in=8.0, recess_height_in=14.0, nib_height_in=18.0)  # one or the other
+        with self.assertRaises(EbfError):
+            b.set_dap("start", length_in=8.0, recess_height_in=31.0)    # into the flange
+        b.remove_dap("end")
         p = b.save(self.out())
         raw = EbfDocument.open(p)
         self.assertTrue(raw.get("StructuralModel.Dap.Dapped"))
@@ -362,6 +389,10 @@ class HighLevel(TempDirCase):
         try:
             dt = load_ebf(p)                    # the solver reads the dap (dap checks module)...
             self.assertTrue(dt is not None)
+            from dt_solver.checks import dap as dapmod
+            opts = dapmod.from_ebf(raw.plain(raw.root), dt)
+            self.assertEqual(opts.start.height, 14.0)
+            self.assertEqual(dapmod.nib_depth(dt.shape, opts.start), 18.0)
         except NotImplementedError as e:        # ...or refuses dapped ends until it has one
             self.assertIn("dap", str(e))
         b.remove_dap("both")
@@ -373,7 +404,7 @@ class HighLevel(TempDirCase):
         with self.assertRaises(EbfError):
             it.set_ledge_options({"bogus": 1})
         with self.assertRaises(EbfError):
-            b.set_dap("start", length_in=8.0, height_in=40.0)
+            b.set_dap("start", length_in=8.0, recess_height_in=40.0)
 
     def test_templates_used_for_empty_lists(self):
         b = BeamFile.open(case("DT 48ft pull75 fci4500"))       # no debonding, no draping
@@ -446,13 +477,298 @@ class Cli(TempDirCase):
         self.assertEqual(rc, 0, err)
         rc, out, _ = self.run_cli("diff", case("DT 60ft"), o)
         self.assertEqual(out.strip(), "")            # same edits Eriksson made for DT 60ft
-        rc, out, _ = self.run_cli("set", o, "StructuralModel.PatternLiveLoads", "true")
+        rc, out, err = self.run_cli("set", o, "StructuralModel.PatternLiveLoads", "true")
+        self.assertEqual(rc, 2)                      # set needs -o or --in-place, like apply
+        self.assertIn("--in-place", err)
+        rc, out, _ = self.run_cli("set", o, "StructuralModel.PatternLiveLoads", "true", "--in-place", "--backup")
         self.assertEqual(rc, 0)
         self.assertTrue(EbfDocument.open(o).get("StructuralModel.PatternLiveLoads"))
-        rc, out, err = self.run_cli("set", o, "ConcreteExtents.Length", "abc")
+        self.assertTrue(os.path.exists(o + ".bak"))
+        rc, out, err = self.run_cli("set", o, "ConcreteExtents.Length", "abc", "--in-place")
         self.assertEqual(rc, 2)
+        rc, out, _ = self.run_cli("set", o, "DesignCriteria.Properties.DesignNumber", "007", "--in-place")
+        self.assertEqual(rc, 0)
+        self.assertEqual(EbfDocument.open(o).get("DesignCriteria.Properties.DesignNumber"), "007")   # raw text
         rc, out, _ = self.run_cli("summary", o)
         self.assertEqual(json.loads(out)["length_ft"], 60.0)
+
+    def test_cli_writes_only_when_told_and_reads_stdin(self):
+        src = case("DT 50ft 750")
+        rc, out, err = self.run_cli("ops", src, '[{"op": "set_span_ft", "value": 60}]')
+        self.assertEqual(rc, 2)
+        self.assertIn("nothing would be written", err)
+        rc, out, err = self.run_cli("ops", src, '[{"op": "set_span_ft", "value": 60}]', "--dry-run")
+        self.assertEqual(rc, 0, err)
+        self.assertIn("ConcreteExtents.Length", out)
+        o = self.out("stdin")
+        r = subprocess.run([sys.executable, "-m", "ebf_api", "apply", src, "-", "-o", o], cwd=ROOT,
+                           input='﻿[{"op": "set_span_ft", "value": 60}]', capture_output=True, text=True,
+                           encoding="utf-8")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(EbfDocument.open(o).get("ConcreteExtents.Length"), 720.0)
+        rc, out, err = self.run_cli("ops", src, '[{"op": "set", "value": 3}]', "-o", o)
+        self.assertEqual(rc, 2)
+        self.assertIn("missing key 'path'", err)
+        rc, out, err = self.run_cli("ops", src, '[{"op": "add_point_load"}]', "-o", o)
+        self.assertEqual(rc, 2)
+        self.assertIn("loads_kips", err)
+        rc, out, err = self.run_cli("ops", src, "[{op: set}]", "-o", o)
+        self.assertEqual(rc, 2)
+        self.assertIn("not valid JSON", err)
+        rc, out, err = self.run_cli("ops", src, '[{"op": "set_span_ft", "value": 60, "bogus": 1}]', "-o", o)
+        self.assertEqual(rc, 2)
+        self.assertIn("bogus", err)
+
+
+class ReviewFixes(TempDirCase):
+    """One test per reviewer finding."""
+
+    def assert_unchanged(self, b, fn):
+        before = b.to_bytes()
+        with self.assertRaises(EbfError):
+            fn()
+        self.assertEqual(b.to_bytes(), before)
+
+    def test_failed_ops_leave_the_file_untouched(self):
+        b = BeamFile.open(case("DT 50ft 750"))
+        self.assert_unchanged(b, lambda: b.add_strand_group(rows=1, bottom_in=100))
+        self.assert_unchanged(b, lambda: b.edit_strand_group(0, rows=20))
+        self.assert_unchanged(b, lambda: b.set_section({"stem_spacing_in": 200}))
+        self.assert_unchanged(b, lambda: b.add_load_combination("service", "x", {"D": 9}))
+        self.assert_unchanged(b, lambda: b.apply([{"op": "set_span_ft", "value": 40}, {"op": "bogus"}]))
+        self.assert_unchanged(b, lambda: b.set_concrete(fc_psi=6000, ec_psi=5))
+        self.assert_unchanged(b, lambda: b.add_rebar("#5", bottom_in=3.0, left_in=10.0))   # in the air under the flange
+        self.assert_unchanged(b, lambda: b.add_mesh("vertical", elevation_in=10.0, spacing_in=6.0))
+        self.assertEqual(b.to_bytes(), read_bytes(case("DT 50ft 750")))
+
+    def test_l_beam_stem_eccentricity_follows_the_geometry(self):
+        b = BeamFile.open(case("T-L Beam"))           # flange 32, stem 24, stemLocation 0 -> 4.0 (as Eriksson saved)
+        self.assertEqual(b.summary()["section"]["stem_eccentricity_in"], 4.0)
+        b.set_section({"flange_width_in": 36.0})
+        self.assertEqual(b.doc.get("ConcreteExtents.TypicalSection.StemEccentricity"), 6.0)
+        b.set_section({"stem_location_in": 2.0})
+        self.assertEqual(b.doc.get("ConcreteExtents.TypicalSection.StemEccentricity"), 4.0)
+        self.assertEqual(b.doc.get("ConcreteExtents.Sections[0].iEnd.FlangeWidth"), 36.0)   # end sections synced
+        self.roundtrip(b)
+        with self.assertRaises(EbfError):
+            b.set_section({"stem_eccentricity_in": 3.0})      # derived, not an input
+        with self.assertRaises(EbfError):
+            b.set_section({"stem_location_in": 20.0})         # stem off the flange
+        b.set_section({"center_stem": True})
+        self.assertEqual(b.doc.get("ConcreteExtents.TypicalSection.StemEccentricity"), 0.0)
+
+    def test_section_change_updates_dependents(self):
+        b = BeamFile.open(case("DT 50ft mesh"))      # flange mesh at 31 (H 32), stem mesh at x 35.75
+        b.set_section({"stem_height_in": 26.0, "flange_width_in": 120.0, "stem_spacing_in": 60.0})
+        self.assertEqual(b.doc.get("ConcreteExtents.Topping.Width"), 120.5)      # 143.5 + 0.5 joint -> 120 + 0.5
+        self.assertEqual(b.doc.get("Reinforcement.Mesh[0].Elevation"), 27.0)       # 1 in below the top
+        self.assertEqual(b.doc.get("Reinforcement.Mesh[1].Elevation"), 30.0)       # first stem centre
+        self.assertEqual(b.doc.get("ConcreteExtents.Sections[0].iEnd.StemHeight"), 26.0)
+        self.assertEqual([w for w in b.check() if "outside" in w], [])
+        self.roundtrip(b)
+        st = BeamFile.open(case("DT 50ft 750"))
+        self.assertTrue(st.doc.get("ConcreteExtents.TypicalSection.MultipleLegs"))
+        st.set_section({"stem_count": 1})                              # a single tee
+        self.assertFalse(st.doc.get("ConcreteExtents.TypicalSection.MultipleLegs"))
+        self.assertEqual(st.doc.get("ConcreteExtents.TypicalSection.FirstStemLocation"), 71.75)
+        dt = BeamFile.open(case("DT 50ft 750"))
+        dt.add_rebar("#6", bottom_in=20.0, left_in=35.75)
+        warnings = dt.set_section({"stem_height_in": 16.0})          # the bar is now above the section
+        self.assertTrue(any(w.startswith("rebar 0:") for w in warnings), warnings)
+
+    def test_check_catches_what_a_span_change_leaves_behind(self):
+        b = BeamFile.open(case("DT 50ft 750"))
+        b.add_line_load({"D": 10}, start_ft=0, end_ft=45)
+        b.add_rebar("#5", bottom_in=3.0, left_in=35.75, start_ft=30, end_ft=2)
+        b.add_stirrup_zone("#3", spacing_in=6.0, start_ft=2, length_ft=20)
+        z = b.add_stirrup_zone("#3", spacing_in=12.0, start_ft=2, length_ft=10, from_end=True, symmetric=False)
+        zs = b.summary()["stirrups"]["zones"][z]
+        self.assertEqual((zs["x_from_in"], zs["x_to_in"]), (600.0 - 24.0 - 120.0, 600.0 - 24.0))
+        self.assertEqual(b.check(), [])
+        b.set_span_ft(30)
+        w = " | ".join(b.check())
+        for text in ("line load", "rebar 0: runs from 360 to 336", "is symmetric but runs past midspan"):
+            self.assertIn(text, w)
+        b2 = BeamFile.open(case("DT 50ft 750"))
+        b2.apply([{"op": "set", "path": "StructuralModel.Bearing.StartBearing.Location.Location", "value": 400.0},
+                  {"op": "set", "path": "Reinforcement.StrandGroups[0].BottomRowLocation.Location", "value": 40.0}])
+        w = " | ".join(b2.check())
+        self.assertIn("start bearing", w)
+        self.assertIn("strand group 0", w)
+        self.assertIn("outside the concrete", w)
+
+    def test_set_span_scale(self):
+        b = BeamFile.open(case("DT 50ft 750"))
+        b.add_point_load({"D": 1}, x_ft=25)
+        b.add_stirrup_zone("#3", spacing_in=6.0, start_ft=2, length_ft=10)
+        b.set_span_ft(60, scale=True)
+        s = b.summary()
+        self.assertAlmostEqual(s["point_loads"][0]["x_in"], 360.0)
+        z = s["stirrups"]["zones"][0]
+        self.assertAlmostEqual(z["start_in"], 28.8)
+        self.assertEqual((z["quantity"], z["length_in"]), (25, 144.0))
+        self.assertEqual(b.check(), [])
+
+    def test_new_items_do_not_inherit_loads_or_factors(self):
+        b = BeamFile.open(case("DT 50ft 750"))
+        last = b.doc.get("DesignCriteria.ServiceCombinations[-1]")
+        self.assertTrue(last["E"] != 0 or not last["IncludeCombination"])   # what a clone would have copied
+        i = b.doc.add("DesignCriteria.ServiceCombinations", values={"Label": "test", "D": 1.0})
+        c = b.doc.get(f"DesignCriteria.ServiceCombinations[{i}]")
+        self.assertEqual((c["D"], c["L"], c["E"], c["IncludeCombination"]), (1.0, 0.0, 0.0, True))
+        j = b.add_load_combination("service", "1.0D + 0.5L", {"D": 1.0, "L": 0.5})
+        c = b.doc.get(f"DesignCriteria.ServiceCombinations[{j}]")
+        self.assertEqual((c["E"], c["W"], c["IncludeCombination"]), (0.0, 0.0, True))
+        k = b.doc.add("StructuralModel.ConcentratedLoads")
+        self.assertEqual(b.summary()["point_loads"][k]["kips"], {})
+
+    def test_line_load_labels_are_unique(self):
+        b = BeamFile.open(case("DT 50ft 750"))
+        b.add_line_load({"D": 10})
+        b.add_line_load({"D": 20})
+        b.remove_line_load(1)
+        b.add_line_load({"D": 30})
+        ids = [d["id"] for d in b.summary()["line_loads"]]
+        self.assertEqual(len(ids), len(set(ids)), ids)
+        with self.assertRaises(EbfError):
+            b.add_line_load({"D": 1}, label=ids[0])
+
+    def test_stirrup_quantity_is_whole_stirrups(self):
+        b = BeamFile.open(case("DT 60ft"))
+        i = b.add_stirrup_zone("#3", spacing_in=6.0, length_in=75.0)
+        z = b.doc.get(f"Reinforcement.TransverseReinforcement.TransverseEntity[{i}]")
+        self.assertEqual((z["Quantity"], z["ZoneLength"]), (13, 72.0))
+        b.edit_stirrup_zone(i, spacing_in=8.0)                     # keeps the length, re-fits
+        z = b.doc.get(f"Reinforcement.TransverseReinforcement.TransverseEntity[{i}]")
+        self.assertEqual((z["Quantity"], z["ZoneLength"]), (10, 72.0))
+        b.edit_stirrup_zone(i, quantity=5)
+        self.assertEqual(b.doc.get(f"Reinforcement.TransverseReinforcement.TransverseEntity[{i}].ZoneLength"), 32.0)
+
+    def test_low_level_set_is_checked(self):
+        b = BeamFile.open(case("DT 50ft 750"))
+        self.assert_unchanged(b, lambda: b.doc.set("Reinforcement.StrandGroups[0].StrandDiameter", 9))
+        self.assert_unchanged(b, lambda: b.doc.set("Reinforcement.StrandGroups[0].RowQuantity", 0))
+        self.assert_unchanged(b, lambda: b.doc.set("ConcreteExtents.Length", -5.0))
+        self.assert_unchanged(b, lambda: b.doc.set("StructuralModel.SHOptions.StrippingConfiguration.PickPoints", 3))
+        b.doc.set("Reinforcement.Debonding[0].StrandIDs", [3, 3])
+        self.assertTrue(any("StrandIDs" in p for p in b.doc.validate()))
+        b.doc.set("Reinforcement.Debonding[0].StrandIDs", [3, 40])
+        self.assertTrue(any("beyond" in w for w in b.check()))
+
+    def test_concrete_modulus_and_lightweight(self):
+        b = BeamFile.open(case("DT 50ft 750"))
+        b.set_concrete(fc_psi=5000, fci_psi=3500, unit_weight_pcf=150)    # as Eriksson stores them
+        self.assertEqual((b.doc.get("DesignCriteria.Concrete.Precast.Ec"), b.doc.get("DesignCriteria.Concrete.Precast.Eci")),
+                         (4286830.0, 3586620.0))
+        b.set_concrete(unit_weight_pcf=115, concrete_type="sand_lightweight")
+        pre = b.doc.get("DesignCriteria.Concrete.Precast")
+        self.assertEqual((pre["ConcreteType"], pre["CalculatedLambda"], pre["LambdaCalculationMethod"]), (1, 0.85, 0))
+        b.set_concrete(lambda_value=0.8)
+        pre = b.doc.get("DesignCriteria.Concrete.Precast")
+        self.assertEqual((pre["UserDefinedLambda"], pre["LambdaCalculationMethod"]), (0.8, 1))
+        self.assertEqual(b.summary()["concrete"]["lambda"], 0.8)
+        _, dt = self.roundtrip(b)
+        self.assertAlmostEqual(dt.concrete.unit_weight, 115.0)
+
+    def test_calculated_topping_width(self):
+        it = BeamFile.open(case("T-Inverted T"))      # calculated width 72 = 16 x 3 + 24
+        self.assertEqual(it._calculated_topping_width(), 72.0)
+        it.set_topping(thickness_in=4.0)
+        self.assertEqual(it.doc.get("ConcreteExtents.Topping.Width"), 88.0)
+        lb = BeamFile.open(case("T-L Beam"))          # 42 = 6 x 3 + 24
+        self.assertEqual(lb._calculated_topping_width(), 42.0)
+        lb.set_topping(thickness_in=4.0)
+        self.assertEqual(lb.doc.get("ConcreteExtents.Topping.Width"), 48.0)
+        lb.doc.set("ConcreteExtents.Topping.Width", 60.0)
+        self.assertTrue(any("calculated" in w for w in lb.check()))
+
+    def test_bom_and_escapes(self):
+        data = read_bytes(case("DT 50ft 750"))
+        d = EbfDocument.from_bytes(b"\xef\xbb\xbf" + data)
+        self.assertEqual(d.get("ConcreteExtents.Length"), 600.0)
+        self.assertEqual(d.to_bytes(), b"\xef\xbb\xbf" + data)
+        src = read_bytes(os.path.join(ROOT, "ebf_api", "document.py"))
+        self.assertTrue(all(c < 128 for c in src), "document.py must be plain ASCII (escapes, no raw characters)")
+        d.set("DesignCriteria.Properties.Description", "a b c\u0085")
+        self.assertIn('a\\u2028b\\u2029c\\u0085', d.to_json_text())
+
+    def test_strand_group_details(self):
+        b = BeamFile.open(case("DT 50ft 750"))
+        with self.assertRaises(EbfError):
+            b.edit_strand_group(0, left_in=3.0)        # a double-tee group sits at the stems
+        st = b.strands()
+        self.assertEqual(len(st), 10)
+        self.assertEqual(sum(s["debonded"] for s in st), len({i for d in b.summary()["debonding"] for i in d["strand_ids"]}))
+        it = BeamFile.open(case("T-Inverted T"))
+        i = it.add_strand_group(rows=1, columns=4, bottom_in=6.0, diameter_in=0.6, left_in=10.0, column_spacing_in=5.0)
+        g = it.summary()["strand_groups"][i]
+        self.assertEqual(g["right_in"], 40.0 - 10.0 - 15.0)
+        self.assertEqual([s["x_in"] for s in it.strands()[-4:]], [10.0, 15.0, 20.0, 25.0])
+
+    def test_one_point_drape_and_edit_ops(self):
+        b = BeamFile.open(case("DT 50ft 750"))
+        i = b.add_drape([9, 10], first_height_in=3.0, first_ft=25)
+        self.assertEqual(b.doc.get(f"Reinforcement.Draping[{i}].SecondLocation.Datum"), 1)   # as Eriksson
+        b.edit_drape(i, second_ft=30, second_height_in=3.0)
+        self.assertEqual(b.summary()["draping"][i]["second_x_in"], 360.0)
+        b.edit_drape(i, one_point=True)
+        self.assertEqual(b.summary()["draping"][i]["points"], 1)
+        b.edit_debonding(0, length_ft=3)
+        self.assertEqual(b.summary()["debonding"][0]["start_in"], 36.0)
+        p = b.add_point_load({"D": 2}, x_ft=10, label="P1")
+        b.edit_point_load(p, x_ft=12, loads_kips={"L": 3})
+        pl = b.summary()["point_loads"][p]
+        self.assertEqual((pl["x_in"], pl["kips"]), (144.0, {"D": 2.0, "L": 3.0}))
+        b.edit_point_load(p, loads_kips={"L": 1}, replace_loads=True)
+        self.assertEqual(b.summary()["point_loads"][p]["kips"], {"L": 1.0})
+        m = b.add_point_moment({"D": 5}, x_ft=10)
+        b.edit_point_moment(m, x_ft=11)
+        self.assertEqual(b.summary()["point_moments"][m]["x_in"], 132.0)
+        k = b.add_line_load({"D": 50}, start_ft=10, end_ft=30)
+        b.edit_line_load(k, end_ft=40, eccentricity_in=3.0, loads_plf={"L": 20})
+        ll = b.summary()["line_loads"][k]
+        self.assertEqual((ll["end_x_in"], ll["eccentricity_in"], ll["start_plf"]), (480.0, 3.0, {"D": 50.0, "L": 20.0}))
+        r = b.add_rebar("#5", bottom_in=3.0, left_in=35.75)
+        b.edit_rebar(r, size="#6", bottom_in=4.0, end_anchor="hook90")
+        rb = b.summary()["rebar"][r]
+        self.assertEqual((rb["size"], rb["bottom_row_height_in"], rb["end_anchor"], rb["left_in"]), ("#6", 4.0, "hook90", 35.75))
+        me = b.add_mesh("horizontal", elevation_in=31.0, spacing_in=12.0, start_in_section_in=6.0, end_in_section_in=6.0)
+        b.edit_mesh(me, spacing_in=6.0, wire="D2.9")
+        ms = b.summary()["mesh"][me]
+        self.assertEqual((ms["spacing_in"], ms["wire"], ms["cross_wire"]), (6.0, "D2.9", "D2.9"))
+        self.roundtrip(b)
+
+    def test_criteria_ops(self):
+        b = BeamFile.open(case("DT 50ft 750"))
+        b.set_allowable_stresses(service_tension_class_u=6.0, transfer_support="simply_supported",
+                                 transfer_end_zone="double_transfer_length", deflection_limit=360)
+        sr = b.doc.get("DesignCriteria.ServiceabilityRequirements")
+        self.assertEqual((sr["Service"]["TensionClassULimit"], sr["Transfer"]["SupportType"],
+                          sr["Transfer"]["EndZoneLength"], sr["DeflectionLimit"]), (6.0, 0, 1, 360.0))
+        b.set_resistance_factors(shear=0.7)
+        self.assertEqual(b.doc.get("DesignCriteria.ResistanceFactors.Shear"), 0.7)
+        b.set_dap("both", length_in=8.0, recess_height_in=14.0, assumed_bar_diameter_in=0.75, thin_webbed=True)
+        self.assertEqual((b.doc.get("StructuralModel.Dap.AssumedBarDiameter"),
+                          b.doc.get("StructuralModel.Dap.ThinWebbedMember")), (0.75, True))
+        b.set_losses(cure="accelerated")
+        self.assertEqual(b.summary()["losses"]["cure"], "accelerated")
+        with self.assertRaises(EbfError):
+            b.set_allowable_stresses(transfer_support="sideways")
+        self.roundtrip(b)
+
+    def test_schema_has_enums_and_help(self):
+        s = schema()
+        self.assertIn("transfer_support", s["enums"])
+        self.assertIn("stirrup_shapes", s["enums"])
+        self.assertIn("upward", s["load_cases"]["Ws"])
+        names = {o["op"] for o in s["operations"]}
+        for n in ("edit_point_load", "edit_line_load", "edit_rebar", "edit_mesh", "edit_stirrup_zone",
+                  "edit_debonding", "edit_drape", "set_allowable_stresses", "set_resistance_factors",
+                  "edit_point_moment"):
+            self.assertIn(n, names)
+        dap = next(o for o in s["operations"] if o["op"] == "set_dap")
+        self.assertIn("RECESS", dap["description"])
+        self.assertEqual({p["name"] for p in dap["params"]} >= {"recess_height_in", "nib_height_in"}, True)
 
 
 if __name__ == "__main__":
