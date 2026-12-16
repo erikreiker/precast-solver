@@ -163,7 +163,39 @@ def run_case(ebf, ref):
     if dl:
         pts["delta fps (crack-control points)"] = worst_rel(dl, 1000.0)
         pts["crack spacing limit"] = worst_rel(sp, 1.0)
+    pts.update(loss_points(s, res, ref, idx))
     return dt, rows, pts
+
+
+def loss_points(s, res, ref, idx):
+    """Prestress losses at every analysis point, as the worst |dt_solver - Eriksson| / fpj.
+
+    In place: ES, CR, SH and RE each (the total is their sum; Eriksson's Losses.TL fraction is taken of
+    the transfer-weighted mean pull at x, which differs from fpj near the ends of mixed-pull members).
+    Before the in-place stage (transfer, stripping, construction): ES, and RE on its own (README known
+    difference 1: Eriksson's early relaxation time function)."""
+    fpj = s.fpj()
+    worst = {"in-place losses ES/CR/SH/RE": 0.0, "transfer..construction loss ES": 0.0,
+             "transfer..construction loss RE": 0.0}
+
+    def acc(label, a, b):
+        if a is not None and b is not None and math.isfinite(a) and math.isfinite(b):
+            worst[label] = max(worst[label], abs(a - b) / fpj)
+
+    ip_rows = next(iter(res["inplace"].combos.values()))
+    for p in ref["stages"]["InPlace"]["ServiceResults"][0]["points"]:
+        o = ip_rows[idx[round(p["x"], 9)]]
+        for k in ("ES", "CR", "SH", "RE"):
+            acc("in-place losses ES/CR/SH/RE", o.get("loss_" + k), p.get("Losses." + k))
+    for stage, key in (("Transfer", "transfer"), ("Stripping", "stripping"), ("Construction", "construction")):
+        if key not in res or not ref["stages"].get(stage, {}).get("ServiceResults"):
+            continue
+        rows = res[key].points
+        for p in ref["stages"][stage]["ServiceResults"][0]["points"]:
+            o = rows[idx[round(p["x"], 9)]]
+            acc("transfer..construction loss ES", o.get("loss_ES"), p.get("Losses.ES"))
+            acc("transfer..construction loss RE", o.get("loss_RE"), p.get("Losses.RE"))
+    return worst
 
 
 def fmt(v, dec):
@@ -184,7 +216,18 @@ POINT_TOL = {"transfer stresses": 0.01, "in-place stresses": 0.01, "phiMn along 
              "crack control required (points differing)": 0.0,
              # staged no-tension analysis with Eriksson's prestress Aps fdc and bar shrinkage + creep
              # (README 8): within 1.2 % at the Class C points of every case
-             "delta fps (crack-control points)": 0.02, "crack spacing limit": 0.02}
+             "delta fps (crack-control points)": 0.02, "crack spacing limit": 0.02,
+             # prestress losses, as a fraction of fpj (0.05 % of 189 ksi is ~95 psi; seen: ~2 psi)
+             "in-place losses ES/CR/SH/RE": 0.0005, "transfer..construction loss ES": 0.0005,
+             "transfer..construction loss RE": 0.0005}
+# documented differences whose size is bounded: (envelope) beyond the tolerance and within the envelope
+# reports KNOWN in every case, beyond it FAIL
+KNOWN_ENVELOPE = {
+    # README known difference 1: Eriksson's relaxation before the in-place stage is smaller (seen up to
+    # 0.44 % of fpj on double tees and tees; 1.26 % on the mixed-pull spandrels, whose stage RE in
+    # Eriksson ramps up over the transfer zone from ~10 % of dt_solver's at the end)
+    "transfer..construction loss RE": 0.015,
+}
 # documented differences (README "Known differences"): reported as KNOWN, not FAIL
 KNOWN = {
     ("DT 60ft cantilever", "phiVn along member"): "hogging zone at the interior support: Eriksson's shear d = h + "
@@ -232,7 +275,10 @@ KNOWN.update({("DT 50ft dapped modified", k): "modify concrete extents: dap sect
                                           "transfer stresses", "in-place stresses", "phiMn along member",
                                           "phiVn along member", "final prestress force", "release As required",
                                           "release As provided", "Mu (kip-ft)", "horizontal shear vuh",
-                                          "horizontal shear Av required", "horizontal shear phiVnh max")})
+                                          "horizontal shear Av required", "horizontal shear phiVnh max",
+                                          # Eriksson reports zero loss where it cuts the strands at the daps
+                                          "in-place losses ES/CR/SH/RE", "transfer..construction loss ES",
+                                          "transfer..construction loss RE")})
 # same cause in the shortening (dap section cut, self weight and V/S at the daps): up to 4 % on the flexure term
 KNOWN.update({("DT 50ft dapped modified", "shortening: " + k + s): "modify concrete extents: dap section cut "
               "not modelled in the member analysis" for s in ("", " (Eriksson P)") for k in (
@@ -294,6 +340,8 @@ def main(names=None):
         lines += ["", "| Point-by-point (worst over all analysis points) | Difference | Status |", "|---|---:|---|"]
         for k, v in pts.items():
             st = status(name, k, v <= POINT_TOL.get(k, 0.01))
+            if st == "FAIL" and v <= KNOWN_ENVELOPE.get(k, -1.0):
+                st = "KNOWN"
             if st == "FAIL":
                 fails.append(f"{name}: {k}")
             lines.append(f"| {k} | {f'{v:.0f}' if 'points differing' in k else f'{v * 100:.2f}%'} | {st} |")

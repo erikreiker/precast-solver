@@ -32,6 +32,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -87,6 +90,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -155,6 +161,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -223,6 +232,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.02% | ok |
+| transfer..construction loss RE | 0.44% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -291,6 +303,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -359,6 +374,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -427,6 +445,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -495,6 +516,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 | dap | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -628,6 +652,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 43.75% | KNOWN |
 | horizontal shear phiVnh max | 77.78% | KNOWN |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 3.39% | KNOWN |
+| transfer..construction loss ES | 1.14% | KNOWN |
+| transfer..construction loss RE | 1.45% | KNOWN |
 
 | dap | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -761,6 +788,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 | dap | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -863,6 +893,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 | dap | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -996,6 +1029,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -1064,6 +1100,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -1132,6 +1171,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 ## DT 50ft humid 90 60 days
 
@@ -1163,6 +1205,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.35% | KNOWN |
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -1207,6 +1252,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -1275,6 +1323,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -1345,6 +1396,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -1415,6 +1469,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.77% | ok |
 | crack spacing limit | 1.17% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -1483,6 +1540,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -1551,6 +1611,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.02% | ok |
+| transfer..construction loss RE | 0.44% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -1621,6 +1684,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -1686,6 +1752,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -1754,6 +1823,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 ## DT 50ft wind pressure suction
 
@@ -1785,6 +1857,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -1853,6 +1928,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -1921,6 +1999,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.35% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -1991,6 +2072,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.03% | ok |
 | horizontal shear phiVnh max | 0.03% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -2061,6 +2145,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.03% | ok |
 | horizontal shear phiVnh max | 0.03% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -2131,6 +2218,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.21% | ok |
 | crack spacing limit | 0.31% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.02% | ok |
+| transfer..construction loss RE | 0.42% | KNOWN |
 
 ## DT 60ft dry 35 10 days
 
@@ -2164,6 +2254,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.46% | ok |
 | crack spacing limit | 0.74% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.35% | KNOWN |
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -2210,6 +2303,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.51% | ok |
 | crack spacing limit | 0.73% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -2280,6 +2376,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.52% | ok |
 | crack spacing limit | 0.73% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 ## DT 60ft mesh Av
 
@@ -2313,6 +2412,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.52% | ok |
 | crack spacing limit | 0.73% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 ## DT 60ft rebar creep h70
 
@@ -2346,6 +2448,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.68% | ok |
 | crack spacing limit | 0.89% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 ## DT 60ft rebar creep
 
@@ -2379,6 +2484,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.17% | ok |
 | crack spacing limit | 0.23% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.02% | ok |
+| transfer..construction loss RE | 0.42% | KNOWN |
 
 ## DT 60ft rebar h40
 
@@ -2412,6 +2520,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 1.13% | ok |
 | crack spacing limit | 1.47% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.02% | ok |
+| transfer..construction loss RE | 0.42% | KNOWN |
 
 ## DT 60ft rebar
 
@@ -2445,6 +2556,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.33% | ok |
 | crack spacing limit | 0.41% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -2515,6 +2629,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.52% | ok |
 | crack spacing limit | 0.73% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 ## DT 60ft stem mesh s5
 
@@ -2548,6 +2665,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.52% | ok |
 | crack spacing limit | 0.73% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 ## DT 60ft stem mesh s6
 
@@ -2581,6 +2701,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.52% | ok |
 | crack spacing limit | 0.73% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 ## DT 60ft stem mesh s8
 
@@ -2614,6 +2737,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.52% | ok |
 | crack spacing limit | 0.73% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 ## DT 60ft stirrups Av required
 
@@ -2647,6 +2773,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.48% | ok |
 | crack spacing limit | 0.70% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 ## DT 60ft stirrups
 
@@ -2680,6 +2809,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.48% | ok |
 | crack spacing limit | 0.70% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -2750,6 +2882,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.48% | ok |
 | crack spacing limit | 0.70% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -2818,6 +2953,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.02% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -2888,6 +3026,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.02% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -2945,6 +3086,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 1.02% | ok |
 | crack spacing limit | 1.31% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.44% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -3000,6 +3144,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.43% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -3060,6 +3207,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.34% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -3120,6 +3270,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.34% | KNOWN |
 
 | dap | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -3245,6 +3398,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.34% | KNOWN |
 
 ## T-Inverted T hs composite
 
@@ -3281,6 +3437,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.34% | KNOWN |
 
 ## T-Inverted T hs mue
 
@@ -3317,6 +3476,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.34% | KNOWN |
 
 ## T-Inverted T top steel fy40
 
@@ -3353,6 +3515,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.34% | KNOWN |
 
 ## T-Inverted T top steel fy75
 
@@ -3389,6 +3554,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.34% | KNOWN |
 
 ## T-Inverted T top steel
 
@@ -3425,6 +3593,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.34% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -3485,6 +3656,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (ACI, Eriksson Ao) | 0.01% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.34% | KNOWN |
 
 ## T-Inverted T untopped
 
@@ -3518,6 +3692,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.34% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -3578,6 +3755,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.34% | KNOWN |
 
 ## T-Inverted T
 
@@ -3614,6 +3794,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.34% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -3674,6 +3857,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.02% | ok |
 | torsion Tc / Tmin | 0.02% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.33% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -3734,6 +3920,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.01% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.33% | KNOWN |
 
 | dap | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -3828,6 +4017,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.33% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -3888,6 +4080,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (ACI, Eriksson Ao) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.33% | KNOWN |
 
 ## T-L Beam untopped
 
@@ -3921,6 +4116,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.33% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -3981,6 +4179,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.01% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.33% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -4036,6 +4237,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 1.26% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -4091,6 +4295,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 1.26% | KNOWN |
 
 | dap | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -4211,6 +4418,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 1.26% | KNOWN |
 
 ## T-Spandrel slender fc8000
 
@@ -4242,6 +4452,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 1.26% | KNOWN |
 
 ## T-Spandrel slender loc6 only
 
@@ -4273,6 +4486,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 1.26% | KNOWN |
 
 ## T-Spandrel slender s36 loc24
 
@@ -4304,6 +4520,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 1.26% | KNOWN |
 
 ## T-Spandrel slender s48 only
 
@@ -4335,6 +4554,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 1.26% | KNOWN |
 
 ## T-Spandrel slender s48
 
@@ -4366,6 +4588,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 1.26% | KNOWN |
 
 ## T-Spandrel slender s60
 
@@ -4397,6 +4622,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 1.26% | KNOWN |
 
 ## T-Spandrel torsion ACI
 
@@ -4428,6 +4656,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (ACI, Eriksson Ao) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 1.26% | KNOWN |
 
 ## T-Spandrel torsion ZiaHsu
 
@@ -4459,6 +4690,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 1.26% | KNOWN |
 
 ## T-Spandrel
 
@@ -4490,6 +4724,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 1.26% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -4544,6 +4781,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -4604,6 +4844,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.34% | KNOWN |
 
 ## T-girder template
 
@@ -4640,6 +4883,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.34% | KNOWN |
 
 ## Overall
 
