@@ -56,7 +56,7 @@ def _bonded_util(st):
     return max(us) if us else None
 
 
-def check_rows(res):
+def check_rows(res, dt=None):
     """Every check of a run as dicts {name, ok, detail, util, group, status, required}, in the solver's
     order. status: pass | fail | required (a design requirement: reinforcement to provide) | info.
     Rows from dt_solver.checks modules carry group = the module name."""
@@ -154,15 +154,21 @@ def check_rows(res):
     if at > 1e-9 or al > 1e-9 or asv > 1e-9:
         tu = max((abs(rr.get("Tu", 0.0)) for rr in strength), default=0.0)
         req = {}
-        if at > 1e-9:
-            req["At/s (in²/ft per leg)"] = at
+        slender = dt.criteria.torsion_method == "Slender" if dt is not None else asv > 1e-9
+        if slender:
+            if asv > 1e-9:
+                req["Asv/s inside-face web steel (in²/ft)"] = asv
+        elif at > 1e-9:
+            req["At/s closed ties (in²/ft per leg)"] = at
+            avt = max(((max(rr.get("Av_req_per_in", 0.0), rr.get("Av_min_per_in", 0.0)) + 2 * rr.get("At_s_req", 0.0))
+                       for rr in strength), default=0.0) * 12
+            req["(Av + 2At)/s total closed stirrups (in²/ft)"] = avt
         if al > 1e-9:
-            req["Aℓ (in²)"] = al
-        if asv > 1e-9:
-            req["Asv/s slender spandrel (in²/ft)"] = asv
+            req["Aℓ longitudinal (in²)"] = al
         out.append(_row("torsion reinforcement", True,
                         f"Tu {tu / 12000:.1f} kip-ft: " + ", ".join(f"{k} {v:.3f}" for k, v in req.items())
-                        + " (not modelled as provided: detail them)", None, status="required", required=req))
+                        + (" (slender spandrel, PCI)" if slender else " (Av/s of the shear check excludes torsion)")
+                        + "; not modelled as provided: detail them", None, status="required", required=req))
     from .. import checks as extra_checks
     for name, mod in extra_checks.modules():
         if name in res.get("extras", {}):
@@ -261,13 +267,21 @@ def highlight(key, dt, solver, res):
     if key == "torsion":
         rows = _strength_rows(res)
         tu = max((abs(r.get("Tu", 0.0)) for r in rows), default=0.0)
+        two_ledges = getattr(dt.shape, "kind", "") == "inverted tee"
         if tu <= 0:
-            return _hl(key, "Torsion", "none", "no net torque (loads concentric or balanced)", "info")
+            return _hl(key, "Torsion", "none",
+                       "no net torque (loads concentric or balanced)"
+                       + ("; live load on one ledge only is not considered: turn on 'Pattern live load' (Loads, More options)"
+                          if two_ledges and not dt.pattern_live else ""), "info")
         at = max(r.get("At_s_req", 0.0) for r in rows) * 12
         al = max(r.get("Al_req", 0.0) for r in rows)
-        return _hl(key, "Torsion Tu", f"{tu / 12000:.1f} kip-ft",
-                   f"{dt.criteria.torsion_method}: required At/s {at:.3f} in²/ft per leg, Aℓ {al:.2f} in²",
-                   "warn" if at > 0 or al > 0 else "pass")
+        asv = max(((r.get("Asv_s") or 0.0) for r in rows if r.get("torsion_region")), default=0.0) * 12
+        if dt.criteria.torsion_method == "Slender":
+            det = f"slender spandrel (PCI): inside-face web steel Asv/s {asv:.3f} in²/ft, longitudinal Aℓ {al:.2f} in²"
+        else:
+            name = {"ACI": "ACI 318-14 22.7", "PCI": "PCI Zia-Hsu"}.get(dt.criteria.torsion_method, dt.criteria.torsion_method)
+            det = f"{name}: closed ties At/s {at:.3f} in²/ft per leg, Aℓ {al:.2f} in²"
+        return _hl(key, "Torsion Tu", f"{tu / 12000:.1f} kip-ft", det, "warn" if at > 0 or al > 0 or asv > 0 else "pass")
     if key == "release":
         r = res["transfer"].summary
         ut = _ratio(r["max_tension_psi"], r["tension_limit_psi"]) or 0.0
@@ -334,7 +348,7 @@ def order_highlights(hls):
 def summarize(product, dt, solver, res):
     """Everything the GUI / scripts show first: verdict (pass | required | fail), governing check,
     reinforcement required, highlights, check rows."""
-    rows = check_rows(res)
+    rows = check_rows(res, dt)
     v = verdict(rows)
     return {"pass": v != "fail", "verdict": v, "governing": governing(rows), "checks": rows,
             "required": requirements(rows),

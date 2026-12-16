@@ -23,7 +23,7 @@ class DoubleTee(Product):
             'stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'
             '<g fill="currentColor"><circle cx="40" cy="47" r="2"/><circle cx="80" cy="47" r="2"/>'
             '<circle cx="40" cy="41" r="2"/><circle cx="80" cy="41" r="2"/></g>')
-    highlight_keys = ("camber", "live_deflection", "service", "flexure", "shear", "horizontal_shear", "dap", "bearing", "prestress")
+    highlight_keys = ("camber", "live_deflection", "service", "flexure", "shear", "horizontal_shear", "dap", "bearing", "shortening", "prestress")
 
     def normalize(self, model):
         return lines_to_psf(model)

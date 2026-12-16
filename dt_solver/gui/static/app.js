@@ -16,12 +16,15 @@ let serverIssues = [];      // from /api/validate
 let rawInvalid = {};        // path (or "table#row#key") -> text that is not a number
 let cur = "member";         // current section id
 let view = "inputs";
-let resTab = "charts";
+let resTab = "strength";
+let strGroup = "flexure", svcStage = "service";
 let stale = false;
 let dirty = false;          // autosave pending
 let unsaved = false;        // changed since the last save / open
 let lastSig = "";
-let lastDeleted = null;
+let undoStack = [];        // [{label, model}] snapshots before destructive edits (Ctrl+Z)
+function pushUndo(label) { undoStack.push({label, model: clone(model)}); if (undoStack.length > 40) undoStack.shift(); }
+function undoHTML(text) { return `${esc(text)}. <button type="button" class="btn small" data-act="undo" aria-keyshortcuts="Control+Z">Undo</button>`; }
 const openMore = new Set();
 const groupToggles = {};    // table path -> {group: bool}
 const openRows = new Set(); // "path#i" of expanded row cards
@@ -241,7 +244,9 @@ function renderSection() {
   h += partHTML(mainF);
   const advHTML = partHTML(advF);
   const nAdv = advF.filter((f) => f.type !== "subhead" && visible(f)).length;
-  if (advHTML) h += `<details class="more" id="more_${s.id}" ${openMore.has(s.id) ? "open" : ""}><summary>More options (${nAdv})</summary>${advHTML}</details>`;
+  const advPaths = new Set(advF.map((f) => f.path).filter(Boolean));
+  const advErr = allIssues().some((m) => m.level !== "info" && advPaths.has(m.path));
+  if (advHTML) h += `<details class="more" id="more_${s.id}" ${openMore.has(s.id) || advErr ? "open" : ""}><summary>More options (${nAdv})</summary>${advHTML}</details>`;
   const prev = sections()[i - 1], next = sections()[i + 1];
   h += `<div class="form-foot">${prev ? `<button class="btn" type="button" data-nav="${prev.id}" aria-label="Previous step: ${esc(prev.title)}">← ${esc(prev.title)}</button>` : "<span></span>"}
     ${next ? `<button class="btn" type="button" data-nav="${next.id}" aria-label="Next step: ${esc(next.title)}">${esc(next.title)} →</button>` : `<button class="btn primary" type="button" data-act="analyze">▶ Analyze</button>`}</div>`;
@@ -266,6 +271,8 @@ function sig() {
     if (f.type === "check_toggle") parts.push(checkOn(f.check));
   }
   parts.push([...openRows].sort().join(","), wState.w_sp_mode || "");
+  // errors in advanced fields or table rows open "More options" / the row card: rebuild when they change
+  parts.push(allIssues().filter((m) => m.section === cur && m.level === "error" && m.path).map((m) => m.path + "#" + (m.row ?? "")).sort().join(","));
   return parts.join("|");
 }
 
@@ -361,7 +368,7 @@ function tableSummary(f, rows) {
 }
 function ledgeWord(ecc) {
   const L = P.ledge;
-  if (!ecc) return L ? "on the stem" : "";
+  if (!ecc) return L ? (L.origin === "wall" ? "on the wall" : "on the stem") : "";
   if (!L) return "";
   if (L.positive === "right") return ecc > 0 ? "right ledge" : "left ledge";
   return ecc > 0 ? "ledge side" : "away from the ledge";
@@ -372,7 +379,7 @@ function casesText(r, suf, unit) {
 }
 function rowSummary(f, r, i) {
   const n = `${i + 1}`;
-  const ecc = (e) => e ? ` · ecc ${e > 0 ? "+" : ""}${g3(e)} in${P.ledge ? ` (${ledgeWord(e)})` : ""}` : (P.ledge ? " · on the stem" : "");
+  const ecc = (e) => e ? ` · ecc ${e > 0 ? "+" : ""}${g3(e)} in${P.ledge ? ` (${ledgeWord(e)})` : ""}` : (P.ledge ? " · " + ledgeWord(0) : "");
   switch (f.path) {
     case "loads.lines": {
       const vary = CASES.some((c) => r[c + "_plf_end"] != null);
@@ -394,6 +401,7 @@ function rowSummary(f, r, i) {
     case "mild.groups": return `${r.size || "?"} · ${r.rows ?? 1} × ${r.columns ?? 1} bars · y ${g3(r.bottom_in)}–${g3(r.top_in)} in · x ${g3(r.x_left_in)}–${g3(r.x_right_in ?? r.x_left_in)} in`;
     case "mild.mesh": return `${r.orientation || "horizontal"} at ${g3(r.at_in)} in · from ${g3(r.from_in)} to ${g3(r.to_in)} in @ ${g3(r.spacing_in)} in · ${g3(r.wire_area_in2)} in² wires`;
     case "stirrups.zones": return `from ${g3(r.start_in)} in, ${g3(r.length_in)} in long @ ${g3(r.spacing_in)} in · Av ${g3(r.av_in2)} in²${r.symmetric ? " · both ends" : ""}`;
+    case "analysis_points": return `${g3(r.x_ft)} ft (x/L ${model.length_ft ? (r.x_ft / model.length_ft).toFixed(3) : "—"})${r.label ? " · " + r.label : ""}`;
     case "strands.draping": return `strands ${(r.strand_ids || []).join(", ") || "—"} · ${plural((r.points || []).length, "point")}`;
     case "criteria.service_combos": case "criteria.strength_combos": {
       const fx = Object.entries(r.factors || {}).filter(([, v]) => v).map(([k, v]) => `${g3(v)}${k}`).join(" + ");
@@ -470,7 +478,7 @@ function ledgeSideHTML(f, r, i) {
   const e = +r.ecc_in || 0;
   let curSide = "stem";
   if (e) curSide = sides.find((s) => Math.sign(e) === sideSign(s)) || "other";
-  const opts = [["stem", "On the stem (no eccentricity)"]].concat(sides.map((s) => [s, (s === "left" ? "Left" : "Right") + " ledge"]));
+  const opts = [["stem", L.origin === "wall" ? "On the spandrel wall (no eccentricity)" : "On the stem (no eccentricity)"]].concat(sides.map((s) => [s, (s === "left" ? "Left" : "Right") + " ledge"]));
   if (curSide === "other") opts.push(["other", "Other side (custom eccentricity)"]);
   const id = `ls_${pid(f.path)}_${i}`;
   return `<div class="field cf"><label for="${id}">Where the load acts</label><p class="help" id="${id}_h">Sets the sign of the eccentricity (${esc(L.ecc_help)}).</p>
@@ -543,17 +551,27 @@ function newRow(f) {
     r.x_in = +L.xs[0].toFixed(3); r.y_in = +y.toFixed(3);
   }
   if (f.path === "mild.groups") {
-    const y = yMin() + 2, L = barLayout(y);
+    const y = yMin() + 2 + 2 * rows.length, L = barLayout(y);
     Object.assign(r, {bottom_in: +y.toFixed(3), top_in: +y.toFixed(3), x_left_in: +L.xs[0].toFixed(3), x_right_in: +L.xs[L.xs.length - 1].toFixed(3), columns: L.n});
   }
+  const tee = solidIntervals(yMin() + 1).length > 1;   // stems: mesh and wires go in the flange
+  const yTop = pv ? Math.max(...pv.solids.flat().map((q) => q[1])) : 0;
   if (f.path === "mild.mesh") {
-    const iv = solidIntervals(yMin() + 1); if (iv.length) { r.from_in = +(iv[0][0] + 1).toFixed(3); r.to_in = +(iv[iv.length - 1][1] - 1).toFixed(3); }
+    const y = tee ? yTop - 1 : yMin() + 1;
+    const iv = solidIntervals(y);
+    r.orientation = "horizontal"; r.at_in = +y.toFixed(3);
+    if (iv.length) { r.from_in = +(iv[0][0] + 1).toFixed(3); r.to_in = +(iv[iv.length - 1][1] - 1).toFixed(3); }
+  }
+  if (f.path === "mild.wires" && !rows.length) {
+    const y = tee ? yTop - 1 : yMin() + 1, iv = solidIntervals(y);
+    r.y_in = +y.toFixed(3); r.x_in = iv.length ? +((iv[0][0] + iv[iv.length - 1][1]) / 2).toFixed(3) : 1;
   }
   return r;
 }
 
 // ---------------------------------------------------------------- widgets
-const wState = {};   // widget input values kept across re-renders
+const wState = {};
+const eccMemo = {};   // widget input values kept across re-renders
 function wInput(w, key, label, unit, def, help, opts = {}) {
   const id = `w_${w}_${key}`;
   const v = wState[id] ?? def;
@@ -586,7 +604,7 @@ function widgetHTML(f) {
     return tool(wInput("sp", "mode", "Pattern", "", mode, "", {choices: modes}) +
       wInput("sp", "rows", "Row heights", "in", "2, 4, 6, 8", "Comma-separated heights above the bottom.", {text: true}) +
       (mode === "grid" ? wInput("sp", "cols", "Strands per row", "", Math.max(2, lay.n), "") + wInput("sp", "xl", "First strand x", "in", +lay.xs[0].toFixed(2), "From the left edge.") + wInput("sp", "xr", "Last strand x", "in", +lay.xs[lay.xs.length - 1].toFixed(2), "") : "") +
-      wInput("sp", "dia", "Strand size", "", 0.5, "", {choices: STRAND_DIAS.map(([d, a, l]) => [d, `${l} (${a} in²)`])}) +
+      wInput("sp", "dia", "Strand size", "", (model.strands?.list || []).slice(-1)[0]?.diameter_in ?? 0.5, "", {choices: STRAND_DIAS.map(([d, a, l]) => [d, `${l} (${a} in²)`])}) +
       wInput("sp", "pull", "Pull", "× fpu", model.strands?.pull ?? 0.7, "") +
       wInput("sp", "deb", "Debond length at each end", "in", 0, "0 = fully bonded.") +
       `<div class="row"><button type="button" class="btn" data-act="sp-append">Append strands</button><button type="button" class="btn" data-act="sp-replace">Replace all strands…</button></div>`);
@@ -597,6 +615,10 @@ function widgetHTML(f) {
       wInput("br", "xl", "First bar x", "in", +lay.xs[0].toFixed(2), "From the left edge.") + wInput("br", "xr", "Last bar x", "in", +lay.xs[lay.xs.length - 1].toFixed(2), "") +
       wInput("br", "from", "From", "ft", 0, "") + wInput("br", "to", "To", "ft", model.length_ft, "") +
       `<div class="row"><button type="button" class="btn" data-act="br-append">Add bars</button></div>`);
+  }
+  if (f.widget === "points_quick") {
+    const b = (act, lab) => `<button type="button" class="btn small" data-act="${act}">${esc(lab)}</button>`;
+    return tool(`<div class="row" style="display:flex;flex-wrap:wrap;gap:6px">${b("pt-mid", "Midspan")}${b("pt-quarter", "Quarter points")}${b("pt-h", "h from each support")}${b("pt-loads", "At each point load")}${b("pt-tenth", "Tenth points")}</div>`);
   }
   if (f.widget === "ledge_load") {
     const sides = (o.sides || ["left", "right"]).map((s) => [s, s === "left" ? "Left ledge" : "Right ledge"]);
@@ -640,12 +662,13 @@ function stemRowsHTML(f) {
   const sorted = [...rows.values()].sort((a, b) => a.y - b.y);
   const nStem = (model.section?.stems) || 2;
   const one = (set) => set.size === 1 ? [...set][0] : "";
-  const body = sorted.map((r, k) => `<tr><th scope="row" class="idx">${k + 1}</th>
-    <td><input type="text" inputmode="decimal" id="sr_${k}_y" data-sr="${k}" data-k="y" value="${r.y}" aria-label="Row ${k + 1}: height (in)"></td>
-    <td class="idx" style="text-align:left">${r.idx.length}${r.idx.length === nStem ? "" : ` <span class="muted">(${nStem} stems)</span>`}</td>
-    <td><input type="text" inputmode="decimal" id="sr_${k}_ds" data-sr="${k}" data-k="ds" value="${one(r.ds)}" placeholder="${r.ds.size > 1 ? "mixed" : ""}" aria-label="Row ${k + 1}: debond left (in)"></td>
-    <td><input type="text" inputmode="decimal" id="sr_${k}_de" data-sr="${k}" data-k="de" value="${one(r.de)}" placeholder="${r.de.size > 1 ? "mixed" : ""}" aria-label="Row ${k + 1}: debond right (in)"></td>
-    <td><button type="button" class="btn ghost small danger" data-srdel="${k}" aria-label="Delete strand row ${k + 1} (${r.idx.length} strands at ${r.y} in)">Delete</button></td></tr>`).join("");
+  // ids follow the row's first strand (stable while heights are edited and rows re-sort)
+  const body = sorted.map((r, k) => { const id = r.idx[0]; return `<tr><th scope="row" class="idx">${k + 1}</th>
+    <td><input type="text" inputmode="decimal" id="sr_${id}_y" data-sr="${id}" data-k="y" value="${r.y}" aria-label="Row ${k + 1}: height (in)"></td>
+    <td class="idx" style="text-align:left">${r.idx.length === nStem ? `${r.idx.length}, one per stem` : `${r.idx.length} <span class="muted">(member has ${nStem} stems)</span>`}</td>
+    <td><input type="text" inputmode="decimal" id="sr_${id}_ds" data-sr="${id}" data-k="ds" value="${one(r.ds)}" placeholder="${r.ds.size > 1 ? "mixed" : ""}" aria-label="Row ${k + 1}: debond left (in)"></td>
+    <td><input type="text" inputmode="decimal" id="sr_${id}_de" data-sr="${id}" data-k="de" value="${one(r.de)}" placeholder="${r.de.size > 1 ? "mixed" : ""}" aria-label="Row ${k + 1}: debond right (in)"></td>
+    <td><button type="button" class="btn ghost small danger" data-srdel="${id}" aria-label="Delete strand row ${k + 1} (${r.idx.length} strands at ${r.y} in)">Delete</button></td></tr>`; }).join("");
   srRows = sorted;
   const iss = allIssues().filter((i) => i.path === "strands.list");
   return `<div class="field tblfield"><div class="lab" id="sr_l">${esc(f.label)}</div><p class="help">${esc(f.help)} Heights from the bottom of the stems; debond lengths from each end.</p>
@@ -675,18 +698,21 @@ function widgetAction(act) {
     if (wv("sp", "mode", "grid") === "stem") xs = stemCentres();
     else { const n = Math.max(1, Math.round(wn("sp", "cols", 1))), a = wn("sp", "xl", 0), b = wn("sp", "xr", a); xs = n === 1 ? [a] : Array.from({length: n}, (_, i) => a + (b - a) * i / (n - 1)); }
     if (!ys.length) return status("Enter at least one row height", true);
-    if (act === "sp-replace" && model.strands.list.length && !confirm(`Replace all ${model.strands.list.length} strands with ${ys.length * xs.length} new strands?`)) return;
+    if (act === "sp-replace" && model.strands.list.length && !confirm(`Replace all ${model.strands.list.length} strands with ${ys.length * xs.length} new strands? (Undo with Ctrl+Z)`)) return;
+    pushUndo(act === "sp-replace" ? "strands replaced" : "strands added");
     const out = [];
     for (const y of ys) for (const x of xs) out.push({x_in: +x.toFixed(4), y_in: y, area_in2: area, diameter_in: dia, pull, debond_start_in: deb, debond_end_in: deb});
     model.strands.list = act === "sp-replace" ? out : model.strands.list.concat(out);
     status(`${plural(out.length, "strand")} ${act === "sp-replace" ? "placed" : "added"}`);
   } else if (act === "br-append") {
+    pushUndo("bars added");
     const [a, d] = BAR[wv("br", "size", "5")], y = wn("br", "y", 2), n = Math.max(1, Math.round(wn("br", "n", 1)));
     const x0 = wn("br", "xl", 0), x1 = wn("br", "xr", x0), s0 = wn("br", "from", 0), s1 = wn("br", "to", L);
     const xs = n === 1 ? [x0] : Array.from({length: n}, (_, i) => x0 + (x1 - x0) * i / (n - 1));
     model.mild = model.mild || {}; model.mild.bars = (model.mild.bars || []).concat(xs.map((x) => ({x_in: +x.toFixed(4), y_in: y, area_in2: a, diameter_in: d, start_ft: s0, end_ft: s1, start_anchor: "straight", end_anchor: "straight"})));
     status(`${plural(xs.length, "bar")} added`);
   } else if (act === "ll-add") {
+    pushUndo("ledge load added");
     const o = P.ledge || {};
     const sw = getPath(model, o.stem_width_path || "section.stem_width") || 0;
     const e = sw / 2 + wn("ll", "off", 4);
@@ -711,8 +737,24 @@ function widgetAction(act) {
     }
     model.loads = model.loads || {};
     if (wv("ps", "replace", false) && (model.loads.points || []).length && !confirm(`Replace the ${model.loads.points.length} existing point loads?`)) return;
+    pushUndo("reactions added");
     model.loads.points = (wv("ps", "replace", false) ? [] : (model.loads.points || [])).concat(pts);
     status(`${plural(pts.length, "reaction")} added`);
+  } else if (act.startsWith("pt-")) {
+    pushUndo("analysis points added");
+    const b = model.bearing || {}, a = (b.start_in || 0) / 12, e = L - (b.end_in || 0) / 12, sp = e - a, h = (pv?.depth || 0) / 12;
+    let add = [];
+    if (act === "pt-mid") add = [[a + sp / 2, "midspan"]];
+    if (act === "pt-quarter") add = [[a + sp / 4, "quarter point"], [a + 3 * sp / 4, "quarter point"]];
+    if (act === "pt-tenth") add = Array.from({length: 9}, (_, k) => [a + sp * (k + 1) / 10, `0.${k + 1} span`]);
+    if (act === "pt-h") add = [[a + h, "h from support"], [e - h, "h from support"]];
+    if (act === "pt-loads") add = (model.loads?.points || []).map((p) => [p.x_ft ?? L / 2, "point load"]);
+    model.analysis_points = model.analysis_points || [];
+    const have = new Set(model.analysis_points.map((p) => (+p.x_ft).toFixed(3)));
+    add = add.filter(([x]) => x >= 0 && x <= L && !have.has(x.toFixed(3)));
+    for (const [x, lab] of add) model.analysis_points.push({x_ft: +x.toFixed(4), label: lab});
+    model.analysis_points.sort((p, q) => p.x_ft - q.x_ft);
+    status(add.length ? `${plural(add.length, "point")} added` : "Those points are already in the list");
   } else if (act === "sr-add") {
     const y = parseFloat($("sr_new").value);
     if (isNaN(y)) return status("Enter the row height", true);
@@ -757,18 +799,21 @@ document.addEventListener("click", (e) => {
   if (t.dataset.del) {
     const path = t.dataset.del, i = +t.dataset.i, f = findField(path);
     const arr = getPath(model, path); const [row] = arr.splice(i, 1);
-    lastDeleted = {path, i, row};
+    undoStack.push({label: `${f.row_label} ${i + 1} deleted`, model: (() => { const m = clone(model); const a = getPath(m, path); a.splice(i, 0, clone(row)); return m; })()});
     clearRowState(path);
     serverIssues = serverIssues.filter((m) => m.path !== path);
     changed(); rerender();
     const next = document.querySelector(`[data-edit="${CSS.escape(path)}"][data-i="${Math.min(i, arr.length - 1)}"]`) || document.querySelector(`[data-add="${CSS.escape(path)}"]`);
     next?.focus();
-    statusHTML(`${esc(f.row_label[0].toUpperCase() + f.row_label.slice(1))} ${i + 1} deleted. <button type="button" class="btn small" data-act="undo">Undo</button>`);
+    statusHTML(undoHTML(`${f.row_label[0].toUpperCase() + f.row_label.slice(1)} ${i + 1} deleted`));
+    const foot = document.querySelector(`[data-add="${CSS.escape(path)}"]`)?.parentElement;
+    if (foot && !foot.querySelector("[data-act=undo]")) foot.insertAdjacentHTML("beforeend", `<button type="button" class="btn small ghost" data-act="undo">Undo delete</button>`);
     return;
   }
   if (t.dataset.clear) {
     const f = findField(t.dataset.clear);
-    if (confirm(`Remove all ${plural((getPath(model, t.dataset.clear) || []).length, f.row_label)}?`)) { setPath(model, t.dataset.clear, []); clearRowState(t.dataset.clear); changed(); }
+    const n = (getPath(model, t.dataset.clear) || []).length;
+    if (confirm(`Remove all ${plural(n, f.row_label)}? (Undo with Ctrl+Z)`)) { pushUndo(`${plural(n, f.row_label)} removed`); setPath(model, t.dataset.clear, []); clearRowState(t.dataset.clear); changed(); statusHTML(undoHTML(`${plural(n, f.row_label)} removed`)); }
     return;
   }
   if (t.dataset.grp) {
@@ -780,21 +825,22 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (t.dataset.srdel != null) {
-    const r = srRows[+t.dataset.srdel];
-    if (!confirm(`Delete the strand row at ${r.y} in (${plural(r.idx.length, "strand")})?`)) return;
+    const r = srRows.find((q) => q.idx[0] === +t.dataset.srdel); if (!r) return;
+    pushUndo(`Strand row at ${r.y} in deleted`);
     const drop = new Set(r.idx);
     model.strands.list = model.strands.list.filter((_, i) => !drop.has(i)); changed();
+    statusHTML(`Strand row at ${r.y} in deleted. <button type="button" class="btn small" data-act="undo">Undo</button>`);
     setTimeout(() => $("sr_new")?.focus(), 0);
     return;
   }
 });
 function clearRowState(path) { for (const k of [...openRows]) if (k.startsWith(path + "#")) openRows.delete(k); for (const k of Object.keys(rawInvalid)) if (k.startsWith(path + "#")) delete rawInvalid[k]; }
 function undoDelete() {
-  if (!lastDeleted) return;
-  const arr = getPath(model, lastDeleted.path) || [];
-  arr.splice(lastDeleted.i, 0, lastDeleted.row); setPath(model, lastDeleted.path, arr);
-  clearRowState(lastDeleted.path);
-  status("Restored"); lastDeleted = null; changed();
+  const u = undoStack.pop();
+  if (!u) { status("Nothing to undo"); return; }
+  model = u.model; rawInvalid = {}; openRows.clear();
+  status(`Undone: ${u.label}${undoStack.length ? ` (${undoStack.length} more)` : ""}`);
+  changed(); queueRerender();
 }
 document.addEventListener("toggle", (e) => {
   const d = e.target;
@@ -834,9 +880,16 @@ document.addEventListener("change", (e) => {
     changed(); return;
   }
   if (t.dataset.sr != null) {
-    const r = srRows[+t.dataset.sr]; const v = t.value.trim() === "" ? 0 : parseFloat(t.value);
-    if (isNaN(v)) { t.setAttribute("aria-invalid", "true"); return status(`Strand row ${+t.dataset.sr + 1}: “${t.value}” is not a number`, true); }
+    const r = srRows.find((q) => q.idx[0] === +t.dataset.sr); if (!r) return;
+    const blank = t.value.trim() === "";
+    const v = blank ? (t.dataset.k === "y" ? NaN : 0) : parseFloat(t.value);
+    if (isNaN(v)) { t.setAttribute("aria-invalid", "true"); return status(blank ? "Enter the row height" : `“${t.value}” is not a number`, true); }
     t.removeAttribute("aria-invalid");
+    if (t.dataset.k === "y" && Math.abs(v - r.y) > 1e-9) {
+      const other = srRows.find((q) => q !== r && Math.abs(q.y - v) < 1e-6);
+      if (other && !confirm(`A strand row is already at ${v} in. Merge the ${plural(r.idx.length, "strand")} into that row?`)) { t.value = r.y; t.defaultValue = String(r.y); return; }
+      pushUndo("Strand row height changed");
+    }
     for (const i of r.idx) {
       const s = model.strands.list[i];
       if (t.dataset.k === "y") s.y_in = v; else if (t.dataset.k === "ds") s.debond_start_in = v; else s.debond_end_in = v;
@@ -845,11 +898,12 @@ document.addEventListener("change", (e) => {
   }
   if (t.dataset.ledgeside) {
     const row = getPath(model, t.dataset.ledgeside)[+t.dataset.i];
-    const L = P.ledge, side = t.value;
+    const L = P.ledge, side = t.value, mk = `${t.dataset.ledgeside}#${t.dataset.i}`;
+    if (Math.abs(+row.ecc_in || 0) > 0) eccMemo[mk] = Math.abs(+row.ecc_in);   // arrowing through the options keeps a custom value
     if (side === "stem") row.ecc_in = 0;
     else if (side !== "other") {
       const sw = getPath(model, L.stem_width_path) || 0;
-      const mag = Math.abs(+row.ecc_in || 0) || +(sw / 2 + (L.default_offset_in ?? 4)).toFixed(4);
+      const mag = Math.abs(+row.ecc_in || 0) || eccMemo[mk] || +(sw / 2 + (L.default_offset_in ?? 4)).toFixed(4);
       row.ecc_in = sideSign(side) * mag;
       groupToggles[t.dataset.ledgeside] = groupToggles[t.dataset.ledgeside] || {}; groupToggles[t.dataset.ledgeside].ecc = true;
     }
@@ -907,6 +961,11 @@ function syncCell(tp, i, k, v) { const e = $(`c_${pid(tp)}_${i}_${pid(k)}`); if 
 document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); document.activeElement?.blur?.(); setTimeout(analyze, 0); }
   if ((e.ctrlKey || e.metaKey) && (e.key === "s" || e.key === "S")) { e.preventDefault(); save(); }
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === "z" || e.key === "Z")) {
+    const a = e.target;   // text fields keep their own typing undo while they hold uncommitted text
+    if (a.matches?.("input[type=text], textarea") && a.value !== a.defaultValue) return;
+    if (undoStack.length) { e.preventDefault(); undoDelete(); }
+  }
   if (e.key === "Enter" && e.target.id === "sr_new") { e.preventDefault(); widgetAction("sr-add"); }
   // result tabs: arrow keys move between tabs (roving tabindex)
   const tab = e.target.closest?.("[role=tab][data-rtab]");
@@ -1074,6 +1133,12 @@ function drawElevation(e) {
     const cx = X(x);
     g += `<path d="M${cx},${yb + 1} l-8,13 h16 z" fill="var(--ink)" fill-opacity=".85"><title>support at ${(x / 12).toFixed(2)} ft</title></path><line x1="${cx - 11}" x2="${cx + 11}" y1="${yb + 16}" y2="${yb + 16}" stroke="var(--ink)" stroke-width="1.4"/>`;
   });
+  // user analysis points
+  (model.analysis_points || []).forEach((p, k) => {
+    if (p.x_ft == null) return;
+    const x = X(p.x_ft * 12);
+    g += `<line x1="${x}" x2="${x}" y1="${Y(e.H) - 4}" y2="${Y(e.ymin || 0) + 22}" stroke="var(--c5)" stroke-dasharray="2 2" stroke-width="1"><title>${esc(p.label || "user point")} at ${g3(p.x_ft)} ft</title></line><text x="${x}" y="${Y(e.ymin || 0) + 32}" font-size="9" text-anchor="middle" fill="var(--c5)">P${k + 1}</text>`;
+  });
   const liftCol = {stripping: "var(--c4)", transportation: "var(--c3)", erection: "var(--c1)"};
   let k = 0;
   for (const [name, xs] of Object.entries(e.lifts || {})) {
@@ -1095,7 +1160,7 @@ function drawElevation(e) {
   g += `<text x="${X(L / 2)}" y="${yd - 4}" font-size="11" text-anchor="middle" fill="var(--muted)">length ${(L / 12).toFixed(2)} ft · span ${span.toFixed(2)} ft</text>`;
   $("elvSvg").innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${g}</svg>`;
   const lifts = Object.keys(e.lifts || {});
-  $("elvLegend").innerHTML = `<span><i style="background:var(--strand)"></i>strands (dashed = debonded)</span>${(e.bars || []).length ? `<span><i style="background:var(--bar)"></i>bars</span>` : ""}${(e.stirrups || []).length ? `<span><i style="background:var(--accent)"></i>stirrups</span>` : ""}<span><i style="background:var(--load)"></i>loads${e.lines.some((x) => x.ecc) ? " (dashed = eccentric)" : ""}</span>${ns || ne ? `<span><i style="background:none;border:1px dashed var(--accent)"></i>dap</span>` : ""}<span>▲ supports</span>${lifts.map((n) => `<span><i style="background:${liftCol[n]}"></i>${n} lifts</span>`).join("")}`;
+  $("elvLegend").innerHTML = `<span><i style="background:var(--strand)"></i>strands (dashed = debonded)</span>${(e.bars || []).length ? `<span><i style="background:var(--bar)"></i>bars</span>` : ""}${(e.stirrups || []).length ? `<span><i style="background:var(--accent)"></i>stirrups</span>` : ""}<span><i style="background:var(--load)"></i>loads${e.lines.some((x) => x.ecc) ? " (dashed = eccentric)" : ""}</span>${ns || ne ? `<span><i style="background:none;border:1px dashed var(--accent)"></i>dap</span>` : ""}<span>▲ supports</span>${(model.analysis_points || []).length ? `<span><i style="background:var(--c5)"></i>user points P1…</span>` : ""}${lifts.map((n) => `<span><i style="background:${liftCol[n]}"></i>${n} lifts</span>`).join("")}`;
 }
 
 function drawProps(p) {
@@ -1171,15 +1236,15 @@ function renderResults() {
   const rank = {fail: 0, required: 1, pass: 2, info: 3};
   const rows = r.checks.slice().sort((a, b) => (rank[a.status] - rank[b.status]) || ((b.util ?? -1) - (a.util ?? -1)));
   h += `<h2 class="subhead">All checks, highest utilization first</h2><table class="checks"><thead><tr><th scope="col">Result</th><th scope="col">Check</th><th scope="col">Utilization</th><th scope="col">Value</th></tr></thead><tbody>${rows.map((c) =>
-    `<tr><td class="st ${c.status}">${{pass: "✓ ok", fail: "✗ FAIL", required: "▲ REQ", info: "i"}[c.status]}</td><th scope="row">${esc(pr(c.name))}${c.group !== "member" && c.group !== "stage" ? ` <span class="grp">${esc(c.group_title || c.group)}</span>` : ""}${c.util_label ? `<div class="grp">${esc(c.util_label)}</div>` : ""}</th><td class="u">${ubar(c.util, c.util_label)}</td><td>${esc(pr(c.detail))}</td></tr>`).join("")}</tbody></table>`;
+    `<tr><td class="st ${c.status}">${{pass: "✓ ok", fail: "✗ FAIL", required: "▲ REQ", info: "i"}[c.status]}</td><th scope="row">${esc(pr(c.name))}${c.group !== "member" && c.group !== "stage" ? ` <span class="grp">${esc(({dap: "Dapped ends", bearing: "Bearing", shortening: "Volume change"})[c.group] || c.group)}</span>` : ""}${c.util_label ? `<div class="grp">${esc(c.util_label)}</div>` : ""}</th><td class="u">${ubar(c.util, c.util_label)}</td><td>${esc(pr(c.detail))}</td></tr>`).join("")}</tbody></table>`;
   const tabs = resultTabs();
-  if (!tabs.some((t) => t[0] === resTab)) resTab = "charts";
+  if (!tabs.some((t) => t[0] === resTab)) resTab = "strength";
   h += `<div class="tabs" role="tablist" aria-label="Result details">${tabs.map(([k, t]) => `<button type="button" role="tab" id="rt_${k}" data-rtab="${k}" aria-selected="${k === resTab}" tabindex="${k === resTab ? 0 : -1}" aria-controls="rpanel">${esc(t)}</button>`).join("")}</div><div id="rpanel" role="tabpanel" tabindex="0" aria-labelledby="rt_${resTab}">${resPanel(resTab)}</div>`;
   m.innerHTML = h;
 }
 function resultTabs() {
   const r = result;
-  return [["charts", "Charts along the member"], ["stages", "Stages"]].concat(Object.keys(r.extras || {}).map((k) => ["x-" + k, (r.extras_titles[k] || k).split(" (")[0]]))
+  return [["strength", "Strength"], ["service", "Service"], ["charts", "Charts"], ["stages", "Stages"]].concat(Object.keys(r.extras || {}).map((k) => ["x-" + k, (r.extras_titles[k] || k).split(" (")[0]]))
     .concat([["report", "Report"], ["loadtable", "Load table"], ["messages", `Messages (${r.messages.length})`]]);
 }
 function selectTab(k, focus) {
@@ -1193,8 +1258,92 @@ function markers() {
   const a = (s.start_in || 0) / 12, b = L - (s.end_in || 0) / 12, h2 = (pv?.depth || 0) / 24;
   return [{x: a, n: "support"}, {x: b, n: "support"}, {x: a + h2, n: "h/2", dash: true}, {x: b - h2, n: "h/2", dash: true}];
 }
+// ---- per-location summary tables (Eriksson's strength / service summaries)
+function locCell(L) {
+  return `<th scope="row" class="loc">${esc(L.labels.join(", "))}${L.user ? ' <span class="badge-user">user</span>' : ""}<div class="muted">${L.x_ft.toFixed(2)} ft · x/L ${L.xr.toFixed(3)}</div></th>`;
+}
+function locTable(cols, rows, caption) {
+  // cols: [{h, u, get(L) -> number|null|string, d (decimals), gov: "max"|"min"|null, util: bool}]
+  const gov = cols.map((c) => {
+    if (!c.gov) return null;
+    const v = rows.map((L) => c.get(L)).filter((x) => typeof x === "number" && isFinite(x));
+    return v.length ? (c.gov === "max" ? Math.max(...v) : Math.min(...v)) : null;
+  });
+  const cell = (c, L, k) => {
+    const v = c.get(L);
+    let txt = v == null ? "—" : typeof v === "number" ? (c.util ? v.toFixed(2) : (v + 0).toFixed(c.d ?? 1).replace(/^-(0\.?0*)$/, "$1")) : esc(v);
+    const isG = gov[k] != null && typeof v === "number" && Math.abs(v - gov[k]) < 1e-9 && Math.abs(v) > 1e-9;
+    const over = c.util && typeof v === "number" && v > 1;
+    return `<td data-l="${esc(c.h + (c.u ? " (" + c.u + ")" : ""))}" class="${isG ? "gov" : ""} ${over ? "over" : ""}">${txt}</td>`;
+  };
+  return `<div class="loctable"><table class="checks loc-t"><caption class="sr-only">${esc(caption)}</caption><thead><tr><th scope="col">Location</th>${cols.map((c) => `<th scope="col">${esc(c.h)}${c.u ? `<div class="u">${esc(c.u)}</div>` : ""}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map((L) => `<tr class="${L.user ? "user" : ""}">${locCell(L)}${cols.map((c, k) => cell(c, L, k)).join("")}</tr>`).join("")}</tbody></table></div>
+    <p class="help">Highlighted: the largest value of each column (governing). Values are the envelope of the strength combinations at each location.</p>`;
+}
+function chooser(name, items, cur) {
+  return `<div class="seg chooser" role="group" aria-label="${esc(name)}">${items.map(([k, l]) => `<button type="button" data-chooser="${esc(name)}" data-k="${k}" aria-pressed="${k === cur}">${esc(l)}</button>`).join("")}</div>`;
+}
+function strengthPanel() {
+  const rows = result.locations || [];
+  if (!rows.length) return `<p class="muted">No locations.</p>`;
+  const hasT = rows.some((L) => L.torsion && L.torsion.Tu > 1e-6), hasH = result.topped && rows.some((L) => L.hs);
+  const hasNeg = rows.some((L) => L.flexure.Mu_min != null);
+  const groups = [["flexure", "Flexure"], ["shear", "Shear"]].concat(hasH ? [["hs", "Horizontal shear"]] : []).concat(hasT ? [["torsion", "Torsion"]] : []);
+  if (!groups.some((g) => g[0] === strGroup)) strGroup = "flexure";
+  let cols;
+  if (strGroup === "flexure") cols = [
+    {h: "Mu", u: "kip-ft", get: (L) => L.flexure.Mu, gov: "max"}, {h: "φMn", u: "kip-ft", get: (L) => L.flexure.phiMn},
+    {h: "Mu / φMn", get: (L) => L.flexure.util, gov: "max", util: true}].concat(hasNeg ? [
+    {h: "Mu (hogging)", u: "kip-ft", get: (L) => L.flexure.Mu_min, gov: "min"}, {h: "φMn (hogging)", u: "kip-ft", get: (L) => L.flexure.phiMn_neg}] : []);
+  if (strGroup === "shear") cols = [
+    {h: "Vu", u: "kip", get: (L) => L.shear.Vu, gov: "max"}, {h: "φVc", u: "kip", get: (L) => L.shear.phiVc},
+    {h: "Vs req'd", u: "kip", get: (L) => L.shear.Vs_req, gov: "max"}, {h: "Av/s req'd", u: "in²/ft", get: (L) => L.shear.Av_req, gov: "max", d: 3},
+    {h: "Av/s provided", u: "in²/ft", get: (L) => L.shear.Av_prov, d: 3}, {h: "φVn", u: "kip", get: (L) => L.shear.phiVn},
+    {h: "Vu / φVn", get: (L) => L.shear.util, gov: "max", util: true}];
+  if (strGroup === "hs") cols = [
+    {h: "Vuh", u: "kip", get: (L) => L.hs?.Vuh, gov: "max"}, {h: "vuh", u: "psi", get: (L) => L.hs?.vuh, gov: "max", d: 0},
+    {h: "Interface", get: (L) => L.hs?.surface}, {h: "Ties Av/s req'd", u: "in²/ft", get: (L) => L.hs?.ties, gov: "max", d: 3},
+    {h: "vuh / φ500λ", get: (L) => L.hs?.util, gov: "max", util: true}];
+  if (strGroup === "torsion") {
+    const slender = rows.some((L) => L.torsion?.Asv_s != null);
+    cols = [{h: "Tu", u: "kip-ft", get: (L) => L.torsion?.Tu, gov: "max"},
+      {h: "φTth (threshold)", u: "kip-ft", get: (L) => L.torsion?.Tmin}].concat(slender ? [
+      {h: "Asv/s inside face", u: "in²/ft", get: (L) => L.torsion?.Asv_s, gov: "max", d: 3}] : [
+      {h: "At/s per leg", u: "in²/ft", get: (L) => L.torsion?.At_s, gov: "max", d: 3},
+      {h: "(Av + 2At)/s closed ties", u: "in²/ft", get: (L) => L.torsion ? L.shear.Av_req + 2 * L.torsion.At_s : null, gov: "max", d: 3}]).concat([
+      {h: "Aℓ", u: "in²", get: (L) => L.torsion?.Al, gov: "max", d: 2},
+      {h: "Section limit", get: (L) => L.torsion?.util, gov: "max", util: true}]);
+  }
+  const t0 = rows.find((L) => L.torsion)?.torsion;
+  const note = strGroup === "torsion" ? `<p class="help">Method: ${esc(t0?.method === "Slender" ? "slender spandrel (PCI): Asv/s is the vertical web steel at the inside face; Aℓ the longitudinal steel" : t0?.method === "PCI" ? "PCI Zia-Hsu" : "ACI 318-14 22.7 (thin-walled tube)")}. Av/s in the shear table does not include torsion; closed ties need (Av + 2At)/s.${P.ledge && !model.pattern_live ? " Live load on one ledge at a time is considered only with 'Pattern live load' on (Loads, More options)." : ""} Section: the ACI 22.7.7.1 cross-section limit ratio (Eriksson's geometry limit) or Tu / φTn,max.</p>` : "";
+  return chooser("Strength check", groups, strGroup) + note + locTable(cols, rows, "Strength summary by location");
+}
+function servicePanel() {
+  const rows = result.locations || [];
+  const st = Object.keys(rows[0]?.service || {});
+  const names = {transfer: "Release", stripping: "Stripping", transportation: "Transport", erection: "Erection", construction: "Construction", service: "In service"};
+  if (!st.includes(svcStage)) svcStage = "service";
+  const lim = result.service_limits;
+  const cols = svcStage === "service" ? [
+    {h: "Bottom, max", u: "psi", get: (L) => L.service.service.bot, gov: "max", d: 0},
+    {h: "Top, min", u: "psi", get: (L) => L.service.service.top, gov: "min", d: 0},
+    {h: "Top, max", u: "psi", get: (L) => L.service.service.top_max, d: 0}] : [
+    {h: "Top", u: "psi", get: (L) => L.service[svcStage]?.top, d: 0}, {h: "Bottom", u: "psi", get: (L) => L.service[svcStage]?.bot, d: 0},
+    {h: "Tension limit", u: "psi", get: (L) => L.service[svcStage]?.t_lim, d: 0}, {h: "Compression limit", u: "psi", get: (L) => L.service[svcStage] ? -L.service[svcStage].c_lim : null, d: 0}];
+  return chooser("Stage", st.map((k) => [k, names[k] || k]), svcStage) +
+    `<p class="help">Stresses in psi, tension +.${svcStage === "service" ? ` Limits: Class U ${lim.class_u.toFixed(0)}, Class T ${lim.class_t.toFixed(0)}, compression ${lim.comp.toFixed(0)} psi.` : ""}</p>` + locTable(cols, rows, "Stresses by location");
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-chooser]"); if (!b) return;
+  if (b.dataset.chooser === "Strength check") strGroup = b.dataset.k; else svcStage = b.dataset.k;
+  $("rpanel").innerHTML = resPanel(resTab);
+  document.querySelector(`[data-chooser="${CSS.escape(b.dataset.chooser)}"][data-k="${b.dataset.k}"]`)?.focus();
+});
+
 function resPanel(k) {
   const r = result;
+  if (k === "strength") return strengthPanel();
+  if (k === "service") return servicePanel();
   if (k === "charts") {
     const c = r.curves, X = c.x_ft, mk = markers();
     let h = `<p class="help">Move the pointer over a chart to read the values. Solid vertical lines: supports; dashed: h/2 from the supports.</p><div class="charts">`;
@@ -1252,7 +1401,18 @@ const DETAIL = {
   phiVn_shear_friction_max: ["φVn,max (shear friction)", "kip", KIP], a_over_d: ["a / d", ""], deck_held_back: ["Deck held back", ""],
   util_As: ["Utilization As", ""], util_Ash: ["Utilization Ash", ""], util_Av: ["Utilization Av", ""], util_Ah: ["Utilization Ah", ""], util_shear: ["Utilization φVn", ""],
   util_shear_friction_max: ["Utilization φVn,max", ""], ok: ["OK", ""], eriksson: ["Eriksson mode", ""], design: ["φVn from", ""], warnings: ["Warnings", ""],
-  no_shear_zones: ["No member shear capacity (in)", ""], As_crack_location: ["As crack location", "in"], Ash_crack_location: ["Ash crack location", "in"],
+  no_shear_zones: ["No member shear capacity (in)", ""],
+  // volume change (shortening, in; + = shortening)
+  time_days: ["Age at construction", "days"], humidity: ["Relative humidity", "%"], vs: ["V/S", "in"],
+  elastic: ["Elastic shortening", "in"], creep_coefficient: ["Creep coefficient Ct", ""], creep: ["Elastic + creep", "in"],
+  shrinkage: ["Shrinkage", "in"], axial: ["Axial (at the centroid)", "in"], end_rotation: ["End rotation", "rad"],
+  flexure_top: ["Flexure, top", "in"], flexure_bottom: ["Flexure, bottom", "in"], total_top: ["Total, top", "in"],
+  total_centroid: ["Total, centroid", "in"], total_bottom: ["Total, bottom", "in"],
+  // dapped ends
+  ld_As: ["Development length of As", "in"], ld_As_bar: ["As bar", ""], ldh_Ah: ["Hook development of Ah", "in"], ldh_Ah_bar: ["Ah bar", ""],
+  ldh_Ash: ["Hook development of Ash", "in"], ldh_Ash_bar: ["Ash bar", ""], no_demand: ["No reaction (not designed)", ""],
+  uplift: ["Uplift (net upward reaction)", ""], bars: ["Bars", ""], size: ["Size", ""], qty: ["Quantity", ""], legs: ["Legs", ""],
+  area: ["Area", "in²"], Ah: ["Ah", "in²"], Av: ["Av", "in²"], fc_psi: ["f'c", "psi"], As_crack_location: ["As crack location", "in"], Ash_crack_location: ["Ash crack location", "in"],
 };
 function detailLabel(k) {
   if (DETAIL[k]) return DETAIL[k];
@@ -1272,12 +1432,15 @@ function valueHTML(v, depth = 0, scale = 1) {
   if (Array.isArray(v)) {
     if (!v.length) return "none";
     if (v.every((x) => x && typeof x === "object" && !Array.isArray(x))) {
-      const cols = [...new Set(v.flatMap((x) => Object.keys(x)))].filter((c) => v.some((x) => typeof x[c] !== "object" || x[c] == null));
+      const cols = [...new Set(v.flatMap((x) => Object.keys(x)))].filter((c) => c !== "eriksson_utilization" && v.some((x) => typeof x[c] !== "object" || x[c] == null));
+      if (cols.length > 5) {   // too wide for the column: one stacked block per item
+        return v.map((x, i) => `<details class="kvblock" ${i === 0 ? "open" : ""}><summary>${esc(x.label ?? x.name ?? `Item ${i + 1}`)}</summary>${valueHTML(x, depth + 1)}</details>`).join("");
+      }
       return `<div class="tblwrap" style="max-height:420px"><table class="tbl"><thead><tr>${cols.map((c) => { const [l, u] = detailLabel(c); return `<th scope="col">${esc(l)}${u ? ` <span class="u">(${esc(u)})</span>` : ""}</th>`; }).join("")}</tr></thead><tbody>${v.map((x) => `<tr>${cols.map((c) => `<td style="padding:4px 8px">${valueHTML(x[c], depth + 1, detailLabel(c)[2] || 1)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
     }
     return v.map((x) => valueHTML(x, depth + 1)).join(", ");
   }
-  return `<table class="kv">${Object.entries(v).map(([k, x]) => { const [l, u, s] = detailLabel(k); return `<tr><th scope="row">${esc(l)}${u ? ` <span class="u">(${esc(u)})</span>` : ""}</th><td>${valueHTML(x, depth + 1, s || 1)}</td></tr>`; }).join("")}</table>`;
+  return `<table class="kv">${Object.entries(v).filter(([k]) => k !== "eriksson_utilization").map(([k, x]) => { const [l, u, s] = detailLabel(k); return `<tr><th scope="row">${esc(l)}${u ? ` <span class="u">(${esc(u)})</span>` : ""}</th><td>${valueHTML(x, depth + 1, s || 1)}</td></tr>`; }).join("")}</table>`;
 }
 
 document.addEventListener("click", async (e) => {
@@ -1395,7 +1558,7 @@ function normalizeModel(m) {
 
 function loadModel(m, how) {
   model = normalizeModel(m);
-  result = null; stale = false; rawInvalid = {}; serverIssues = []; openRows.clear(); lastDeleted = null;
+  result = null; stale = false; rawInvalid = {}; serverIssues = []; openRows.clear(); undoStack = [];
   $("designName").value = model.name || "";
   $("staleText").hidden = true;
   cIssues = clientIssues();
@@ -1415,6 +1578,7 @@ async function openInApp(file) {
     if (unsaved) addRecent(KEY, model, null);
     addRecent(r.product, r.model, null);
     if (r.product !== KEY) { unsaved = false; handOff(r.product, r.model); return; }
+    cur = P.form[0].id;
     loadModel(r.model, "Opened " + file.name);
   } catch (e) { status("Could not open " + file.name + ": " + e.message, true); }
 }

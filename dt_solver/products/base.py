@@ -155,7 +155,7 @@ def topping_section(haunch=False, intro=None, alignment=True):
     fields += [
         num("topping.unit_weight_pcf", "Topping unit weight", "pcf", min=50, max=200, default=150, advanced=True,
             show_if={"path": "topping.thickness_in", "gt": 0}),
-        num("topping.Ec_psi", "Topping Ec", "psi", "Blank = 33 w^1.5 sqrt(f'c).", nullable=True, blank="computed",
+        num("topping.Ec_psi", "Topping Ec", "ksi", "Blank = 33 w^1.5 sqrt(f'c).", scale=0.001, nullable=True, blank="computed",
             advanced=True, show_if={"path": "topping.thickness_in", "gt": 0}),
         boolean("topping.composite", "Composite with the precast", default=True, advanced=True,
                 show_if={"path": "topping.thickness_in", "gt": 0}),
@@ -176,17 +176,17 @@ def materials_section():
             min=50, max=200, default=150),
         num("concrete.lambda", "Lightweight factor λ", "", "1.0 normal weight, 0.85 sand-lightweight, 0.75 all-lightweight.",
             min=0.5, max=1.0, default=1.0, advanced=True),
-        num("concrete.Ec_psi", "Ec", "psi", "Blank = 33 w^1.5 sqrt(f'c).", nullable=True, blank="computed", advanced=True),
-        num("concrete.Eci_psi", "Eci", "psi", "Blank = 33 w^1.5 sqrt(f'ci).", nullable=True, blank="computed",
+        num("concrete.Ec_psi", "Ec", "ksi", "Blank = 33 w^1.5 sqrt(f'c).", scale=0.001, nullable=True, blank="computed", advanced=True),
+        num("concrete.Eci_psi", "Eci", "ksi", "Blank = 33 w^1.5 sqrt(f'ci).", scale=0.001, nullable=True, blank="computed",
             advanced=True),
-        num("strands.fpu_psi", "Strand fpu", "psi", "Grade 270 = 270 000 psi.", min=150000, max=300000, default=270000),
+        num("strands.fpu_psi", "Strand fpu", "ksi", "Grade 270 = 270 ksi.", scale=0.001, min=150000, max=300000, default=270000),
         num("strands.pull", "Jacking pull (fpj / fpu)", "", "Default pull for every strand; a strand row can override it.",
             min=0, max=0.85, default=0.70),
         boolean("strands.low_relaxation", "Low-relaxation strand", default=True),
-        num("strands.Eps_psi", "Strand Eps", "psi", min=1e6, default=29e6, advanced=True),
-        num("mild.fy_psi", "Rebar fy", "psi", min=1, default=60000, advanced=True),
-        num("mild.mesh_fy_psi", "Mesh (WWR) fy", "psi", min=1, default=60000, advanced=True),
-        num("mild.Es_psi", "Mild steel Es", "psi", min=1e6, default=29e6, advanced=True),
+        num("strands.Eps_psi", "Strand Eps", "ksi", scale=0.001, min=1e6, default=29e6, advanced=True),
+        num("mild.fy_psi", "Rebar fy", "ksi", scale=0.001, min=1, default=60000, advanced=True),
+        num("mild.mesh_fy_psi", "Mesh (WWR) fy", "ksi", scale=0.001, min=1, default=60000, advanced=True),
+        num("mild.Es_psi", "Mild steel Es", "ksi", scale=0.001, min=1e6, default=29e6, advanced=True),
     ], keywords=["concrete", "f'c", "f'ci", "unit weight", "Ec", "Eci", "lightweight", "fpu", "Eps"])
 
 
@@ -428,8 +428,8 @@ def criteria_section():
             show_if={"path": "criteria.losses.method", "eq": "MANUAL"}),
         num("criteria.losses.manual_final", "Total final loss", "fraction of fpj", min=0, max=1, default=0.20,
             show_if={"path": "criteria.losses.method", "eq": "MANUAL"}),
-        num("criteria.losses.time_release_hr", "Time to release", "hr", min=0, default=8, advanced=adv),
-        num("criteria.losses.time_erection_hr", "Time to erection", "hr", min=0, default=720, advanced=adv),
+        num("criteria.losses.time_release_hr", "Time to release (hours)", "hr", min=0, default=8, advanced=adv),
+        num("criteria.losses.time_erection_hr", "Time to erection (hours; 720 = 30 days)", "hr", min=0, default=720, advanced=adv),
         choice("criteria.losses.relaxation_pull", "Relaxation with mixed pulls",
                [("strand", "Each strand at its own pull"), ("average", "Area-averaged pull (Eriksson)")],
                default="strand", advanced=adv),
@@ -457,6 +457,20 @@ def criteria_section():
 # ---------------------------------------------------------------- check modules (dt_solver.checks) as form sections
 
 DEFAULT_FROM = {"bearing": {"start.length_in": "bearing.length_in", "end.length_in": "bearing.length_in"}}
+def points_section():
+    return section("points", "Analysis locations",
+                   "The results always include the supports, h/2 critical sections, strand transfer lengths, harp "
+                   "points, point loads and midspan. Add your own points here (as Eriksson's user points): they "
+                   "appear in the Strength and Service tables and are marked on the elevation.",
+                   [table("analysis_points", "User analysis points",
+                          [col("x_ft", "Distance from the left end", "ft", min=0, help="Measured from the member's left end."),
+                           col("label", "Label", "", type="text", help="Optional name shown in the tables.")],
+                          {"x_ft": None, "label": ""}, row_label="point"),
+                    widget("points_quick", "Quick add",
+                           "Adds points at common locations; edit or delete them above.")],
+                   keywords=["location", "point", "station"])
+
+
 SHORT_TITLES = {"dap": "Dapped ends", "bearing": "Bearing", "shortening": "Volume change"}
 _PRETTY = [(r"\bphi\b", "φ"), (r"\bmu_e\b", "μe"), (r"\bmu\b", "μ"), (r"\bin2\b", "in²"), (r"\blambda\b", "λ"),
            (r"sqrt\(f'c\)", "√f'c")]
@@ -470,7 +484,7 @@ def pretty(s):
 
 def check_section(name, mod, overrides=None):
     """A dt_solver.checks module (FIELDS) as a form section. overrides: product-specific defaults
-    {field key: value}. Units: '-' is dropped; ksi inputs are shown in psi (scale 1000)."""
+    {field key: value}. Units: '-' is dropped; strengths and moduli are shown in ksi as in the Materials step."""
     overrides = overrides or {}
     default_from = DEFAULT_FROM.get(name, {})
     fields = []
@@ -491,11 +505,13 @@ def check_section(name, mod, overrides=None):
                 fd[k] = f[k]
         if f["key"] in overrides:
             fd["default"] = overrides[f["key"]]
+        if fd["type"] in ("number", "int") and fd.get("default", 0) is None:   # blank allowed (means the help's default)
+            fd["nullable"] = True
+            m = re.search(r"blank\s*=\s*([^.;]+)", fd["help"], re.I)
+            fd.setdefault("blank", m.group(1).strip() if m else "default")
         if f["key"] in default_from:
             fd["default_from"] = default_from[f["key"]]
             fd["help"] = (fd["help"] + " " if fd["help"] else "") + "Starts from the member's bearing length."
-        if unit == "ksi":
-            fd["unit"], fd["scale"] = "psi", 1000.0
         if fd["type"] == "choice" and fd.get("choices"):
             fd["choices"] = [list(c) if isinstance(c, (list, tuple)) else [c, str(c)] for c in fd["choices"]]
         if f.get("show_if"):   # relative to the check's own dict
@@ -624,7 +640,11 @@ class Product:
         extra = [check_section(n, mod, self.check_defaults(n)) for n, mod in self.check_modules()]
         # check modules go after the loads (before handling / criteria)
         i = next((k for k, s in enumerate(secs) if s["id"] == "handling"), len(secs))
-        return secs[:i] + extra + secs[i:]
+        secs = secs[:i] + extra + secs[i:]
+        if not any(s["id"] == "points" for s in secs):
+            j = next((k for k, s in enumerate(secs) if s["id"] == "criteria"), len(secs))
+            secs.insert(j, points_section())
+        return secs
 
     def sections(self):
         return [member_section(), self.section_form(), topping_section(), materials_section(),
@@ -634,7 +654,7 @@ class Product:
     def loads_form(self):
         return section("loads", "Loads", "Self weight and topping are included automatically.",
                        [line_load_table(), point_load_table(), moment_table(),
-                        boolean("pattern_live", "Pattern live load (span and overhangs loaded separately)",
+                        boolean("pattern_live", "Pattern live load (span and overhangs, and each ledge, loaded separately)",
                                 advanced=True)], keywords=["load"])
 
     # product-specific starting values of the check modules' inputs {module: {field key: value}}

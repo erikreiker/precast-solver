@@ -185,6 +185,10 @@ def analyze(model):
     dt = from_dict(model)
     prod = products.for_member(dt)
     s = DoubleTeeSolver(dt)
+    # report rows at the named locations (supports, h/2, transfer, harp and load points, user points)
+    from dt_solver.products.stations import named_locations, stations, location_table
+    named = named_locations(dt, s.H)
+    s.xr = stations(dt, s.H)
     res = s.run()
     ip = res["inplace"]
     strength, cap = ip.strength, ip.capacity
@@ -221,10 +225,13 @@ def analyze(model):
     titles = {name: getattr(mod, "TITLE", name) for name, mod in extra_checks.modules()}
     return {"product": prod.key, "summary": sm, "pass": summ["pass"], "verdict": summ["verdict"],
             "required": summ["required"], "governing": summ["governing"],
-            "checks": summ["checks"], "highlights": summ["highlights"], "warnings": dt.warnings,
+            "checks": summ["checks"], "highlights": summ["highlights"],
+            "warnings": dt.warnings + [f"{titles.get(k, k).split(' (')[0]}: {w}" for k, v in (res.get("extras") or {}).items()
+                                       if isinstance(v, dict) for w in v.get("warnings", []) if w not in dt.warnings],
             "messages": [m for k in res if k != "extras" for m in res[k].messages],
             "extras": res.get("extras", {}), "extras_titles": titles,
-            "curves": curves, "stages": stages, "span_ft": dt.span / 12,
+            "curves": curves, "stages": stages, "locations": location_table(dt, s, res, named),
+            "topped": bool(getattr(s, "has_topping", False)), "span_ft": dt.span / 12,
             "service_limits": {"class_u": sm["class_u_limit_psi"], "class_t": sm["class_t_limit_psi"],
                                "comp": -sm["fc_total_limit_psi"]},
             "report": text_report(dt, s, res)}
@@ -261,6 +268,38 @@ def _section_for(path, idx):
     return best[1] if best else None
 
 
+def _mild_source(model, i):
+    """Expanded bar index (json_input.mild_from_dict order: bars, groups, mesh, wires) -> (table path, row)."""
+    from dt_solver.json_input import mild_from_dict
+    m = model.get("mild", {}) or {}
+    for key in ("bars", "groups", "mesh", "wires"):
+        for r, q in enumerate(m.get(key, []) or []):
+            try:
+                n = len(mild_from_dict({key: [q]}, model.get("length_ft", 0) * 12.0, None))
+            except Exception:
+                n = 1
+            if i < n:
+                return "mild." + key, r
+            i -= n
+    return "mild.bars", None
+
+
+def _dap_warnings(model):
+    """Input problems of the dapped-end check found before the analysis (the support beyond the nib)."""
+    out = []
+    ex = (model.get("extras") or {}).get("dap")
+    if not ex or ex.get("enabled") is False:
+        return out
+    b = model.get("bearing", {}) or {}
+    for side, key in (("start", "start_in"), ("end", "end_in")):
+        e = ex.get(side) or {}
+        if e.get("dapped", True) and e.get("length_in") is not None and (b.get(key) or 0.0) > e["length_in"] + 1e-9:
+            out.append({"level": "warning", "path": f"extras.dap.{side}.length_in",
+                        "message": f"{side} dap: the support ({b.get(key):g} in from the end) is beyond the "
+                                   f"{e['length_in']:g} in dap, so the nib does not carry the reaction"})
+    return out
+
+
 def validate_model(model):
     from dt_solver.validate import validate
     try:
@@ -280,7 +319,10 @@ def validate_model(model):
         path, row = path_for_message(it["message"])
         if path is None and it.get("key"):
             path = _table_with_column(prod, it["key"])
+        if path == "mild.bars" and row is not None:
+            path, row = _mild_source(model, row)
         it["path"], it["row"] = path, row
+    issues += _dap_warnings(model)
     try:
         issues += prod.validate(model)
     except Exception as e:  # a product hook must never break the GUI

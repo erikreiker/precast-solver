@@ -15,7 +15,7 @@ class Girder(Product):
     ledge_sides = ("left", "right")
     ledge_sign = {"left": -1, "right": 1}          # sign of the eccentricity of a load on each ledge
     ecc_help = "+ = right ledge, − = left ledge"
-    highlight_keys = ("flexure", "shear", "torsion", "dap", "bearing", "service", "camber", "release", "shortening")
+    highlight_keys = ("flexure", "shear", "torsion", "dap", "bearing", "service", "camber", "release")
 
     def ledge_widget(self):
         return widget("ledge_load", "Add a ledge load",
@@ -44,7 +44,7 @@ class Girder(Product):
             moment_table(),
             note("Ledge loads are used for flexure, shear and torsion of the girder. Ledge reinforcement design (hanger, "
                  "ledge flexure, punching shear) is not part of this program; design it separately."),
-            boolean("pattern_live", "Pattern live load (span and overhangs loaded separately)", advanced=True),
+            boolean("pattern_live", "Pattern live load (span and overhangs, and each ledge, loaded separately)", advanced=True),
         ], keywords=["load"])
 
     def sections(self):

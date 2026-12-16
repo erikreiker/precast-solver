@@ -18,8 +18,7 @@ class Spandrel(Product):
     kinds = ("spandrel",)
     sample = "Spandrel 30ft.json"
     primary = True
-    highlight_keys = ("torsion", "flexure", "shear", "release", "dap", "bearing", "service", "live_deflection",
-                      "shortening")
+    highlight_keys = ("torsion", "flexure", "shear", "release", "dap", "bearing", "service", "live_deflection")
     icon = ('<path d="M46 58H80V44H62V2H46Z" fill="currentColor" fill-opacity=".18" stroke="currentColor" '
             'stroke-width="2" stroke-linejoin="round"/><g fill="currentColor"><circle cx="54" cy="52" r="2"/>'
             '<circle cx="54" cy="12" r="2"/><circle cx="72" cy="52" r="2"/></g>'

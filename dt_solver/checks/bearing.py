@@ -297,7 +297,7 @@ def checks(out):
             continue
         # Like shear ("stirrups required"), bearing reinforcement beyond the plain-concrete capacity is a
         # design requirement reported with its areas, not a failure of the member.
-        base = f"Vu {g['Vu'] / 1000:.1f} k vs plain-concrete phiBn {g['phiBn'] / 1000:.1f} k ({g['label']})"
+        base = f"Vu {g['Vu'] / 1000:.1f} kip vs plain-concrete phiBn {g['phiBn'] / 1000:.1f} kip ({g['label']})"
         if g["reinforcement_required"]:
             detail = (f"{base}; end reinforcement REQUIRED: As = Avf + An = {out[side]['As_max']:.2f} in2, "
                       f"Ash = {out[side]['Ash_max']:.2f} in2")

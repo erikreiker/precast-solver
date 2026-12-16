@@ -320,3 +320,31 @@ table.kv th { color: var(--muted); font-weight: 500; }
   .topbar, .statusbar, nav.outline, aside.drawings, .tabs, .btn { display: none !important; }
   .layout { display: block; }
 }
+
+/* per-location summary tables: fit the column; stacked cards when narrow */
+.loctable { max-width: 100%; }
+table.loc-t { width: 100%; table-layout: auto; font-size: 12.5px; }
+table.loc-t th, table.loc-t td { padding: 5px 6px; text-align: right; font-variant-numeric: tabular-nums; vertical-align: top; }
+table.loc-t th.loc, table.loc-t thead th:first-child { text-align: left; width: 34%; }
+table.loc-t th.loc { font-weight: 600; font-size: 12.5px; }
+table.loc-t th .u { font-weight: 400; color: var(--muted); font-size: 11px; }
+table.loc-t td.gov { background: var(--accent-soft); font-weight: 700; }
+table.loc-t td.over { color: var(--bad); font-weight: 700; }
+table.loc-t tr.user th.loc { color: var(--c5); }
+.badge-user { font-size: 10.5px; border: 1px solid var(--c5); color: var(--c5); border-radius: 8px; padding: 0 5px; font-weight: 600; }
+.seg.chooser { display: inline-flex; flex-wrap: wrap; margin: 4px 0 8px; }
+.seg.chooser button { min-height: 28px; }
+.kvblock { border: 1px solid var(--line); border-radius: 6px; margin: 0 0 6px; padding: 4px 8px; }
+.kvblock summary { cursor: pointer; font-weight: 600; font-size: 13px; min-height: 24px; }
+.kv { max-width: 100%; }
+.kv th { overflow-wrap: anywhere; }
+main#main, #rpanel, .tblwrap { min-width: 0; max-width: 100%; }
+#rpanel { overflow-wrap: anywhere; }
+@media (max-width: 1180px) {
+  table.loc-t thead { display: none; }
+  table.loc-t, table.loc-t tbody { display: block; }
+  table.loc-t tr { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 2px 10px; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; margin-bottom: 6px; }
+  table.loc-t th.loc { grid-column: 1 / -1; width: auto; border: 0; padding: 0 0 2px; }
+  table.loc-t td { text-align: left; border: 0; padding: 1px 0; }
+  table.loc-t td::before { content: attr(data-l); display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+}

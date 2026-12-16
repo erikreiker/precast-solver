@@ -18,7 +18,7 @@ class LBeam(Girder):
     ledge_sides = ("left",)
     ledge_sign = {"left": 1}       # as Eriksson's L beam files: + toward the ledge
     ecc_help = "+ = toward the ledge (as Eriksson)"
-    highlight_keys = ("torsion", "flexure", "shear", "dap", "bearing", "service", "camber", "release", "shortening")
+    highlight_keys = ("torsion", "flexure", "shear", "dap", "bearing", "service", "camber", "release")
     icon = ('<path d="M24 56H100V6H68V40H24Z" fill="currentColor" fill-opacity=".18" stroke="currentColor" '
             'stroke-width="2" stroke-linejoin="round"/><g fill="currentColor"><circle cx="36" cy="50" r="2"/>'
             '<circle cx="56" cy="50" r="2"/><circle cx="76" cy="50" r="2"/><circle cx="92" cy="50" r="2"/></g>'

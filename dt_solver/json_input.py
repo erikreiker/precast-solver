@@ -66,7 +66,7 @@ def shape_from_dict(sec):
 
 TOP_KEYS = {"name", "length_ft", "section", "concrete", "topping", "strands", "bearing", "loads", "stripping",
             "transportation", "erection", "criteria", "roof_as_live", "unsymmetric_bending", "stirrups", "mild",
-            "pattern_live", "source", "extras"}
+            "pattern_live", "source", "extras", "analysis_points", "extra_points_in"}
 
 # ASTM A615 bars: size -> (area in2, diameter in)
 BAR_SIZES = {3: (0.11, 0.375), 4: (0.20, 0.5), 5: (0.31, 0.625), 6: (0.44, 0.75), 7: (0.60, 0.875),
@@ -325,6 +325,12 @@ def from_dict(d):
     )
     # "extras": {"dap": {...}, "bearing": {...}} -- options of dt_solver.checks modules; a check with
     # "enabled": false keeps its inputs but is not run (the GUI's check switch)
+    # user analysis locations (Eriksson's user points): "analysis_points": [{"x_ft", "label"}], or the
+    # bare "extra_points_in": [x, ...] (inches from the member start)
+    pts = [(float(p["x_ft"]) * 12.0, p.get("label") or "") for p in d.get("analysis_points", []) if p.get("x_ft") is not None]
+    pts += [(float(x), "") for x in d.get("extra_points_in", [])]
+    member.extra_points_in = [x for x, _ in pts]
+    member.extra_point_labels = [lab for _, lab in pts]
     from . import checks
     checks.from_dict(active_extras(d.get("extras")), member)
     return member
@@ -430,6 +436,12 @@ def to_dict(dt):
     crit["service_combos"] = [{"label": c.label, "factors": c.factors, "include": c.include} for c in cr.service_combos]
     crit["strength_combos"] = [{"label": c.label, "factors": c.factors, "include": c.include} for c in cr.strength_combos]
     out["criteria"] = crit
+    xs = list(getattr(dt, "extra_points_in", None) or [])
+    if xs:
+        labels = list(getattr(dt, "extra_point_labels", None) or [])
+        labels += [""] * (len(xs) - len(labels))
+        out["analysis_points"] = [dict({"x_ft": round(x / 12.0, 6)}, **({"label": lab} if lab else {}))
+                                  for x, lab in zip(xs, labels)]
     from . import checks
     extras = checks.to_dict(dt)
     if extras:
