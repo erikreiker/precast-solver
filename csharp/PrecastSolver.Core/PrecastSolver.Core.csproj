@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The dt_solver port: one library for every Revit year (netstandard2.0 for 2021-2024 on .NET Framework 4.8, net8.0 for 2025+). -->
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net8.0</TargetFrameworks>
+    <RootNamespace>PrecastSolver</RootNamespace>
+    <AssemblyName>PrecastSolver.Core</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="PolySharp" Version="1.15.0" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
+    <PackageReference Include="System.Memory" Version="4.5.5" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- product templates and the GUI pages ship inside the library -->
+    <EmbeddedResource Include="..\..\dt_solver\gui\*.html" LinkBase="Gui" LogicalName="Gui/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\dt_solver\gui\static\*.*" LinkBase="Gui\static" LogicalName="Gui/static/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

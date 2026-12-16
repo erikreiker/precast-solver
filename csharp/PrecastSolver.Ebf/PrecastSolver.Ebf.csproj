@@ -1,0 +1,11 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The ebf_api port: transactional read / edit / validate of Eriksson Beam .ebf files. -->
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net8.0</TargetFrameworks>
+    <RootNamespace>PrecastSolver.Ebf</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="PolySharp" Version="1.15.0" PrivateAssets="all" />
+    <ProjectReference Include="..\PrecastSolver.Core\PrecastSolver.Core.csproj" />
+  </ItemGroup>
+</Project>

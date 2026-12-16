@@ -1,0 +1,626 @@
+[
+ {
+  "name": "case_3-stem_tee_50ft",
+  "input": "3-stem tee 50ft.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_DT_40ft",
+  "input": "DT 40ft.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_DT_45ft",
+  "input": "DT 45ft.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_DT_48ft_pull75_fci4500",
+  "input": "DT 48ft pull75 fci4500.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_DT_50ft_0.6_strands",
+  "input": "DT 50ft 0.6 strands.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_DT_50ft_750",
+  "input": "DT 50ft 750.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_DT_50ft_bearing_pads",
+  "input": "DT 50ft bearing pads.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_DT_50ft_dapped_deck_held_back",
+  "input": "DT 50ft dapped deck held back.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_DT_50ft_dapped_modified",
+  "input": "DT 50ft dapped modified.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_DT_50ft_dapped_one_end_ecc",
+  "input": "DT 50ft dapped one end ecc.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_DT_50ft_dapped",
+  "input": "DT 50ft dapped.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_DT_50ft_handling",
+  "input": "DT 50ft handling.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_DT_50ft_harped_2pt",
+  "input": "DT 50ft harped 2pt.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_DT_50ft_horizontal_moment",
+  "input": "DT 50ft horizontal moment.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_DT_50ft_humid_90_60_days",
+  "input": "DT 50ft humid 90 60 days.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_DT_50ft_lightweight",
+  "input": "DT 50ft lightweight.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_DT_50ft_manual_losses",
+  "input": "DT 50ft manual losses.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_DT_50ft_mesh",
+  "input": "DT 50ft mesh.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_DT_50ft_point_loads",
+  "input": "DT 50ft point loads.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_DT_50ft_point_moment",
+  "input": "DT 50ft point moment.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_DT_50ft_pull75",
+  "input": "DT 50ft pull75.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_DT_50ft_rebar",
+  "input": "DT 50ft rebar.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_DT_50ft_untopped",
+  "input": "DT 50ft untopped.ebf",
+  "ok": true,
+  "verdict": "pass"
+ },
+ {
+  "name": "case_DT_50ft_user_points",
+  "input": "DT 50ft user points.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_DT_50ft_wind_pressure_suction",
+  "input": "DT 50ft wind pressure suction.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_DT_55ft",
+  "input": "DT 55ft.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_DT_56ft_bearing_offset_roof",
+  "input": "DT 56ft bearing offset roof.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_DT_60ft_cantilever_pattern",
+  "input": "DT 60ft cantilever pattern.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_DT_60ft_cantilever",
+  "input": "DT 60ft cantilever.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_DT_60ft_creep",
+  "input": "DT 60ft creep.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_DT_60ft_dry_35_10_days",
+  "input": "DT 60ft dry 35 10 days.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_DT_60ft_harped_1pt",
+  "input": "DT 60ft harped 1pt.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_DT_60ft_mesh_Av_provided",
+  "input": "DT 60ft mesh Av provided.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_DT_60ft_mesh_Av",
+  "input": "DT 60ft mesh Av.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_DT_60ft_rebar_creep_h70",
+  "input": "DT 60ft rebar creep h70.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_DT_60ft_rebar_creep",
+  "input": "DT 60ft rebar creep.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_DT_60ft_rebar_h40",
+  "input": "DT 60ft rebar h40.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_DT_60ft_rebar",
+  "input": "DT 60ft rebar.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_DT_60ft_stem_mesh_s4",
+  "input": "DT 60ft stem mesh s4.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_DT_60ft_stem_mesh_s5",
+  "input": "DT 60ft stem mesh s5.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_DT_60ft_stem_mesh_s6",
+  "input": "DT 60ft stem mesh s6.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_DT_60ft_stem_mesh_s8",
+  "input": "DT 60ft stem mesh s8.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_DT_60ft_stirrups_Av_required",
+  "input": "DT 60ft stirrups Av required.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_DT_60ft_stirrups",
+  "input": "DT 60ft stirrups.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_DT_60ft",
+  "input": "DT 60ft.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_DT_62ft_16_strands",
+  "input": "DT 62ft 16 strands.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_Single_tee_50ft",
+  "input": "Single tee 50ft.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Hollow_Core_2ft",
+  "input": "T-Hollow Core 2ft.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Hollow_Core_Slab",
+  "input": "T-Hollow Core Slab.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_bearing",
+  "input": "T-Inverted T bearing.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_dapped",
+  "input": "T-Inverted T dapped.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_hs_PCI",
+  "input": "T-Inverted T hs PCI.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_hs_composite",
+  "input": "T-Inverted T hs composite.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_hs_mue",
+  "input": "T-Inverted T hs mue.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_top_steel_fy40",
+  "input": "T-Inverted T top steel fy40.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_top_steel_fy75",
+  "input": "T-Inverted T top steel fy75.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_top_steel",
+  "input": "T-Inverted T top steel.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_torsion_ACI",
+  "input": "T-Inverted T torsion ACI.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_untopped",
+  "input": "T-Inverted T untopped.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_user_points",
+  "input": "T-Inverted T user points.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T",
+  "input": "T-Inverted T.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-L_Beam_bearing",
+  "input": "T-L Beam bearing.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-L_Beam_dapped",
+  "input": "T-L Beam dapped.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-L_Beam_top_steel",
+  "input": "T-L Beam top steel.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-L_Beam_torsion_ACI",
+  "input": "T-L Beam torsion ACI.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-L_Beam_untopped",
+  "input": "T-L Beam untopped.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-L_Beam",
+  "input": "T-L Beam.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Spandrel_bearing",
+  "input": "T-Spandrel bearing.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_T-Spandrel_dapped",
+  "input": "T-Spandrel dapped.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Spandrel_horizontal_moment",
+  "input": "T-Spandrel horizontal moment.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_T-Spandrel_slender_fc8000",
+  "input": "T-Spandrel slender fc8000.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_T-Spandrel_slender_loc6_only",
+  "input": "T-Spandrel slender loc6 only.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_T-Spandrel_slender_s36_loc24",
+  "input": "T-Spandrel slender s36 loc24.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_T-Spandrel_slender_s48_only",
+  "input": "T-Spandrel slender s48 only.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_T-Spandrel_slender_s48",
+  "input": "T-Spandrel slender s48.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_T-Spandrel_slender_s60",
+  "input": "T-Spandrel slender s60.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_T-Spandrel_torsion_ACI",
+  "input": "T-Spandrel torsion ACI.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Spandrel_torsion_ZiaHsu",
+  "input": "T-Spandrel torsion ZiaHsu.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Spandrel",
+  "input": "T-Spandrel.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_T-Stadium_Riser",
+  "input": "T-Stadium Riser.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-girder_template_pattern",
+  "input": "T-girder template pattern.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-girder_template",
+  "input": "T-girder template.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "tmpl_Double_T",
+  "input": "Double T.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "tmpl_Hollow_Core_Slab",
+  "input": "Hollow Core Slab.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "tmpl_Inverted_T",
+  "input": "Inverted T.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "tmpl_L_Beam",
+  "input": "L Beam.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "tmpl_Spandrel",
+  "input": "Spandrel.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "tmpl_Stadium_Riser",
+  "input": "Stadium Riser.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "sample_DT_50ft_demo",
+  "input": "DT 50ft demo.json",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "sample_Double_tee_12DT32_50ft",
+  "input": "Double tee 12DT32 50ft.json",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "sample_Hollow_core_8in_30ft",
+  "input": "Hollow core 8in 30ft.json",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "sample_Inverted_T_50ft",
+  "input": "Inverted T 50ft.json",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "sample_Inverted_tee_girder_50ft",
+  "input": "Inverted tee girder 50ft.json",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "sample_L_beam_girder_50ft",
+  "input": "L beam girder 50ft.json",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "sample_Polygon_rectangular_beam_30ft",
+  "input": "Polygon rectangular beam 30ft.json",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "sample_Spandrel_30ft",
+  "input": "Spandrel 30ft.json",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "sample_Stadium_riser_2-rise_35ft",
+  "input": "Stadium riser 2-rise 35ft.json",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "product_double_tee",
+  "input": "double_tee.json",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "product_inverted_tee",
+  "input": "inverted_tee.json",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "product_l_beam",
+  "input": "l_beam.json",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "product_spandrel",
+  "input": "spandrel.json",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "product_hollow_core",
+  "input": "hollow_core.json",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "product_stadium_riser",
+  "input": "stadium_riser.json",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "product_polygon",
+  "input": "polygon.json",
+  "ok": true,
+  "verdict": "fail"
+ }
+]
