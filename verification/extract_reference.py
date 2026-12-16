@@ -62,6 +62,10 @@ def point_record(pt, aci_fn, with_sections):
     rec["Mz"] = float(a.Moments.Z)
     rec["Vy"] = float(a.Forces.Y)
     rec["Px"] = float(a.Forces.X)
+    try:
+        rec["Mx"] = float(a.Moments.X)   # torsion
+    except Exception:
+        pass
     r = pt.Reinforcement
     for name in ("Aps", "Fse", "PrestressForce", "PrestressStress", "Mzi", "DeltaFps", "Fps", "Av"):
         try:

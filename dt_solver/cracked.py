@@ -100,4 +100,5 @@ class FibreSection:
             e0 += step * de
             k += step * dk
         fs = [f0 + Es * (e0 - k * (y - yref)) for (y, a, Es), f0 in zip(steel, fs1)]
+        self.last_bar_stresses = fs[len(strands):]   # mild steel stresses (tension +), same order as bars
         return k, e0, fs[:len(strands)]

@@ -67,9 +67,11 @@ to build and check verification cases.
 7. **Flange bar development** — Eriksson ~4 % longer for DT flange bars (fits (cb+Ktr)/db = 2.4, not 2.5).
 8. Not yet read from `.ebf` (warned): mesh `UseForAv` (cross wires as Av), stirrups in "Av required" mode,
    horizontal point moments, lateral loads (`IncludeLateralLoads`), stadium-riser barriers (refused).
-9. Other Eriksson outputs not produced: bearing design (`Bearing` options), vibration (`VibrationOptions`),
-   crack width / crack control (Eriksson reports `Cracking.CrackWidth`), horizontal-shear Av required
-   (`Strength.HorizontalShear.*`), torsion details for every Eriksson torsion option.
+9. Done (verified point by point): horizontal-shear outputs (`Strength.HorizontalShear.*`, all
+   demand/method/μe options), crack control (`Service.CrackControlRequired`, Δfps, spacing limit; Eriksson's crack
+   width is 0 in every case), torsion details for ACI / Zia-Hsu / slender spandrel (At/s, Aℓ, Tc, Tmin, φTn,max),
+   release steel fs = 0.6fy ≤ 30 ksi. Still open there: slender-spandrel CheckLine22 / TuMax, ACI torsion
+   cross-section limit not yet compared, Zia-Hsu with Vu > φVn,max untested.
 10. GUI polish for new features as they land; optional independent re-review of the new features
     (`verification\fable_review.md` holds the first review).
 

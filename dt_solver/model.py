@@ -214,10 +214,19 @@ class Criteria:
     defl_live_limit: float = 360.0
     check_shear_within_critical: bool = True   # also check sections between the support and h/2
     torsion_cover: float = 1.0                 # cover to the closed ties (torsion core)
-    torsion_method: str = "ACI"                # ACI (318-14 22.7) or PCI (Zia-Hsu, reduces Vc with torsion)
+    torsion_method: str = "ACI"                # ACI (318-14 22.7), PCI (Zia-Hsu, reduces Vc with torsion)
+                                               # or Slender (PCI slender spandrel, out-of-plane web bending)
+    torsion_xxy: Optional[float] = None        # user-defined sum(x^2 y), in^4 (None: from the section)
+    torsion_support_location: float = 12.0    # slender spandrel: bottom tieback height above the bottom, in
+    torsion_support_spacing: float = 72.0      # slender spandrel: bottom to top tieback, in
     strand_dev_multiplier: float = 1.0
     debond_dev_multiplier: float = 2.0
     mild_dev_multiplier: float = 1.0     # on the ACI 25.4.2.3 development length of bars
+    # horizontal shear at the topping interface (ACI 16.4 / PCI Design Handbook 5.3.5)
+    hs_demand: str = "total"         # total: Vu of all loads; composite: Vu of the loads on the composite section
+    hs_method: str = "ACI"           # ACI: vuh = Vu/(bv d); PCI: Fh = min(0.85 f'c A_topping, Aps fps) over lvh
+    hs_mue: bool = False             # roughened: shear friction with mu_e = 1000 lam bv d mu / Vuh <= 2.9
+    hs_fc: str = "precast"           # f'c for the interface limits: precast | weakest (precast, topping)
     service_combos: List[LoadCombination] = field(default_factory=list)
     strength_combos: List[LoadCombination] = field(default_factory=list)
     losses: LossOptions = field(default_factory=LossOptions)

@@ -225,7 +225,37 @@ def hollow_core_2ft(p):
     p.ConcreteExtents.Topping.Width = 24.0
 
 
+def analysis_option(**kw):
+    """Set DesignCriteria.AnalysisOptions fields (enum members given by name)."""
+    def f(p):
+        ao = p.DesignCriteria.AnalysisOptions
+        for k, v in kw.items():
+            cur = getattr(ao, k)
+            if isinstance(v, str):
+                v = getattr(type(cur), v)
+            setattr(ao, k, v)
+            print("  ", k, "=", getattr(ao, k))
+    return f
+
+
 CASES = {
+    # horizontal shear options (ACI 16.4 / PCI Design Handbook), on the inverted tee (vuh up to 400 psi)
+    "T-Inverted T hs composite": ("T-Inverted T.ebf", analysis_option(HorizontalShearDemand="Composite")),
+    "T-Inverted T hs PCI": ("T-Inverted T.ebf", analysis_option(HorizontalShearMethod="PCIDesignHandbook")),
+    "T-Inverted T hs mue": ("T-Inverted T.ebf", analysis_option(UseMueHorizontalShear=True)),
+    # release tension steel stress (ACI 24.5.3.2.1 fs) with other bar grades
+    "T-Inverted T top steel fy40": ("T-Inverted T top steel.ebf", lambda p: setattr(p.DesignCriteria.RebarSteel, "Yield", 40000.0)),
+    "T-Inverted T top steel fy75": ("T-Inverted T top steel.ebf", lambda p: setattr(p.DesignCriteria.RebarSteel, "Yield", 75000.0)),
+    # torsion: every Eriksson method on the ledger beams and the spandrel (eccentric loads)
+    "T-Inverted T torsion ACI": ("T-Inverted T.ebf", analysis_option(TorsionMethod="ACI")),
+    "T-L Beam torsion ACI": ("T-L Beam.ebf", analysis_option(TorsionMethod="ACI")),
+    "T-Spandrel torsion ZiaHsu": ("T-Spandrel.ebf", analysis_option(TorsionMethod="ZiaHsu")),
+    "T-Spandrel torsion ACI": ("T-Spandrel.ebf", analysis_option(TorsionMethod="ACI")),
+    "T-Spandrel slender s48 only": ("T-Spandrel.ebf", analysis_option(TorsionSupportSpacing=48.0)),
+    "T-Spandrel slender loc6 only": ("T-Spandrel.ebf", analysis_option(TorsionSupportLocation=6.0)),
+    "T-Spandrel slender s60": ("T-Spandrel.ebf", analysis_option(TorsionSupportSpacing=60.0)),
+    "T-Spandrel slender s36 loc24": ("T-Spandrel.ebf", analysis_option(TorsionSupportSpacing=36.0, TorsionSupportLocation=24.0)),
+    "T-Spandrel slender s48": ("T-Spandrel.ebf", analysis_option(TorsionSupportSpacing=48.0, TorsionSupportLocation=6.0)),
     "DT 50ft wind pressure suction": ("DT 50ft 750.ebf", wind),
     "DT 50ft 0.6 strands": ("DT 50ft 750.ebf", strand06),
     "DT 50ft lightweight": ("DT 50ft 750.ebf", lightweight),

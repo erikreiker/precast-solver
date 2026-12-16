@@ -101,6 +101,63 @@ def run_case(ebf, ref):
     pts["phiVn along member"] = worst_rel([(ip.strength[sl[0]][idx[round(p['x'], 9)]]["phiVn"] * kf, p.get("Strength.Shear.PhiVn")) for p in st0 if inspan(p["x"])], 1e3)
     pts["final prestress force"] = worst_rel([(next(iter(ip.combos.values()))[idx[round(p['x'], 9)]]["P"], -p["reinf.PrestressForce"])
                                              for p in ref["stages"]["InPlace"]["ServiceResults"][0]["points"]], 1e3)
+    # horizontal shear (Strength.HorizontalShear.*), every strength combination, in-span points
+    if s.has_topping:
+        hs = {"horizontal shear vuh": [], "horizontal shear Av required": [], "horizontal shear phiVnh max": []}
+        for ci, combo in enumerate(ref["stages"]["InPlace"]["StrengthResults"]):
+            rows_o = ip.strength[sl[ci]]
+            for p in combo["points"]:
+                if not inspan(p["x"]) or "Strength.HorizontalShear.vuh" not in p:
+                    continue
+                o = rows_o[idx[round(p["x"], 9)]]
+                g = lambda k: p["Strength.HorizontalShear." + k]
+                hs["horizontal shear vuh"].append((o["vuh"], g("vuh")))
+                hs["horizontal shear Av required"] += [(o["hs_Av_req_rough_ft"], g("AvRequiredRoughened")),
+                                                       (o["hs_Av_req_smooth_ft"], g("AvRequiredSmooth")),
+                                                       (o["hs_Av_min_ft"], g("AvMinimum"))]
+                hs["horizontal shear phiVnh max"] += [(o["hs_phiVnh_max_rough"], g("VnhMaxRoughened")),
+                                                      (o["hs_phiVnh_max_smooth"], g("VnhMaxSmooth"))]
+        floors = {"horizontal shear vuh": 1.0, "horizontal shear Av required": 0.01, "horizontal shear phiVnh max": 1e3}
+        for k, v in hs.items():
+            pts[k] = worst_rel(v, floors[k])   # interface values are whole-member (hollow core too)
+    # torsion (Strength.Torsion.*), every strength combination, wherever Eriksson reports torsion
+    sr = ref["stages"]["InPlace"]["StrengthResults"]
+    if any("Strength.Torsion.Ati" in p for combo in sr for p in combo["points"]):
+        tq = {"torsion At/s required": [], "torsion Al required": [], "torsion Tc / Tmin": []}
+        for ci, combo in enumerate(sr):
+            rows_o = ip.strength[sl[ci]]
+            for p in combo["points"]:
+                if not inspan(p["x"]) or "Strength.Torsion.Ati" not in p:
+                    continue
+                o = rows_o[idx[round(p["x"], 9)]]
+                g = lambda k: p.get("Strength.Torsion." + k) or 0.0
+                tq["torsion At/s required"].append((o["At_s_req"] * 12, g("Ati")))   # in2/ft per leg
+                tq["torsion Al required"].append((o["Al_req"], g("Al")))
+                if dt.criteria.torsion_method == "PCI" and "Strength.Torsion.TuMin" in p:
+                    tq["torsion Tc / Tmin"].append((o["Tmin"] * kf, g("TuMin")))
+                    if p.get("Strength.Torsion.TorsionDesignRequired"):
+                        tq["torsion Tc / Tmin"].append((o["Tc"] * kf, g("Tc")))
+        floors = {"torsion At/s required": 0.005, "torsion Al required": 0.05, "torsion Tc / Tmin": 1e4}
+        for k, v in tq.items():
+            if v:
+                pts[k] = worst_rel(v, floors[k])
+    # crack control (Service.CrackControlRequired / DeltaFps / MaximumAllowableSpacing), every service combination
+    flags = dfps = spac = 0
+    dl, sp = [], []
+    for ci, combo in enumerate(ref["stages"]["InPlace"]["ServiceResults"]):
+        rows_o = ip.combos[labels[ci]]
+        for p in combo["points"]:
+            o = rows_o[idx[round(p["x"], 9)]]
+            req = bool(p.get("Service.CrackControlRequired", False))
+            flags += req != o.get("crack_control", False)
+            if req:
+                dl.append((o["delta_fps"], p.get("Service.DeltaFps")))
+                if o.get("crack_spacing_max") is not None:
+                    sp.append((o["crack_spacing_max"], p.get("Service.MaximumAllowableSpacing")))
+    pts["crack control required (points differing)"] = float(flags)
+    if dl:
+        pts["delta fps (crack-control points)"] = worst_rel(dl, 1000.0)
+        pts["crack spacing limit"] = worst_rel(sp, 1.0)
     return dt, rows, pts
 
 
@@ -115,7 +172,13 @@ TOL = {"Mu (kip-ft)": (0.001, 0.2), "phiMn (kip-ft)": (0.005, 1.0), "Mu/phiMn": 
        "total defl (in)": (0.05, 0.02), "losses (%)": (0.01, 0.1)}
 POINT_TOL = {"transfer stresses": 0.01, "in-place stresses": 0.01, "phiMn along member": 0.01,
              "phiVn along member": 0.01, "final prestress force": 0.01, "release As required": 0.01,
-             "release As provided": 0.01}
+             "release As provided": 0.01, "horizontal shear vuh": 0.01, "horizontal shear Av required": 0.01,
+             "horizontal shear phiVnh max": 0.01,
+             "torsion At/s required": 0.01, "torsion Al required": 0.01, "torsion Tc / Tmin": 0.01,
+             # count of points where crack control is required in one program and not the other
+             "crack control required (points differing)": 0.0,
+             # staged no-tension analysis vs Eriksson's: delta fps 1-3 % low at Class C points (README 8)
+             "delta fps (crack-control points)": 0.03, "crack spacing limit": 0.05}
 # documented differences (README "Known differences"): reported as KNOWN, not FAIL
 KNOWN = {
     ("DT 55ft", "live defl (in)"): "lightly cracked Class T: no-tension cracked model is conservative",
@@ -127,7 +190,18 @@ KNOWN = {
     ("DT 60ft cantilever", "phiVn along member"): "hogging zone at the interior support: Eriksson's shear d = h + "
                                                   "tension-steel depth (47.9 in on a 32 in tee); dt_solver d = max(d, 0.8h)",
     ("DT 60ft cantilever", "vuh (psi)"): "same shear d in the hogging zone",
-    ("DT 50ft point loads", "live defl (in)"): "partly cracked (41 % per Eriksson's 1 - Mcr/Ma): cracked model conservative",
+    ("DT 60ft rebar", "delta fps (crack-control points)"): "bonded bars in the cracked analysis: delta fps 9-11 % "
+                                                           "below Eriksson (spacing from the bar stress within 5 %)",
+    ("DT 60ft rebar", "crack spacing limit"): "spacing from our bar stress (cracked analysis with bars): 5.0 % off",
+    ("DT 60ft cantilever", "horizontal shear vuh"): "same shear d in the hogging zone",
+    ("DT 60ft cantilever", "horizontal shear Av required"): "same shear d in the hogging zone",
+    ("DT 60ft cantilever", "horizontal shear phiVnh max"): "same shear d in the hogging zone (crack length = d)",
+    ("T-Inverted T", "horizontal shear vuh"): "shear d near ends with compression-zone strands",
+    ("T-Inverted T", "horizontal shear Av required"): "shear d near ends with compression-zone strands",
+    ("T-Inverted T", "horizontal shear phiVnh max"): "shear d near ends (crack length = d)",
+    ("T-L Beam", "horizontal shear vuh"): "shear d near ends with compression-zone strands",
+    ("T-L Beam", "horizontal shear Av required"): "shear d near ends with compression-zone strands",
+    ("T-L Beam", "horizontal shear phiVnh max"): "shear d near ends (crack length = d)",    ("DT 50ft point loads", "live defl (in)"): "partly cracked (41 % per Eriksson's 1 - Mcr/Ma): cracked model conservative",
     ("DT 50ft point loads", "total defl (in)"): "follows the live deflection",
     ("DT 50ft manual losses", "live defl (in)"): "lightly cracked Class T: cracked model conservative",
     ("DT 50ft manual losses", "total defl (in)"): "follows the live deflection",
@@ -151,6 +225,12 @@ KNOWN = {
     ("T-L Beam", "phiMn (kip-ft)"): "composite block through haunch + weaker topping",
     ("T-L Beam", "Mu/phiMn"): "composite block through haunch + weaker topping",
     ("T-Stadium Riser", "phiMn along member"): "development zone near the ends",
+    ("T-L Beam", "torsion At/s required"): "Vc (hence Zia-Hsu Tc) 0.3-0.5 % apart near the ends (shear d with "
+                                           "compression-zone strands); At/s is the small difference Tu/phi - Tc",
+    ("T-L Beam", "torsion Al required"): "follows At/s near the ends (shear d)",
+    ("T-L Beam", "torsion Tc / Tmin"): "Tc follows Vc near the ends (shear d)",
+    ("T-L Beam torsion ACI", "phiVn along member"): "shear d near ends with compression-zone strands (masked by the "
+                                                    "Zia-Hsu Vc reduction in the base case)",
     ("T-Spandrel", "transfer stresses"): "mixed pulls (per-strand relaxation)",
     ("T-Spandrel", "in-place stresses"): "mixed pulls (per-strand relaxation), small near-end values",
     ("T-Spandrel", "final prestress force"): "mixed pulls (per-strand relaxation)",
@@ -167,6 +247,21 @@ KNOWN = {
 BASE = {"T-Inverted T top steel": "T-Inverted T", "T-L Beam top steel": "T-L Beam",
         "T-Inverted T untopped": "T-Inverted T", "T-L Beam untopped": "T-L Beam",
         "DT 60ft cantilever pattern": "DT 60ft cantilever", "T-Hollow Core 2ft": "T-Hollow Core Slab",
+        # horizontal-shear option variants (make_api_cases.py)
+        "T-Inverted T hs composite": "T-Inverted T", "T-Inverted T hs PCI": "T-Inverted T",
+        "T-Inverted T hs mue": "T-Inverted T",
+        "T-Inverted T top steel fy40": "T-Inverted T", "T-Inverted T top steel fy75": "T-Inverted T",
+        "T-Inverted T torsion ACI": "T-Inverted T", "T-L Beam torsion ACI": "T-L Beam",
+        "T-Spandrel torsion ZiaHsu": "T-Spandrel", "T-Spandrel torsion ACI": "T-Spandrel",
+        "T-Spandrel slender s48": "T-Spandrel", "T-Spandrel slender s48 only": "T-Spandrel",
+        "T-Spandrel slender loc6 only": "T-Spandrel", "T-Spandrel slender s60": "T-Spandrel",
+        "T-Spandrel slender s36 loc24": "T-Spandrel",
+        # vibration / environment variants (same member analysis as their base)
+        "T-Inverted T vibration": "T-Inverted T", "T-L Beam vibration": "T-L Beam",
+        "T-Spandrel vibration": "T-Spandrel", "T-Hollow Core Slab vibration": "T-Hollow Core Slab",
+        "T-Stadium Riser vibration": "T-Stadium Riser", "T-Inverted T humid 85": "T-Inverted T",
+        # bearing-design variants (cases_bearing.py: pads, friction, Nu/Vu, A1/A2, support location)
+        "T-Inverted T bearing": "T-Inverted T", "T-L Beam bearing": "T-L Beam", "T-Spandrel bearing": "T-Spandrel",
         # dapped ends (no 'modify concrete extents') leave Eriksson's member analysis unchanged
         "T-Inverted T dapped": "T-Inverted T", "T-L Beam dapped": "T-L Beam", "T-Spandrel dapped": "T-Spandrel"}
 
@@ -184,7 +279,13 @@ KNOWN.update({("DT 50ft dapped modified", k): "modify concrete extents: dap sect
                                           "live defl (in)", "total defl (in)", "losses (%)", "service class",
                                           "transfer stresses", "in-place stresses", "phiMn along member",
                                           "phiVn along member", "final prestress force", "release As required",
-                                          "release As provided", "Mu (kip-ft)")})
+                                          "release As provided", "Mu (kip-ft)", "horizontal shear vuh",
+                                          "horizontal shear Av required", "horizontal shear phiVnh max")})
+# same cause in the shortening (dap section cut, self weight and V/S at the daps): up to 4 % on the flexure term
+KNOWN.update({("DT 50ft dapped modified", "shortening: " + k + s): "modify concrete extents: dap section cut "
+              "not modelled in the member analysis" for s in ("", " (Eriksson P)") for k in (
+                  "axial (centroid) shortening (in)", "flexure at top (in)", "flexure at bottom (in)",
+                  "total at top (in)", "total at bottom (in)")})
 
 
 def extra_checks(name, ebf):
@@ -243,7 +344,7 @@ def main(names=None):
             st = status(name, k, v <= POINT_TOL.get(k, 0.01))
             if st == "FAIL":
                 fails.append(f"{name}: {k}")
-            lines.append(f"| {k} | {v * 100:.2f}% | {st} |")
+            lines.append(f"| {k} | {f'{v:.0f}' if 'points differing' in k else f'{v * 100:.2f}%'} | {st} |")
         lines.append("")
         # design checks (dapped ends, ledges, bearings, ...): verification\check_<name>.py compares
         # dt_solver.checks.<name> with Eriksson's results saved in reference\<case>.<name>.json
