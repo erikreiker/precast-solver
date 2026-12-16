@@ -4,10 +4,27 @@ Goal: `dt_solver` should do everything Eriksson Beam v5.3 does for pretensioned 
 feature checked against Eriksson's own engine. Pure Python solver + local browser GUI; Eriksson is only used
 to build and check verification cases.
 
-## State at handoff
+## State at handoff (updated 2026-12-16, branch `feature-parity`)
 
-- `python -m dt_solver verify` → **PASS on 37 cases**: every difference within tolerance or a documented
-  KNOWN difference (list in `verification\verify_all.py`, reasons in `dt_solver\README.md`).
+Scope set by the user: **double tees, T-girders (inverted tee), L-girders, spandrels** only. Other sections
+keep working but are not extended. Dropped by the user: ledge design (PCI edition changed), vibration,
+lateral loads on spandrels. Volume change (shortening) for double tees only.
+
+- `python -m dt_solver verify` → **PASS on 69 cases** (every difference within tolerance or a documented
+  KNOWN difference; list in `verification\verify_all.py`, reasons in `dt_solver\README.md`).
+- Added since the first handoff (all verified against Eriksson unless noted):
+  - Check plug-ins (`dt_solver\checks\`): dapped ends (PCI dapped-end design, 7 cases exact; Eriksson mode for
+    .ebf, stricter design mode for GUI/JSON), bearing (48 cases exact), double-tee shortening (31 DT cases).
+  - Core: horizontal-shear outputs and check row, crack control, torsion ACI / Zia-Hsu / slender spandrel
+    (incl. TuMax, CheckLine22, cross-section limit), ledge pattern live load, release steel fs = 0.6fy,
+    composite block through the haunch (D8), shear d near IT/L ends, hogging-zone d (Eriksson mode for .ebf),
+    user analysis points (Eriksson `Settings.AnalysisPoints`), deflection with set-back supports.
+  - `ebf_api\`: read / edit / validate .ebf files from Python or CLI (for agents), verified by opening and
+    analysing the edited files in Eriksson.
+  - Products (`dt_solver\products\`) and a redesigned single-column GUI: launcher → one app per product,
+    stepped inputs, live drawings, Strength / Service summary tabs, analysis locations, 3-way verdict.
+  - Policy: where matching Eriksson would be unconservative, that behaviour is used only for .ebf imports;
+    GUI / JSON designs get the ACI / conservative choice (see `OVERNIGHT_NOTES.md`).
 - Section types: double / single / multi-stem tee, inverted tee, L beam, spandrel (release checked cast flat),
   hollow core (Eriksson reports per foot), stadium riser (biaxial), free polygon.
 - Implemented and verified against Eriksson: straight / debonded / harped strands (1–2 drape points, Vp in Vcw);
@@ -53,27 +70,21 @@ to build and check verification cases.
 
 ## Remaining work for feature parity (priority order)
 
-1. **Dapped ends (PCI 5.6)** — not modelled; `ebf_import.unsupported` refuses files with `StructuralModel.Dap.Dapped`.
-   Probe `DapInformation`, build dapped DT/IT cases, implement the dap checks Eriksson reports, then remove the refusal.
-2. **Ledge design (PCI 5.5: hanger, punching, ledge flexure/shear)** — `StructuralModel.Ledge` (`LedgeDesignOptions`);
-   only torsion from eccentric ledge loads is checked now. Inverted tee / L beam templates carry ledge loads.
-3. **Live deflection of partly cracked members (D7)** — Eriksson's cracked fraction = PCI 1 − Mcr/Ma at midspan
-   (reproduced exactly), but its deflection rule isn't Branson Ie or PCI bilinear with cracked Icr (probe results
-   in README known difference 2). Ours is conservative except the 3-strand 2 ft hollow core (21 % low).
-4. **Composite block through haunch + weaker topping (D8)** — φMn 0.3–1.4 % high on IT / L beam.
-5. **Hogging zone**: Eriksson's negative cracking moment not reproduced; its shear d = h + tension depth (we keep
-   max(d, 0.8h), conservative — probably leave, document).
-6. **Early relaxation** (transfer / construction RE ~30 % different; Magura used) — find Eriksson's time function.
-7. **Flange bar development** — Eriksson ~4 % longer for DT flange bars (fits (cb+Ktr)/db = 2.4, not 2.5).
-8. Not yet read from `.ebf` (warned): mesh `UseForAv` (cross wires as Av), stirrups in "Av required" mode,
-   horizontal point moments, lateral loads (`IncludeLateralLoads`), stadium-riser barriers (refused).
-9. Done (verified point by point): horizontal-shear outputs (`Strength.HorizontalShear.*`, all
-   demand/method/μe options), crack control (`Service.CrackControlRequired`, Δfps, spacing limit; Eriksson's crack
-   width is 0 in every case), torsion details for ACI / Zia-Hsu / slender spandrel (At/s, Aℓ, Tc, Tmin, φTn,max),
-   release steel fs = 0.6fy ≤ 30 ksi. Still open there: slender-spandrel CheckLine22 / TuMax, ACI torsion
-   cross-section limit not yet compared, Zia-Hsu with Vu > φVn,max untested.
-10. GUI polish for new features as they land; optional independent re-review of the new features
-    (`verification\fable_review.md` holds the first review).
+Everything below is documented as KNOWN (with the reason) in `dt_solver\README.md` "Known differences".
+
+1. **Live deflection of partly cracked members (D7)** — Eriksson's cracked fraction 1 − Mcr/Ma is reproduced,
+   its deflection rule is not (ruled out: fr cap, bilinear, Branson, PCI bilinear with Icr, scaling by the
+   cracked fraction, raised threshold). Ours is conservative on the DT / IT cases.
+2. **Crack-control Δfps with bonded bars** — 9–11 % low (strands only: 1–3 %). The required/not flag matches.
+3. **Spandrel mixed-pull φMn near the ends** — 3.67 % (README known difference 3).
+4. **Early relaxation** (construction stage, ~0.1–0.3 % on prestress force; Magura used).
+5. **Flange bar development** — no case isolates it (DT overhang development zone only).
+6. **Dap "modify concrete extents"** — recess not cut from the member analysis; Eriksson's own output for it
+   degenerates (summary φMn 0).
+7. Not read from `.ebf` (warned): mesh `UseForAv`, stirrups in "Av required" mode, horizontal point moments
+   (lateral loads dropped by the user).
+8. Not modelled at all: provided interface ties for horizontal shear (only the requirement is reported), provided
+   torsion ties / longitudinal torsion steel, pattern for eccentric roof / snow (Eriksson patterns L only).
 
 ## Eriksson behaviours already matched (don't "fix" these)
 
@@ -89,6 +100,9 @@ hollow core forces per foot in Eriksson (ours whole slab, `per_foot` converts).
 ## Key files
 
 `dt_solver\solver.py` (analysis), `model.py`, `ebf_import.py`, `json_input.py`, `validate.py`, `report.py`,
-`cracked.py`, `statics.py`, `shapes.py`, `section.py`, `gui\server.py`, `gui\index.html`;
+`cracked.py`, `statics.py`, `shapes.py`, `section.py`; `checks\` (dap, bearing, shortening plug-ins);
+`products\` (one module per product, `results.py` verdict/highlights, `stations.py` analysis locations);
+`gui\server.py`, `gui\home.html`, `gui\app.html`, `gui\static\`; `ebf_api\` (.ebf editing API + CLI);
+`verification\check_*.py` / `extract_*.py` / `cases_*.py` per plug-in, `test_dap.py`;
 `verification\verify_all.py` (KNOWN list, tolerances), `compare.py`, `make_api_cases.py`, `make_cases.py`,
 `extract_reference.py`, `results.md`; `FINDINGS.md` (Eriksson scripting notes).
