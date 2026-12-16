@@ -88,7 +88,7 @@ class DoubleTeeSolver:
         # the +e side only); centric live load stays in both. Only when some live load is eccentric.
         self.torsion_pattern = dt.pattern_live and (
             any(ll.w_start.get("L", 0.0) or (ll.w_end or {}).get("L", 0.0) for ll in dt.line_loads
-                if self._ecc_sign(ll.ecc_start, ll.ecc_end))
+                if abs(ll.ecc_start) > 1e-9 or abs(ll.ecc_end or 0.0) > 1e-9)
             or any(pl.P.get("L", 0.0) and pl.ecc for pl in dt.point_loads))
         if self.torsion_pattern:
             self.live_cases += ("Lneg", "Lpos")
@@ -125,6 +125,24 @@ class DoubleTeeSolver:
         """Side of an eccentric load (+1 / -1, 0 = centric), from its mean eccentricity."""
         e = (e0 + (e0 if e1 is None else e1)) / 2
         return (e > 1e-9) - (e < -1e-9)
+
+    @staticmethod
+    def _line_parts(ll, key, drop):
+        """Pieces (x0, x1, w0, w1, e0, e1) of a line load for load case `key`; with a torsion pattern
+        (drop = side removed) a load whose eccentricity changes sign is split at e = 0 and the part on
+        the dropped side left out."""
+        w0 = ll.w_start.get(key, 0.0)
+        w1 = (ll.w_end or ll.w_start).get(key, 0.0)
+        e0 = ll.ecc_start
+        e1 = ll.ecc_start if ll.ecc_end is None else ll.ecc_end
+        parts = [(ll.start, ll.end, w0, w1, e0, e1)]
+        if e0 * e1 < 0 and ll.end > ll.start:
+            t = e0 / (e0 - e1)
+            xm, wm = ll.start + t * (ll.end - ll.start), w0 + t * (w1 - w0)
+            parts = [(ll.start, xm, w0, wm, e0, 0.0), (xm, ll.end, wm, w1, 0.0, e1)]
+        if drop:
+            parts = [p for p in parts if DoubleTeeSolver._ecc_sign(p[4], p[5]) != drop]
+        return parts
 
     # ------------------------------------------------------------ sections
 
@@ -224,11 +242,11 @@ class DoubleTeeSolver:
         drop = {"Lneg": 1, "Lpos": -1}.get(case, 0)   # torsion patterns: side whose live load is removed
         key = {"Dnc": "Dnc", "Dc": "D", "Lneg": "L", "Lpos": "L"}.get(case, case)
         for ll in dt.line_loads:
-            if drop and self._ecc_sign(ll.ecc_start, ll.ecc_end) == drop:
+            if not drop:
+                ld.add_uniform(ll.start, ll.end, ll.w_start.get(key, 0.0), (ll.w_end or ll.w_start).get(key, 0.0))
                 continue
-            w0 = ll.w_start.get(key, 0.0)
-            w1 = (ll.w_end or ll.w_start).get(key, 0.0)
-            ld.add_uniform(ll.start, ll.end, w0, w1)
+            for a, b, w0, w1, _, _ in self._line_parts(ll, key, drop):
+                ld.add_uniform(a, b, w0, w1)
         for pl in dt.point_loads:
             if drop and self._ecc_sign(pl.ecc) == drop:
                 continue
@@ -249,13 +267,12 @@ class DoubleTeeSolver:
         drop = {"Lneg": 1, "Lpos": -1}.get(case, 0)
         key = {"Dnc": "Dnc", "Dc": "D", "Lneg": "L", "Lpos": "L"}.get(case, case)
         for ll in dt.line_loads:
-            if drop and self._ecc_sign(ll.ecc_start, ll.ecc_end) == drop:
-                continue
             e0 = ll.ecc_start
             e1 = ll.ecc_start if ll.ecc_end is None else ll.ecc_end
-            w0 = ll.w_start.get(key, 0.0)
-            w1 = (ll.w_end or ll.w_start).get(key, 0.0)
-            ld.add_uniform(ll.start, ll.end, w0 * e0, w1 * e1)
+            parts = (self._line_parts(ll, key, drop) if drop else
+                     [(ll.start, ll.end, ll.w_start.get(key, 0.0), (ll.w_end or ll.w_start).get(key, 0.0), e0, e1)])
+            for a, b, w0, w1, e0, e1 in parts:
+                ld.add_uniform(a, b, w0 * e0, w1 * e1)
         for pl in dt.point_loads:
             if drop and self._ecc_sign(pl.ecc) == drop:
                 continue
@@ -1176,6 +1193,10 @@ class DoubleTeeSolver:
                 hog = row["Mu"] < -1e-6 and "neg_d_tension" in res.capacity[i]
                 if hog:   # tension steel near the top, compression face at the bottom of the precast
                     dp = res.capacity[i]["neg_d_tension"]
+                    if c.shear_d_hogging == "eriksson":
+                        # Eriksson's hogging-zone shear d: h + the tension-steel depth from the compression
+                        # face (46.4 in on a 40 in inverted tee) -- larger than h, so not conservative
+                        dp = h + dp
                 else:
                     dp_force = res.capacity[i].get("flex_d_tension", res.capacity[i].get("flex_dp", 0.0))
                     dp = dp_force - t_top if dp_force else 0.0
@@ -1205,7 +1226,9 @@ class DoubleTeeSolver:
                 Sbc = cp.Sb
                 fd = Mnc_d / nc.Sb + Mc_d / Sbc
                 Mcre = Sbc * (6 * lam * sqfc + fpe - fd)
-                if hog:   # flexure-shear cracking from the top fibre (tension there under hogging)
+                # Eriksson keeps the bottom-fibre Mcre (signed dead-load stresses) under hogging too;
+                # the conservative option cracks the top fibre, which is in tension there
+                if hog and c.shear_d_hogging != "eriksson":
                     Stc = cp.I / (self.Hc - cp.yb)
                     fpe_t = P / nc.A - P * e / nc.St          # prestress compression at the top (+)
                     fd_t = -Mnc_d / nc.St - Mc_d / Stc        # dead-load tension at the top (+)
@@ -1256,7 +1279,13 @@ class DoubleTeeSolver:
                         L_t, k_t, region = h, 2.76, "transition"
                     at_s = Tu / (c.phi_shear * dt.mild.fy * Dw * k_t * L_t)
                     al = at_s * L_t
-                    row.update({"torsion_region": region, "Asv_s": at_s})
+                    # maximum torque (Eriksson TuMax, exact on 7 probes): phi 1.13 lam sqrt(f'c) Dw Lc^2,
+                    # Lc = h - bottom tieback height when the top tieback is at or below 2h/3 (CheckLine22),
+                    # else h
+                    line22 = loc + s_t <= 2 * h / 3 + 1e-9
+                    Lc = h - loc if line22 else h
+                    row.update({"torsion_region": region, "Asv_s": at_s, "torsion_check_line22": line22,
+                                "Tn_max_phi": c.phi_shear * 1.13 * lam * sqfc * Dw * Lc ** 2})
                 elif c.torsion_method == "ACI":
                     # ACI 318-14 22.7: threshold on the web (shear) section, thin-walled tube design
                     Acp = sum(sec.polygon_terms(p)[0] for p in self.geom.shear)
@@ -1274,8 +1303,10 @@ class DoubleTeeSolver:
                         d_t = max(d - t_top, 1e-6)
                         # theta = 37.5 deg for prestressed members with Aps fse >= 0.4 (Aps fpu + As fy)
                         # (ACI 22.7.6.1.2), else 45 deg
-                        aps_ = sum(s_.area for s_ in dt.strands)
-                        As_ = sum(b.area for b in dt.bars if b.kind == "rebar")
+                        # bonded strands at x only, and the flexural-tension bars (lower half; ACI's As)
+                        lts_ = self._each(st["lt"])
+                        aps_ = sum(s_.area for s_, l_ in zip(dt.strands, lts_) if self.bond_fraction(s_, x, l_) > 0)
+                        As_ = sum(b.area for b in dt.bars if b.kind == "rebar" and b.y < self.H / 2)
                         cot = (1 / math.tan(math.radians(37.5))
                                if aps_ * st["fse"] >= 0.4 * (aps_ * dt.strand_steel.fpu + As_ * dt.rebar_steel.fy) else 1.0)
                         # cross-section limit (22.7.7.1, solid section) as a ratio, Eriksson's GeometryLimit
@@ -1286,7 +1317,10 @@ class DoubleTeeSolver:
                         Tn_lim = 1.7 * Aoh ** 2 / ph * math.sqrt(max(0.0, rhs ** 2 - v_ ** 2))
                         row.update({"Tth": Tth, "Tcr": 4 * Tth, "torsion_geometry_ratio": lhs / rhs if rhs else 0.0,
                                     "torsion_min_ft": max(0.75 * sqfc, 50.0) * bw_t / fyt * 12, "torsion_cot": cot,
-                                    "Tn_max_phi": Tn_lim})
+                                    "Tn_max_phi": Tn_lim,
+                                    # Eriksson's TuMax: the same limit with Ao = 0.85 Aoh in place of Aoh
+                                    # (0.85^2 lower); reported only, the check uses ACI's Aoh
+                                    "Tu_max_eriksson": Tn_lim * 0.85 ** 2})
                         if Tu > Tmin:
                             at_s = Tu / (c.phi_shear * 2 * Ao * fyt * cot)
                             al = max(at_s * ph * fyt / fyl * cot ** 2,
@@ -1304,8 +1338,8 @@ class DoubleTeeSolver:
                     al = max(2 * at_s * (x1 + y1), (400 * xw / dt.mild.fy - two_at) * (x1 + y1))
                     row.update({"Tn_max_phi": 0.0, "Vn_max_phi": 0.0,
                                 "torsion_min_ft": 50 * xw / dt.mild.fy * gamma ** 2 * 12})
-                elif Tu > Tmin and Tc_p > 0 and Vu > 0 and Vc > 0:
-                    x1, y1 = cores[0] if cores else (1.0, 1.0)
+                elif Tu > Tmin and Tc_p > 0 and Vu > 0 and Vc > 0 and cores:
+                    x1, y1 = cores[0]
                     # PCI Design Handbook (Zia-Hsu) longitudinal steel, maximum torque and shear (as Eriksson):
                     # Ct = bw d / sum(x^2 y) with d of the precast alone, Kt = gamma (12 - 10 fpc/f'c);
                     # Al = max(2 At (x1+y1)/s, [400 x/fy Tu/(Tu + Vu/(3 Ct)) - 2At/s] (x1+y1)) with 2At/s not
@@ -1338,6 +1372,9 @@ class DoubleTeeSolver:
                           / math.sqrt(1 + (30 * Ct * Tu / (Kt * Vu)) ** 2),
                           "torsion_min_ft": 50 * bw_t / fyl * gamma ** 2 * 12, "Ct": Ct}
                     row.update(zh)
+                if c.torsion_method != "Slender" and not cores and Tu > Tmin:
+                    # torsion design required but the web is too thin for closed ties inside the cover
+                    row["torsion_no_core"] = True
                 Vs_max = 8 * sqfc * bwd
                 av = self.av_per_in(x)
                 Vs = min(av * dt.mild.fy * d, Vs_max)
@@ -1405,7 +1442,8 @@ class DoubleTeeSolver:
                     cc = b.y - b.diameter / 2 - ymin
                     k = 1.0
                 else:
-                    on = [s for s in self.dt.strands if self.bond_fraction(s, x, st["lt"][0]) > 0]
+                    lts = self._each(st["lt"])
+                    on = [s for s, lt_s in zip(self.dt.strands, lts) if self.bond_fraction(s, x, lt_s) > 0]
                     low = min(on, key=lambda s: s.y_at(x)) if on else None
                     fs = dfps
                     cc = (low.y_at(x) - low.diameter / 2 - ymin) if low else 0.0
@@ -1469,7 +1507,8 @@ class DoubleTeeSolver:
         vuh = Vuh / (bv * lvh) if bv * lvh > 0 else 0.0
         per_ft = 12.0 / lvh
         av_min = max(0.75 * math.sqrt(fc), 50.0) * bw / fy * 12.0
-        lo, mid_, hi = phi * 80 * lam, phi * 260 * lam, phi * 500 * lam
+        # ACI 318-14 Table 16.4.4.2: lambda only on the (260 + 0.6 rho_v fy) row
+        lo, mid_, hi = phi * 80, phi * 260 * lam, phi * 500
         mu_r, mu_s = 1.0 * lam, 0.6 * lam
         if c.hs_mue and c.hs_method != "PCI" and Vuh > 0:
             mu_r = min(1000 * lam * bv * lvh * mu_r / Vuh, 2.9)
@@ -1479,7 +1518,8 @@ class DoubleTeeSolver:
         elif vuh <= mid_:
             av_r = 0.0
         elif vuh <= hi:
-            av_r = min((vuh / phi - 260 * lam) * bv / (0.6 * fy) * 12.0, sf(mu_r))
+            # vnh = lam (260 + 0.6 rho_v fy) -> rho_v = (vuh / (phi lam) - 260) / (0.6 fy)
+            av_r = min((vuh / (phi * lam) - 260) * bv / (0.6 * fy) * 12.0, sf(mu_r))
         else:
             av_r = sf(mu_r)
         av_s = sf(mu_s)
@@ -1551,6 +1591,9 @@ class DoubleTeeSolver:
             zw = max(zone, key=lambda t: (t[1], t[0]))
             res.summary.update({"dap_zone_Vs_req": max(t[0] for t in zone), "dap_zone_util": zw[1],
                                 "dap_zone_at_xr": zw[2]})
+            if 0 < zw[1] < 99:   # stirrups provided: their Vs (= phiVn / phi there, no Vc credited)
+                vs_p = zw[0] / zw[1]
+                res.summary.update({"dap_zone_Vs_prov": vs_p, "dap_zone_phiVn": self.c.phi_shear * vs_p})
             if zw[1] > 1.0:
                 res.messages.append(f"Vs = Vu/phi = {max(t[0] for t in zone) / 1000:.1f} kip required from the stirrups "
                                     f"over dap length + 2h (thin-webbed dap), x/L = {zw[2]:.3f}")
@@ -1593,14 +1636,21 @@ class DoubleTeeSolver:
                     tq.append((r["torsion_geometry_ratio"], r["xr"]))
                 elif r.get("Tn_max_phi") is not None:
                     tq.append((abs(r["Tu"]) / r["Tn_max_phi"] if r["Tn_max_phi"] > 0 else 99.0, r["xr"]))
+        no_core = [r["xr"] for rr in res.strength.values() for r in rr
+                   if r.get("torsion_no_core") and self._beyond_critical(r["x"])]
+        if no_core:
+            res.summary["torsion_no_core_at_xr"] = no_core[0]
+            res.messages.append(f"Torsion design required (Tu > phi Tth) at x/L {no_core[0]:.3f}, but the web is too "
+                                f"thin for closed ties inside the {self.c.torsion_cover:g} in cover: no closed-tie core")
         if tq:
             w = max(tq)
-            basis = "ACI" if self.c.torsion_method == "ACI" else "PCI"
+            basis = self.c.torsion_method if self.c.torsion_method in ("ACI", "Slender") else "PCI"
             res.summary.update({"torsion_section_ratio": w[0], "torsion_section_at_xr": w[1],
                                 "torsion_section_ok": w[0] <= 1.0 + 1e-9, "torsion_section_basis": basis})
             if w[0] > 1.0 + 1e-9:
                 res.messages.append(f"Section too small for shear + torsion at x/L {w[1]:.3f} (ratio {w[0]:.2f}, "
-                                    + ("ACI 22.7.7.1" if basis == "ACI" else "Zia-Hsu Tu > phi Tn,max")
+                                    + {"ACI": "ACI 22.7.7.1", "Slender": "slender spandrel Tu > Tu,max"}.get(
+                                        basis, "Zia-Hsu Tu > phi Tn,max")
                                     + "): enlarge the section")
         # provided stirrups: Av >= Av,min where Vu > phi Vc / 2 (ACI 9.6.3.1), and phi Vn >= Vu
         if self.dt.stirrup_zones or self.dt.stirrup_av_per_in > 0:
@@ -1614,6 +1664,10 @@ class DoubleTeeSolver:
             res.messages.append(f"1.2 Mcr = {1.2 * mcr / 12000:.1f} kip-ft exceeds phiMn = {phimn_mid / 12000:.1f} kip-ft (ACI 9.6.2.1)")
         if sh[0] > 1.0:
             res.messages.append(f"Shear reinforcement required: Vs = {sr['Vs_req'] / 1000:.1f} kip at x/L = {sr['xr']:.3f}")
+        if sr.get("d_shear", 0.0) > self.Hc + 1e-6:
+            res.messages.append(f"Governing shear at x/L = {sr['xr']:.3f} uses Eriksson's hogging-zone d = "
+                                f"{sr['d_shear']:.1f} in, more than the member depth {self.Hc:.1f} in (not conservative; "
+                                "criteria.shear_d_hogging = 'conservative' uses max(d, 0.8h))")
         if over:
             res.messages.append(f"Vs required exceeds 8 sqrt(f'c) bw d at x/L = {max(over)[1]:.3f}: enlarge the section (ACI 22.5.1.2)")
         if self.has_topping:
@@ -1659,10 +1713,10 @@ class DoubleTeeSolver:
         dt = self.dt
         if self.c.check_shear_within_critical:
             return True
+        # only the zone within the critical distance of each support is skipped (overhangs are checked)
         dcrit = dt.bearing_length / 2 + self.H / 2
-        a = dt.bearing_start + dcrit
-        b = self.L - dt.bearing_end - dcrit
-        return a - 1e-6 <= x <= b + 1e-6
+        sa, sb = dt.bearing_start, self.L - dt.bearing_end
+        return abs(x - sa) >= dcrit - 1e-6 and abs(x - sb) >= dcrit - 1e-6
 
     def cracking_moment(self, i, res):
         """Total moment at first cracking of the bottom fibre (composite), lb-in."""
@@ -1954,19 +2008,29 @@ def checks(res):
         ("1.2 Mcr", s.get("mcr_ok", True), f"1.2Mcr {1.2 * s['Mcr_mid'] / 12000:.1f} kip-ft"),
         ("shear section", s.get("shear_section_ok", True), "Vs,req <= 8 sqrt(f'c) bw d"),
     ]
+    if "torsion_no_core_at_xr" in s:
+        out.append(("torsion: closed-tie core", False,
+                    f"no closed-tie core (web too thin for the cover) where torsion design is required, "
+                    f"x/L {s['torsion_no_core_at_xr']:.3f}"))
     if "torsion_section_ok" in s:
-        aci = s.get("torsion_section_basis", "ACI") == "ACI"
-        out.append(("shear + torsion section (" + ("ACI 22.7.7.1)" if aci else "Zia-Hsu Tu <= phi Tn,max)"),
+        basis = s.get("torsion_section_basis", "ACI")
+        out.append(("shear + torsion section (" + {"ACI": "ACI 22.7.7.1)", "Slender": "slender spandrel Tu <= Tu,max)"}.get(
+                        basis, "Zia-Hsu Tu <= phi Tn,max)"),
                     s["torsion_section_ok"],
                     (f"ratio {s['torsion_section_ratio']:.2f}" if s["torsion_section_ratio"] < 99 else "no torsion capacity (sum x2y = 0)")
                     + f" at x/L {s['torsion_section_at_xr']:.3f}"
                     + ("" if s["torsion_section_ok"] else " - section too small for shear + torsion: enlarge")))
-    if s.get("crack_control_required"):   # Class C: a detailing limit to meet, reported (not pass/fail)
-        out.append(("crack control (ACI 24.3.2)", True,
-                    f"bonded reinforcement spacing <= {s['crack_spacing_max_in']:.2f} in at x/L {s['crack_spacing_at_xr']:.3f}"))
+    if s.get("crack_control_required"):   # Class C: a detailing limit to meet (status "required", not a pass)
+        out.append(CheckRow("crack control (ACI 24.3.2)", True,
+                            f"bonded reinforcement spacing <= {s['crack_spacing_max_in']:.2f} in at x/L "
+                            f"{s['crack_spacing_at_xr']:.3f}", status="required",
+                            required={"bonded steel spacing max (in)": s["crack_spacing_max_in"]}))
     if "dap_zone_util" in s:   # thin-webbed dapped ends: the stirrups alone carry Vu / phi there
         out.append(("shear at thin-webbed dap (Vs = Vu/phi over dap length + 2h)", s["dap_zone_util"] <= 1.0,
-                    f"Vs req {s['dap_zone_Vs_req'] / 1000:.1f} kip, util {s['dap_zone_util']:.3f}"))
+                    f"Vs req {s['dap_zone_Vs_req'] / 1000:.1f} kip"
+                    + (f", provided Vs {s['dap_zone_Vs_prov'] / 1000:.1f} kip (phiVn {s['dap_zone_phiVn'] / 1000:.1f} kip)"
+                       if s.get("dap_zone_Vs_prov") else "")
+                    + f", util {s['dap_zone_util']:.3f}"))
     if "av_min_ok" in s:   # stirrups provided: check them (otherwise Av required is reported)
         out += [("shear (stirrups provided)", s["shear_util"] <= 1.0, f"Vu/phiVn {s['shear_util']:.3f}"),
                 ("minimum shear reinforcement", s["av_min_ok"], "Av >= Av,min (ACI 9.6.3)")]
@@ -1979,11 +2043,24 @@ def checks(res):
     ]
     if "hs_check" in s:   # horizontal shear (ACI 16.4): ties required / beyond the shear-friction limit
         hc = s["hs_check"]
-        out.append(("horizontal shear (ACI 16.4)", hc["ok"], hc["detail"]))
+        req = hc["status"] == "ties required"
+        out.append(CheckRow("horizontal shear (ACI 16.4)", hc["ok"], hc["detail"],
+                            status="required" if req else None,
+                            required={"horizontal shear ties Av (in²/ft)": s["hs_Av_req_max_ft"]} if req else None))
     if res.get("extras"):
         from . import checks as extra_checks
         out += extra_checks.check_rows(res)
     return out
+
+
+class CheckRow(tuple):
+    """(name, ok, detail) -- unpacks as the plain 3-tuple -- carrying status ('required': a design
+    requirement, reinforcement to provide, not a plain pass) and the reinforcement required (as
+    dt_solver.checks.dap.CheckRow)."""
+    def __new__(cls, name, ok, detail, util=None, status=None, required=None):
+        t = super().__new__(cls, (name, ok, detail))
+        t.util, t.status, t.required = util, status, required
+        return t
 
 
 def _defl_detail(s, kind):

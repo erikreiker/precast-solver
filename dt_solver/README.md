@@ -190,7 +190,9 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    time function differs (≈0.1–0.3 % on prestress force).
 2. Live deflection of partly cracked Class T/C members (D7). Eriksson's cracked fraction is PCI's 1 − Mcr/Ma at
    midspan (reproduced exactly), but neither the Branson Ie nor the PCI bilinear rule with the cracked Icr
-   reproduces its deflection. dt_solver keeps the no-tension strain-compatibility analysis: equal for heavily
+   reproduces its deflection (also tried: concrete tension up to fr in the fibre model, held or dropped; a
+   bilinear on the no-tension curve from fr; scaling by 1 − Mcr/Ma; a raised cracking threshold — none fits
+   all eight cases; Eriksson's ratio to the elastic deflection is not a smooth function of 1 − Mcr/Ma). dt_solver keeps the no-tension strain-compatibility analysis: equal for heavily
    cracked tees (60 ft DT −2.84 vs −2.84 in), conservative when cracking is slight (55 ft DT −0.85 vs −0.57 in),
    and 21 % low on a 3-strand 2 ft hollow core that fails its Class C Δfps limit anyway.
 3. Mixed strand pulls (spandrel with 0.11 "dummy" strands): relaxation per strand at its own pull by default;
@@ -199,9 +201,11 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    over the compression depth (topping + haunch + precast), which reproduces Eriksson's c, a and φMn (≤ 0.3 %).
    Strand development follows Eriksson (`criteria.dev_area_model`, default on): the ACI 25.4.8.3 ramp to fpu
    (lt = fse·db/3000), a partly developed strand acting as area A·f_dev/fpu at its strain-compatible stress.
-5. Hogging zone at an interior support: Eriksson's shear d there is h + tension-steel depth (47.9 in on a 32 in
-   tee); dt_solver uses max(d, 0.8h), so φVn is lower (conservative). Eriksson's hogging cracking moment is not
-   reproduced; dt_solver uses first cracking at the top of the composite section.
+5. (Matched, option) Hogging zones (overhangs, interior supports): Eriksson's shear d there is h + the depth of
+   the hogging tension steel from the compression face (46.4 in on a 40 in inverted tee — larger than h), and
+   its Vci keeps the bottom-fibre Mcre with signed dead-load stresses. `criteria.shear_d_hogging = "eriksson"`
+   (set by the .ebf import; JSON / GUI default "conservative", item 12) reproduces both (IT overhang φVn within 0.03 %, DT cantilever Vc exact; Vci there 1–12 % high
+   but not governing). `"conservative"` keeps d = max(tension depth, 0.8h) and cracks the top fibre.
 6. Bar development: ACI 25.4.2.3 with (cb + Ktr)/db = 2.5, ψt = 1.3, ψs = 0.8 reproduces Eriksson for stem and
    ledger bars; for flange bars Eriksson's length is about 4 % longer (development zone only).
 7. Kcr for lightweight concrete: Eriksson keeps 2.0 (its lightweight case matches with 2.0), so dt_solver does
@@ -215,11 +219,28 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    item 5 — "T-Inverted T bearing").
 10. Slender spandrel torsion (PCI 8th ed., Eriksson "SlenderSpandrel"): fitted to Eriksson on 6 tieback
    layouts — Asv/s = Tu/(φ fy Dw k L), Aℓ = Asv/s · L, Dw = web − cover; end region (within h of an end) k = 2.4,
-   L = h − bottom tieback height (h when the top tieback is above 2h/3); beyond it k = 2.76, L = h. The
-   CheckLine22 / TuMax quantities are not reproduced.
+   L = h − bottom tieback height (h when the top tieback is above 2h/3); beyond it k = 2.76, L = h.
+   Maximum torque (Eriksson TuMax, exact on 7 probes incl. f'c 8000): φ·1.13·λ√f'c·Dw·Lc², Lc = h − bottom
+   tieback when the top tieback is at or below 2h/3 (Eriksson's CheckLine22), else h; it is the slender
+   spandrel's φTn and drives the shear + torsion section check row.
 11. Deflection allowables: Eriksson checks every point against span/n (overhang tips included). dt_solver does the
    same for bearing stubs shorter than the member depth, but checks a real cantilever tip against 2 × overhang/n
    (stricter), and only downward movement counts. The check row reports value and allowable at the same point.
+12. Eriksson-matching choices that are not conservative are on only for .ebf imports (and verification);
+   JSON / GUI models default to the ACI / conservative choice: `shear_d_hogging` ("eriksson" on import,
+   "conservative" default; a message is written when a governing hogging shear row uses d > h). The slender-
+   spandrel torsion method of an Eriksson file is used for spandrel sections only (every Eriksson DT file
+   carries TorsionMethod 2; other sections use ACI, with a warning when they carry eccentric loads).
+13. ACI torsion maximum: dt_solver checks ACI 22.7.7.1 with Aoh (Eriksson's geometry ratio, matched). Eriksson's
+   TuMax is the same limit with Ao = 0.85 Aoh in place of Aoh (0.85² lower; 0.00–0.36 % on 3 cases); it is
+   reported per point as `Tu_max_eriksson` but not checked.
+14. Horizontal shear, ACI 318-14 Table 16.4.4.2: λ applies to the 260 row only (ties = (vuh/(φλ) − 260)·bv /
+   0.6fy; 80 and 500 psi without λ). Eriksson's handling of λ there could not be probed (it reports
+   HorizontalShear.Lambda 1.0, and a user-defined λ set through its API changed none of its results).
+15. Torsion live-load pattern (Eriksson PatternLiveLoads): only load case L is patterned (as Eriksson); a live line
+   load whose eccentricity changes sign is split at e = 0 and each part assigned to its side. Crack control
+   (Class C, ACI 24.3.2) is checked at the bottom (sagging) tension face only, as Eriksson reports it; a
+   cantilever's top face over the support is not checked.
 
 Other Eriksson options reproduced: user analysis points (`Settings.AnalysisPoints` → `extra_points_in`, rows
 flagged `user_point`; values at the points match Eriksson), pattern live load on ledges

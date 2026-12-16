@@ -219,6 +219,10 @@ class Criteria:
     # Eriksson's strand development in flexure: a partly developed strand is a reduced area
     # (A f_dev / fps_ref) at its strain-compatible stress; False = stress capped at f_dev (ACI 25.4.8.3)
     dev_area_model: bool = True
+    # shear where the moment is hogging (overhangs, interior supports): "conservative" = d = max(tension-
+    # steel depth, 0.8h) and Mcre at the (tensile) top fibre; "eriksson" = Eriksson Beam's d = h + depth of
+    # the tension steel from the compression face and bottom-fibre Mcre (not conservative; .ebf imports)
+    shear_d_hogging: str = "conservative"
     torsion_xxy: Optional[float] = None       # user-defined sum(x^2 y), in^4 (None: from the section)
     torsion_support_location: float = 12.0    # slender spandrel: bottom tieback height above the bottom, in
     torsion_support_spacing: float = 72.0      # slender spandrel: bottom to top tieback, in

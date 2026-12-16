@@ -1938,7 +1938,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 60.1 | 60.1 | +0.0 | ok |
 | Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
-| vuh (psi) | 17.0 | 16.4 | +0.6 (+3.9%) | KNOWN |
+| vuh (psi) | 16.4 | 16.4 | +0.0 | ok |
 | ft any fibre (psi) | 352 | 352 | +0 | ok |
 | fc total (psi) | 1538 | 1538 | +0 | ok |
 | fc sustained (psi) | 1491 | 1491 | +0 | ok |
@@ -1954,11 +1954,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.55% | ok |
-| phiVn along member | 17.51% | KNOWN |
+| phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
-| horizontal shear vuh | 87.22% | KNOWN |
-| horizontal shear Av required | 87.22% | KNOWN |
-| horizontal shear phiVnh max | 46.59% | KNOWN |
+| horizontal shear vuh | 0.03% | ok |
+| horizontal shear Av required | 0.03% | ok |
+| horizontal shear phiVnh max | 0.03% | ok |
 | crack control required (points differing) | 0 | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
@@ -2008,7 +2008,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 59.6 | 59.6 | +0.0 | ok |
 | Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
-| vuh (psi) | 17.0 | 16.2 | +0.8 (+4.8%) | KNOWN |
+| vuh (psi) | 16.2 | 16.2 | +0.0 | ok |
 | ft any fibre (psi) | 329 | 329 | +0 | ok |
 | fc total (psi) | 1538 | 1538 | +0 | ok |
 | fc sustained (psi) | 1491 | 1491 | +0 | ok |
@@ -2024,11 +2024,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.55% | ok |
-| phiVn along member | 17.51% | KNOWN |
+| phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
-| horizontal shear vuh | 87.22% | KNOWN |
-| horizontal shear Av required | 87.22% | KNOWN |
-| horizontal shear phiVnh max | 46.59% | KNOWN |
+| horizontal shear vuh | 0.03% | ok |
+| horizontal shear Av required | 0.03% | ok |
+| horizontal shear phiVnh max | 0.03% | ok |
 | crack control required (points differing) | 0 | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
@@ -2641,7 +2641,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fps (ksi) | 253.4 | 253.6 | -0.2 (-0.1%) | ok |
 | Vu (kip) | 301.5 | 301.5 | +0.0 | ok |
 | Vs req'd (kip) | 161.6 | 161.6 | +0.0 | ok |
-| vuh (psi) | 392.8 | 392.6 | +0.2 (+0.0%) | ok |
+| vuh (psi) | 392.6 | 392.6 | +0.0 | ok |
 | ft any fibre (psi) | 794 | 794 | +0 | ok |
 | fc total (psi) | 2971 | 2971 | +0 | ok |
 | fc sustained (psi) | 2361 | 2361 | +0 | ok |
@@ -2657,11 +2657,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.11% | ok |
-| phiVn along member | 20.00% | KNOWN |
+| phiVn along member | 0.07% | ok |
 | final prestress force | 0.00% | ok |
-| horizontal shear vuh | 45.04% | KNOWN |
-| horizontal shear Av required | 290.65% | KNOWN |
-| horizontal shear phiVnh max | 31.05% | KNOWN |
+| horizontal shear vuh | 0.07% | ok |
+| horizontal shear Av required | 0.38% | ok |
+| horizontal shear phiVnh max | 0.07% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
@@ -3089,6 +3089,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear phiVnh max | 0.03% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
+| torsion TuMax (ACI, Eriksson Ao) | 0.01% | ok |
 | crack control required (points differing) | 0 | ok |
 
 ## T-Inverted T untopped
@@ -3254,7 +3255,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fps (ksi) | 250.4 | 250.7 | -0.3 (-0.1%) | ok |
 | Vu (kip) | 170.4 | 170.4 | +0.0 | ok |
 | Vs req'd (kip) | 137.4 | 137.4 | -0.0 | ok |
-| vuh (psi) | 221.9 | 221.8 | +0.0 | ok |
+| vuh (psi) | 221.8 | 221.8 | +0.0 | ok |
 | ft any fibre (psi) | 390 | 390 | -0 | ok |
 | fc total (psi) | 1675 | 1675 | -0 | ok |
 | fc sustained (psi) | 1675 | 1675 | -0 | ok |
@@ -3491,6 +3492,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear phiVnh max | 0.01% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
+| torsion TuMax (ACI, Eriksson Ao) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 
 ## T-L Beam untopped
@@ -3638,6 +3640,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | final prestress force | 6.69% | KNOWN |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
+| torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
@@ -3692,6 +3695,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | final prestress force | 6.69% | KNOWN |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
+| torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 
 | dap | dt_solver | Eriksson | Diff | Status |
@@ -3783,6 +3787,37 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | reinforcement required | False | False | same | ok |
 | confinement required | False | False | same | ok |
 
+## T-Spandrel slender fc8000
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1525.5 | 1525.5 | -0.0 | ok |
+| phiMn (kip-ft) | 2349.7 | 2351.9 | -2.2 (-0.1%) | ok |
+| Mu/phiMn | 0.649 | 0.649 | +0.001 | ok |
+| fps (ksi) | 238.0 | 238.1 | -0.0 | ok |
+| Vu (kip) | 203.4 | 203.4 | +0.0 | ok |
+| Vs req'd (kip) | 90.9 | 90.9 | -0.0 | ok |
+| vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
+| ft any fibre (psi) | 276 | 266 | +10 (+3.6%) | KNOWN |
+| fc total (psi) | 1143 | 1138 | +5 (+0.4%) | ok |
+| fc sustained (psi) | 552 | 547 | +5 (+0.9%) | ok |
+| live defl (in) | -0.03 | -0.03 | -0.00 | ok |
+| total defl (in) | -0.06 | -0.06 | -0.00 | ok |
+| losses (%) | 9.3 | 8.5 | +0.8 (+9.7%) | KNOWN |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 7.14% | KNOWN |
+| in-place stresses | 19.41% | KNOWN |
+| phiMn along member | 3.67% | KNOWN |
+| phiVn along member | 0.80% | ok |
+| final prestress force | 6.69% | KNOWN |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion TuMax (slender) | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+
 ## T-Spandrel slender loc6 only
 
 | Quantity | dt_solver | Eriksson | Diff | Status |
@@ -3811,6 +3846,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | final prestress force | 6.69% | KNOWN |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
+| torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 
 ## T-Spandrel slender s36 loc24
@@ -3841,6 +3877,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | final prestress force | 6.69% | KNOWN |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
+| torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 
 ## T-Spandrel slender s48 only
@@ -3871,6 +3908,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | final prestress force | 6.69% | KNOWN |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
+| torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 
 ## T-Spandrel slender s48
@@ -3901,6 +3939,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | final prestress force | 6.69% | KNOWN |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
+| torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 
 ## T-Spandrel slender s60
@@ -3931,6 +3970,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | final prestress force | 6.69% | KNOWN |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
+| torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 
 ## T-Spandrel torsion ACI
@@ -3961,6 +4001,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | final prestress force | 6.69% | KNOWN |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
+| torsion TuMax (ACI, Eriksson Ao) | 0.36% | ok |
 | crack control required (points differing) | 0 | ok |
 
 ## T-Spandrel torsion ZiaHsu
@@ -4022,6 +4063,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | final prestress force | 6.69% | KNOWN |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
+| torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |

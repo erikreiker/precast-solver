@@ -279,8 +279,21 @@ def load_ebf(path):
             "Topping": {"Fc": tp_.get("Fc") or tpr.get("Fc", 4000.0), "Wc": tpr.get("UnitWeight", wc),
                         "Ec": tp_.get("Ec") or tpr.get("ElasticModulus")}})
         p = dict(p, DesignCriteria=dc)
+        # name every value that was not in the file and was defaulted
+        dflt = []
+        if not (fp.get("Fc") or fin.get("Fc")):
+            dflt.append("precast f'c 5000 psi")
+        if not ip.get("Fc"):
+            dflt.append("f'ci 3500 psi")
+        if not (dc.get("UnitWeight") or fin.get("UnitWeight")):
+            dflt.append("unit weight 150 pcf")
+        if not (tp_.get("Fc") or tpr.get("Fc")):
+            dflt.append("topping f'c 4000 psi")
+        if not (fp.get("Ec") or fin.get("ElasticModulus")):
+            dflt.append("Ec from f'c (ACI)")
         legacy_warn.append(f"Eriksson {p.get('FileVersion', '4.x')} file: concrete read from the legacy "
-                           "ConcreteFinal/ConcreteInitial/ConcreteTopper blocks (normal weight, lambda 1.0)")
+                           "ConcreteFinal/ConcreteInitial/ConcreteTopper blocks (normal weight, lambda 1.0)"
+                           + ("; defaults used: " + ", ".join(dflt) if dflt else "; no defaults needed"))
     pre = dc["Concrete"]["Precast"]
     shape = shape_from(ts)
     concrete = Concrete(fc=pre["Fc"], fci=pre["Fci"], unit_weight=pre["Wc"], Ec=pre.get("Ec") or None,
@@ -370,6 +383,10 @@ def load_ebf(path):
     ao = dc["AnalysisOptions"]
     m = ao["DeflectionMultipliers"]
     rf = dc["ResistanceFactors"]
+    tmethod = {1: "PCI", 2: "Slender"}.get(ao.get("TorsionMethod", 0), "ACI")
+    slender_dropped = tmethod == "Slender" and getattr(shape, "kind", "") != "spandrel"
+    if slender_dropped:
+        tmethod = "ACI"
     crit = Criteria(
         phi_flexure=rf["Tension"], phi_shear=rf["Shear"], phi_compression=rf["Compression"], ecu=ao.get("Ecu", 0.003),
         transfer_compression=sr["Transfer"]["CompressionAllOtherLocations"],
@@ -384,7 +401,11 @@ def load_ebf(path):
         strand_dev_multiplier=ao.get("StrandDevelopmentMultiplier", 1.0),
         torsion_cover=ao.get("TorsionCover", 1.0) or 1.0,
         # Eriksson TorsionMethods: 0 ACI, 1 ZiaHsu, 2 SlenderSpandrel
-        torsion_method={1: "PCI", 2: "Slender"}.get(ao.get("TorsionMethod", 0), "ACI"),
+        # (SlenderSpandrel is used for spandrel sections only: every Eriksson DT file carries 2)
+        torsion_method=tmethod,
+        # Eriksson's hogging-zone shear d (h + tension depth) and bottom-fibre Mcre: unconservative,
+        # used for .ebf imports only (JSON / GUI default "conservative")
+        shear_d_hogging="eriksson",
         torsion_xxy=(ao.get("TorsionXXY", 0.0) or 0.0) if ao.get("XXYCalculationMethod", 1) == 0 else None,
         torsion_support_location=ao.get("TorsionSupportLocation", 12.0),
         torsion_support_spacing=ao.get("TorsionSupportSpacing", 72.0),
@@ -432,6 +453,10 @@ def load_ebf(path):
         warnings=legacy_warn + warnings, source="ebf",
         extra_points_in=analysis_points(p, L),
     )
+    if slender_dropped and (any(ll.ecc_start or ll.ecc_end for ll in dt.line_loads)
+                            or any(pl.ecc for pl in dt.point_loads)):
+        dt.warnings.append("torsion: the file asks for Eriksson's slender-spandrel method, which applies to "
+                           "spandrels only; ACI 318-14 22.7 is used for this section")
     from . import checks
     checks.from_ebf(p, dt)
     return dt

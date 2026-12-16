@@ -258,6 +258,8 @@ CASES = {
     # user-defined analysis points (Eriksson Settings.AnalysisPoints)
     "T-Inverted T user points": ("T-Inverted T.ebf", analysis_points(37.3, 123.7, 301.1, 555.55)),
     "DT 50ft user points": ("DT 50ft 750.ebf", analysis_points(17.0, 88.8, 250.25)),
+    # slender spandrel TuMax coefficient vs f'c
+    "T-Spandrel slender fc8000": ("T-Spandrel.ebf", lambda p: setattr(p.DesignCriteria.Concrete.Precast, "Fc", 8000.0)),
     # StructuralModel.PatternLiveLoads on the balanced-ledge T-girder template (one-ledge live load -> torsion?)
     "T-girder template pattern": (os.path.join("..", "templates", "Inverted T.ebf"),
                                   lambda p: setattr(p.StructuralModel, "PatternLiveLoads", True)),

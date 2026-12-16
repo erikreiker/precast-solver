@@ -65,8 +65,10 @@ def check_rows(res, dt=None):
     s = res["inplace"].summary
     strength = _strength_all(res)
     out = []
-    for name, ok, detail in solver_checks(base):
-        util, status, label, reqd = None, None, None, None
+    for row in solver_checks(base):
+        name, ok, detail = row[0], row[1], row[2]
+        # Solver CheckRow rows may carry their own status ("required") and required items.
+        util, status, label, reqd = None, getattr(row, "status", None), None, getattr(row, "required", None)
         stage = next((k for k in STAGES if name.startswith(k + " ")), None)
         if stage:
             r = res[stage].summary

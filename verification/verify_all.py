@@ -133,11 +133,16 @@ def run_case(ebf, ref):
                 g = lambda k: p.get("Strength.Torsion." + k) or 0.0
                 tq["torsion At/s required"].append((o["At_s_req"] * 12, g("Ati")))   # in2/ft per leg
                 tq["torsion Al required"].append((o["Al_req"], g("Al")))
+                if dt.criteria.torsion_method == "Slender" and "Strength.Torsion.TuMax" in p:
+                    tq.setdefault("torsion TuMax (slender)", []).append((o.get("Tn_max_phi") or 0.0, g("TuMax")))
+                if dt.criteria.torsion_method == "ACI" and o.get("Tu_max_eriksson") is not None and g("TuMax"):
+                    tq.setdefault("torsion TuMax (ACI, Eriksson Ao)", []).append((o["Tu_max_eriksson"], g("TuMax")))
                 if dt.criteria.torsion_method == "PCI" and "Strength.Torsion.TuMin" in p:
                     tq["torsion Tc / Tmin"].append((o["Tmin"] * kf, g("TuMin")))
                     if p.get("Strength.Torsion.TorsionDesignRequired"):
                         tq["torsion Tc / Tmin"].append((o["Tc"] * kf, g("Tc")))
-        floors = {"torsion At/s required": 0.005, "torsion Al required": 0.05, "torsion Tc / Tmin": 1e4}
+        floors = {"torsion At/s required": 0.005, "torsion Al required": 0.05, "torsion Tc / Tmin": 1e4,
+                  "torsion TuMax (slender)": 1e4, "torsion TuMax (ACI, Eriksson Ao)": 1e4}
         for k, v in tq.items():
             if v:
                 pts[k] = worst_rel(v, floors[k])
@@ -211,11 +216,6 @@ KNOWN = {
     ("T-Inverted T", "live defl (in)"): "lightly cracked Class T",
     ("T-Inverted T", "total defl (in)"): "follows the live deflection",
     ("T-Stadium Riser", "phiMn along member"): "development zone near the ends",
-    ("T-Inverted T bearing", "phiVn along member"): "hogging zone at the end bearing of the 12 in overhang: "
-                                                    "Eriksson's shear d = h + tension depth (README known 5)",
-    ("T-Inverted T bearing", "horizontal shear vuh"): "same hogging-zone shear d (README known 5)",
-    ("T-Inverted T bearing", "horizontal shear Av required"): "same hogging-zone shear d (README known 5)",
-    ("T-Inverted T bearing", "horizontal shear phiVnh max"): "same hogging-zone shear d (README known 5)",
     ("T-Spandrel", "transfer stresses"): "mixed pulls (per-strand relaxation)",
     ("T-Spandrel", "in-place stresses"): "mixed pulls (per-strand relaxation), small near-end values",
     ("T-Spandrel", "final prestress force"): "mixed pulls (per-strand relaxation)",
@@ -235,6 +235,7 @@ BASE = {"T-Inverted T top steel": "T-Inverted T", "T-L Beam top steel": "T-L Bea
         # user analysis points (Settings.AnalysisPoints) and pattern live load on ledges (make_api_cases.py)
         "T-Inverted T user points": "T-Inverted T", "DT 50ft user points": "DT 50ft 750",
         "T-girder template pattern": "T-Inverted T", "T-girder template": "T-Inverted T",
+        "T-Spandrel slender fc8000": "T-Spandrel",
         # horizontal-shear option variants (make_api_cases.py)
         "T-Inverted T hs composite": "T-Inverted T", "T-Inverted T hs PCI": "T-Inverted T",
         "T-Inverted T hs mue": "T-Inverted T",
