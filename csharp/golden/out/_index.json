@@ -294,6 +294,18 @@
   "verdict": "fail"
  },
  {
+  "name": "case_T-Inverted_T_36ft_heavy",
+  "input": "T-Inverted T 36ft heavy.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_60ft_fc7000",
+  "input": "T-Inverted T 60ft fc7000.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
   "name": "case_T-Inverted_T_bearing",
   "input": "T-Inverted T bearing.ebf",
   "ok": true,
@@ -320,6 +332,18 @@
  {
   "name": "case_T-Inverted_T_hs_mue",
   "input": "T-Inverted T hs mue.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_humid50_fci3500",
+  "input": "T-Inverted T humid50 fci3500.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_point_loads",
+  "input": "T-Inverted T point loads.ebf",
   "ok": true,
   "verdict": "fail"
  },
@@ -366,6 +390,18 @@
   "verdict": "fail"
  },
  {
+  "name": "case_T-L_Beam_36ft_heavy",
+  "input": "T-L Beam 36ft heavy.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-L_Beam_60ft_fc7000",
+  "input": "T-L Beam 60ft fc7000.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
   "name": "case_T-L_Beam_bearing",
   "input": "T-L Beam bearing.ebf",
   "ok": true,
@@ -374,6 +410,18 @@
  {
   "name": "case_T-L_Beam_dapped",
   "input": "T-L Beam dapped.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-L_Beam_humid50_fci3500",
+  "input": "T-L Beam humid50 fci3500.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-L_Beam_point_loads",
+  "input": "T-L Beam point loads.ebf",
   "ok": true,
   "verdict": "fail"
  },
@@ -402,6 +450,18 @@
   "verdict": "fail"
  },
  {
+  "name": "case_T-Spandrel_24ft",
+  "input": "T-Spandrel 24ft.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_T-Spandrel_40ft",
+  "input": "T-Spandrel 40ft.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
   "name": "case_T-Spandrel_bearing",
   "input": "T-Spandrel bearing.ebf",
   "ok": true,
@@ -414,8 +474,20 @@
   "verdict": "fail"
  },
  {
+  "name": "case_T-Spandrel_fc8000_heavy",
+  "input": "T-Spandrel fc8000 heavy.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
   "name": "case_T-Spandrel_horizontal_moment",
   "input": "T-Spandrel horizontal moment.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_T-Spandrel_humid50",
+  "input": "T-Spandrel humid50.ebf",
   "ok": true,
   "verdict": "required"
  },

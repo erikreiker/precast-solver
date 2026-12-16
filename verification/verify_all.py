@@ -70,6 +70,11 @@ def run_case(ebf, ref):
             theirs = rmid["Losses.TL"] * 100
         else:
             ours, theirs = f(sm), rs[key]
+            if key == "fps_ksi":
+                # Eriksson leaves strands short of full development out of Ap and reports the developed
+                # strands' fps; dt_solver averages over all of Aps. Compare the same force Ap fps.
+                rpm = min(ref["stages"]["InPlace"]["StrengthResults"][0]["points"], key=lambda p: abs(p["x"] - 0.5))
+                theirs *= rpm.get("Strength.Flexure.Ap", dt.aps) / dt.aps
         rows.append((label, ours, theirs, dec))
     rows.append(("service class", sm["service_class"], rs["service_class"], None))
 
@@ -164,7 +169,51 @@ def run_case(ebf, ref):
         pts["delta fps (crack-control points)"] = worst_rel(dl, 1000.0)
         pts["crack spacing limit"] = worst_rel(sp, 1.0)
     pts.update(loss_points(s, res, ref, idx))
+    pts.update(strength_points(s, dt, ip, ref, idx, sl, kf, inspan))
     return dt, rows, pts
+
+
+def strength_points(s, dt, ip, ref, idx, sl, kf, inspan):
+    """Mu and Vc (Vci, Vcw) at every in-span point of every strength combination, and - at the user's
+    discrete analysis points (Settings.AnalysisPoints) - Mu, Vc, phiMn and the final losses together."""
+    sr = ref["stages"]["InPlace"]["StrengthResults"]
+    mu, vc, vci, vcw = [], [], [], []
+    user = {"Mu": [], "Vc": [], "phiMn": [], "loss": []}
+    user_x = {round(x, 9) for x, r in zip(s.xr, ip.capacity) if r.get("user_point")}
+    fpj = s.fpj()
+    ip_rows = next(iter(ip.combos.values()))
+    for ci, combo in enumerate(sr):
+        rows_o = ip.strength[sl[ci]]
+        for p in combo["points"]:
+            if not inspan(p["x"]):
+                continue
+            o = rows_o[idx[round(p["x"], 9)]]
+            g = lambda k: p.get("Strength.Shear." + k)
+            # Eriksson gives hollow-core Mu and Vc per foot of width but Vci and Vcw for the whole slab
+            mu.append((o["Mu"] * kf, p["Mz"]))
+            vc.append((o["Vc"] * kf, g("Vc")))
+            vci.append((o["Vci"], g("Vci")))
+            vcw.append((o["Vcw"], g("Vcw")))
+            if round(p["x"], 9) in user_x:
+                user["Mu"].append((o["Mu"] * kf, p["Mz"]))
+                user["Vc"].append((o["Vc"] * kf, g("Vc")))
+                if ci == 0:
+                    user["phiMn"].append((ip.capacity[idx[round(p["x"], 9)]]["phiMn"] * kf, p.get("Strength.Flexure.PhiMnz")))
+    for p in ref["stages"]["InPlace"]["ServiceResults"][0]["points"]:
+        if round(p["x"], 9) in user_x:
+            o = ip_rows[idx[round(p["x"], 9)]]
+            user["loss"] += [(o["loss_" + k], p.get("Losses." + k)) for k in ("ES", "CR", "SH", "RE")]
+    out = {"Mu along member (every combination)": worst_rel(mu, 1e5),
+           "Vc along member (every combination)": worst_rel(vc, 1e3),
+           "Vci along member (every combination)": worst_rel(vci, 1e3),
+           "Vcw along member (every combination)": worst_rel(vcw, 1e3)}
+    if user_x:
+        floors = {"Mu": 1e5, "Vc": 1e3, "phiMn": 1e5}
+        out["discrete points: Mu, Vc, phiMn"] = max(worst_rel(user[k], f) for k, f in floors.items())
+        # losses relative to fpj, as in loss_points
+        out["discrete points: final losses"] = max((abs(a - b) / fpj for a, b in user["loss"]
+                                                    if a is not None and b is not None), default=0.0)
+    return out
 
 
 def loss_points(s, res, ref, idx):
@@ -219,7 +268,10 @@ POINT_TOL = {"transfer stresses": 0.01, "in-place stresses": 0.01, "phiMn along 
              "delta fps (crack-control points)": 0.02, "crack spacing limit": 0.02,
              # prestress losses, as a fraction of fpj (0.05 % of 189 ksi is ~95 psi; seen: ~2 psi)
              "in-place losses ES/CR/SH/RE": 0.0005, "transfer..construction loss ES": 0.0005,
-             "transfer..construction loss RE": 0.0005}
+             "transfer..construction loss RE": 0.0005,
+             "Mu along member (every combination)": 0.001, "Vc along member (every combination)": 0.01,
+             "Vci along member (every combination)": 0.01, "Vcw along member (every combination)": 0.01,
+             "discrete points: Mu, Vc, phiMn": 0.01, "discrete points: final losses": 0.0005}
 # documented differences whose size is bounded: (envelope) beyond the tolerance and within the envelope
 # reports KNOWN in every case, beyond it FAIL
 KNOWN_ENVELOPE = {
@@ -277,7 +329,21 @@ KNOWN.update({("DT 50ft dapped modified", k): "modify concrete extents: dap sect
                                           "horizontal shear Av required", "horizontal shear phiVnh max",
                                           # Eriksson reports zero loss where it cuts the strands at the daps
                                           "in-place losses ES/CR/SH/RE", "transfer..construction loss ES",
-                                          "transfer..construction loss RE")})
+                                          "transfer..construction loss RE", "Mu along member (every combination)",
+                                          "Vc along member (every combination)", "Vci along member (every combination)",
+                                          "Vcw along member (every combination)")})
+# README 16: Mcre < 0 (cracked under dead load): Eriksson takes a positive Mcre, dt_solver keeps ACI's sign
+KNOWN.update({("T-Inverted T 60ft fc7000", k): "README 16: Mcre < 0 under dead load, Eriksson's Vci uses a "
+              "positive Mcre (not conservative)" for k in ("Vc along member (every combination)",
+                                                         "Vci along member (every combination)", "phiVn along member",
+                                                         "discrete points: Mu, Vc, phiMn")})
+# README 17 (open): staged cracked analysis of Class C composite girders with large dead loads
+KNOWN.update({(c, k): "README 17: cracked Class C girder staging (open)" for c, ks in (
+    ("T-Inverted T 60ft fc7000", ("crack control required (points differing)", "delta fps (crack-control points)",
+                                  "crack spacing limit", "total defl (in)")),
+    ("T-Inverted T point loads", ("crack control required (points differing)",))) for k in ks})
+# README 18: unsymmetric (L beam) sections stay elastic in the cracked analysis
+KNOWN[("T-L Beam 60ft fc7000", "live defl (in)")] = "README 18: no cracked analysis of unsymmetric sections"
 # same cause in the shortening (dap section cut, self weight and V/S at the daps): up to 4 % on the flexure term
 KNOWN.update({("DT 50ft dapped modified", "shortening: " + k + s): "modify concrete extents: dap section cut "
               "not modelled in the member analysis" for s in ("", " (Eriksson P)") for k in (

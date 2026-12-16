@@ -272,7 +272,9 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    signed ratio Vi/Mmax is used). Remaining: the overhang beyond a bearing set back from the end (hogging d,
    item 5 — "T-Inverted T bearing").
 10. Slender spandrel torsion (PCI 8th ed., Eriksson "SlenderSpandrel"): fitted to Eriksson on 6 tieback
-   layouts — Asv/s = Tu/(φ fy Dw k L), Aℓ = Asv/s · L, Dw = web − cover; end region (within h of an end) k = 2.4,
+   layouts — Asv/s = Tu/(φ fy Dw k L), Aℓ = Asv/s · L, Dw = web − cover; end region (within h of the bearing
+   centreline, i.e. the bearing location + half the bearing length: probed on 24 / 30 / 40 ft spandrels and with
+   the bearing moved 6 in) k = 2.4,
    L = h − bottom tieback height (h when the top tieback is above 2h/3); beyond it k = 2.76, L = h.
    Maximum torque (Eriksson TuMax, exact on 7 probes incl. f'c 8000): φ·1.13·λ√f'c·Dw·Lc², Lc = h − bottom
    tieback when the top tieback is at or below 2h/3 (Eriksson's CheckLine22), else h; it is the slender
@@ -301,6 +303,19 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    load whose eccentricity changes sign is split at e = 0 and each part assigned to its side. Crack control
    (Class C, ACI 24.3.2) is checked at the bottom (sagging) tension face only, as Eriksson reports it; a
    cantilever's top face over the support is not checked.
+16. Vci where the dead load alone cracks the bottom fibre (ACI's Mcre < 0, "T-Inverted T 60ft fc7000" at
+   x/L 0.28–0.33): dt_solver keeps the signed Mcre, so Vci falls to 1.7λ√f'c·bw·d; Eriksson uses a positive Mcre
+   there (|Mcre| where the section is uncracked under service loads, somewhat less further in), up to 9.5 %
+   higher Vci. Not followed: it is not conservative and not exactly reproducible. Under a negative dead-load
+   moment (hogging) Eriksson's Mcre is the bottom-fibre value less 2·|Md| (exact on the 60 ft cantilever tee);
+   dt_solver follows it with `shear_d_hogging = "eriksson"` (.ebf imports).
+17. Open: Δfps, crack-control flags and the cracked total deflection of Class C composite girders with large
+   non-composite or composite dead loads ("T-Inverted T point loads", "T-Inverted T 60ft fc7000"): Δfps 3–7 %
+   off (5.5 % with the actual load split, −10.7 % with all dead load composite, −2 % untopped, top strands
+   ruled out), so the staged decompression of item 8 (matched on double tees only) does not yet carry over.
+   A point near 20 ksi can flip "crack control required"; the total deflection of the 60 ft girder is 13 % low.
+18. Unsymmetric sections (L beams) stay elastic in the cracked analysis (no fibre model; Δfps and Icr not
+   computed): the Class T live deflection of "T-L Beam 60ft fc7000" is 15 % below Eriksson's.
 
 Other Eriksson options reproduced: user analysis points (`Settings.AnalysisPoints` → `extra_points_in`, rows
 flagged `user_point`; values at the points match Eriksson), pattern live load on ledges

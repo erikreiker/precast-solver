@@ -1268,6 +1268,10 @@ class DoubleTeeSolver:
                 Mcre = Sbc * (6 * lam * sqfc + fpe - fd)
                 # Eriksson keeps the bottom-fibre Mcre (signed dead-load stresses) under hogging too;
                 # the conservative option cracks the top fibre, which is in tension there
+                if c.shear_d_hogging == "eriksson" and row["Md"] < 0:
+                    # Eriksson under a negative dead-load moment: Mcre = (Mcre + Md) - |Md|, i.e. 2 |Md|
+                    # below the bottom-fibre value (matched point by point on the 60 ft cantilever tee)
+                    Mcre += 2.0 * row["Md"]
                 if hog and c.shear_d_hogging != "eriksson":
                     Stc = cp.I / (self.Hc - cp.yb)
                     fpe_t = P / nc.A - P * e / nc.St          # prestress compression at the top (+)
@@ -1311,8 +1315,12 @@ class DoubleTeeSolver:
                     x1 = cores[0][0] if cores else 1.0
                     Dw = x1 + c.torsion_cover
                     loc, s_t = c.torsion_support_location, c.torsion_support_spacing
-                    xe = min(x, self.L - x)
-                    if xe <= h + 0.25:      # Eriksson counts the point 1/8 in past h at the far end as End
+                    # end region: h from the bearing centreline (bearing location + half its length;
+                    # Eriksson, probed on 24 / 30 / 40 ft spandrels and a bearing moved 6 in). At the start
+                    # x = h + Lb/2 exactly is past it; at the far end Eriksson's own x carries it inside
+                    reach = h + dt.bearing_length / 2
+                    if (x - dt.bearing_start < reach - 1e-6
+                            or self.L - x - dt.bearing_end <= reach + 1e-6):
                         L_t = h if loc + s_t > 2 * h / 3 + 1e-9 else h - loc
                         k_t, region = 2.4, "end"
                     else:
@@ -1656,8 +1664,8 @@ class DoubleTeeSolver:
         rows = res.strength[label]
         mu_max = max((r["Mu"], l) for l, rr in res.strength.items() for r in rr)
         vu_max = max((abs(r["Vu"]), l) for l, rr in res.strength.items() for r in rr)
-        sh = max(((r["shear_util"], l, j) for l, rr in res.strength.items() for j, r in enumerate(rr)
-                  if self._beyond_critical(r["x"]) or r.get("dap_zone")), key=lambda t: t[0])
+        sh = near_max([(r["shear_util"], l, j) for l, rr in res.strength.items() for j, r in enumerate(rr)
+                       if self._beyond_critical(r["x"]) or r.get("dap_zone")], key=lambda t: t[0])
         # thin-webbed dapped ends: no Vc / Vs credited from the end over dap length + 2h (Eriksson);
         # the stirrups provided there must carry Vs = Vu / phi on their own
         zone = [(r["Vs_req"], r["shear_util"], r["xr"]) for rr in res.strength.values() for r in rr if r.get("dap_zone")]
@@ -1672,8 +1680,10 @@ class DoubleTeeSolver:
                 res.messages.append(f"Vs = Vu/phi = {max(t[0] for t in zone) / 1000:.1f} kip required from the stirrups "
                                     f"over dap length + 2h (thin-webbed dap), x/L = {zw[2]:.3f}")
         sr = res.strength[sh[1]][sh[2]]
-        vs = max(((r["Vs_req"], r["shear_util"], l, j) for l, rr in res.strength.items() for j, r in enumerate(rr)),
-                 key=lambda t: (t[0], t[1]))
+        # largest Vs required, then the largest utilisation among those (round-off ties: the first)
+        vs_all = [(r["Vs_req"], r["shear_util"], l, j) for l, rr in res.strength.items() for j, r in enumerate(rr)]
+        vs_top = max(t[0] for t in vs_all)
+        vs = near_max([t for t in vs_all if t[0] >= vs_top - 1e-9 * max(abs(vs_top), 1.0)], key=lambda t: t[1])
         res.summary.update({"Vs_req_max": vs[0], "Vs_req_at_xr": self.xr[vs[3]], "shear_util_at_vs_max": vs[1],
                             "phiVn_at_vs_max": res.strength[vs[2]][vs[3]]["phiVn"]})
         mid = min(range(len(self.xr)), key=lambda j: abs(self.xr[j] - 0.5))
@@ -1758,7 +1768,7 @@ class DoubleTeeSolver:
             return
         lo, mid_, hi = rows[0]["hs_limits"]
         v = max(rows, key=lambda r: r["vuh"])
-        req = max(rows, key=lambda r: r["hs_Av_req_rough_ft"])
+        req = near_max(rows, key=lambda r: r["hs_Av_req_rough_ft"])
         over = [r for r in rows if r["Vuh"] > r["hs_phiVnh_max_rough"] + 1e-6]
         vu = v["vuh"]
         lim = (f"phi*80 = {lo:.0f}, phi*260 = {mid_:.0f}, phi*500 = {hi:.0f} psi"

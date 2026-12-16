@@ -3,6 +3,8 @@ utilization (demand / capacity), the governing check, and the product highlights
 designer of that product looks at first)."""
 import math
 
+from ..solver import near_max
+
 STAGES = ("transfer", "stripping", "transportation", "erection", "construction")
 
 
@@ -89,8 +91,8 @@ def check_rows(res, dt=None):
                 util, status = None, "pass"
                 detail += "; not required: φMn >= 2 Mu and Vu <= φVn"
         elif name == "shear section":
-            worst = max(((rr["Vs_req"] / rr["Vs_max"], rr) for rr in strength if rr.get("Vs_max")),
-                        key=lambda q: q[0], default=(None, None))
+            cand = [(rr["Vs_req"] / rr["Vs_max"], rr) for rr in strength if rr.get("Vs_max")]
+            worst = near_max(cand, key=lambda q: q[0]) if cand else (None, None)
             util, label = worst[0], "Vs required / 8√f'c bw d"
             if worst[1] is not None:
                 detail = (f"Vs req {worst[1]['Vs_req'] / 1000:.1f} / max {worst[1]['Vs_max'] / 1000:.1f} kip "

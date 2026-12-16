@@ -35,6 +35,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -93,6 +97,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -164,6 +172,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -235,6 +247,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.02% | ok |
 | transfer..construction loss RE | 0.44% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -306,6 +322,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -377,6 +397,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -448,6 +472,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -519,6 +547,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | dap | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -655,6 +687,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 3.39% | KNOWN |
 | transfer..construction loss ES | 1.14% | KNOWN |
 | transfer..construction loss RE | 1.45% | KNOWN |
+| Mu along member (every combination) | 0.31% | KNOWN |
+| Vc along member (every combination) | 211.90% | KNOWN |
+| Vci along member (every combination) | 1386067.81% | KNOWN |
+| Vcw along member (every combination) | 9393.03% | KNOWN |
 
 | dap | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -791,6 +827,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | dap | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -896,6 +936,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | dap | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -1032,6 +1076,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -1103,6 +1151,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -1174,6 +1226,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## DT 50ft humid 90 60 days
 
@@ -1208,6 +1264,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.35% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -1255,6 +1315,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -1326,6 +1390,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -1399,6 +1467,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -1472,6 +1544,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -1543,6 +1619,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -1614,6 +1694,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.02% | ok |
 | transfer..construction loss RE | 0.44% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -1687,6 +1771,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -1755,6 +1843,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -1826,6 +1918,12 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+| discrete points: Mu, Vc, phiMn | 0.00% | ok |
+| discrete points: final losses | 0.00% | ok |
 
 ## DT 50ft wind pressure suction
 
@@ -1860,6 +1958,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -1931,6 +2033,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -2002,6 +2108,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.35% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -2075,6 +2185,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -2148,6 +2262,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -2221,6 +2339,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.02% | ok |
 | transfer..construction loss RE | 0.42% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## DT 60ft dry 35 10 days
 
@@ -2257,6 +2379,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.35% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -2306,6 +2432,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -2379,6 +2509,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## DT 60ft mesh Av
 
@@ -2415,6 +2549,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## DT 60ft rebar creep h70
 
@@ -2451,6 +2589,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## DT 60ft rebar creep
 
@@ -2487,6 +2629,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.02% | ok |
 | transfer..construction loss RE | 0.42% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## DT 60ft rebar h40
 
@@ -2523,6 +2669,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.02% | ok |
 | transfer..construction loss RE | 0.42% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## DT 60ft rebar
 
@@ -2559,6 +2709,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -2632,6 +2786,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## DT 60ft stem mesh s5
 
@@ -2668,6 +2826,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## DT 60ft stem mesh s6
 
@@ -2704,6 +2866,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## DT 60ft stem mesh s8
 
@@ -2740,6 +2906,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## DT 60ft stirrups Av required
 
@@ -2776,6 +2946,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## DT 60ft stirrups
 
@@ -2812,6 +2986,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -2885,6 +3063,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -2956,6 +3138,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.02% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -3029,6 +3215,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.02% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -3089,6 +3279,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.44% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -3147,6 +3341,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.43% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -3171,6 +3369,98 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | f'c (psi) | 6000 | 6000 | +0 | ok - worst: start, 1.4D |
 | reinforcement required | False | False | same | ok |
 | confinement required | False | False | same | ok |
+
+## T-Inverted T 36ft heavy
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 3020.2 | 3020.2 | -0.0 | ok |
+| phiMn (kip-ft) | 4575.4 | 4580.1 | -4.6 (-0.1%) | ok |
+| Mu/phiMn | 0.659 | 0.658 | +0.001 | ok |
+| fps (ksi) | 245.9 | 246.1 | -0.2 (-0.1%) | ok |
+| Vu (kip) | 335.6 | 335.6 | -0.0 | ok |
+| Vs req'd (kip) | 207.0 | 207.0 | -0.0 | ok |
+| vuh (psi) | 437.0 | 437.0 | -0.0 | ok |
+| ft any fibre (psi) | 263 | 263 | +0 | ok |
+| fc total (psi) | 2243 | 2243 | -0 | ok |
+| fc sustained (psi) | 1716 | 1716 | -0 | ok |
+| live defl (in) | -0.10 | -0.10 | -0.00 | ok |
+| total defl (in) | -0.29 | -0.28 | -0.00 | ok |
+| losses (%) | 14.5 | 14.5 | +0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.10% | ok |
+| release As required | 0.11% | ok |
+| release As provided | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.11% | ok |
+| phiVn along member | 0.02% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.02% | ok |
+| horizontal shear Av required | 0.09% | ok |
+| horizontal shear phiVnh max | 0.02% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.02% | ok |
+| transfer..construction loss RE | 0.34% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.02% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.02% | ok |
+| discrete points: Mu, Vc, phiMn | 0.10% | ok |
+| discrete points: final losses | 0.00% | ok |
+
+## T-Inverted T 60ft fc7000
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 5540.4 | 5540.4 | +0.0 | ok |
+| phiMn (kip-ft) | 4724.1 | 4727.6 | -3.6 (-0.1%) | ok |
+| Mu/phiMn | 1.173 | 1.172 | +0.001 | ok |
+| fps (ksi) | 253.2 | 253.4 | -0.2 (-0.1%) | ok |
+| Vu (kip) | 369.4 | 369.4 | +0.0 | ok |
+| Vs req'd (kip) | 267.6 | 267.6 | +0.0 | ok |
+| vuh (psi) | 480.9 | 480.9 | +0.0 | ok |
+| ft any fibre (psi) | 2310 | 2310 | +0 | ok |
+| fc total (psi) | 4835 | 4835 | +0 | ok |
+| fc sustained (psi) | 3950 | 3950 | +0 | ok |
+| live defl (in) | -2.13 | -2.11 | -0.02 (+0.9%) | ok |
+| total defl (in) | -6.09 | -7.02 | +0.92 (-13.2%) | KNOWN |
+| losses (%) | 9.5 | 9.5 | -0.0 | ok |
+| service class | C | C | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.11% | ok |
+| release As required | 0.29% | ok |
+| release As provided | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.11% | ok |
+| phiVn along member | 9.50% | KNOWN |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.02% | ok |
+| horizontal shear Av required | 0.08% | ok |
+| horizontal shear phiVnh max | 0.02% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| crack control required (points differing) | 4 | KNOWN |
+| delta fps (crack-control points) | 7.21% | KNOWN |
+| crack spacing limit | 6.72% | KNOWN |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.34% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 9.50% | KNOWN |
+| Vci along member (every combination) | 9.50% | KNOWN |
+| Vcw along member (every combination) | 0.02% | ok |
+| discrete points: Mu, Vc, phiMn | 6.12% | KNOWN |
+| discrete points: final losses | 0.00% | ok |
 
 ## T-Inverted T bearing
 
@@ -3210,6 +3500,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.07% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.07% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -3273,6 +3567,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.03% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.03% | ok |
 
 | dap | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -3401,6 +3699,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.03% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.03% | ok |
 
 ## T-Inverted T hs composite
 
@@ -3440,6 +3742,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.03% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.03% | ok |
 
 ## T-Inverted T hs mue
 
@@ -3479,6 +3785,100 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.03% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.03% | ok |
+
+## T-Inverted T humid50 fci3500
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 3847.5 | 3847.5 | -0.0 | ok |
+| phiMn (kip-ft) | 4753.1 | 4756.6 | -3.4 (-0.1%) | ok |
+| Mu/phiMn | 0.809 | 0.809 | +0.001 | ok |
+| fps (ksi) | 253.1 | 253.3 | -0.2 (-0.1%) | ok |
+| Vu (kip) | 307.8 | 307.8 | -0.0 | ok |
+| Vs req'd (kip) | 170.0 | 170.0 | -0.0 | ok |
+| vuh (psi) | 400.8 | 400.8 | -0.0 | ok |
+| ft any fibre (psi) | 972 | 972 | -0 | ok |
+| fc total (psi) | 3150 | 3150 | -0 | ok |
+| fc sustained (psi) | 2513 | 2513 | -0 | ok |
+| live defl (in) | -0.38 | -0.37 | -0.01 | ok |
+| total defl (in) | -1.30 | -1.29 | -0.01 | ok |
+| losses (%) | 13.5 | 13.5 | +0.0 | ok |
+| service class | T | T | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.11% | ok |
+| release As required | 0.19% | ok |
+| release As provided | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.11% | ok |
+| phiVn along member | 0.04% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.04% | ok |
+| horizontal shear Av required | 0.26% | ok |
+| horizontal shear phiVnh max | 0.04% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.02% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.04% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.04% | ok |
+| discrete points: Mu, Vc, phiMn | 0.10% | ok |
+| discrete points: final losses | 0.00% | ok |
+
+## T-Inverted T point loads
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 4673.2 | 4673.2 | -0.0 | ok |
+| phiMn (kip-ft) | 4707.3 | 4711.0 | -3.7 (-0.1%) | ok |
+| Mu/phiMn | 0.987 | 0.986 | +0.001 | ok |
+| fps (ksi) | 253.6 | 253.9 | -0.2 (-0.1%) | ok |
+| Vu (kip) | 368.6 | 368.6 | -0.0 | ok |
+| Vs req'd (kip) | 251.1 | 251.1 | -0.0 | ok |
+| vuh (psi) | 480.0 | 480.0 | -0.0 | ok |
+| ft any fibre (psi) | 1411 | 1412 | -0 | ok |
+| fc total (psi) | 3591 | 3591 | -0 | ok |
+| fc sustained (psi) | 2642 | 2642 | -0 | ok |
+| live defl (in) | -0.93 | -0.92 | -0.01 | ok |
+| total defl (in) | -2.16 | -2.15 | -0.01 (+0.5%) | ok |
+| losses (%) | 10.8 | 10.8 | +0.0 | ok |
+| service class | C | C | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.10% | ok |
+| release As required | 0.17% | ok |
+| release As provided | 0.00% | ok |
+| in-place stresses | 0.02% | ok |
+| phiMn along member | 0.11% | ok |
+| phiVn along member | 0.03% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.03% | ok |
+| horizontal shear Av required | 0.17% | ok |
+| horizontal shear phiVnh max | 0.03% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| crack control required (points differing) | 6 | KNOWN |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.34% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.03% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.03% | ok |
+| discrete points: Mu, Vc, phiMn | 0.09% | ok |
+| discrete points: final losses | 0.00% | ok |
 
 ## T-Inverted T top steel fy40
 
@@ -3518,6 +3918,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.01% | ok |
+| Vci along member (every combination) | 0.01% | ok |
+| Vcw along member (every combination) | 0.01% | ok |
 
 ## T-Inverted T top steel fy75
 
@@ -3557,6 +3961,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.01% | ok |
+| Vci along member (every combination) | 0.01% | ok |
+| Vcw along member (every combination) | 0.01% | ok |
 
 ## T-Inverted T top steel
 
@@ -3596,6 +4004,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.01% | ok |
+| Vci along member (every combination) | 0.01% | ok |
+| Vcw along member (every combination) | 0.01% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -3659,6 +4071,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.03% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.03% | ok |
 
 ## T-Inverted T untopped
 
@@ -3695,6 +4111,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.02% | ok |
+| Vci along member (every combination) | 0.02% | ok |
+| Vcw along member (every combination) | 0.02% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -3758,6 +4178,12 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.03% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.03% | ok |
+| discrete points: Mu, Vc, phiMn | 0.07% | ok |
+| discrete points: final losses | 0.00% | ok |
 
 ## T-Inverted T
 
@@ -3797,6 +4223,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.03% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.03% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -3821,6 +4251,96 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | f'c (psi) | 8000 | 8000 | +0 | ok - worst: start, 1.4D |
 | reinforcement required | False | False | same | ok |
 | confinement required | False | False | same | ok |
+
+## T-L Beam 36ft heavy
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1635.5 | 1635.5 | -0.0 | ok |
+| phiMn (kip-ft) | 3654.3 | 3659.4 | -5.1 (-0.1%) | ok |
+| Mu/phiMn | 0.446 | 0.445 | +0.001 | ok |
+| fps (ksi) | 241.3 | 241.5 | -0.2 (-0.1%) | ok |
+| Vu (kip) | 181.7 | 181.7 | +0.0 | ok |
+| Vs req'd (kip) | 159.1 | 159.1 | -0.0 | ok |
+| vuh (psi) | 236.6 | 236.6 | -0.0 | ok |
+| ft any fibre (psi) | 361 | 361 | -0 | ok |
+| fc total (psi) | 1648 | 1648 | -0 | ok |
+| fc sustained (psi) | 1648 | 1648 | -0 | ok |
+| live defl (in) | -0.06 | -0.06 | -0.00 | ok |
+| total defl (in) | 0.00 | 0.00 | -0.00 | ok |
+| losses (%) | 16.5 | 16.5 | +0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.10% | ok |
+| release As required | 0.11% | ok |
+| release As provided | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.15% | ok |
+| phiVn along member | 0.01% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.04% | ok |
+| horizontal shear Av required | 0.04% | ok |
+| horizontal shear phiVnh max | 0.04% | ok |
+| torsion At/s required | 0.05% | ok |
+| torsion Al required | 0.04% | ok |
+| torsion Tc / Tmin | 0.01% | ok |
+| crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.33% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.01% | ok |
+| Vci along member (every combination) | 0.03% | ok |
+| Vcw along member (every combination) | 0.01% | ok |
+| discrete points: Mu, Vc, phiMn | 0.14% | ok |
+| discrete points: final losses | 0.00% | ok |
+
+## T-L Beam 60ft fc7000
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 3098.0 | 3098.0 | +0.0 | ok |
+| phiMn (kip-ft) | 3815.9 | 3819.4 | -3.6 (-0.1%) | ok |
+| Mu/phiMn | 0.812 | 0.811 | +0.001 | ok |
+| fps (ksi) | 250.8 | 251.0 | -0.2 (-0.1%) | ok |
+| Vu (kip) | 206.5 | 206.5 | -0.0 | ok |
+| Vs req'd (kip) | 191.4 | 191.4 | -0.0 | ok |
+| vuh (psi) | 268.9 | 268.9 | -0.0 | ok |
+| ft any fibre (psi) | 823 | 823 | +0 | ok |
+| fc total (psi) | 2746 | 2746 | +0 | ok |
+| fc sustained (psi) | 2168 | 2168 | +0 | ok |
+| live defl (in) | -0.44 | -0.51 | +0.07 (-14.6%) | KNOWN |
+| total defl (in) | -2.07 | -2.14 | +0.07 (-3.4%) | ok |
+| losses (%) | 10.1 | 10.1 | -0.0 | ok |
+| service class | T | T | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.11% | ok |
+| release As required | 0.26% | ok |
+| release As provided | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.15% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.02% | ok |
+| horizontal shear Av required | 0.09% | ok |
+| horizontal shear phiVnh max | 0.02% | ok |
+| torsion At/s required | 0.10% | ok |
+| torsion Al required | 0.02% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.33% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.01% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+| discrete points: Mu, Vc, phiMn | 0.14% | ok |
+| discrete points: final losses | 0.00% | ok |
 
 ## T-L Beam bearing
 
@@ -3860,6 +4380,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.33% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.01% | ok |
+| Vci along member (every combination) | 0.02% | ok |
+| Vcw along member (every combination) | 0.01% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -3923,6 +4447,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.33% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | dap | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -3982,6 +4510,96 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | reinforcement required | False | False | same | ok |
 | confinement required | False | False | same | ok |
 
+## T-L Beam humid50 fci3500
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 2151.4 | 2151.4 | +0.0 | ok |
+| phiMn (kip-ft) | 3803.5 | 3807.5 | -4.0 (-0.1%) | ok |
+| Mu/phiMn | 0.562 | 0.561 | +0.001 | ok |
+| fps (ksi) | 250.0 | 250.3 | -0.3 (-0.1%) | ok |
+| Vu (kip) | 172.1 | 172.1 | +0.0 | ok |
+| Vs req'd (kip) | 139.7 | 139.7 | +0.0 | ok |
+| vuh (psi) | 224.1 | 224.1 | +0.0 | ok |
+| ft any fibre (psi) | 340 | 340 | -0 | ok |
+| fc total (psi) | 1721 | 1721 | +0 | ok |
+| fc sustained (psi) | 1596 | 1596 | -0 | ok |
+| live defl (in) | -0.15 | -0.15 | -0.00 | ok |
+| total defl (in) | -0.06 | -0.05 | -0.00 | ok |
+| losses (%) | 16.0 | 16.0 | -0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.11% | ok |
+| release As required | 0.19% | ok |
+| release As provided | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.15% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.01% | ok |
+| horizontal shear Av required | 0.01% | ok |
+| horizontal shear phiVnh max | 0.01% | ok |
+| torsion At/s required | 0.02% | ok |
+| torsion Al required | 0.01% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.01% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+| discrete points: Mu, Vc, phiMn | 0.13% | ok |
+| discrete points: final losses | 0.00% | ok |
+
+## T-L Beam point loads
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 2980.9 | 2980.9 | -0.0 | ok |
+| phiMn (kip-ft) | 3763.4 | 3767.6 | -4.2 (-0.1%) | ok |
+| Mu/phiMn | 0.787 | 0.786 | +0.001 | ok |
+| fps (ksi) | 250.7 | 251.0 | -0.3 (-0.1%) | ok |
+| Vu (kip) | 233.0 | 233.0 | -0.0 | ok |
+| Vs req'd (kip) | 195.6 | 195.6 | -0.0 | ok |
+| vuh (psi) | 303.3 | 303.3 | -0.0 | ok |
+| ft any fibre (psi) | 572 | 572 | -0 | ok |
+| fc total (psi) | 2286 | 2286 | -0 | ok |
+| fc sustained (psi) | 1624 | 1624 | +0 | ok |
+| live defl (in) | -0.29 | -0.29 | -0.00 | ok |
+| total defl (in) | -0.53 | -0.53 | -0.00 | ok |
+| losses (%) | 13.2 | 13.2 | +0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.11% | ok |
+| release As required | 0.18% | ok |
+| release As provided | 0.00% | ok |
+| in-place stresses | 0.03% | ok |
+| phiMn along member | 0.15% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.05% | ok |
+| horizontal shear Av required | 0.04% | ok |
+| horizontal shear phiVnh max | 0.01% | ok |
+| torsion At/s required | 0.03% | ok |
+| torsion Al required | 0.01% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.01% | ok |
+| transfer..construction loss RE | 0.33% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+| discrete points: Mu, Vc, phiMn | 0.13% | ok |
+| discrete points: final losses | 0.00% | ok |
+
 ## T-L Beam top steel
 
 | Quantity | dt_solver | Eriksson | Diff | Status |
@@ -4020,6 +4638,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.33% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -4083,6 +4705,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.33% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.01% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.01% | ok |
 
 ## T-L Beam untopped
 
@@ -4119,6 +4745,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.33% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -4182,6 +4812,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.33% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -4206,6 +4840,86 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | f'c (psi) | 8000 | 8000 | +0 | ok - worst: start, 1.4D |
 | reinforcement required | False | False | same | ok |
 | confinement required | False | False | same | ok |
+
+## T-Spandrel 24ft
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1201.7 | 1201.7 | -0.0 | ok |
+| phiMn (kip-ft) | 2248.8 | 2251.5 | -2.7 (-0.1%) | ok |
+| Mu/phiMn | 0.533 | 0.533 | +0.001 | ok |
+| fps (ksi) | 236.7 | 236.6 | +0.1 (+0.0%) | ok |
+| Vu (kip) | 200.3 | 200.3 | -0.0 | ok |
+| Vs req'd (kip) | 110.9 | 110.9 | -0.0 | ok |
+| vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
+| ft any fibre (psi) | 97 | 97 | -0 | ok |
+| fc total (psi) | 923 | 923 | -0 | ok |
+| fc sustained (psi) | 450 | 450 | -0 | ok |
+| live defl (in) | -0.02 | -0.02 | -0.00 | ok |
+| total defl (in) | -0.02 | -0.02 | -0.00 | ok |
+| losses (%) | 8.7 | 8.7 | +0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.13% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.18% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion TuMax (slender) | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.19% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+| discrete points: Mu, Vc, phiMn | 0.16% | ok |
+| discrete points: final losses | 0.00% | ok |
+
+## T-Spandrel 40ft
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 2086.0 | 2086.0 | -0.0 | ok |
+| phiMn (kip-ft) | 2290.6 | 2292.8 | -2.2 (-0.1%) | ok |
+| Mu/phiMn | 0.911 | 0.910 | +0.001 | ok |
+| fps (ksi) | 236.9 | 237.0 | -0.1 (-0.0%) | ok |
+| Vu (kip) | 208.6 | 208.6 | -0.0 | ok |
+| Vs req'd (kip) | 122.0 | 122.0 | -0.0 | ok |
+| vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
+| ft any fibre (psi) | 561 | 561 | -0 | ok |
+| fc total (psi) | 1513 | 1513 | -0 | ok |
+| fc sustained (psi) | 725 | 725 | -0 | ok |
+| live defl (in) | -0.08 | -0.08 | -0.00 | ok |
+| total defl (in) | -0.18 | -0.18 | -0.00 | ok |
+| losses (%) | 8.2 | 8.2 | +0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.13% | ok |
+| in-place stresses | 0.01% | ok |
+| phiMn along member | 0.18% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion TuMax (slender) | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.18% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+| discrete points: Mu, Vc, phiMn | 0.14% | ok |
+| discrete points: final losses | 0.00% | ok |
 
 ## T-Spandrel bearing
 
@@ -4240,6 +4954,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.19% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -4298,6 +5016,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.19% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | dap | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -4388,6 +5110,46 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | reinforcement required | False | False | same | ok |
 | confinement required | False | False | same | ok |
 
+## T-Spandrel fc8000 heavy
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 2229.8 | 2229.7 | +0.0 | ok |
+| phiMn (kip-ft) | 2349.8 | 2351.7 | -1.9 (-0.1%) | ok |
+| Mu/phiMn | 0.949 | 0.948 | +0.001 | ok |
+| fps (ksi) | 238.3 | 238.4 | -0.1 | ok |
+| Vu (kip) | 297.3 | 297.3 | +0.0 | ok |
+| Vs req'd (kip) | 216.1 | 216.1 | +0.0 | ok |
+| vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
+| ft any fibre (psi) | 624 | 624 | +0 | ok |
+| fc total (psi) | 1597 | 1597 | +0 | ok |
+| fc sustained (psi) | 708 | 708 | +0 | ok |
+| live defl (in) | -0.04 | -0.04 | -0.00 | ok |
+| total defl (in) | -0.09 | -0.09 | -0.00 | ok |
+| losses (%) | 7.7 | 7.7 | -0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.13% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.17% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion TuMax (slender) | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.19% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+| discrete points: Mu, Vc, phiMn | 0.12% | ok |
+| discrete points: final losses | 0.00% | ok |
+
 ## T-Spandrel horizontal moment
 
 | Quantity | dt_solver | Eriksson | Diff | Status |
@@ -4421,6 +5183,50 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.19% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+
+## T-Spandrel humid50
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1525.5 | 1525.5 | +0.0 | ok |
+| phiMn (kip-ft) | 2291.3 | 2293.5 | -2.2 (-0.1%) | ok |
+| Mu/phiMn | 0.666 | 0.665 | +0.001 | ok |
+| fps (ksi) | 236.0 | 236.1 | -0.1 (-0.0%) | ok |
+| Vu (kip) | 203.4 | 203.4 | +0.0 | ok |
+| Vs req'd (kip) | 115.0 | 115.0 | +0.0 | ok |
+| vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
+| ft any fibre (psi) | 279 | 279 | +0 | ok |
+| fc total (psi) | 1135 | 1135 | +0 | ok |
+| fc sustained (psi) | 544 | 544 | +0 | ok |
+| live defl (in) | -0.03 | -0.03 | -0.00 | ok |
+| total defl (in) | -0.06 | -0.06 | -0.00 | ok |
+| losses (%) | 10.7 | 10.7 | -0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.13% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.18% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion TuMax (slender) | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.18% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+| discrete points: Mu, Vc, phiMn | 0.14% | ok |
+| discrete points: final losses | 0.00% | ok |
 
 ## T-Spandrel slender fc8000
 
@@ -4455,6 +5261,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.19% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## T-Spandrel slender loc6 only
 
@@ -4489,6 +5299,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.19% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## T-Spandrel slender s36 loc24
 
@@ -4523,6 +5337,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.19% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## T-Spandrel slender s48 only
 
@@ -4557,6 +5375,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.19% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## T-Spandrel slender s48
 
@@ -4591,6 +5413,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.19% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## T-Spandrel slender s60
 
@@ -4625,6 +5451,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.19% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## T-Spandrel torsion ACI
 
@@ -4659,6 +5489,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.19% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## T-Spandrel torsion ZiaHsu
 
@@ -4693,6 +5527,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.19% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## T-Spandrel
 
@@ -4727,6 +5565,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.19% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -4784,6 +5626,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -4847,6 +5693,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.03% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.03% | ok |
 
 ## T-girder template
 
@@ -4886,6 +5736,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.03% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.03% | ok |
 
 ## Overall
 

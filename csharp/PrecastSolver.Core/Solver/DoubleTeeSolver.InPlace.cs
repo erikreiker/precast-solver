@@ -208,6 +208,10 @@ namespace PrecastSolver
                     double Sbc = cp.Sb;
                     double fd = Mnc_d / nc.Sb + Mc_d / Sbc;
                     double Mcre = Sbc * (6 * lam * sqfc + fpe - fd);
+                    // Eriksson under a negative dead-load moment: Mcre = (Mcre + Md) - |Md|, i.e. 2 |Md|
+                    // below the bottom-fibre value (matched point by point on the 60 ft cantilever tee)
+                    if (c.ShearDHogging == "eriksson" && row.D("Md") < 0)
+                        Mcre += 2.0 * row.D("Md");
                     // Eriksson keeps the bottom-fibre Mcre (signed dead-load stresses) under hogging too;
                     // the conservative option cracks the top fibre, which is in tension there
                     if (hog && c.ShearDHogging != "eriksson")
@@ -260,9 +264,12 @@ namespace PrecastSolver
                         double x1 = cores.Count > 0 ? cores[0].Item1 : 1.0;
                         double Dw = x1 + c.TorsionCover;
                         double loc = c.TorsionSupportLocation, s_t = c.TorsionSupportSpacing;
-                        double xe = Py.Min(x, L - x);
+                        // end region: h from the bearing centreline (bearing location + half its length;
+                        // Eriksson, probed on 24 / 30 / 40 ft spandrels and a bearing moved 6 in). At the start
+                        // x = h + Lb/2 exactly is past it; at the far end Eriksson's own x carries it inside
+                        double reach = h + dt.BearingLength / 2;
                         double L_t, k_t; string region;
-                        if (xe <= h + 0.25)      // Eriksson counts the point 1/8 in past h at the far end as End
+                        if (x - dt.BearingStart < reach - 1e-6 || L - x - dt.BearingEnd <= reach + 1e-6)
                         {
                             L_t = loc + s_t > 2 * h / 3 + 1e-9 ? h : h - loc;
                             k_t = 2.4; region = "end";
@@ -704,8 +711,8 @@ namespace PrecastSolver
             // PY-NOTE: max((r["Mu"], l)) / max((abs(r["Vu"]), l)) compare tuples; only [0] is used, which is the plain max
             double mu_max = Py.Max(all.Select(t => t.r.D("Mu")));
             double vu_max = Py.Max(all.Select(t => Math.Abs(t.r.D("Vu"))));
-            var sh = Py.MaxBy(all.Where(t => BeyondCritical(t.r.D("x")) || Py.Truthy(t.r.Get("dap_zone"))),
-                              t => t.r.D("shear_util"));
+            var sh = Solver.NearMax(all.Where(t => BeyondCritical(t.r.D("x")) || Py.Truthy(t.r.Get("dap_zone"))),
+                                    t => t.r.D("shear_util"));
             // thin-webbed dapped ends: no Vc / Vs credited from the end over dap length + 2h (Eriksson);
             // the stirrups provided there must carry Vs = Vu / phi on their own
             var zone = all.Where(t => Py.Truthy(t.r.Get("dap_zone")))
@@ -728,7 +735,10 @@ namespace PrecastSolver
                                      + $"over dap length + 2h (thin-webbed dap), x/L = {Py.F(zw.xr, ".3f")}");
             }
             var sr = Rows(res.Strength[sh.l])[sh.j];
-            var vs = MaxByKey(all, t => new[] { t.r.D("Vs_req"), t.r.D("shear_util") });
+            // largest Vs required, then the largest utilisation among those (round-off ties: the first)
+            double vsTop = Py.Max(all.Select(t => t.r.D("Vs_req")));
+            var vs = Solver.NearMax(all.Where(t => t.r.D("Vs_req") >= vsTop - 1e-9 * Math.Max(Math.Abs(vsTop), 1.0)),
+                                    t => t.r.D("shear_util"));
             res.Summary["Vs_req_max"] = vs.r.D("Vs_req");
             res.Summary["Vs_req_at_xr"] = Xr[vs.j];
             res.Summary["shear_util_at_vs_max"] = vs.r.D("shear_util");
@@ -840,7 +850,7 @@ namespace PrecastSolver
                 return;
             var (lo, mid_, hi) = ((double, double, double))rows[0]["hs_limits"]!;
             var v = Py.MaxBy(rows, r => r.D("vuh"));
-            var req = Py.MaxBy(rows, r => r.D("hs_Av_req_rough_ft"));
+            var req = Solver.NearMax(rows, r => r.D("hs_Av_req_rough_ft"));
             var over = rows.Where(r => r.D("Vuh") > r.D("hs_phiVnh_max_rough") + 1e-6).ToList();
             double vu = v.D("vuh");
             string lim = C.HsMethod != "PCI"

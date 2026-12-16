@@ -309,7 +309,89 @@ def analysis_points(*xs_in):
     return f
 
 
+def combine(*fs):
+    def f(p):
+        for g in fs:
+            g(p)
+    return f
+
+
+def length(new_in, move_point_loads=True):
+    """Change the member length; point loads move in proportion (distributed loads span the member)."""
+    def f(p):
+        old = p.ConcreteExtents.Length
+        p.ConcreteExtents.Length = float(new_in)
+        if move_point_loads:
+            for c in p.StructuralModel.ConcentratedLoads:
+                c.Location = round(c.Location * new_in / old, 3)
+        print("   length", old, "->", p.ConcreteExtents.Length)
+    return f
+
+
+def scale_loads(k):
+    """Multiply every superimposed gravity load (distributed and concentrated) by k."""
+    def f(p):
+        sm = p.StructuralModel
+        for d in sm.DistributedLoads:
+            for end in ("StartLoad", "EndLoad"):
+                ld = getattr(d, end)
+                ld.DeadComposite, ld.DeadNonComposite, ld.Live = ld.DeadComposite * k, ld.DeadNonComposite * k, ld.Live * k
+        for c in sm.ConcentratedLoads:
+            c.DeadComposite, c.DeadNonComposite, c.Live = c.DeadComposite * k, c.DeadNonComposite * k, c.Live * k
+    return f
+
+
+def concrete(fc=None, fci=None):
+    """f'c / f'ci with Ec, Eci = 33 wc^1.5 sqrt(f) (as the design files carry them)."""
+    def f(p):
+        pre = p.DesignCriteria.Concrete.Precast
+        if fc:
+            pre.Fc = float(fc)
+            pre.Ec = round(33 * pre.Wc ** 1.5 * pre.Fc ** 0.5)
+        if fci:
+            pre.Fci = float(fci)
+            pre.Eci = round(33 * pre.Wc ** 1.5 * pre.Fci ** 0.5)
+    return f
+
+
+def humidity(h):
+    return lambda p: setattr(p.DesignCriteria.LossParameters, "Humidity", float(h))
+
+
+def girder_point_loads(p):
+    """Two web point loads (composite dead + live), one near the quarter point, one past midspan."""
+    from Eriksson.Core.Project.Beam import ConcentratedLoad
+    L = p.ConcreteExtents.Length
+    for x, dl, ll in ((round(0.22 * L, 1), 15000.0, 20000.0), (round(0.58 * L, 1), 10000.0, 25000.0)):
+        c = ConcentratedLoad()
+        c.Location, c.DeadComposite, c.Live = x, dl, ll
+        p.StructuralModel.ConcentratedLoads.Add(c)
+        print("   point load at", x)
+
+
+# discrete locations (in from the left end) for the girder / spandrel variants: transfer zone, near h/2
+# and d from the support, the debond ends (96 in) and their transfer, point loads and odd in-span spots
+GIRDER_36 = (9.0, 17.5, 30.0, 41.0, 66.0, 96.0, 127.0, 150.5, 216.0, 301.0)
+GIRDER_60 = (15.0, 22.0, 36.0, 96.0, 131.0, 200.0, 288.5, 360.0, 517.0)
+GIRDER_50 = (12.0, 27.0, 44.0, 96.0, 132.0, 133.0, 220.0, 347.5, 348.0, 455.0)
+SPANDREL_24 = (6.0, 13.0, 28.0, 47.5, 100.0, 144.0, 230.0)
+SPANDREL_40 = (8.0, 21.0, 40.0, 70.0, 155.5, 240.0, 333.0, 440.0)
+SPANDREL_30 = (5.0, 16.0, 33.0, 58.0, 121.0, 180.0, 247.0)
+
 CASES = {
+    # strength and losses at discrete locations on the three girder products (more spans, loads, concrete)
+    "T-Inverted T 36ft heavy": ("T-Inverted T.ebf", combine(length(432), scale_loads(1.6), analysis_points(*GIRDER_36))),
+    "T-Inverted T 60ft fc7000": ("T-Inverted T.ebf", combine(length(720), concrete(7000, 5000), analysis_points(*GIRDER_60))),
+    "T-Inverted T point loads": ("T-Inverted T.ebf", combine(girder_point_loads, analysis_points(*GIRDER_50))),
+    "T-Inverted T humid50 fci3500": ("T-Inverted T.ebf", combine(humidity(50), concrete(fci=3500), analysis_points(*GIRDER_50))),
+    "T-L Beam 36ft heavy": ("T-L Beam.ebf", combine(length(432), scale_loads(1.6), analysis_points(*GIRDER_36))),
+    "T-L Beam 60ft fc7000": ("T-L Beam.ebf", combine(length(720), concrete(7000, 5000), analysis_points(*GIRDER_60))),
+    "T-L Beam point loads": ("T-L Beam.ebf", combine(girder_point_loads, analysis_points(*GIRDER_50))),
+    "T-L Beam humid50 fci3500": ("T-L Beam.ebf", combine(humidity(50), concrete(fci=3500), analysis_points(*GIRDER_50))),
+    "T-Spandrel 24ft": ("T-Spandrel.ebf", combine(length(288), analysis_points(*SPANDREL_24))),
+    "T-Spandrel 40ft": ("T-Spandrel.ebf", combine(length(480), analysis_points(*SPANDREL_40))),
+    "T-Spandrel fc8000 heavy": ("T-Spandrel.ebf", combine(concrete(8000, 5000), scale_loads(1.5), analysis_points(*SPANDREL_30))),
+    "T-Spandrel humid50": ("T-Spandrel.ebf", combine(humidity(50), analysis_points(*SPANDREL_30))),
     # user-defined analysis points (Eriksson Settings.AnalysisPoints)
     "T-Inverted T user points": ("T-Inverted T.ebf", analysis_points(37.3, 123.7, 301.1, 555.55)),
     "DT 50ft user points": ("DT 50ft 750.ebf", analysis_points(17.0, 88.8, 250.25)),

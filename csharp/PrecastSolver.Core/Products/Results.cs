@@ -126,7 +126,7 @@ namespace PrecastSolver.Products
                 {
                     var cand = strength.Where(rr => Py.Truthy(rr.Get("Vs_max"))).Select(rr => (q: rr.D("Vs_req") / rr.D("Vs_max"), rr)).ToList();
                     PyDict? worstRow = null; double? worstQ = null;
-                    if (cand.Count > 0) { var w = Py.MaxBy(cand, c => c.q); worstQ = w.q; worstRow = w.rr; }
+                    if (cand.Count > 0) { var w = Solver.NearMax(cand, c => c.q); worstQ = w.q; worstRow = w.rr; }
                     util = worstQ; label = "Vs required / 8√f'c bw d";
                     if (worstRow != null)
                         detail = $"Vs req {Py.F(worstRow.D("Vs_req") / 1000, ".1f")} / max {Py.F(worstRow.D("Vs_max") / 1000, ".1f")} kip " +
