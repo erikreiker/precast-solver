@@ -16,11 +16,14 @@ the JSON format, the report, the GUI and the verification all pick it up without
     def report(out) -> list[str]       lines for the text report
 
 Modules may also define `prepare(member, opts)` (called once before the analysis, e.g. to modify the
-concrete extents at a dap) — optional.
+concrete extents at a dap) and `no_shear_zones(solver, opts) -> [(x0, x1)]` (member shear capacity
+not credited there, e.g. thin-webbed dapped ends) — both optional.
 """
 import importlib
 
-REGISTRY = ["dap", "ledge", "bearing"]
+# Ledge design (PCI hanger / punching / ledge flexure) is deliberately not included: Eriksson Beam v5.3
+# follows an older PCI Design Handbook whose ledge provisions changed substantially in later editions.
+REGISTRY = ["dap", "bearing"]
 
 
 def modules():
@@ -51,6 +54,17 @@ def prepare(member):
     for name, mod in modules():
         if name in member.extras and hasattr(mod, "prepare"):
             mod.prepare(member, member.extras[name])
+
+
+def no_shear_zones(solver):
+    """(x0, x1) ranges where a module takes away the member's own shear capacity (optional module
+    function no_shear_zones(solver, opts), e.g. thin-webbed dapped ends)."""
+    out = []
+    for name, mod in modules():
+        opts = solver.dt.extras.get(name)
+        if opts is not None and hasattr(mod, "no_shear_zones"):
+            out += mod.no_shear_zones(solver, opts)
+    return out
 
 
 def run_all(solver, res):

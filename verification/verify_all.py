@@ -166,7 +166,25 @@ KNOWN = {
 # variants built from a base case (extra reinforcement) share its documented differences
 BASE = {"T-Inverted T top steel": "T-Inverted T", "T-L Beam top steel": "T-L Beam",
         "T-Inverted T untopped": "T-Inverted T", "T-L Beam untopped": "T-L Beam",
-        "DT 60ft cantilever pattern": "DT 60ft cantilever", "T-Hollow Core 2ft": "T-Hollow Core Slab"}
+        "DT 60ft cantilever pattern": "DT 60ft cantilever", "T-Hollow Core 2ft": "T-Hollow Core Slab",
+        # dapped ends (no 'modify concrete extents') leave Eriksson's member analysis unchanged
+        "T-Inverted T dapped": "T-Inverted T", "T-L Beam dapped": "T-L Beam", "T-Spandrel dapped": "T-Spandrel"}
+
+# dapped-end cases (verification\cases_dap.py)
+KNOWN.update({
+    ("DT 50ft dapped deck held back", "live defl (in)"): "1100 plf live: lightly cracked Class T, cracked model "
+                                                         "conservative (same in the undapped member)",
+    ("DT 50ft dapped deck held back", "total defl (in)"): "follows the live deflection",
+})
+# 'modify concrete extents': Eriksson cuts the section, strands and self weight at the daps for the whole
+# member analysis; dt_solver applies it to the dap reactions only (the dap check itself matches)
+KNOWN.update({("DT 50ft dapped modified", k): "modify concrete extents: dap section cut not modelled in the "
+              "member analysis" for k in ("phiMn (kip-ft)", "Mu/phiMn", "fps (ksi)", "Vu (kip)", "Vs req'd (kip)",
+                                          "vuh (psi)", "ft any fibre (psi)", "fc total (psi)", "fc sustained (psi)",
+                                          "live defl (in)", "total defl (in)", "losses (%)", "service class",
+                                          "transfer stresses", "in-place stresses", "phiMn along member",
+                                          "phiVn along member", "final prestress force", "release As required",
+                                          "release As provided", "Mu (kip-ft)")})
 
 
 def extra_checks(name, ebf):

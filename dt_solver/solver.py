@@ -71,6 +71,11 @@ class DoubleTeeSolver:
         self.pattern = dt.pattern_live and (dt.bearing_start > 1e-6 or dt.bearing_end > 1e-6)
         self.live_cases = LIVE_CASES + (("Lspan", "Lovh") if self.pattern else ())
         self._build_sections()
+        # (x0, x1) ranges where design-check modules take the member's shear capacity away (dapped ends)
+        self.no_shear_zones = []
+        if dt.extras:
+            from . import checks as extra_checks
+            self.no_shear_zones = extra_checks.no_shear_zones(self)
 
     def combos(self, kind):
         """Included combinations; with pattern live load each live combination is repeated with the
@@ -1149,6 +1154,10 @@ class DoubleTeeSolver:
                 Vs_max = 8 * sqfc * bwd
                 av = self.av_per_in(x)
                 Vs = min(av * dt.mild.fy * d, Vs_max)
+                if self.no_shear_zones and any(a - 1e-6 <= x <= b + 1e-6 for a, b in self.no_shear_zones):
+                    # no member shear capacity credited here (e.g. thin-webbed dapped end, as Eriksson):
+                    # the dap reinforcement carries the shear, Vs required = Vu / phi
+                    Vci = Vcw = Vc = Vs = 0.0
                 phiVn = c.phi_shear * (Vc + Vs)
                 Vs_req = max(0.0, Vu / c.phi_shear - Vc)
                 aps = sum(s.area for s in dt.strands)

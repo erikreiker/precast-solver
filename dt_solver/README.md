@@ -66,10 +66,42 @@ fibre analysis, the shear bw·d (web polygons) and torsion.
 | Load combinations | Read from the .ebf with their include flags; wind combinations are also run with suction |
 | Load tables | Allowable uniform live load vs span with the controlling check |
 
-Not modelled: dapped ends (PCI 5.6) and ledge hanger / punching design (PCI 5.5) — a dapped .ebf is refused and
-ledge loads only produce the torsion check; bearing design; vibration; riser barriers; lateral (horizontal)
+Not modelled: ledge hanger / punching design — ledge loads only produce the torsion check; bearing design; vibration; riser barriers; lateral (horizontal)
 bending. Shoring and varying topping thickness are stored in some .ebf files but not used by Eriksson Beam v5.3
 either (unshored, mid-thickness topping).
+
+## Dapped ends
+
+`dt_solver\checks\dap.py` (JSON `"extras": {"dap": {...}}`, read from `StructuralModel.Dap` of an .ebf) designs
+either or both dapped ends to the PCI Design Handbook dapped-end method (7th ed. 5.6; the method is the same in
+the 8th ed., and Eriksson's own code class is named `PciDesignHandbook_7th.DapChecks`), per web, exactly as
+Eriksson Beam v5.3 reports it in `Results.InPlace.LeftDap / RightDap`:
+
+- **Inputs** (per end): dapped, dap height and length, deck held back; (shared) load eccentricity, Nu/Vu,
+  assumed bar diameter, hanger (Ash) cover, thin-webbed member, modify concrete extents; plus dt_solver
+  extras: provided bars (As, Ash, Av, Ah size / quantity / legs), φVn from required or provided bars, plate
+  thickness, μ, webs sharing the reaction, Vu / Nu overrides.
+- **Checked**: flexure + axial tension As = [Vu a/d + Nu h/d]/(φfy); direct shear As = 2Avf/3 + An,
+  Avf = Vu/(φ fy μe), An = Nu/(φfy), Ah = 0.5(As − An); hanger Ash = Vu/(φfy); extended-end diagonal tension
+  Av = [Vu/φ − 2λ√f'c bn d]/(2fy), φVn = φ[(Av + Ah) fy + 2λ√f'c bn d] (≤ φ5λ√f'c bn d for thin webs);
+  development of As (straight) and Ah / Ash (hooked); utilizations of the provided bars.
+- **Eriksson's rules found by probing** (not obvious from the Handbook): Vu = largest factored reaction ÷ 2 for
+  every tee (single, double and multi-stem alike), whole reaction for inverted tees, L beams, spandrels;
+  Nu = Nu/Vu × the largest factored *dead* reaction (not × Vu); φ = 0.75 fixed; fy = rebar yield;
+  h = precast height − dap height (− flange when the deck is held back), d = h − 0.5 in − db/2;
+  bn = mean web width between the dap and the underside of the flange; μe uses (web height − dap height),
+  λ on top of μ = 1.4λ, cap 3.4 (μ/λ ≥ 1.4) / 2.9 (≤ 1.0) / linear 3.4 − (1.4 − μ/λ)·5/24 between;
+  shear span a = eccentricity + Ash cover + db/2 (the dap length is not used); "auto design" keeps fixed
+  default bars (As 1 #5, Ash 1 #7, Av 1 #5, Ah 2 #4 × 2 legs) and puts the *required* Av and Ah in φVn;
+  As development = lesser of ACI 25.4.2.3 simplified and 25.4.2.4 general (ψt = 1.3, cb = 0.5 + db/2, Ktr = 0),
+  ≥ 12 in; hooks max(0.02 fy db/(λ√f'c), 8db, 6 in). Thin-webbed members also lose the member's own shear
+  capacity (Vc = Vs = 0, Vs required = Vu/φ) from the end over dap length + 2h — dt_solver does the same.
+- Without "modify concrete extents" Eriksson's member analysis is unchanged by daps. **Known difference:** with
+  it, Eriksson removes the recess (section, strands, self weight) from the whole member analysis near the daps
+  (φMn → 0 there, flexure utilization 99); dt_solver applies the lower self weight to the dap reactions only
+  (dap results match) and warns. Verified cases: `DT 50ft dapped`, `… one end ecc`, `… deck held back`,
+  `… modified`, `T-Inverted T dapped`, `T-L Beam dapped`, `T-Spandrel dapped` (`verification\cases_dap.py`,
+  `extract_dap.py`, `check_dap.py`): every dap quantity matches to 0.01 %, utilizations to Eriksson's rounding.
 
 ## Verification against Eriksson Beam
 

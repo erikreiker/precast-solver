@@ -1,0 +1,225 @@
+{
+ "inputs": {
+  "AssumedBarDiameter": 0.5,
+  "AshCover": 0.0,
+  "LoadEccentricity": 0.0,
+  "NuVu": 0.3,
+  "ThinWebbedMember": false,
+  "ModifyConcreteExtents": false,
+  "Dapped": true,
+  "StartDap": {
+   "DapEnd": true,
+   "DeckHeldback": false,
+   "Height": 20.0,
+   "Length": 10.0
+  },
+  "EndDap": {
+   "DapEnd": true,
+   "DeckHeldback": false,
+   "Height": 18.0,
+   "Length": 8.0
+  }
+ },
+ "left": {
+  "ProgramOperation": "AutoDesign",
+  "ReinforcementScheme": "Cshaped",
+  "ConcreteExtents": {
+   "bn": 8.0,
+   "BottomLegWidth": 8.0,
+   "Cover": 1.0,
+   "DeckThickness": 0.0,
+   "h": 70.0,
+   "HangerSteelCover": 0.0,
+   "HoldDeckBack": false,
+   "PlateThickness": 0.5,
+   "RecessHeight": 20.0,
+   "RecessLength": 10.0,
+   "SectionHeight": 90.0,
+   "ThinStemmedMember": false,
+   "TopLegWidth": 8.0
+  },
+  "Loads": {
+   "eccentricity": 0.0,
+   "Nu": 24359.985212567644,
+   "PhiVn": 157.33766901931816,
+   "PhiVnLimit": 0.0,
+   "Vu": 203399.87969843548
+  },
+  "Materials": {
+   "fc": 6000.0,
+   "fy": 60000.0,
+   "lambda": 1.0,
+   "Mu": 1.4,
+   "Mue": 2.8908571670336283,
+   "phi": 0.75,
+   "UseMuForMue": false
+  },
+  "Reinforcement": {
+   "AhDevelLength": 7.745966692414834,
+   "AsDevelLength": 20.139513400278567,
+   "AshDevelLength": 7.745966692414834,
+   "AssumedBarDiameter": 0.5,
+   "ds": 69.25,
+   "AsCrackLocation": 20.75,
+   "AshCrackLocation": 0.25,
+   "NumberOfAhLegs": 2.0,
+   "Ah": {
+    "AsReq": 0.521183056958151,
+    "AsProv": 0.8,
+    "Bar": "#4",
+    "Quantity": 2,
+    "Pass": false,
+    "Utilization": 1.5349693151368828
+   },
+   "An": {
+    "AsReq": 0.5413330047237255,
+    "AsProv": 0.0,
+    "Bar": "#5",
+    "Quantity": 0,
+    "Pass": false,
+    "Utilization": 0.0
+   },
+   "As_Flexure": {
+    "AsReq": 0.5635134969287907,
+    "AsProv": 0.31,
+    "Bar": "#5",
+    "Quantity": 1,
+    "Pass": false,
+    "Utilization": 0.5501199202672756
+   },
+   "As_Shear": {
+    "AsReq": 1.5836991186400275,
+    "AsProv": 0.31,
+    "Bar": "#5",
+    "Quantity": 1,
+    "Pass": false,
+    "Utilization": 0.19574425239701262
+   },
+   "Ash": {
+    "AsReq": 4.519997326631899,
+    "AsProv": 0.6,
+    "Bar": "#7",
+    "Quantity": 1,
+    "Pass": false,
+    "Utilization": 0.1327434413433809
+   },
+   "Av": {
+    "AsReq": 1.5447877387163134,
+    "AsProv": 0.31,
+    "Bar": "#5",
+    "Quantity": 1,
+    "Pass": false,
+    "Utilization": 0.20067481909042312
+   }
+  },
+  "Results": {
+   "AhUtilization": 0.65,
+   "AshUtilization": 7.53,
+   "AsUtilization": 5.11,
+   "AvUtilization": 4.98,
+   "ShearUtilization": 1.29
+  }
+ },
+ "right": {
+  "ProgramOperation": "AutoDesign",
+  "ReinforcementScheme": "Cshaped",
+  "ConcreteExtents": {
+   "bn": 8.0,
+   "BottomLegWidth": 8.0,
+   "Cover": 1.0,
+   "DeckThickness": 0.0,
+   "h": 72.0,
+   "HangerSteelCover": 0.0,
+   "HoldDeckBack": false,
+   "PlateThickness": 0.5,
+   "RecessHeight": 18.0,
+   "RecessLength": 8.0,
+   "SectionHeight": 90.0,
+   "ThinStemmedMember": false,
+   "TopLegWidth": 8.0
+  },
+  "Loads": {
+   "eccentricity": 0.0,
+   "Nu": 24360.00248559316,
+   "PhiVn": 157.61580835544987,
+   "PhiVnLimit": 0.0,
+   "Vu": 203400.0207552592
+  },
+  "Materials": {
+   "fc": 6000.0,
+   "fy": 60000.0,
+   "lambda": 1.0,
+   "Mu": 1.4,
+   "Mue": 2.973451024017961,
+   "phi": 0.75,
+   "UseMuForMue": false
+  },
+  "Reinforcement": {
+   "AhDevelLength": 7.745966692414834,
+   "AsDevelLength": 20.139513400278567,
+   "AshDevelLength": 7.745966692414834,
+   "AssumedBarDiameter": 0.5,
+   "ds": 71.25,
+   "AsCrackLocation": 18.75,
+   "AshCrackLocation": 0.25,
+   "NumberOfAhLegs": 2.0,
+   "Ah": {
+    "AsReq": 0.5067064526165966,
+    "AsProv": 0.8,
+    "Bar": "#4",
+    "Quantity": 2,
+    "Pass": false,
+    "Utilization": 1.5788233914702607
+   },
+   "An": {
+    "AsReq": 0.5413333885687368,
+    "AsProv": 0.0,
+    "Bar": "#5",
+    "Quantity": 0,
+    "Pass": false,
+    "Utilization": 0.0
+   },
+   "As_Flexure": {
+    "AsReq": 0.5628912855053482,
+    "AsProv": 0.31,
+    "Bar": "#5",
+    "Quantity": 1,
+    "Pass": false,
+    "Utilization": 0.5507280144187889
+   },
+   "As_Shear": {
+    "AsReq": 1.55474629380193,
+    "AsProv": 0.31,
+    "Bar": "#5",
+    "Quantity": 1,
+    "Pass": false,
+    "Utilization": 0.19938944459030372
+   },
+   "Ash": {
+    "AsReq": 4.5200004612279825,
+    "AsProv": 0.6,
+    "Bar": "#7",
+    "Quantity": 1,
+    "Pass": false,
+    "Utilization": 0.1327433492865161
+   },
+   "Av": {
+    "AsReq": 1.524133394834582,
+    "AsProv": 0.31,
+    "Bar": "#5",
+    "Quantity": 1,
+    "Pass": false,
+    "Utilization": 0.20339427050848463
+   }
+  },
+  "Results": {
+   "AhUtilization": 0.63,
+   "AshUtilization": 7.53,
+   "AsUtilization": 5.02,
+   "AvUtilization": 4.92,
+   "ShearUtilization": 1.29
+  }
+ },
+ "messages": [],
+ "file": "C:\\Users\\erikr\\Documents\\precast-solver\\verification\\cases\\T-Spandrel dapped.ebf"
+}
