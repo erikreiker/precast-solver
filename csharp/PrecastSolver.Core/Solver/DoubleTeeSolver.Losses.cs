@@ -150,7 +150,14 @@ namespace PrecastSolver
             if (stage == "transfer" || stage == "construction")
             {
                 double t = stage == "transfer" ? lo.TimeReleaseHr : lo.TimeErectionHr;
-                re_i = FpjI.Select(f => ReTime(f - ES, t)).ToList();
+                if (lo.RelaxationPull == "average")
+                {
+                    // Eriksson (mixed pulls): relaxation at the transfer-weighted mean pull at x, as in place
+                    double v = ReTime(MeanPull(x) * sp.Fpu - ES, t);
+                    re_i = Enumerable.Repeat(v, Pulls.Count).ToList();
+                }
+                else
+                    re_i = FpjI.Select(f => ReTime(f - ES, t)).ToList();
                 out_ = PyDict.Of("ES", ES, "CR", 0.0, "SH", 0.0, "fcir", fcir, "fcds", 0.0);
             }
             else

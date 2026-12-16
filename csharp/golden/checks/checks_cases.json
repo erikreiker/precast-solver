@@ -41814,17 +41814,17 @@
     "time_days": 30.0,
     "humidity": 70.0,
     "vs": 3.9245283018867925,
-    "elastic": 0.034348518315723595,
+    "elastic": 0.034571170709807364,
     "creep_coefficient": 0.6198428971034947,
-    "creep": 0.021290685104030562,
+    "creep": 0.021428694609026477,
     "shrinkage": 0.04306760930876803,
-    "axial": 0.09870681272852219,
-    "end_rotation": 0.0001496204344866438,
-    "flexure_top": -0.014996571353144006,
-    "flexure_bottom": 0.011935107055418523,
-    "total_top": 0.08371024137537819,
-    "total_centroid": 0.09870681272852219,
-    "total_bottom": 0.11064191978394071
+    "axial": 0.09906747462760188,
+    "end_rotation": 0.00015100852786075074,
+    "flexure_top": -0.01513570102293846,
+    "flexure_bottom": 0.012045834198608737,
+    "total_top": 0.08393177360466342,
+    "total_centroid": 0.09906747462760188,
+    "total_bottom": 0.11111330882621061
    }
   },
   "rows": [
@@ -41890,10 +41890,10 @@
    "Volume-change shortening at construction (ACI 209R creep and shrinkage)",
    "-----------------------------------------------------------------------",
    "t = 30.0 days, RH = 70 %, V/S = 3.925 in",
-   "elastic (prestress) 0.0343 in, creep coefficient Ct = 0.6198 -> creep 0.0213 in, shrinkage 0.0431 in",
-   "axial shortening 0.0987 in; end rotation 0.000150 rad",
-   "flexure: top -0.0150 in, bottom +0.0119 in",
-   "total shortening: top 0.0837 in, centroid 0.0987 in, bottom 0.1106 in"
+   "elastic (prestress) 0.0346 in, creep coefficient Ct = 0.6198 -> creep 0.0214 in, shrinkage 0.0431 in",
+   "axial shortening 0.0991 in; end rotation 0.000151 rad",
+   "flexure: top -0.0151 in, bottom +0.0120 in",
+   "total shortening: top 0.0839 in, centroid 0.0991 in, bottom 0.1111 in"
   ],
   "case": "T-Spandrel",
   "extras_in": {

@@ -197,11 +197,11 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    time function differs (≈0.1–0.3 % on prestress force). Its RE is 0.73–0.79 × dt_solver's (DT 60 ft, DT 50 ft,
    inverted tee at 8 h and 720 h) with ES identical; not a constant factor, nor Magura with fsi = fpj, fpy =
    0.85 fpu or fsi / fpu in place of fsi / fpy (the implied log10 t differs between the cases).
-   Mixed-pull spandrels: Eriksson's stage RE also ramps up over the transfer zone (≈75 psi at the end
-   against ≈710 psi here, reaching 0.40 × at midspan), the transfer-weighted mean pull of item 3 applied
-   before the in-place stage; dt_solver applies it in place only. `verify_all.py` checks every point:
-   in-place ES / CR / SH / RE within 0.05 % of fpj (seen ≈ 2 psi), stage ES within 0.05 %, stage RE
-   reported KNOWN up to 1.5 % of fpj (seen ≤ 0.44 % on tees, 1.26 % on spandrels).
+   With `relaxation_pull = "average"` (mixed pulls, .ebf import) the stage RE, like the in-place RE, is
+   taken at the transfer-weighted mean pull at x (item 3), so it ramps up over the transfer zone as
+   Eriksson's does; the spandrel's RE ratio is then 0.80, as on the tees. `verify_all.py` checks every
+   point: in-place ES / CR / SH / RE within 0.05 % of fpj (seen ≈ 2 psi), stage ES within 0.05 %, stage
+   RE reported KNOWN up to 0.5 % of fpj (seen ≤ 0.44 % on tees, 0.19 % on spandrels).
 2. (Resolved) Live deflection of partly cracked Class T/C members (D7). Found from Eriksson's per-point result
    objects (`ACI318_2014.GetACI318Parameters(point)`: `SectionProperties.CompositeCracked`,
    `Cracking.CrackingMoment`, `Service.Deflections.*.percentCracked`): Eriksson uses the PCI bilinear rule

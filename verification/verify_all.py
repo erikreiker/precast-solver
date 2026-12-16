@@ -224,9 +224,8 @@ POINT_TOL = {"transfer stresses": 0.01, "in-place stresses": 0.01, "phiMn along 
 # reports KNOWN in every case, beyond it FAIL
 KNOWN_ENVELOPE = {
     # README known difference 1: Eriksson's relaxation before the in-place stage is smaller (seen up to
-    # 0.44 % of fpj on double tees and tees; 1.26 % on the mixed-pull spandrels, whose stage RE in
-    # Eriksson ramps up over the transfer zone from ~10 % of dt_solver's at the end)
-    "transfer..construction loss RE": 0.015,
+    # 0.44 % of fpj on double tees and tees, 0.19 % on the mixed-pull spandrels)
+    "transfer..construction loss RE": 0.005,
 }
 # documented differences (README "Known differences"): reported as KNOWN, not FAIL
 KNOWN = {

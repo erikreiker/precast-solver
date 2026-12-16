@@ -515,7 +515,11 @@ class DoubleTeeSolver:
             Kre, J = (4630.0, 0.037) if sp.low_relaxation else (18500.0, 0.14)
         if stage in ("transfer", "construction"):
             t = lo.time_release_hr if stage == "transfer" else lo.time_erection_hr
-            re_i = [self._re_time(f - ES, t) for f in self.fpj_i]
+            if lo.relaxation_pull == "average":
+                # Eriksson (mixed pulls): relaxation at the transfer-weighted mean pull at x, as in place
+                re_i = [self._re_time(self._mean_pull(x) * sp.fpu - ES, t)] * len(self.pulls)
+            else:
+                re_i = [self._re_time(f - ES, t) for f in self.fpj_i]
             out = {"ES": ES, "CR": 0.0, "SH": 0.0, "fcir": fcir, "fcds": 0.0}
         else:
             u = getattr(nc, "u", None)

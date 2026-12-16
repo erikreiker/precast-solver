@@ -4228,7 +4228,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.55% | ok |
+| transfer stresses | 0.12% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.18% | ok |
 | phiVn along member | 0.00% | ok |
@@ -4238,8 +4238,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 1.26% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.19% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -4286,7 +4286,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.55% | ok |
+| transfer stresses | 0.12% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.18% | ok |
 | phiVn along member | 0.00% | ok |
@@ -4296,8 +4296,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 1.26% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.19% | KNOWN |
 
 | dap | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -4409,7 +4409,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.55% | ok |
+| transfer stresses | 0.12% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.18% | ok |
 | phiVn along member | 0.00% | ok |
@@ -4419,8 +4419,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 1.26% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.19% | KNOWN |
 
 ## T-Spandrel slender fc8000
 
@@ -4443,7 +4443,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.55% | ok |
+| transfer stresses | 0.12% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.17% | ok |
 | phiVn along member | 0.00% | ok |
@@ -4453,8 +4453,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 1.26% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.19% | KNOWN |
 
 ## T-Spandrel slender loc6 only
 
@@ -4477,7 +4477,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.55% | ok |
+| transfer stresses | 0.12% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.18% | ok |
 | phiVn along member | 0.00% | ok |
@@ -4487,8 +4487,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 1.26% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.19% | KNOWN |
 
 ## T-Spandrel slender s36 loc24
 
@@ -4511,7 +4511,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.55% | ok |
+| transfer stresses | 0.12% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.18% | ok |
 | phiVn along member | 0.00% | ok |
@@ -4521,8 +4521,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 1.26% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.19% | KNOWN |
 
 ## T-Spandrel slender s48 only
 
@@ -4545,7 +4545,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.55% | ok |
+| transfer stresses | 0.12% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.18% | ok |
 | phiVn along member | 0.00% | ok |
@@ -4555,8 +4555,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 1.26% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.19% | KNOWN |
 
 ## T-Spandrel slender s48
 
@@ -4579,7 +4579,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.55% | ok |
+| transfer stresses | 0.12% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.18% | ok |
 | phiVn along member | 0.00% | ok |
@@ -4589,8 +4589,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 1.26% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.19% | KNOWN |
 
 ## T-Spandrel slender s60
 
@@ -4613,7 +4613,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.55% | ok |
+| transfer stresses | 0.12% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.18% | ok |
 | phiVn along member | 0.00% | ok |
@@ -4623,8 +4623,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 1.26% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.19% | KNOWN |
 
 ## T-Spandrel torsion ACI
 
@@ -4647,7 +4647,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.55% | ok |
+| transfer stresses | 0.12% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.18% | ok |
 | phiVn along member | 0.00% | ok |
@@ -4657,8 +4657,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion TuMax (ACI, Eriksson Ao) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 1.26% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.19% | KNOWN |
 
 ## T-Spandrel torsion ZiaHsu
 
@@ -4681,7 +4681,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.55% | ok |
+| transfer stresses | 0.12% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.18% | ok |
 | phiVn along member | 0.00% | ok |
@@ -4691,8 +4691,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 1.26% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.19% | KNOWN |
 
 ## T-Spandrel
 
@@ -4715,7 +4715,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.55% | ok |
+| transfer stresses | 0.12% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.18% | ok |
 | phiVn along member | 0.00% | ok |
@@ -4725,8 +4725,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 1.26% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.19% | KNOWN |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
