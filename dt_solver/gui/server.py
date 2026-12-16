@@ -115,7 +115,8 @@ def analyze(model):
     cs = checks(res)
     return {"summary": sm, "pass": all(ok for _, ok, _ in cs), "handling_ok": True,
             "checks": [{"name": n, "ok": ok, "detail": d} for n, ok, d in cs], "warnings": dt.warnings,
-            "messages": [m for k in res for m in res[k].messages],
+            "messages": [m for k in res if k != "extras" for m in res[k].messages],
+            "extras": res.get("extras", {}),
             "curves": curves, "stages": stages,
             "service_limits": {"class_u": sm["class_u_limit_psi"], "class_t": sm["class_t_limit_psi"],
                                "comp": -sm["fc_total_limit_psi"]},

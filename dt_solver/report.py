@@ -149,7 +149,12 @@ def text_report(dt, solver, res, tenth_points=True):
             w(f"  {solver.xr[j]:5.2f} {_kft(mu['Mu']):9.1f} {_kft(cap[j]['phiMn']):10.1f} {_k(abs(vu['Vu'])):7.1f} {_k(vu['phiVn']):8.1f}"
               f" {_k(vci):7.1f} {_k(vu['Vcw']):7.1f} {fb:10.0f} {ft:10.0f} {fse / 1000:10.1f}")
         w("")
-    msgs = [m for k in res for m in res[k].messages]
+    msgs = [m for k in res if k != "extras" for m in res[k].messages]
+    from . import checks as extra_checks
+    for line in extra_checks.report_lines(res):
+        w(line)
+    if res.get("extras"):
+        w("")
     w("MESSAGES" if msgs else "MESSAGES: none")
     for m_ in msgs:
         w("  - " + m_)
@@ -190,5 +195,8 @@ def points_csv(solver, res, path):
 def summary_json(dt, res):
     out = {"name": dt.name}
     for k, v in res.items():
+        if k == "extras":
+            out[k] = v
+            continue
         out[k] = {"summary": v.summary, "messages": v.messages}
     return json.dumps(out, indent=1, default=float)

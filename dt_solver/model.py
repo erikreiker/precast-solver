@@ -255,6 +255,8 @@ class DoubleTee:
     unsymmetric_bending: bool = False  # laterally unrestrained unsymmetric section (e.g. stadium riser)
     warnings: List[str] = field(default_factory=list)  # input notes collected by validate() / importers
     source: str = "json"               # "ebf" for Eriksson files (some input checks become warnings)
+    # options of the design checks in dt_solver.checks (dapped ends, ledges, bearings, ...), by check name
+    extras: dict = field(default_factory=dict)
 
     @property
     def span(self):

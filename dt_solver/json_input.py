@@ -66,7 +66,7 @@ def shape_from_dict(sec):
 
 TOP_KEYS = {"name", "length_ft", "section", "concrete", "topping", "strands", "bearing", "loads", "stripping",
             "transportation", "erection", "criteria", "roof_as_live", "unsymmetric_bending", "stirrups", "mild",
-            "pattern_live", "source"}
+            "pattern_live", "source", "extras"}
 
 # ASTM A615 bars: size -> (area in2, diameter in)
 BAR_SIZES = {3: (0.11, 0.375), 4: (0.20, 0.5), 5: (0.31, 0.625), 6: (0.44, 0.75), 7: (0.60, 0.875),
@@ -284,7 +284,7 @@ def from_dict(d):
                              h.get("multiplier", default[2]))
 
     mild = d.get("mild", {})
-    return DoubleTee(
+    member = DoubleTee(
         name=d.get("name", "double tee"), length=L, shape=shape, concrete=concrete, strands=strands,
         strand_steel=steel, topping=topping,
         bearing_start=b.get("start_in", 0.0), bearing_end=b.get("end_in", 0.0), bearing_length=b.get("length_in", 6.0),
@@ -303,6 +303,10 @@ def from_dict(d):
         rebar_steel=MildSteel(fy=mild.get("fy_psi", 60000.0), Es=mild.get("Es_psi", 29.0e6)),
         mesh_steel=MildSteel(fy=mild.get("mesh_fy_psi", mild.get("fy_psi", 60000.0)), Es=mild.get("Es_psi", 29.0e6)),
     )
+    # "extras": {"dap": {...}, "ledge": {...}, "bearing": {...}} -- options of dt_solver.checks modules
+    from . import checks
+    checks.from_dict(d.get("extras"), member)
+    return member
 
 
 CASES = ("D", "Dnc", "L", "Lr", "S", "R", "W", "E")
@@ -393,6 +397,10 @@ def to_dict(dt):
     crit["service_combos"] = [{"label": c.label, "factors": c.factors, "include": c.include} for c in cr.service_combos]
     crit["strength_combos"] = [{"label": c.label, "factors": c.factors, "include": c.include} for c in cr.strength_combos]
     out["criteria"] = crit
+    from . import checks
+    extras = checks.to_dict(dt)
+    if extras:
+        out["extras"] = extras
     return out
 
 

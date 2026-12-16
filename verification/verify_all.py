@@ -169,6 +169,23 @@ BASE = {"T-Inverted T top steel": "T-Inverted T", "T-L Beam top steel": "T-L Bea
         "DT 60ft cantilever pattern": "DT 60ft cantilever", "T-Hollow Core 2ft": "T-Hollow Core Slab"}
 
 
+def extra_checks(name, ebf):
+    """[(check name, rows)] for every check module with a reference for this case. Each
+    verification\\check_<check>.py exposes compare(ebf_path, ref_path) -> [(label, ours, eriksson,
+    ok, note)]."""
+    import importlib
+    from dt_solver import checks
+    out = []
+    for cname, _ in checks.modules():
+        ref = os.path.join(ROOT, "verification", "reference", f"{name}.{cname}.json")
+        if not os.path.exists(ref) or not os.path.exists(os.path.join(ROOT, "verification", f"check_{cname}.py")):
+            continue
+        sys.path.insert(0, os.path.join(ROOT, "verification"))
+        mod = importlib.import_module(f"check_{cname}")
+        out.append((cname, mod.compare(ebf, ref)))
+    return out
+
+
 def status(case, label, ok):
     if ok:
         return "ok"
@@ -210,6 +227,18 @@ def main(names=None):
                 fails.append(f"{name}: {k}")
             lines.append(f"| {k} | {v * 100:.2f}% | {st} |")
         lines.append("")
+        # design checks (dapped ends, ledges, bearings, ...): verification\check_<name>.py compares
+        # dt_solver.checks.<name> with Eriksson's results saved in reference\<case>.<name>.json
+        for cname, rows_x in extra_checks(name, ebf):
+            lines += [f"| {cname} | dt_solver | Eriksson | Diff | Status |", "|---|---:|---:|---:|---|"]
+            for label, o, e, ok, note in rows_x:
+                st = "ok" if ok else ("KNOWN" if (name, f"{cname}: {label}") in KNOWN else "FAIL")
+                if st == "FAIL":
+                    fails.append(f"{name}: {cname}: {label}")
+                d = f"{o - e:+.4g}" if isinstance(o, (int, float)) and isinstance(e, (int, float)) else ("same" if o == e else "DIFFERENT")
+                lines.append(f"| {label} | {o if not isinstance(o, float) else f'{o:.4g}'} | "
+                             f"{e if not isinstance(e, float) else f'{e:.4g}'} | {d} | {st}{' - ' + note if note else ''} |")
+            lines.append("")
     lines += ["## Overall", "", "PASS: every difference is within tolerance or documented." if not fails
               else "FAIL: " + "; ".join(fails), ""]
     text = "\n".join(lines) + "\n"

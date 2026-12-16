@@ -55,6 +55,9 @@ class DoubleTeeSolver:
     def __init__(self, dt, locations=None):
         from .validate import validate
         validate(dt)
+        if dt.extras:   # check modules that adjust the member first (must be idempotent)
+            from . import checks as extra_checks
+            extra_checks.prepare(dt)
         self.dt = dt
         self.c = dt.criteria
         self.L = dt.length
@@ -1497,6 +1500,9 @@ class DoubleTeeSolver:
             out["erection"] = self.handling_stage("erection", dt.erection.multiplier)
         out["construction"] = self.handling_stage("construction", 1.0)
         out["inplace"] = self.inplace()
+        if dt.extras:
+            from . import checks as extra_checks
+            out["extras"] = extra_checks.run_all(self, out)
         return out
 
 
@@ -1535,6 +1541,9 @@ def checks(res):
         ("live deflection", s.get("defl_live_ratio", 0.0) <= 1.0, f"{s['defl_live_in']:.2f} in"),
         ("total deflection", s.get("defl_total_ratio", 0.0) <= 1.0, f"{s['defl_total_in']:.2f} in"),
     ]
+    if res.get("extras"):
+        from . import checks as extra_checks
+        out += extra_checks.check_rows(res)
     return out
 
 

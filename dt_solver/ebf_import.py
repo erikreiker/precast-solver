@@ -408,6 +408,8 @@ def load_ebf(path):
         unsymmetric_bending=shape.kind == "stadium riser",
         warnings=warnings, source="ebf",
     )
+    from . import checks
+    checks.from_ebf(p, dt)
     return dt
 
 
@@ -420,8 +422,12 @@ def unsupported(p, tp):
         warn.append("horizontal (lateral) point moments are not modelled")
     if sm.get("ShoringType", 0):
         warn.append("shoring is stored in the file but Eriksson Beam v5.3 does not use it; analysed unshored")
-    if (sm.get("Dap") or {}).get("Dapped"):
-        stop.append("dapped ends")
+    dap = sm.get("Dap") or {}
+    dapped = dap.get("Dapped") or any((dap.get(k) or {}).get("DapEnd") for k in ("StartDap", "EndDap"))
+    if dapped:
+        from . import checks
+        if "dap" not in dict(checks.modules()):
+            stop.append("dapped ends")
     if stop:
         raise NotImplementedError("not modelled by dt_solver, results would be wrong: " + ", ".join(stop))
     tr = r.get("TransverseReinforcement") or {}
