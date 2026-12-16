@@ -1,0 +1,17 @@
+{
+  "name": "IT 40 inverted tee, 50 ft (Eriksson template geometry)",
+  "length_ft": 50,
+  "section": {"type": "inverted tee", "flange_width": 40, "flange_left_thickness": 11.5,
+              "flange_right_thickness": 11.5, "stem_height": 28.5, "stem_width": 24},
+  "concrete": {"fc_psi": 8000, "fci_psi": 5500, "unit_weight_pcf": 150},
+  "topping": {"thickness_in": 3, "width_in": 72, "fc_psi": 4000, "haunch_in": 2, "haunch_width_in": 24},
+  "strands": {"diameter_in": 0.6, "area_in2": 0.217, "pull": 0.70,
+              "groups": [
+                {"rows": 2, "row_spacing_in": 7.5, "bottom_row_in": 2, "columns": 2, "x_left_in": 2, "x_right_in": 38},
+                {"rows": 1, "bottom_row_in": 2, "columns": 16, "x_left_in": 4, "x_right_in": 36},
+                {"rows": 1, "bottom_row_in": 4, "columns": 10, "x_left_in": 10.5, "x_right_in": 29.5},
+                {"rows": 1, "bottom_row_in": 38, "columns": 2, "x_left_in": 10, "x_right_in": 30}
+              ]},
+  "loads": {"sdl_plf": 610, "dnc_plf": 4930, "live_plf": 2440},
+  "stripping": {"lift_in": 72, "multiplier": 1.4}
+}

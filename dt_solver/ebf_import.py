@@ -1,0 +1,440 @@
+"""Build a DoubleTee model from an Eriksson Beam .ebf file (T-beam / double tee projects).
+
+Only the file is read (pure Python, via eriksson_beam.codec); Eriksson Beam is not needed.
+Eriksson stores lengths in inches, stresses in psi and line loads in plf.
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from eriksson_beam import codec  # noqa: E402
+
+from .model import (Concrete, Criteria, DeflectionMultipliers, DoubleTee, HandlingStage,
+                    LineLoad, LoadCombination, LossOptions, MildBar, PointLoad, PointMoment, Strand, StrandSteel, StirrupZone,
+                    Topping, MildSteel)
+from .shapes import DoubleTeeShape, HollowCoreShape, LedgerShape, RiserShape, SpandrelShape
+
+
+BACK_LINKS = {"parent", "Parent", "Section"}  # child -> owner references (cycles)
+
+
+def _resolve(node, ids=None, done=None):
+    """Replace Newtonsoft $ref / $values / $id bookkeeping with plain Python objects."""
+    if ids is None:
+        ids, done = {}, {}
+        _collect(node, ids)
+    if isinstance(node, dict):
+        if "$ref" in node:
+            ref = node["$ref"]
+            if ref not in done:
+                done[ref] = None  # guard against cycles
+                done[ref] = _resolve(ids[ref], ids, done)
+            return done[ref]
+        if "$values" in node:
+            return [_resolve(v, ids, done) for v in node["$values"]]
+        out = {k: _resolve(v, ids, done) for k, v in node.items()
+               if k not in ("$id", "$type") and k not in BACK_LINKS}
+        if "$type" in node:  # keep the class name: "Eriksson.Core.Section.TBeamSection, ..." -> "TBeamSection"
+            out["_type"] = node["$type"].split(",")[0].split(".")[-1]
+        if "$id" in node:
+            done.setdefault(node["$id"], out)
+        return out
+    if isinstance(node, list):
+        return [_resolve(v, ids, done) for v in node]
+    return node
+
+
+def _collect(node, ids):
+    if isinstance(node, dict):
+        if "$id" in node:
+            ids[node["$id"]] = node
+        for v in node.values():
+            _collect(v, ids)
+    elif isinstance(node, list):
+        for v in node:
+            _collect(v, ids)
+
+
+def _loc(loc, length):
+    """Datumed location -> distance from member start."""
+    d = loc.get("Datum", 0)
+    v = loc.get("Location", 0.0)
+    return v if d == 0 else length - v
+
+
+# wind pressure (W) and suction (Ws, acting upward) are alternative cases, never added together
+CASE_MAP = {"DeadComposite": "D", "DeadNonComposite": "Dnc", "Live": "L", "Roof": "Lr",
+            "Seismic": "E", "Pressure": "W", "Suction": "Ws"}
+
+
+def _case_values(d, roof_as_live):
+    out = {}
+    for src, dst in CASE_MAP.items():
+        v = d.get(src, 0.0) or 0.0
+        if src == "Suction":
+            v = -v
+        if src == "Roof":
+            # Eriksson: roof loads are live load when "treat roof loads as live" is on; otherwise
+            # load case R, factored as R but treated as sustained (losses, long-term deflection)
+            dst = "L" if roof_as_live else "R"
+        out[dst] = out.get(dst, 0.0) + v
+    return out
+
+
+def _combo(c):
+    return LoadCombination(c.get("Label", ""), {k: c.get(k, 0.0) for k in ("D", "L", "Lr", "R", "W", "E", "S") if c.get(k)},
+                           bool(c.get("IncludeCombination", True)))
+
+
+# Eriksson's strand sizes (area by nominal diameter) for groups saved without TotalArea
+STRAND_AREA = {0.375: 0.085, 0.4375: 0.115, 0.5: 0.153, 0.52: 0.167, 0.5625: 0.192, 0.6: 0.217, 0.62: 0.231, 0.7: 0.294}
+
+
+def _g(d, *names, default=None):
+    """First present key among names (older files store fields as _camelCase)."""
+    for n in names:
+        if n in d:
+            return d[n]
+    return default
+
+
+def shape_from(ts):
+    """Eriksson typical section -> dt_solver shape (fillets/chamfers ignored, as in Eriksson's properties)."""
+    t = ts.get("_type", "TBeamSection")
+    if t == "TBeamSection":
+        return DoubleTeeShape(
+            flange_width=ts["FlangeWidth"], flange_thickness=ts["FlangeThickness"], stem_height=ts["StemHeight"],
+            stem_top_width=ts["StemTopWidth"], stem_bottom_width=ts["StemBottomWidth"],
+            stem_spacing=ts["StemSpacing"], stem_count=int(ts["StemQuantity"]),
+            first_stem=None if ts.get("CenterLegs", True) else ts["FirstStemLocation"],
+            kind="double tee" if int(ts["StemQuantity"]) == 2 else ("single tee" if int(ts["StemQuantity"]) == 1 else "multi-stem tee"))
+    if t == "InvertedTSection":
+        centred = bool(_g(ts, "centerStem", "CenterStem", default=True))
+        return LedgerShape(flange_width=ts["FlangeWidth"], flange_left_thickness=ts["FlangeLeftThickness"],
+                           flange_right_thickness=ts["FlangeRightThickness"], stem_height=ts["StemHeight"],
+                           stem_width=ts["StemWidth"],
+                           stem_from_right=None if centred else _g(ts, "stemLocation", "StemLocation", default=0.0),
+                           kind="inverted tee" if centred else "L beam")
+    if t == "SpandrelSection":
+        return SpandrelShape(stem_height=ts["StemHeight"], stem_thickness=ts["StemThickness"],
+                             flange_width=ts["FlangeWidth"], flange_thickness=ts["FlangeThickness"],
+                             flange_side="right" if ts.get("StemSide", 0) == 0 else "left")
+    if t == "HollowCoreSection":
+        return HollowCoreShape(
+            width=_g(ts, "_slabWidth", "SlabWidth"), thickness=_g(ts, "_slabThickness", "SlabThickness"),
+            core_count=int(_g(ts, "_coreQuantity", "CoreQuantity")), core_width=_g(ts, "_coreWidth", "CoreWidth"),
+            core_height=_g(ts, "_coreHeight", "CoreHeight"), core_bottom=_g(ts, "_coreDepth", "CoreDepth"),
+            first_core=_g(ts, "_firstCoreFromLeft", "FirstCoreFromLeft"),
+            last_core=_g(ts, "_lastCoreFromRight", "LastCoreFromRight"),
+            core_shape="ellipse" if _g(ts, "_coreshape", "CoreShape", default=0) == 0 else "rectangle")
+    if t == "StadiumRiserSection":
+        if ts.get("ContainsBarrier"):
+            raise NotImplementedError("stadium riser barriers are not modelled")
+        return RiserShape(rises=int(ts["NumberOfRises"]), rise_height=ts["RiseHeight"], top_rise_height=ts["TopRiseHeight"],
+                          deck_length=ts["DeckLength"], deck_thickness=ts["DeckThickness"], deck_slope=ts["DeckSlope"],
+                          leg_width=ts["LegWidth"], leg_slope=ts["LegSlope"], leg_extension=ts["LegExtension"])
+    raise NotImplementedError(f"Eriksson section type {t} is not supported yet")
+
+
+def strands_from(groups, shape):
+    """Strand groups -> strands, numbered as Eriksson numbers them (row by row, group by group)."""
+    strands = []
+    geom = shape.geometry()
+    x_left, x_right = geom.xmin, geom.xmax
+    for g in groups:
+        rows, cols = int(g["RowQuantity"]), int(g.get("ColumnQuantity", 1))
+        dia = g["Diameter"]
+        per_stem = g.get("_type") == "DoubleTStrand"
+        # Eriksson's double-tee group fills the first and the last stem only (both at the one stem of a
+        # single tee; the middle stems of a multi-stem tee are left empty)
+        stems = [shape.stem_centres()[0], shape.stem_centres()[-1]] if per_stem else []
+        n = rows * cols * (2 if per_stem else 1)
+        area = g["TotalArea"] / n if g.get("TotalArea") else STRAND_AREA.get(round(dia, 4), 0.153)
+        y0 = g["BottomRowLocation"]["Location"]
+        if g["BottomRowLocation"].get("Datum", 1) == 0:   # measured down from the top
+            y0 = shape.height - y0
+        pull = g.get("PercentPull", 0.75)
+        if per_stem:
+            col_sp = g.get("ColumnSpacing", 2.0)
+            xs = [xc + (k - (cols - 1) / 2) * col_sp for xc in stems for k in range(cols)]
+        else:
+            lc, rc = g["LeftColumnLocation"], g["RightColumnLocation"]
+            xl = x_left + lc["Location"] if lc.get("Datum", 0) == 0 else x_right - lc["Location"]
+            xr = x_right - rc["Location"] if rc.get("Datum", 1) == 1 else x_left + rc["Location"]
+            xs = [xl] if cols == 1 else [xl + (xr - xl) * k / (cols - 1) for k in range(cols)]
+        for r in range(rows):
+            for x in xs:
+                strands.append(Strand(x=x, y=y0 + r * g["RowSpacing"], area=area, diameter=dia,
+                                      id=len(strands) + 1, pull=pull))
+    return strands
+
+
+ANCHOR = {0: "straight", 1: "headed", 2: "hook", 3: "hook", 4: "headed"}
+
+
+def _height(loc, H):
+    """Datumed height (Datum 0 = from the top, 1 = from the bottom) -> height above the bottom."""
+    return H - loc["Location"] if loc.get("Datum", 1) == 0 else loc["Location"]
+
+
+def _spread(a, b, n):
+    return [a] if n == 1 else [a + (b - a) * k / (n - 1) for k in range(n)]
+
+
+def _wires(a, b, spacing):
+    """Wire positions at `spacing`, centred in [a, b] (as Eriksson lays out mesh)."""
+    if spacing <= 0 or b < a:
+        return []
+    n = int((b - a) / spacing + 1e-9)
+    off = (b - a - n * spacing) / 2
+    return [a + off + k * spacing for k in range(n + 1)]
+
+
+def bars_from(reinf, shape, L):
+    """Rebar groups and mesh -> MildBar list. Rows (columns) are spaced evenly between the bottom and
+    top row (left and right column) locations, one row sits midway; bars outside the concrete are dropped."""
+    from .validate import _inside
+    geom = shape.geometry()
+    H, x0, x1 = geom.ymax, geom.xmin, geom.xmax
+    inside = lambda x, y: any(_inside(p, x, y) for p in geom.solids) and not any(_inside(v, x, y) for v in geom.voids)
+    out = []
+    for g in reinf.get("Rebar", []) or []:
+        rows, cols = int(g.get("RowQuantity", 1)), int(g.get("ColumnQuantity", 1))
+        yb, yt = _height(g["BottomRowLocation"], H), _height(g["TopRowLocation"], H)
+        ys = [(yb + yt) / 2] if rows == 1 else _spread(yb, yt, rows)
+        lc, rc = g["LeftColumnLocation"], g["RightColumnLocation"]
+        xl = x0 + lc["Location"] if lc.get("Datum", 0) == 0 else x1 - lc["Location"]
+        xr = x1 - rc["Location"] if rc.get("Datum", 1) == 1 else x0 + rc["Location"]
+        xs = [(xl + xr) / 2] if cols == 1 else _spread(xl, xr, cols)
+        s, e = _loc(g["StartPosition"], L), _loc(g["EndPosition"], L)
+        s, e = min(s, e), max(s, e)
+        for y in ys:
+            for x in xs:
+                if inside(x, y):
+                    out.append(MildBar(x, y, g.get("Area", 0.0), g.get("Diameter", 0.0), s, e,
+                                       start_anchor=ANCHOR.get(g.get("StartCondition", 0), "straight"),
+                                       end_anchor=ANCHOR.get(g.get("EndCondition", 0), "straight")))
+    for m in reinf.get("Mesh", []) or []:
+        w = m.get("LineWire") or {}
+        a0, a1 = m.get("StartPositionInCrossSection", 0.0), m.get("EndPositionInCrossSection", 0.0)
+        if m.get("Orientation", 1) == 1:      # horizontal: wires across the width at an elevation
+            pts = [(x, m.get("Elevation", 0.0)) for x in _wires(x0 + a0, x1 - a1, w.get("Spacing", 0.0))]
+        else:                                 # vertical: wires up a stem at x = elevation
+            pts = [(m.get("Elevation", 0.0), y) for y in _wires(a0, H - a1, w.get("Spacing", 0.0))]
+        s, e = m.get("StartPositionDownLength", 0.0), L - m.get("EndPositionDownLength", 0.0)
+        for x, y in pts:
+            if inside(x, y):
+                out.append(MildBar(x, y, w.get("Area", 0.0), w.get("Diameter", 0.0), s, e, kind="mesh",
+                                   use_for_flexure=bool(m.get("UseLineWiresPhiMn", True))))
+    return out
+
+
+BAR_AREA = [0.11, 0.20, 0.31, 0.44, 0.60, 0.79, 1.00, 1.27, 1.56]   # MildSizes #3..#11
+
+
+def stirrups_from(reinf, shape, L):
+    """Transverse reinforcement zones used for shear, when Eriksson's mode is 'Av provided'."""
+    tr = reinf.get("TransverseReinforcement") or {}
+    if tr.get("TransverseMode", 0) != 1:
+        return []
+    out = []
+    for t in tr.get("TransverseEntity", []) or []:
+        if not t.get("UseForShear", True):
+            continue
+        size = int(t.get("BarSize", 0))
+        legs = max(1, int(t.get("Legs", 1)))
+        # Area = bar area x legs (all legs of the stirrup set, across the webs)
+        a = t.get("Area") or (t.get("_barArea") or (BAR_AREA[size] if size < len(BAR_AREA) else 0.0)) * legs
+        s = t.get("Spacing", 0.0)
+        q = int(t.get("Quantity", 0))
+        length = t.get("ZoneLength") or max(q - 1, 0) * s
+        x0 = _loc(t["StartLocation"], L)
+        if t["StartLocation"].get("Datum", 0) == 1:   # measured from the end: zone runs toward the start
+            x0 -= length
+        out.append(StirrupZone(x0, length, s, a, bool(t.get("Symmetric", False))))
+    return out
+
+
+def _steel(d):
+    return MildSteel(fy=d.get("Yield", 60000.0), Es=d.get("ElasticModulus", 29.0e6))
+
+
+def load_ebf(path):
+    raw = codec.load(path)
+    p = _resolve(raw)
+    ce = p["ConcreteExtents"]
+    L = float(ce["Length"])
+    ts = ce["TypicalSection"]
+    dc = p["DesignCriteria"]
+    pre = dc["Concrete"]["Precast"]
+    shape = shape_from(ts)
+    concrete = Concrete(fc=pre["Fc"], fci=pre["Fci"], unit_weight=pre["Wc"], Ec=pre.get("Ec") or None,
+                        Eci=pre.get("Eci") or None, lightweight_lambda=pre.get("CalculatedLambda", 1.0) or 1.0)
+    tp = ce.get("Topping") or {}
+    tpc = dc["Concrete"].get("Topping", {})
+    topping = Topping()
+    if tp.get("IsIncluded"):
+        align = {0: "left", 1: "center", 2: "right"}.get(tp.get("ToppingAlignment", 1), "center")
+        topping = Topping(thickness=tp.get("MidThickness", 0.0), width=tp.get("Width", 0.0),
+                          concrete=Concrete(fc=tpc.get("Fc", 4000.0), fci=0.0, unit_weight=tpc.get("Wc", 150.0),
+                                            Ec=tpc.get("Ec") or None),
+                          composite=True, add_weight=bool(p["StructuralModel"].get("AutoAddToppingWeight", True)),
+                          haunch_thickness=tp.get("HaunchThickness", 0.0) or 0.0,
+                          haunch_width=tp.get("HaunchWidth", 0.0) or 0.0, alignment=align)
+
+    ss = dc["StrandSteel"]
+    reinf = p["Reinforcement"]
+    groups = reinf.get("StrandGroups", [])
+    strands = strands_from(groups, shape)
+    pull = groups[0].get("PercentPull", 0.75) if groups else 0.75
+    for db in reinf.get("Debonding", []):
+        for sid in db.get("StrandIDs", []):
+            if 1 <= sid <= len(strands):
+                strands[sid - 1].debond_start = db.get("StartDebondingLength", 0.0)
+                strands[sid - 1].debond_end = db.get("EndDebondingLength", 0.0)
+    for dr in reinf.get("Draping", []):
+        # the group places the strand at the member ends; the drape points set its height there
+        pts = [(_loc(dr["FirstLocation"], L), dr.get("FirstHeight", 0.0))]
+        if int(dr.get("DrapePoints", 1)) >= 2:
+            pts.append((_loc(dr["SecondLocation"], L), dr.get("SecondHeight", 0.0)))
+        pts.sort()
+        for sid in dr.get("StrandIDs", []):
+            if 1 <= sid <= len(strands):
+                s = strands[sid - 1]
+                s.profile = [(0.0, s.y)] + pts + [(L, s.y)]
+
+    sm = p["StructuralModel"]
+    roof_as_live = bool(sm.get("TreatRoofLoadsAsLiveLoads", True))
+    line_loads, point_loads = [], []
+    for dl in sm.get("DistributedLoads", []):
+        s, e = dl["StartLoad"], dl["EndLoad"]
+        x0, x1 = _loc(s, L), _loc(e, L)
+        w0 = {k: v / 12.0 for k, v in _case_values(s, roof_as_live).items()}
+        w1 = {k: v / 12.0 for k, v in _case_values(e, roof_as_live).items()}
+        e0, e1 = s.get("Eccentricity", 0.0) or 0.0, e.get("Eccentricity", 0.0) or 0.0
+        if x1 < x0:
+            x0, x1, w0, w1, e0, e1 = x1, x0, w1, w0, e1, e0
+        line_loads.append(LineLoad(x0, x1, w0, w1, e0, e1))
+    for cl in sm.get("ConcentratedLoads", []) or []:
+        point_loads.append(PointLoad(_loc(cl, L), _case_values(cl, roof_as_live), cl.get("Eccentricity", 0.0) or 0.0))
+    point_moments = [PointMoment(_loc(cm, L), _case_values(cm, roof_as_live))
+                     for cm in sm.get("PointMoments", []) or [] if cm.get("Orientation", 0) == 0]
+
+    br = sm["Bearing"]
+    sb, eb = br["StartBearing"], br["EndBearing"]
+
+    def handling(cfg):
+        return HandlingStage(bool(cfg.get("IncludeStage", False)), cfg.get("LeftLiftLocation", 0.0),
+                             cfg.get("RightLiftLocation", 0.0), cfg.get("LoadMultiplier", 1.0))
+
+    sh = sm["SHOptions"]
+    # Eriksson analyses every wind / seismic combination when the model carries wind or seismic
+    # load (and the option is on), whatever the combination's own include flag
+    has_lateral = any(abs(w.get(k, 0.0)) > 0 for ll in line_loads for w in (ll.w_start, ll.w_end or {}) for k in ("W", "E")) \
+        or any(abs(pl.P.get(k, 0.0)) > 0 for pl in point_loads for k in ("W", "E"))
+
+    has_wind = any(abs(w.get("W", 0.0)) > 0 for ll in line_loads for w in (ll.w_start, ll.w_end or {})) \
+        or any(abs(pl.P.get("W", 0.0)) > 0 for pl in point_loads)
+    has_suction = any(abs(w.get("Ws", 0.0)) > 0 for ll in line_loads for w in (ll.w_start, ll.w_end or {})) \
+        or any(abs(pl.P.get("Ws", 0.0)) > 0 for pl in point_loads)
+
+    def combos(key):
+        # the combinations' own include flags decide (a case with wind load whose wind combinations are
+        # switched off is analysed without them, as Eriksson does)
+        out = [_combo(c) for c in dc.get(key, [])]
+        if has_suction or has_wind:   # Eriksson runs the suction variant whenever there is wind load  # evaluate every wind combination once with pressure and once with suction
+            for c in list(out):
+                if c.factors.get("W"):
+                    f = dict(c.factors)
+                    f["Ws"] = f.pop("W")
+                    out.append(LoadCombination(c.label + " (suction)", f, c.include))
+        return out
+
+    sr = dc["ServiceabilityRequirements"]
+    lp = dc["LossParameters"]
+    ao = dc["AnalysisOptions"]
+    m = ao["DeflectionMultipliers"]
+    rf = dc["ResistanceFactors"]
+    crit = Criteria(
+        phi_flexure=rf["Tension"], phi_shear=rf["Shear"], phi_compression=rf["Compression"], ecu=ao.get("Ecu", 0.003),
+        transfer_compression=sr["Transfer"]["CompressionAllOtherLocations"],
+        transfer_compression_end=sr["Transfer"]["CompressionEndOfSimplySuported"],
+        transfer_tension=sr["Transfer"]["TensionAllOtherLocations"],
+        transfer_tension_end=sr["Transfer"]["TensionEndOfSimplySuported"],
+        transfer_supports="lifts" if sr["Transfer"].get("SupportType", 1) == 1 else "ends",
+        service_comp_total=sr["Service"]["CompressionTotalLoad"],
+        service_comp_sustained=sr["Service"]["CompressionSustainedLoad"],
+        class_u=sr["Service"]["TensionClassULimit"], class_t=sr["Service"]["TensionClassCLimit"],
+        defl_total_limit=sr["DeflectionLimit"], defl_live_limit=sr["LLDeflectionLimit"],
+        strand_dev_multiplier=ao.get("StrandDevelopmentMultiplier", 1.0),
+        torsion_cover=ao.get("TorsionCover", 1.0) or 1.0,
+        torsion_method="PCI" if ao.get("TorsionMethod", 2) == 1 else "ACI",
+        debond_dev_multiplier=ao.get("StrandDebondingMultiplier", 2.0),
+        mild_dev_multiplier=ao.get("MildDevelopmentMultiplier", 1.0) or 1.0,
+        service_combos=combos("ServiceCombinations"),
+        strength_combos=combos("StrengthCombinations"),
+        losses=LossOptions(method="MANUAL" if lp.get("LossMethod", 0) == 2 else "PCI",
+                           humidity=lp["Humidity"], time_release_hr=lp.get("TimeAtStripping", 1 / 3) * 24,
+                           time_erection_hr=lp.get("TimeAtLoading", 30.0) * 24,
+                           manual_initial=lp.get("ManualInitialLosses", 0.15),
+                           manual_final=lp.get("ManualFinalLosses", 0.08)),
+        deflection=DeflectionMultipliers(
+            erection_camber=m["Erection"]["Camber"], erection_sw=m["Erection"]["SW"],
+            inplace_camber=m["Inplace"]["Camber"], inplace_camber_topped=m["Inplace"]["Camber_topped"],
+            inplace_sw=m["Inplace"]["SW"], inplace_sw_topped=m["Inplace"]["SW_topped"],
+            inplace_topping=m["Inplace"]["Topping"], inplace_dl=m["Inplace"]["DL"]),
+    )
+    warnings = unsupported(p, tp)
+    dt = DoubleTee(
+        name=os.path.splitext(os.path.basename(path))[0], length=L, shape=shape, concrete=concrete,
+        strands=strands,
+        strand_steel=StrandSteel(fpu=ss["Ultimate"], Eps=ss["ElasticModulus"], pull=pull,
+                                 low_relaxation=lp.get("StrandType", 0) == 0),
+        mild=MildSteel(fy=dc["TransverseSteel"]["Yield"], Es=dc["TransverseSteel"]["ElasticModulus"]),
+        bars=bars_from(reinf, shape, L),
+        stirrup_zones=stirrups_from(reinf, shape, L),
+        rebar_steel=_steel(dc.get("RebarSteel") or dc["TransverseSteel"]),
+        mesh_steel=_steel(dc.get("MeshSteel") or dc["TransverseSteel"]),
+        topping=topping,
+        bearing_start=_loc(sb["Location"], L), bearing_end=L - _loc(eb["Location"], L),
+        bearing_length=sb.get("Length", 6.0),
+        line_loads=line_loads, point_loads=point_loads, point_moments=point_moments,
+        pattern_live=bool(sm.get("PatternLiveLoads", False)),
+        self_weight_multiplier=sm.get("SelfWeightMultiplier", 1.0),
+        stripping=handling(sh["StrippingConfiguration"]), transportation=handling(sh["HandlingConfiguration"]),
+        erection=handling(sh["ErectionConfiguration"]),
+        criteria=crit, roof_as_live=roof_as_live,
+        # Eriksson bends stadium risers about their inclined axis (no lateral restraint)
+        unsymmetric_bending=shape.kind == "stadium riser",
+        warnings=warnings, source="ebf",
+    )
+    return dt
+
+
+def unsupported(p, tp):
+    """Eriksson features dt_solver does not model. Those that would make results wrong raise
+    NotImplementedError; those that only make them conservative or approximate become warnings."""
+    r, sm = p["Reinforcement"], p["StructuralModel"]
+    stop, warn = [], []
+    if any(cm.get("Orientation", 0) != 0 for cm in sm.get("PointMoments", []) or []):
+        warn.append("horizontal (lateral) point moments are not modelled")
+    if sm.get("ShoringType", 0):
+        warn.append("shoring is stored in the file but Eriksson Beam v5.3 does not use it; analysed unshored")
+    if (sm.get("Dap") or {}).get("Dapped"):
+        stop.append("dapped ends")
+    if stop:
+        raise NotImplementedError("not modelled by dt_solver, results would be wrong: " + ", ".join(stop))
+    tr = r.get("TransverseReinforcement") or {}
+    if tr.get("TransverseEntity") and tr.get("TransverseMode", 0) != 1:
+        warn.append("stirrups in the file are ignored: Eriksson's transverse mode is 'Av required' (Av required is reported)")
+    if any(m.get("UseForAv") for m in r.get("Mesh", []) or []):
+        warn.append("mesh used for Av is not counted as shear reinforcement")
+    if sm.get("IncludeLateralLoads"):
+        warn.append("lateral (horizontal) loads are not modelled; only vertical loads and torsion are analysed")
+    if tp.get("IsIncluded") and (abs(tp.get("StartThickness", 0) - tp.get("MidThickness", 0)) > 1e-6
+                                 or abs(tp.get("EndThickness", 0) - tp.get("MidThickness", 0)) > 1e-6):
+        warn.append(f"varying topping thickness in the file: Eriksson Beam v5.3 (constant-thickness topping) and "
+                    f"dt_solver use the mid thickness {tp.get('MidThickness')} in throughout")
+    if sm.get("ContainsTorsion"):
+        warn.append("torsion from eccentric loads is checked; ledge (hanger / punching) design is not modelled")
+    return warn

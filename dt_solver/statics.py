@@ -1,0 +1,128 @@
+"""Shear and moment for a member on two supports (with overhangs), loads in lb/in and lb."""
+
+
+class Loading:
+    """Distributed segments (x0, x1, w0, w1), point loads (x, P), downward positive, and applied
+    moments (x, M0): M0 > 0 drops the sagging moment by M0 across x (Eriksson's point moments)."""
+
+    def __init__(self):
+        self.segments = []
+        self.points = []
+        self.moments = []
+
+    def add_uniform(self, x0, x1, w0, w1=None):
+        if x1 > x0 and (w0 or w1):
+            self.segments.append((x0, x1, w0, w0 if w1 is None else w1))
+
+    def add_point(self, x, P):
+        if P:
+            self.points.append((x, P))
+
+    def add_moment(self, x, M0):
+        if M0:
+            self.moments.append((x, M0))
+
+    def scaled(self, f):
+        out = Loading()
+        out.segments = [(a, b, w0 * f, w1 * f) for a, b, w0, w1 in self.segments]
+        out.points = [(x, P * f) for x, P in self.points]
+        out.moments = [(x, M * f) for x, M in self.moments]
+        return out
+
+    def __add__(self, other):
+        out = Loading()
+        out.segments = self.segments + other.segments
+        out.points = self.points + other.points
+        out.moments = self.moments + other.moments
+        return out
+
+    def clip(self, a, b, inside=True):
+        """The part of the loading between a and b (inside) or outside it."""
+        out = Loading()
+        for x0, x1, w0, w1 in self.segments:
+            w = lambda t: w0 + (w1 - w0) * (t - x0) / (x1 - x0)
+            pieces = [(max(x0, a), min(x1, b))] if inside else [(x0, min(x1, a)), (max(x0, b), x1)]
+            for p, q in pieces:
+                if q > p:
+                    out.segments.append((p, q, w(p), w(q)))
+        keep = lambda x: (a <= x <= b) == inside
+        out.points = [(x, P) for x, P in self.points if keep(x)]
+        out.moments = [(x, M) for x, M in self.moments if keep(x)]
+        return out
+
+    def _moments_left(self, x):
+        return sum(M for xm, M in self.moments if xm < x)
+
+    # resultant and its moment about x = 0 of the load lying left of x
+    def _left(self, x):
+        F = Mx = 0.0
+        for a, b, w0, w1 in self.segments:
+            if x <= a:
+                continue
+            e = min(x, b)
+            slope = (w1 - w0) / (b - a)
+            we = w0 + slope * (e - a)
+            L = e - a
+            f = (w0 + we) / 2 * L
+            if f:
+                xc = a + L * (w0 + 2 * we) / (3 * (w0 + we)) if (w0 + we) else a + L / 2
+                F += f
+                Mx += f * xc
+        for xp, P in self.points:
+            if xp < x:
+                F += P
+                Mx += P * xp
+        return F, Mx
+
+    def total(self, L):
+        return self._left(L + 1e-9)
+
+
+class SimpleBeam:
+    def __init__(self, length, xa, xb):
+        self.L, self.xa, self.xb = length, xa, xb
+
+    def reactions(self, load):
+        F, Mx = load.total(self.L)
+        Rb = (Mx - F * self.xa - load._moments_left(self.L + 1e-9)) / (self.xb - self.xa)
+        return F - Rb, Rb
+
+    def VM(self, load, x, side=+1):
+        """Shear (just right of x when side=+1) and moment at x. Sagging moment positive."""
+        Ra, Rb = self.reactions(load)
+        xe = x + side * 1e-9
+        F, Mx = load._left(xe)
+        V = -F
+        M = -(F * x - Mx) - load._moments_left(xe)
+        if self.xa < xe:
+            V += Ra
+            M += Ra * (x - self.xa)
+        if self.xb < xe:
+            V += Rb
+            M += Rb * (x - self.xb)
+        return V, M
+
+    def deflection(self, curvature, x, n=400):
+        """Deflection at x (upward positive) from a curvature function kappa(x) (1/in, sagging +),
+        by integrating twice and enforcing zero deflection at the two supports."""
+        L = self.L
+        xs = [L * i / n for i in range(n + 1)]
+        k = [curvature(t) for t in xs]
+        theta = [0.0]
+        for i in range(n):
+            theta.append(theta[-1] + (k[i] + k[i + 1]) / 2 * (xs[i + 1] - xs[i]))
+        y = [0.0]
+        for i in range(n):
+            y.append(y[-1] + (theta[i] + theta[i + 1]) / 2 * (xs[i + 1] - xs[i]))
+
+        def interp(arr, t):
+            j = min(int(t / L * n), n - 1)
+            f = (t - xs[j]) / (xs[j + 1] - xs[j])
+            return arr[j] + f * (arr[j + 1] - arr[j])
+
+        ya, yb = interp(y, self.xa), interp(y, self.xb)
+        # y'' = kappa with y up: sagging (kappa > 0) puts the span below the support chord
+        line = lambda t: ya + (yb - ya) * (t - self.xa) / (self.xb - self.xa)
+        if isinstance(x, (list, tuple)):   # deflections at several points (overhang tips included)
+            return [interp(y, t) - line(t) for t in x]
+        return interp(y, x) - line(x)

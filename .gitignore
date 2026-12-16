@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv*/
+venv/
+
+# Eriksson Beam installer (commercial software; never commit)
+*Install*.exe
+*.exe
+*.msi
+
+# Local output
+*.log
+.claude/settings.local.json
+Thumbs.db
+desktop.ini

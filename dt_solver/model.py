@@ -1,0 +1,289 @@
+﻿"""Input model for a precast, prestressed double tee.
+
+Units throughout: lb, in, psi (moments lb-in, line loads lb/in) -- the same units Eriksson Beam
+uses internally, so results compare directly. Helpers in `units` convert for reports.
+"""
+from dataclasses import dataclass, field
+from typing import List, Optional, Tuple
+
+
+from .shapes import (DoubleTeeShape, HollowCoreShape, LedgerShape, PolygonShape,  # noqa: F401  (re-exported)
+                     RiserShape, SpandrelShape)
+
+
+@dataclass
+class Concrete:
+    fc: float = 5000.0
+    fci: float = 3500.0
+    unit_weight: float = 150.0     # pcf
+    Ec: Optional[float] = None     # None = 33 w^1.5 sqrt(f'c)
+    Eci: Optional[float] = None
+    lightweight_lambda: float = 1.0
+
+    def ec(self):
+        return self.Ec if self.Ec else 33.0 * self.unit_weight ** 1.5 * self.fc ** 0.5
+
+    def eci(self):
+        return self.Eci if self.Eci else 33.0 * self.unit_weight ** 1.5 * self.fci ** 0.5
+
+
+@dataclass
+class Topping:
+    thickness: float = 0.0     # in; 0 = untopped
+    width: float = 0.0         # in
+    concrete: Concrete = field(default_factory=lambda: Concrete(fc=4000.0, fci=0.0))
+    composite: bool = True
+    add_weight: bool = True    # include its weight as a non-composite dead load
+    haunch_thickness: float = 0.0   # build-up between the precast and the slab (e.g. over a beam)
+    haunch_width: float = 0.0       # 0 = the stem/top width of the section
+    alignment: str = "center"       # center (on the stem / section), left or right edge
+
+    @property
+    def present(self):
+        return self.thickness > 0 and self.width > 0
+
+
+@dataclass
+class Strand:
+    x: float                    # from left edge of flange, in
+    y: float                    # from bottom of stems, in
+    area: float = 0.153
+    diameter: float = 0.5
+    debond_start: float = 0.0   # debonded length from member start, in
+    debond_end: float = 0.0
+    id: int = 0
+    pull: Optional[float] = None  # fpj / fpu for this strand; None = the member's strand_steel.pull
+    # draped (harped) strand: [(distance from member start, height), ...] sorted by distance, straight
+    # between points and level beyond the first / last; None = straight at y
+    profile: Optional[List[Tuple[float, float]]] = None
+
+    def y_at(self, x):
+        p = self.profile
+        if not p:
+            return self.y
+        if x <= p[0][0]:
+            return p[0][1]
+        for (x0, y0), (x1, y1) in zip(p, p[1:]):
+            if x <= x1:
+                return y0 + (y1 - y0) * (x - x0) / (x1 - x0) if x1 > x0 else y1
+        return p[-1][1]
+
+    def slope_at(self, x, side=+1):
+        """dy/dx of the strand at x (just right of x when side = +1)."""
+        p = self.profile
+        if not p:
+            return 0.0
+        xe = x + side * 1e-6
+        for (x0, y0), (x1, y1) in zip(p, p[1:]):
+            if x0 <= xe <= x1 and x1 > x0:
+                return (y1 - y0) / (x1 - x0)
+        return 0.0
+
+
+@dataclass
+class StrandSteel:
+    fpu: float = 270000.0
+    Eps: float = 29.0e6
+    low_relaxation: bool = True
+    pull: float = 0.70          # fpj / fpu
+
+
+@dataclass
+class MildSteel:
+    fy: float = 60000.0
+    Es: float = 29.0e6
+
+
+@dataclass
+class MildBar:
+    """One longitudinal bar or mesh wire, bonded from `start` to `end` (distances from the member start)."""
+    x: float
+    y: float
+    area: float
+    diameter: float
+    start: float
+    end: float
+    kind: str = "rebar"            # rebar | mesh (steel from dt.rebar_steel / dt.mesh_steel)
+    start_anchor: str = "straight"  # straight | hook | headed (development at that bar end)
+    end_anchor: str = "straight"
+    use_for_flexure: bool = True    # mesh: Eriksson's "use line wires for phiMn"
+
+
+@dataclass
+class StirrupZone:
+    """Stirrups at `spacing` from `start` over `length` (in, from the member start); av = area of one
+    stirrup set across all webs (in2). Eriksson credits a zone from one spacing before its first
+    stirrup to one spacing past its last; symmetric zones are mirrored about midspan."""
+    start: float
+    length: float
+    spacing: float
+    av: float
+    symmetric: bool = False
+
+
+@dataclass
+class LineLoad:
+    """Uniform (or linearly varying) load per unit length over [start, end] of the member."""
+    start: float
+    end: float
+    w_start: dict           # {"D": .., "Dnc": .., "L": .., "Lr": .., "S": .., "R": .., "W": .., "E": ..} lb/in
+    w_end: Optional[dict] = None
+    ecc_start: float = 0.0  # horizontal eccentricity from the section centre line (torsion), in
+    ecc_end: Optional[float] = None
+
+
+@dataclass
+class PointLoad:
+    x: float
+    P: dict                 # same case keys, lb
+    ecc: float = 0.0        # horizontal eccentricity (torsion), in
+
+
+@dataclass
+class PointMoment:
+    """Applied moment about the bending axis, lb-in per case; positive drops the sagging moment
+    across x (Eriksson's sign)."""
+    x: float
+    M: dict
+
+
+@dataclass
+class LoadCombination:
+    label: str
+    factors: dict           # case -> factor; "D" applies to all dead cases
+    include: bool = True
+
+
+@dataclass
+class HandlingStage:
+    include: bool = True
+    left_lift: float = 24.0     # from member start, in
+    right_lift: float = 24.0    # from member end, in
+    multiplier: float = 1.0     # dynamic / suction multiplier on self weight
+
+
+@dataclass
+class LossOptions:
+    method: str = "PCI"          # PCI (Zia et al.) or MANUAL
+    humidity: float = 70.0
+    time_release_hr: float = 8.0
+    time_erection_hr: float = 720.0
+    manual_initial: float = 0.15
+    manual_final: float = 0.20      # total final loss (fraction of fpj), as Eriksson
+    Kes: float = 1.0
+    Kcir: float = 0.9
+    Kcr: float = 2.0
+    Ksh: float = 1.0
+    # mixed pulls: "strand" = relaxation of each strand at its own pull (default, conservative for
+    # the main strands); "average" = one relaxation from the area-averaged pull, as Eriksson does
+    relaxation_pull: str = "strand"
+
+
+@dataclass
+class DeflectionMultipliers:
+    # PCI Design Handbook long-time multipliers (topped values used when a composite topping exists)
+    erection_camber: float = 1.80
+    erection_sw: float = 1.85
+    inplace_camber: float = 2.45
+    inplace_camber_topped: float = 2.20
+    inplace_sw: float = 2.70
+    inplace_sw_topped: float = 2.40
+    inplace_topping: float = 2.30
+    inplace_dl: float = 3.00
+
+
+@dataclass
+class Criteria:
+    phi_flexure: float = 0.90
+    phi_shear: float = 0.75
+    phi_compression: float = 0.65
+    ecu: float = 0.003
+    # stress limits (multipliers of f'c or sqrt(f'c))
+    # ACI 318-14 Table 24.5.3.1 / 24.5.3.2: 0.60 f'ci and 3 sqrt(f'ci), 0.70 / 6 at the ends of simply supported members
+    transfer_compression: float = 0.60
+    transfer_compression_end: float = 0.70
+    transfer_tension: float = 3.0
+    transfer_tension_end: float = 6.0
+    transfer_supports: str = "lifts"  # "lifts" (strip lift points) or "ends"
+    service_comp_total: float = 0.60
+    service_comp_sustained: float = 0.45
+    class_u: float = 7.5
+    class_t: float = 12.0
+    fr: float = 7.5
+    defl_total_limit: float = 240.0   # span / n
+    defl_live_limit: float = 360.0
+    check_shear_within_critical: bool = True   # also check sections between the support and h/2
+    torsion_cover: float = 1.0                 # cover to the closed ties (torsion core)
+    torsion_method: str = "ACI"                # ACI (318-14 22.7) or PCI (Zia-Hsu, reduces Vc with torsion)
+    strand_dev_multiplier: float = 1.0
+    debond_dev_multiplier: float = 2.0
+    mild_dev_multiplier: float = 1.0     # on the ACI 25.4.2.3 development length of bars
+    service_combos: List[LoadCombination] = field(default_factory=list)
+    strength_combos: List[LoadCombination] = field(default_factory=list)
+    losses: LossOptions = field(default_factory=LossOptions)
+    deflection: DeflectionMultipliers = field(default_factory=DeflectionMultipliers)
+
+
+@dataclass
+class DoubleTee:
+    name: str
+    length: float                      # overall member length, in
+    shape: DoubleTeeShape
+    concrete: Concrete
+    strands: List[Strand]
+    strand_steel: StrandSteel = field(default_factory=StrandSteel)
+    mild: MildSteel = field(default_factory=MildSteel)        # transverse steel (stirrups, torsion ties)
+    bars: List[MildBar] = field(default_factory=list)          # longitudinal rebar and mesh wires
+    rebar_steel: MildSteel = field(default_factory=MildSteel)
+    mesh_steel: MildSteel = field(default_factory=MildSteel)
+    topping: Topping = field(default_factory=Topping)
+    bearing_start: float = 0.0         # support location from member start, in
+    bearing_end: float = 0.0           # from member end, in
+    bearing_length: float = 6.0
+    line_loads: List[LineLoad] = field(default_factory=list)
+    point_loads: List[PointLoad] = field(default_factory=list)
+    point_moments: List[PointMoment] = field(default_factory=list)
+    pattern_live: bool = False         # also load the span and each overhang with live load alone
+    self_weight_multiplier: float = 1.0
+    stripping: HandlingStage = field(default_factory=lambda: HandlingStage(True, 24.0, 24.0, 1.4))
+    transportation: HandlingStage = field(default_factory=lambda: HandlingStage(False, 24.0, 24.0, 1.5))
+    erection: HandlingStage = field(default_factory=lambda: HandlingStage(False, 24.0, 24.0, 1.2))
+    criteria: Criteria = field(default_factory=Criteria)
+    stirrup_av_per_in: float = 0.0     # provided Av/s (in^2/in) over the whole member, 0 = none
+    stirrup_zones: List[StirrupZone] = field(default_factory=list)  # provided stirrups by zone (added to the above)
+    roof_as_live: bool = True          # False: case R is a sustained (dead-like) superimposed load
+    unsymmetric_bending: bool = False  # laterally unrestrained unsymmetric section (e.g. stadium riser)
+    warnings: List[str] = field(default_factory=list)  # input notes collected by validate() / importers
+    source: str = "json"               # "ebf" for Eriksson files (some input checks become warnings)
+
+    @property
+    def span(self):
+        return self.length - self.bearing_start - self.bearing_end
+
+    @property
+    def aps(self):
+        return sum(s.area for s in self.strands)
+
+
+PrecastMember = DoubleTee  # the model is not limited to double tees: `shape` can be any shapes.* section
+
+
+DEFAULT_SERVICE = [  # ASCE 7-16 2.4.1 (Lr, S and R as alternatives)
+    LoadCombination("1.0D", {"D": 1.0}),
+    LoadCombination("1.0D + 1.0L", {"D": 1.0, "L": 1.0}),
+    LoadCombination("1.0D + 1.0Lr", {"D": 1.0, "Lr": 1.0}),
+    LoadCombination("1.0D + 1.0S", {"D": 1.0, "S": 1.0}),
+    LoadCombination("1.0D + 1.0R", {"D": 1.0, "R": 1.0}),
+    LoadCombination("1.0D + 0.75L + 0.75Lr", {"D": 1.0, "L": 0.75, "Lr": 0.75}),
+    LoadCombination("1.0D + 0.75L + 0.75S", {"D": 1.0, "L": 0.75, "S": 0.75}),
+    LoadCombination("1.0D + 0.75L + 0.75R", {"D": 1.0, "L": 0.75, "R": 0.75}),
+]
+DEFAULT_STRENGTH = [  # ASCE 7-16 2.3.1 (gravity combinations)
+    LoadCombination("1.4D", {"D": 1.4}),
+    LoadCombination("1.2D + 1.6L + 0.5Lr", {"D": 1.2, "L": 1.6, "Lr": 0.5}),
+    LoadCombination("1.2D + 1.6L + 0.5S", {"D": 1.2, "L": 1.6, "S": 0.5}),
+    LoadCombination("1.2D + 1.6L + 0.5R", {"D": 1.2, "L": 1.6, "R": 0.5}),
+    LoadCombination("1.2D + 1.6Lr + 1.0L", {"D": 1.2, "Lr": 1.6, "L": 1.0}),
+    LoadCombination("1.2D + 1.6S + 1.0L", {"D": 1.2, "S": 1.6, "L": 1.0}),
+    LoadCombination("1.2D + 1.6R + 1.0L", {"D": 1.2, "R": 1.6, "L": 1.0}),
+]

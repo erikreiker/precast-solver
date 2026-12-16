@@ -1,0 +1,266 @@
+"""Build verification cases that need Eriksson's own object model (draping, rebar, stirrups, ...):
+open a base .ebf with the installed Eriksson Beam, change it through its API and save it with
+Eriksson's BeamProject.Save. Run with the 32-bit venv:
+
+    .venv32\\Scripts\\python.exe verification\\make_api_cases.py [case names]
+
+then extract_reference.py on the new files.
+"""
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+CASES_DIR = os.path.join(ROOT, "verification", "cases")
+
+
+def drape(p, ids, points, heights):
+    """points: drape locations (in) from the member start; heights: strand heights there (in)."""
+    from Eriksson.Core.Project.Beam import StrandDraping
+    d = StrandDraping()
+    d.DrapePoints = len(points)
+    d.FirstLocation.Location = points[0]
+    d.FirstHeight = heights[0]
+    if len(points) > 1:
+        d.SecondLocation.Datum = d.FirstLocation.Datum   # default datum is the member end
+        d.SecondLocation.Location = points[1]
+        d.SecondHeight = heights[1]
+    for i in ids:
+        d.StrandIDs.Add(i)
+    p.Reinforcement.Draping.Add(d)
+
+
+def harped_2pt(p):
+    L = p.ConcreteExtents.Length
+    drape(p, [9, 10], [0.4 * L, 0.6 * L], [3.0, 3.0])
+
+
+def harped_1pt(p):
+    L = p.ConcreteExtents.Length
+    drape(p, [7, 8, 9, 10], [0.5 * L], [3.0])
+
+
+def bars(p, size, rows, cols, bottom, top, left, right, start=2.0, end=2.0, bottom_datum="Bottom", top_datum="Top"):
+    """Rebar group: rows evenly from `bottom` to `top` (heights measured from the given datums),
+    columns evenly from `left` (from the left edge) to `right` (from the right edge), along the
+    member from `start` (from the start) to `end` (from the end)."""
+    from Eriksson.Core.Project.Beam import Rebar
+    rb = Rebar()
+    rb.Size = getattr(type(rb.Size), size)
+    rb.RowQuantity, rb.ColumnQuantity = rows, cols
+    hd = type(rb.BottomRowLocation.Datum)
+    rb.BottomRowLocation.Datum = getattr(hd, bottom_datum)
+    rb.BottomRowLocation.Location = bottom
+    rb.TopRowLocation.Datum = getattr(hd, top_datum)
+    rb.TopRowLocation.Location = top
+    rb.LeftColumnLocation.Location, rb.RightColumnLocation.Location = left, right
+    rb.StartPosition.Location, rb.EndPosition.Location = start, end
+    p.Reinforcement.Rebar.Add(rb)
+
+
+def dt_rebar(p):
+    # one #6 per stem near the bottom, six #4 in the flange over the middle of the member
+    bars(p, "US_Rebar_6", 1, 2, 3.0, 29.0, 35.75, 35.75)
+    bars(p, "US_Rebar_4", 1, 6, 31.0, 1.0, 10.0, 10.0, 12.0, 12.0)
+
+
+def it_top_steel(p):
+    # top bars in the stem of the inverted tee to carry the release tension (ACI 24.5.3.2.1)
+    bars(p, "US_Rebar_6", 1, 4, 38.0, 2.0, 10.0, 10.0)
+
+
+def lb_top_steel(p):
+    bars(p, "US_Rebar_5", 1, 3, 38.0, 2.0, 10.0, 2.0)   # stem spans x = 8..32 in
+
+
+def dt_mesh(p):
+    """Flange mesh (horizontal, line wires along the member) and stem mesh (vertical)."""
+    from Eriksson.Core.Project.Beam import Mesh
+    m = Mesh()
+    m.Orientation = type(m.Orientation).Horizontal
+    m.Elevation = 31.0
+    m.StartPositionInCrossSection = m.EndPositionInCrossSection = 6.0
+    m.StartPositionDownLength = m.EndPositionDownLength = 6.0
+    m.LineWire.Spacing = 12.0
+    p.Reinforcement.Mesh.Add(m)
+    m = Mesh()
+    m.Orientation = type(m.Orientation).Vertical
+    m.Elevation = 35.75
+    m.StartPositionInCrossSection = m.EndPositionInCrossSection = 4.0
+    m.LineWire.Spacing = 6.0
+    p.Reinforcement.Mesh.Add(m)
+
+
+def dt60_rebar(p):
+    bars(p, "US_Rebar_7", 1, 2, 3.0, 29.0, 35.75, 35.75)
+
+
+def stirrups(p, size, legs, spacing, qty, start, symmetric=True, shape="Vertical"):
+    from Eriksson.Core.Project.Beam import TransverseReinforcementEntity
+    t = TransverseReinforcementEntity()
+    t.BarSize = type(t.BarSize).US_Rebar_11   # the area is set when the size changes
+    t.BarSize = getattr(type(t.BarSize), size)
+    t.Shape = getattr(type(t.Shape), shape)
+    t.Legs, t.Spacing, t.Quantity = legs, spacing, qty
+    t.ZoneLength = spacing * qty
+    t.StartLocation.Location = start
+    t.Symmetric = symmetric
+    t.Shape = getattr(type(t.Shape), shape)
+    t.UseForShear = True
+    tr = p.Reinforcement.TransverseReinforcement
+    tr.TransverseEntity.Add(t)
+    tr.TransverseMode = type(tr.TransverseMode).AvProvided
+
+
+def dt_stirrups(p):
+    # 60 ft tee needing shear steel: #3 single legs (one per stem) at 6 in near the ends, 12 in further in
+    stirrups(p, "US_Rebar_3", 2, 6.0, 12, 2.0)
+    stirrups(p, "US_Rebar_3", 2, 12.0, 10, 74.0)
+
+
+def point_moment(p):
+    from Eriksson.Core.Project.Beam import ConcentratedLoad
+    c = ConcentratedLoad()
+    c.Location = 180.0
+    c.DeadComposite = 100000.0
+    c.Live = 200000.0
+    p.StructuralModel.PointMoments.Add(c)
+
+
+def cantilever(p, pattern=False):
+    """End bearing 8 ft in from the end (8 ft cantilever) with top bars over the support."""
+    br = p.StructuralModel.Bearing.EndBearing
+    br.Location.Location = 96.0
+    bars(p, "US_Rebar_5", 1, 6, 31.0, 1.0, 10.0, 10.0, 360.0, 2.0)
+    p.StructuralModel.PatternLiveLoads = pattern
+
+
+def setp(obj, name, value):
+    """Set a .NET property through reflection (the typical section is typed as its base class)."""
+    prop = obj.GetType().GetProperty(name)
+    if prop is None:
+        raise AttributeError(name)
+    import System
+    typed = System.Int32(int(value)) if prop.PropertyType.Name == "Int32" else System.Double(float(value))
+    prop.SetValue(obj, typed)
+    print("  ", name, "=", prop.GetValue(obj))
+
+
+def wind(p):
+    for end in ("StartLoad", "EndLoad"):
+        ld = getattr(p.StructuralModel.DistributedLoads[0], end)
+        ld.Pressure, ld.Suction = 300.0, 400.0
+
+
+def strand06(p):
+    g = p.Reinforcement.StrandGroups[0]
+    names = list(__import__("System").Enum.GetNames(g.StrandDiameter.GetType()))
+    print("strand diameters:", names)
+    g.StrandDiameter = getattr(type(g.StrandDiameter), [n for n in names if n.startswith("_6") or n == "_600"][0])
+    g.RowQuantity = 4
+
+
+def lightweight(p):
+    pre = p.DesignCriteria.Concrete.Precast
+    pre.Wc = 120.0
+    pre.Ec = round(33 * 120 ** 1.5 * pre.Fc ** 0.5)
+    pre.Eci = round(33 * 120 ** 1.5 * pre.Fci ** 0.5)
+
+
+def point_loads(p):
+    from Eriksson.Core.Project.Beam import ConcentratedLoad
+    for x, dl, ll in ((150.0, 2000.0, 4000.0), (300.0, 3000.0, 6000.0)):
+        c = ConcentratedLoad()
+        c.Location, c.DeadComposite, c.Live = x, dl, ll
+        p.StructuralModel.ConcentratedLoads.Add(c)
+
+
+def handling(p):
+    sh = p.StructuralModel.SHOptions
+    for cfg, lift, mult in ((sh.HandlingConfiguration, 60.0, 1.5), (sh.ErectionConfiguration, 36.0, 1.2)):
+        cfg.IncludeStage = True
+        cfg.LeftLiftLocation = cfg.RightLiftLocation = lift
+        cfg.LoadMultiplier = mult
+
+
+def mixed_pull(p):
+    g = p.Reinforcement.StrandGroups[0]
+    g.PercentPull = 0.75
+
+
+def manual_losses(p):
+    lp = p.DesignCriteria.LossParameters
+    lp.LossMethod = type(lp.LossMethod)(2)
+    lp.ManualInitialLosses, lp.ManualFinalLosses = 0.10, 0.12
+
+
+def untopped(p):
+    tp = p.ConcreteExtents.Topping
+    tp.ToppingType = getattr(type(tp.ToppingType), "None")
+    p.StructuralModel.AutoAddToppingWeight = False
+
+
+def stems(n):
+    def f(p):
+        ts = p.ConcreteExtents.TypicalSection
+        setp(ts, "StemQuantity", n)
+        width = 72.0 if n == 1 else 48.0 * n
+        setp(ts, "FlangeWidth", width)
+        if n > 1:
+            setp(ts, "StemSpacing", 48.0)
+        p.ConcreteExtents.Topping.Width = width
+        p.Reinforcement.Debonding.Clear()
+    return f
+
+
+def hollow_core_2ft(p):
+    ts = p.ConcreteExtents.TypicalSection
+    setp(ts, "SlabWidth", 24.0)
+    setp(ts, "CoreQuantity", 2)
+    setp(ts, "FirstCoreFromLeft", 8.0)
+    setp(ts, "LastCoreFromRight", 8.0)
+    g = p.Reinforcement.StrandGroups[0]          # three strands, the middle one between the cores
+    g.ColumnQuantity = 3
+    g.LeftColumnLocation.Location = g.RightColumnLocation.Location = 4.0
+    p.ConcreteExtents.Topping.Width = 24.0
+
+
+CASES = {
+    "DT 50ft wind pressure suction": ("DT 50ft 750.ebf", wind),
+    "DT 50ft 0.6 strands": ("DT 50ft 750.ebf", strand06),
+    "DT 50ft lightweight": ("DT 50ft 750.ebf", lightweight),
+    "DT 50ft point loads": ("DT 50ft 750.ebf", point_loads),
+    "DT 50ft handling": ("DT 50ft 750.ebf", handling),
+    "DT 50ft pull75": ("DT 50ft 750.ebf", mixed_pull),
+    "DT 50ft manual losses": ("DT 50ft 750.ebf", manual_losses),
+    "T-Inverted T untopped": ("T-Inverted T.ebf", untopped),
+    "T-L Beam untopped": ("T-L Beam.ebf", untopped),
+    "3-stem tee 50ft": ("DT 50ft 750.ebf", stems(3)),
+    "Single tee 50ft": ("DT 50ft 750.ebf", stems(1)),
+    "T-Hollow Core 2ft": ("T-Hollow Core Slab.ebf", hollow_core_2ft),
+    "DT 50ft point moment": ("DT 50ft 750.ebf", point_moment),
+    "DT 60ft cantilever": ("DT 60ft.ebf", cantilever),
+    "DT 60ft cantilever pattern": ("DT 60ft.ebf", lambda p: cantilever(p, True)),
+    "DT 60ft stirrups": ("DT 60ft.ebf", dt_stirrups),
+    "DT 60ft rebar": ("DT 60ft.ebf", dt60_rebar),
+    "DT 50ft mesh": ("DT 50ft 750.ebf", dt_mesh),
+    "DT 50ft rebar": ("DT 50ft 750.ebf", dt_rebar),
+    "T-Inverted T top steel": ("T-Inverted T.ebf", it_top_steel),
+    "T-L Beam top steel": ("T-L Beam.ebf", lb_top_steel),
+    "DT 50ft harped 2pt": ("DT 50ft 750.ebf", harped_2pt),
+    "DT 60ft harped 1pt": ("DT 60ft.ebf", harped_1pt),
+}
+
+
+def main():
+    from eriksson_beam import Beam
+    names = sys.argv[1:] or list(CASES)
+    for name in names:
+        base, edit = CASES[name]
+        b = Beam.open(os.path.join(CASES_DIR, base))
+        edit(b.project)
+        print("wrote", b.save(os.path.join(CASES_DIR, name + ".ebf")))
+
+
+if __name__ == "__main__":
+    main()

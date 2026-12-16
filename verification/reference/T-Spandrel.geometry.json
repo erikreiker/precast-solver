@@ -1,0 +1,1085 @@
+{
+ "file": "C:\\Users\\erikr\\Desktop\\Eriksson Beam Python\\verification\\cases\\T-Spandrel.ebf",
+ "section_type": "Eriksson.Core.Section.SpandrelSection",
+ "typical_members": [
+  "Booleans",
+  "Copy",
+  "Equals",
+  "GetDimensionPoints",
+  "GetFlexureSections",
+  "GetHashCode",
+  "GetPolygon",
+  "GetShearSections",
+  "GetSubSections",
+  "GetTorsionSections",
+  "GetType",
+  "IncludeSolidZonesInShear",
+  "IncludeSolidZonesInTorsion",
+  "Interpolate",
+  "Label",
+  "Material",
+  "MemberOrientation",
+  "Origin",
+  "SectionProperties",
+  "SectionPropertyModifiers",
+  "SetMemberOrientation",
+  "ToString",
+  "TorsionMethod",
+  "UpdateSectionProperties"
+ ],
+ "polygons": {
+  "Entire": {
+   "type": "Eriksson.Core.Geometry.Polygon",
+   "members": [
+    "Area",
+    "BoundingBox",
+    "BoxMax",
+    "BoxMin",
+    "Centroid",
+    "ContainsPoint",
+    "ConvertToClipperPaths",
+    "Copy",
+    "Difference",
+    "EdgeDistances",
+    "Equals",
+    "GetAllVerticies",
+    "GetHashCode",
+    "GetLines",
+    "GetSubPolygons",
+    "GetType",
+    "Height",
+    "InertiaXX",
+    "InertiaXY",
+    "InertiaYY",
+    "Interpolate",
+    "Intersection",
+    "Offset",
+    "Perimeter",
+    "Rotate",
+    "ToString",
+    "Translate",
+    "Union",
+    "Width",
+    "XXY",
+    "XYY"
+   ],
+   "area": 832.0,
+   "loops": [
+    {
+     "name": "Polygon",
+     "pts": [
+      [
+       8.0,
+       90.0
+      ],
+      [
+       0.0,
+       90.0
+      ],
+      [
+       0.0,
+       0.0
+      ],
+      [
+       16.0,
+       0.0
+      ],
+      [
+       16.0,
+       14.0
+      ],
+      [
+       8.0,
+       14.0
+      ],
+      [
+       8.0,
+       90.0
+      ]
+     ],
+     "area": 832.0,
+     "members": [
+      "Area",
+      "BoundingBox",
+      "BoxMax",
+      "BoxMin",
+      "Centroid",
+      "ContainsPoint",
+      "ConvertToClipperPaths",
+      "Copy",
+      "Difference",
+      "EdgeDistances",
+      "Equals",
+      "GetAllVerticies",
+      "GetHashCode",
+      "GetLines",
+      "GetSubPolygons",
+      "GetType",
+      "Height",
+      "InertiaXX",
+      "InertiaXY",
+      "InertiaYY",
+      "Interpolate",
+      "Intersection",
+      "Offset",
+      "Perimeter",
+      "Rotate",
+      "ToString",
+      "Translate",
+      "Union",
+      "Width",
+      "XXY",
+      "XYY"
+     ]
+    }
+   ]
+  },
+  "Flexure": {
+   "type": "Eriksson.Core.Geometry.Polygon",
+   "members": [
+    "Area",
+    "BoundingBox",
+    "BoxMax",
+    "BoxMin",
+    "Centroid",
+    "ContainsPoint",
+    "ConvertToClipperPaths",
+    "Copy",
+    "Difference",
+    "EdgeDistances",
+    "Equals",
+    "GetAllVerticies",
+    "GetHashCode",
+    "GetLines",
+    "GetSubPolygons",
+    "GetType",
+    "Height",
+    "InertiaXX",
+    "InertiaXY",
+    "InertiaYY",
+    "Interpolate",
+    "Intersection",
+    "Offset",
+    "Perimeter",
+    "Rotate",
+    "ToString",
+    "Translate",
+    "Union",
+    "Width",
+    "XXY",
+    "XYY"
+   ],
+   "area": 832.0,
+   "loops": [
+    {
+     "name": "Polygon",
+     "pts": [
+      [
+       8.0,
+       90.0
+      ],
+      [
+       0.0,
+       90.0
+      ],
+      [
+       0.0,
+       0.0
+      ],
+      [
+       16.0,
+       0.0
+      ],
+      [
+       16.0,
+       14.0
+      ],
+      [
+       8.0,
+       14.0
+      ],
+      [
+       8.0,
+       90.0
+      ]
+     ],
+     "area": 832.0,
+     "members": [
+      "Area",
+      "BoundingBox",
+      "BoxMax",
+      "BoxMin",
+      "Centroid",
+      "ContainsPoint",
+      "ConvertToClipperPaths",
+      "Copy",
+      "Difference",
+      "EdgeDistances",
+      "Equals",
+      "GetAllVerticies",
+      "GetHashCode",
+      "GetLines",
+      "GetSubPolygons",
+      "GetType",
+      "Height",
+      "InertiaXX",
+      "InertiaXY",
+      "InertiaYY",
+      "Interpolate",
+      "Intersection",
+      "Offset",
+      "Perimeter",
+      "Rotate",
+      "ToString",
+      "Translate",
+      "Union",
+      "Width",
+      "XXY",
+      "XYY"
+     ]
+    }
+   ]
+  },
+  "Shear": {
+   "type": "Eriksson.Core.Geometry.Polygon",
+   "members": [
+    "Area",
+    "BoundingBox",
+    "BoxMax",
+    "BoxMin",
+    "Centroid",
+    "ContainsPoint",
+    "ConvertToClipperPaths",
+    "Copy",
+    "Difference",
+    "EdgeDistances",
+    "Equals",
+    "GetAllVerticies",
+    "GetHashCode",
+    "GetLines",
+    "GetSubPolygons",
+    "GetType",
+    "Height",
+    "InertiaXX",
+    "InertiaXY",
+    "InertiaYY",
+    "Interpolate",
+    "Intersection",
+    "Offset",
+    "Perimeter",
+    "Rotate",
+    "ToString",
+    "Translate",
+    "Union",
+    "Width",
+    "XXY",
+    "XYY"
+   ],
+   "area": 720.0,
+   "loops": [
+    {
+     "name": "Polygon",
+     "pts": [
+      [
+       0.0,
+       90.0
+      ],
+      [
+       0.0,
+       0.0
+      ],
+      [
+       8.0,
+       0.0
+      ],
+      [
+       8.0,
+       90.0
+      ],
+      [
+       0.0,
+       90.0
+      ]
+     ],
+     "area": 720.0,
+     "members": [
+      "Area",
+      "BoundingBox",
+      "BoxMax",
+      "BoxMin",
+      "Centroid",
+      "ContainsPoint",
+      "ConvertToClipperPaths",
+      "Copy",
+      "Difference",
+      "EdgeDistances",
+      "Equals",
+      "GetAllVerticies",
+      "GetHashCode",
+      "GetLines",
+      "GetSubPolygons",
+      "GetType",
+      "Height",
+      "InertiaXX",
+      "InertiaXY",
+      "InertiaYY",
+      "Interpolate",
+      "Intersection",
+      "Offset",
+      "Perimeter",
+      "Rotate",
+      "ToString",
+      "Translate",
+      "Union",
+      "Width",
+      "XXY",
+      "XYY"
+     ]
+    }
+   ]
+  },
+  "Torsion": {
+   "type": "Eriksson.Core.Geometry.Polygon",
+   "members": [
+    "Area",
+    "BoundingBox",
+    "BoxMax",
+    "BoxMin",
+    "Centroid",
+    "ContainsPoint",
+    "ConvertToClipperPaths",
+    "Copy",
+    "Difference",
+    "EdgeDistances",
+    "Equals",
+    "GetAllVerticies",
+    "GetHashCode",
+    "GetLines",
+    "GetSubPolygons",
+    "GetType",
+    "Height",
+    "InertiaXX",
+    "InertiaXY",
+    "InertiaYY",
+    "Interpolate",
+    "Intersection",
+    "Offset",
+    "Perimeter",
+    "Rotate",
+    "ToString",
+    "Translate",
+    "Union",
+    "Width",
+    "XXY",
+    "XYY"
+   ],
+   "area": 720.0,
+   "loops": [
+    {
+     "name": "Polygon",
+     "pts": [
+      [
+       0.0,
+       90.0
+      ],
+      [
+       0.0,
+       0.0
+      ],
+      [
+       8.0,
+       0.0
+      ],
+      [
+       8.0,
+       90.0
+      ],
+      [
+       0.0,
+       90.0
+      ]
+     ],
+     "area": 720.0,
+     "members": [
+      "Area",
+      "BoundingBox",
+      "BoxMax",
+      "BoxMin",
+      "Centroid",
+      "ContainsPoint",
+      "ConvertToClipperPaths",
+      "Copy",
+      "Difference",
+      "EdgeDistances",
+      "Equals",
+      "GetAllVerticies",
+      "GetHashCode",
+      "GetLines",
+      "GetSubPolygons",
+      "GetType",
+      "Height",
+      "InertiaXX",
+      "InertiaXY",
+      "InertiaYY",
+      "Interpolate",
+      "Intersection",
+      "Offset",
+      "Perimeter",
+      "Rotate",
+      "ToString",
+      "Translate",
+      "Union",
+      "Width",
+      "XXY",
+      "XYY"
+     ]
+    }
+   ]
+  }
+ },
+ "GetShearSections": [
+  {
+   "type": "Eriksson.Core.Section.PolygonalSection",
+   "props": {
+    "Area": 720.0,
+    "Cyb": 45.0,
+    "Izz": 486000.0,
+    "Height": 90.0,
+    "Width": 8.0,
+    "Sb": 10800.0,
+    "St": 10800.0
+   },
+   "polygons": {
+    "type": "Eriksson.Core.Geometry.Polygon",
+    "members": [
+     "Area",
+     "BoundingBox",
+     "BoxMax",
+     "BoxMin",
+     "Centroid",
+     "ContainsPoint",
+     "ConvertToClipperPaths",
+     "Copy",
+     "Difference",
+     "EdgeDistances",
+     "Equals",
+     "GetAllVerticies",
+     "GetHashCode",
+     "GetLines",
+     "GetSubPolygons",
+     "GetType",
+     "Height",
+     "InertiaXX",
+     "InertiaXY",
+     "InertiaYY",
+     "Interpolate",
+     "Intersection",
+     "Offset",
+     "Perimeter",
+     "Rotate",
+     "ToString",
+     "Translate",
+     "Union",
+     "Width",
+     "XXY",
+     "XYY"
+    ],
+    "area": 720.0,
+    "loops": [
+     {
+      "name": "Polygon",
+      "pts": [
+       [
+        0.0,
+        90.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        8.0,
+        0.0
+       ],
+       [
+        8.0,
+        90.0
+       ],
+       [
+        0.0,
+        90.0
+       ]
+      ],
+      "area": 720.0,
+      "members": [
+       "Area",
+       "BoundingBox",
+       "BoxMax",
+       "BoxMin",
+       "Centroid",
+       "ContainsPoint",
+       "ConvertToClipperPaths",
+       "Copy",
+       "Difference",
+       "EdgeDistances",
+       "Equals",
+       "GetAllVerticies",
+       "GetHashCode",
+       "GetLines",
+       "GetSubPolygons",
+       "GetType",
+       "Height",
+       "InertiaXX",
+       "InertiaXY",
+       "InertiaYY",
+       "Interpolate",
+       "Intersection",
+       "Offset",
+       "Perimeter",
+       "Rotate",
+       "ToString",
+       "Translate",
+       "Union",
+       "Width",
+       "XXY",
+       "XYY"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "GetFlexureSections": [
+  {
+   "type": "Eriksson.Core.Section.SpandrelSection",
+   "props": {
+    "Area": 832.0,
+    "Cyb": 39.88461538461539,
+    "Izz": 627786.2564102564,
+    "Height": 90.0,
+    "Width": 16.0,
+    "Sb": 15740.060430729667,
+    "St": 12526.817088769507
+   },
+   "polygons": {
+    "type": "Eriksson.Core.Geometry.Polygon",
+    "members": [
+     "Area",
+     "BoundingBox",
+     "BoxMax",
+     "BoxMin",
+     "Centroid",
+     "ContainsPoint",
+     "ConvertToClipperPaths",
+     "Copy",
+     "Difference",
+     "EdgeDistances",
+     "Equals",
+     "GetAllVerticies",
+     "GetHashCode",
+     "GetLines",
+     "GetSubPolygons",
+     "GetType",
+     "Height",
+     "InertiaXX",
+     "InertiaXY",
+     "InertiaYY",
+     "Interpolate",
+     "Intersection",
+     "Offset",
+     "Perimeter",
+     "Rotate",
+     "ToString",
+     "Translate",
+     "Union",
+     "Width",
+     "XXY",
+     "XYY"
+    ],
+    "area": 832.0,
+    "loops": [
+     {
+      "name": "Polygon",
+      "pts": [
+       [
+        8.0,
+        90.0
+       ],
+       [
+        0.0,
+        90.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        16.0,
+        0.0
+       ],
+       [
+        16.0,
+        14.0
+       ],
+       [
+        8.0,
+        14.0
+       ],
+       [
+        8.0,
+        90.0
+       ]
+      ],
+      "area": 832.0,
+      "members": [
+       "Area",
+       "BoundingBox",
+       "BoxMax",
+       "BoxMin",
+       "Centroid",
+       "ContainsPoint",
+       "ConvertToClipperPaths",
+       "Copy",
+       "Difference",
+       "EdgeDistances",
+       "Equals",
+       "GetAllVerticies",
+       "GetHashCode",
+       "GetLines",
+       "GetSubPolygons",
+       "GetType",
+       "Height",
+       "InertiaXX",
+       "InertiaXY",
+       "InertiaYY",
+       "Interpolate",
+       "Intersection",
+       "Offset",
+       "Perimeter",
+       "Rotate",
+       "ToString",
+       "Translate",
+       "Union",
+       "Width",
+       "XXY",
+       "XYY"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "GetSubSections": [
+  {
+   "type": "Eriksson.Core.Section.SpandrelSection",
+   "props": {
+    "Area": 832.0,
+    "Cyb": 39.88461538461539,
+    "Izz": 627786.2564102564,
+    "Height": 90.0,
+    "Width": 16.0,
+    "Sb": 15740.060430729667,
+    "St": 12526.817088769507
+   },
+   "polygons": {
+    "type": "Eriksson.Core.Geometry.Polygon",
+    "members": [
+     "Area",
+     "BoundingBox",
+     "BoxMax",
+     "BoxMin",
+     "Centroid",
+     "ContainsPoint",
+     "ConvertToClipperPaths",
+     "Copy",
+     "Difference",
+     "EdgeDistances",
+     "Equals",
+     "GetAllVerticies",
+     "GetHashCode",
+     "GetLines",
+     "GetSubPolygons",
+     "GetType",
+     "Height",
+     "InertiaXX",
+     "InertiaXY",
+     "InertiaYY",
+     "Interpolate",
+     "Intersection",
+     "Offset",
+     "Perimeter",
+     "Rotate",
+     "ToString",
+     "Translate",
+     "Union",
+     "Width",
+     "XXY",
+     "XYY"
+    ],
+    "area": 832.0,
+    "loops": [
+     {
+      "name": "Polygon",
+      "pts": [
+       [
+        8.0,
+        90.0
+       ],
+       [
+        0.0,
+        90.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        16.0,
+        0.0
+       ],
+       [
+        16.0,
+        14.0
+       ],
+       [
+        8.0,
+        14.0
+       ],
+       [
+        8.0,
+        90.0
+       ]
+      ],
+      "area": 832.0,
+      "members": [
+       "Area",
+       "BoundingBox",
+       "BoxMax",
+       "BoxMin",
+       "Centroid",
+       "ContainsPoint",
+       "ConvertToClipperPaths",
+       "Copy",
+       "Difference",
+       "EdgeDistances",
+       "Equals",
+       "GetAllVerticies",
+       "GetHashCode",
+       "GetLines",
+       "GetSubPolygons",
+       "GetType",
+       "Height",
+       "InertiaXX",
+       "InertiaXY",
+       "InertiaYY",
+       "Interpolate",
+       "Intersection",
+       "Offset",
+       "Perimeter",
+       "Rotate",
+       "ToString",
+       "Translate",
+       "Union",
+       "Width",
+       "XXY",
+       "XYY"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "strands_mid": [
+  [
+   2.0,
+   2.0
+  ],
+  [
+   6.0,
+   2.0
+  ],
+  [
+   2.0,
+   4.0
+  ],
+  [
+   6.0,
+   4.0
+  ],
+  [
+   2.0,
+   12.0
+  ],
+  [
+   6.0,
+   12.0
+  ],
+  [
+   2.0,
+   50.0
+  ],
+  [
+   6.0,
+   50.0
+  ],
+  [
+   2.0,
+   88.0
+  ],
+  [
+   6.0,
+   88.0
+  ],
+  [
+   14.0,
+   2.0
+  ],
+  [
+   14.0,
+   12.0
+  ]
+ ],
+ "props": {
+  "Area": 832.0,
+  "Cyb": 39.88461538461539,
+  "Izz": 627786.2564102564,
+  "Height": 90.0,
+  "Width": 16.0,
+  "Sb": 15740.060430729667,
+  "St": 12526.817088769507
+ },
+ "composite_props_mid": {
+  "Area": 842.3716915489418,
+  "Cyb": 39.72802579054289,
+  "Izz": 639907.9317720082,
+  "Height": 90.0,
+  "Width": 16.0
+ },
+ "mid_section_type": "Eriksson.Core.Section.SpandrelSection",
+ "mid_polygon": {
+  "type": "Eriksson.Core.Geometry.Polygon",
+  "members": [
+   "Area",
+   "BoundingBox",
+   "BoxMax",
+   "BoxMin",
+   "Centroid",
+   "ContainsPoint",
+   "ConvertToClipperPaths",
+   "Copy",
+   "Difference",
+   "EdgeDistances",
+   "Equals",
+   "GetAllVerticies",
+   "GetHashCode",
+   "GetLines",
+   "GetSubPolygons",
+   "GetType",
+   "Height",
+   "InertiaXX",
+   "InertiaXY",
+   "InertiaYY",
+   "Interpolate",
+   "Intersection",
+   "Offset",
+   "Perimeter",
+   "Rotate",
+   "ToString",
+   "Translate",
+   "Union",
+   "Width",
+   "XXY",
+   "XYY"
+  ],
+  "area": 832.0,
+  "loops": [
+   {
+    "name": "Polygon",
+    "pts": [
+     [
+      8.0,
+      90.0
+     ],
+     [
+      0.0,
+      90.0
+     ],
+     [
+      0.0,
+      0.0
+     ],
+     [
+      16.0,
+      0.0
+     ],
+     [
+      16.0,
+      14.0
+     ],
+     [
+      8.0,
+      14.0
+     ],
+     [
+      8.0,
+      90.0
+     ]
+    ],
+    "area": 832.0,
+    "members": [
+     "Area",
+     "BoundingBox",
+     "BoxMax",
+     "BoxMin",
+     "Centroid",
+     "ContainsPoint",
+     "ConvertToClipperPaths",
+     "Copy",
+     "Difference",
+     "EdgeDistances",
+     "Equals",
+     "GetAllVerticies",
+     "GetHashCode",
+     "GetLines",
+     "GetSubPolygons",
+     "GetType",
+     "Height",
+     "InertiaXX",
+     "InertiaXY",
+     "InertiaYY",
+     "Interpolate",
+     "Intersection",
+     "Offset",
+     "Perimeter",
+     "Rotate",
+     "ToString",
+     "Translate",
+     "Union",
+     "Width",
+     "XXY",
+     "XYY"
+    ]
+   }
+  ]
+ },
+ "mid_subsections": [
+  {
+   "type": "Eriksson.Core.Section.SpandrelSection",
+   "props": {
+    "Area": 842.3716915489418,
+    "Cyb": 39.72802579054289,
+    "Izz": 639907.9317720082,
+    "Height": 90.0,
+    "Width": 16.0,
+    "Sb": 16107.216984447688,
+    "St": 12728.919877024231
+   },
+   "polygons": {
+    "type": "Eriksson.Core.Geometry.Polygon",
+    "members": [
+     "Area",
+     "BoundingBox",
+     "BoxMax",
+     "BoxMin",
+     "Centroid",
+     "ContainsPoint",
+     "ConvertToClipperPaths",
+     "Copy",
+     "Difference",
+     "EdgeDistances",
+     "Equals",
+     "GetAllVerticies",
+     "GetHashCode",
+     "GetLines",
+     "GetSubPolygons",
+     "GetType",
+     "Height",
+     "InertiaXX",
+     "InertiaXY",
+     "InertiaYY",
+     "Interpolate",
+     "Intersection",
+     "Offset",
+     "Perimeter",
+     "Rotate",
+     "ToString",
+     "Translate",
+     "Union",
+     "Width",
+     "XXY",
+     "XYY"
+    ],
+    "area": 832.0,
+    "loops": [
+     {
+      "name": "Polygon",
+      "pts": [
+       [
+        8.0,
+        90.0
+       ],
+       [
+        0.0,
+        90.0
+       ],
+       [
+        0.0,
+        0.0
+       ],
+       [
+        16.0,
+        0.0
+       ],
+       [
+        16.0,
+        14.0
+       ],
+       [
+        8.0,
+        14.0
+       ],
+       [
+        8.0,
+        90.0
+       ]
+      ],
+      "area": 832.0,
+      "members": [
+       "Area",
+       "BoundingBox",
+       "BoxMax",
+       "BoxMin",
+       "Centroid",
+       "ContainsPoint",
+       "ConvertToClipperPaths",
+       "Copy",
+       "Difference",
+       "EdgeDistances",
+       "Equals",
+       "GetAllVerticies",
+       "GetHashCode",
+       "GetLines",
+       "GetSubPolygons",
+       "GetType",
+       "Height",
+       "InertiaXX",
+       "InertiaXY",
+       "InertiaYY",
+       "Interpolate",
+       "Intersection",
+       "Offset",
+       "Perimeter",
+       "Rotate",
+       "ToString",
+       "Translate",
+       "Union",
+       "Width",
+       "XXY",
+       "XYY"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

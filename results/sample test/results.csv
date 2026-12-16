@@ -1,0 +1,7 @@
+name,file,status,span_ft,live_plf,sdl_plf,flexure_util,Mu_kft,phiMn_kft,fps_ksi,shear_util,Vu_k,phiVn_k,Vs_req_k,vuh_psi,service_class,ft_psi,classU_limit_psi,classT_limit_psi,fc_total_psi,fc_total_limit_psi,fc_sust_psi,fc_sust_limit_psi,defl_total_in,defl_total_allow_in,defl_live_in,defl_live_allow_in,live_span_ratio,losses_pct,messages
+DT 40ft,DT 40ft.ebf,PASS,40,500,120,0.532,469.8,883.9,269.5,0.545,47.0,32.7,0.0,12.8,U,55,530,849,1005,3000,1005,2250,0.00,2.00,-0.06,1.33,L/7550,13.3,
+DT 45ft,DT 45ft.ebf,PASS,45,500,120,0.673,594.6,883.9,269.5,0.677,52.9,32.8,0.0,14.4,U,45,530,849,960,3000,960,2250,0.00,2.25,-0.10,1.50,L/5303,11.6,
+DT 50ft,DT 50ft.ebf,PASS,50,500,120,0.831,734.1,883.9,269.5,0.815,58.7,33.1,0.0,16.0,U,276,530,849,944,3000,944,2250,-0.05,2.50,-0.16,1.67,L/3866,9.7,
+DT 55ft,DT 55ft.ebf,FAIL,55,500,120,1.005,888.2,883.9,269.5,0.954,64.6,33.8,0.0,17.6,T,640,530,849,891,3000,891,2250,-0.81,2.75,-0.57,1.83,L/1154,7.7,"Flexure utilization exceeds 1.0, Mu / ϕMn > 1.0"
+DT 60ft,DT 60ft.ebf,FAIL,60,500,120,1.196,1057.0,883.9,269.5,1.056,70.5,66.8,4.9,19.2,C,1068,530,849,885,3000,885,2250,-3.62,3.00,-2.84,2.00,L/253,7.1,"Flexure utilization exceeds 1.0, Mu / ϕMn > 1.0; Live load deflection exceeds the allowable limit; Total deflection exceeds the allowable limit; Class C failure: Delta Fps exceeds 36 ksi"
+Check - original 50ft 750,Check - original 50ft 750.ebf,PASS,50,750,120,0.972,859.1,883.9,269.5,1.029,68.7,66.8,2.6,18.7,U,506,530,849,944,3000,944,2250,-0.12,2.50,-0.23,1.67,L/2577,9.7,

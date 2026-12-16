@@ -1,0 +1,1543 @@
+"""Analysis and code checks for a pretensioned double tee (ACI 318-14 / PCI Design Handbook 7th ed.).
+
+Stages, as in Eriksson Beam:
+  Transfer      prestress after ES + initial relaxation, self weight, supported at the strip lift points
+  Stripping     same prestress, self weight x stripping multiplier, on the lift points
+  Transportation / Erection   optional handling stages
+  Construction  ES + relaxation to erection, self weight + topping on the bearings (non-composite)
+  In-place      final losses, all load cases and combinations, composite topping
+
+All internal units lb, in, psi.
+"""
+import math
+from dataclasses import dataclass, field
+
+from . import section as sec
+from . import shapes as shp
+from .statics import Loading, SimpleBeam
+
+DEAD_CASES = ("SW", "Dt", "Dnc", "Dc")
+LIVE_CASES = ("L", "Lr", "S", "R", "W", "Ws", "E")
+
+
+# ---------------------------------------------------------------- strand stress-strain (PCI)
+
+def strand_stress(eps, fpu, Eps):
+    """PCI Design Handbook power-formula approximation for 250/270 ksi strand (psi)."""
+    if fpu >= 260000:
+        return Eps * eps if eps <= 0.0086 else (270.0 - 0.04 / (eps - 0.007)) * 1000.0
+    return Eps * eps if eps <= 0.0076 else (250.0 - 0.04 / (eps - 0.0064)) * 1000.0
+
+
+def beta1(fc):
+    return min(0.85, max(0.65, 0.85 - 0.05 * (fc - 4000.0) / 1000.0))
+
+
+# ---------------------------------------------------------------- results containers
+
+@dataclass
+class Point:
+    x: float                 # from member start, in
+    xr: float                # x / length
+    values: dict = field(default_factory=dict)
+
+
+@dataclass
+class StageResult:
+    name: str
+    points: list
+    combos: dict = field(default_factory=dict)   # label -> list[dict] per point
+    messages: list = field(default_factory=list)
+    summary: dict = field(default_factory=dict)
+
+
+class DoubleTeeSolver:
+    def __init__(self, dt, locations=None):
+        from .validate import validate
+        validate(dt)
+        self.dt = dt
+        self.c = dt.criteria
+        self.L = dt.length
+        n = 100
+        base = [i / n for i in range(n + 1)]
+        self.xr = sorted(set(locations if locations is not None else base))
+        # superimposed loads treated as permanent (losses, sustained stress, long-term deflection)
+        self.sustained = ("Dc",) + (() if dt.roof_as_live else ("R",))
+        self.dead_cases = DEAD_CASES + (() if dt.roof_as_live else ("R",))
+        # pattern live load (overhangs): live load also on the span alone and on the overhangs alone
+        self.pattern = dt.pattern_live and (dt.bearing_start > 1e-6 or dt.bearing_end > 1e-6)
+        self.live_cases = LIVE_CASES + (("Lspan", "Lovh") if self.pattern else ())
+        self._build_sections()
+
+    def combos(self, kind):
+        """Included combinations; with pattern live load each live combination is repeated with the
+        live load on the span only and on the overhangs only (as Eriksson)."""
+        from .model import LoadCombination
+        out = []
+        for cb in (self.c.service_combos if kind == "service" else self.c.strength_combos):
+            if not cb.include:
+                continue
+            out.append(cb)
+            if self.pattern and cb.factors.get("L"):
+                for case, tag in (("Lspan", "live on span"), ("Lovh", "live on overhangs")):
+                    f = dict(cb.factors)
+                    f[case] = f.pop("L")
+                    out.append(LoadCombination(f"{cb.label} ({tag})", f))
+        return out
+
+    # ------------------------------------------------------------ sections
+
+    def _build_sections(self):
+        dt = self.dt
+        self.Ec = dt.concrete.ec()
+        self.Eci = dt.concrete.eci()
+        self.Eps = dt.strand_steel.Eps
+        self.has_topping = dt.topping.present and dt.topping.composite
+        self.Ect = dt.topping.concrete.ec() if self.has_topping else self.Ec
+        self.n_top = self.Ect / self.Ec if self.has_topping else 1.0
+        self.geom = dt.shape.geometry()
+        self.top_polys = self.geom.topping_polys(dt.topping) if dt.topping.present else []
+        self.nc_gross = self.geom.section().props()
+        self._sec_cache = {}
+        self.draped = any(s.profile for s in dt.strands)
+        self.nc, self.comp = self._transformed(tuple(range(len(dt.strands))), dt.length / 2)
+        if self.has_topping:
+            ct = self.geom.section()
+            for p in self.top_polys:
+                ct.add_polygon(p, self.n_top)
+            self.comp_gross = ct.props()
+        else:
+            self.comp_gross = self.nc_gross
+        self.H = self.geom.ymax  # top of the precast (y = 0 at its bottom)
+        self.Hc = max([self.H] + [q[1] for p in self.top_polys for q in p])
+        # V/S for shrinkage: solid outline (voids ignored, as Eriksson) over the outer perimeter
+        solid_area = sum(sec.polygon_terms(p)[0] for p in self.geom.solids)
+        self.vs_ratio = solid_area / self.geom.perimeter()
+        # Eriksson reports hollow-core forces and capacities per foot of slab width
+        self.per_foot = 12.0 / (self.geom.xmax - self.geom.xmin) if dt.shape.kind == "hollow core" else 1.0
+        self.w_sw = self.nc_gross.A * dt.concrete.unit_weight / 1728.0 * dt.self_weight_multiplier
+        top_area = sum(sec.polygon_terms(p)[0] for p in self.top_polys)
+        self.w_top = (top_area * dt.topping.concrete.unit_weight / 1728.0
+                      if dt.topping.present and dt.topping.add_weight else 0.0)
+        # per-strand jacking stress
+        sp = dt.strand_steel
+        self.pulls = [s.pull if s.pull is not None else sp.pull for s in dt.strands]
+        self.fpj_i = [r * sp.fpu for r in self.pulls]
+
+    def _transformed(self, key, x):
+        """(non-composite, composite) transformed properties at x with the strands in `key` transformed
+        at (n - 1) Aps, n = Eps / Ec -- Eriksson transforms only the strands bonded at a section."""
+        dt = self.dt
+        bars = self.bars_at(x)
+        ckey = (key, bars, tuple(round(dt.strands[i].y_at(x), 6) for i in key) if self.draped else ())
+        if ckey in self._sec_cache:
+            return self._sec_cache[ckey]
+        nct = self.geom.section()
+        for i in key:
+            s = dt.strands[i]
+            nct.add_point(s.y_at(x), s.area, self.Eps / self.Ec - 1.0, s.x)
+        for i in bars:   # bonded mild steel is transformed too (Eriksson's reinforcement transformation)
+            b = dt.bars[i]
+            nct.add_point(b.y, b.area, self.bar_steel(b).Es / self.Ec - 1.0, b.x)
+        props = (lambda sec_: sec_.props_unsymmetric()) if dt.unsymmetric_bending else (lambda sec_: sec_.props())
+        nc = props(nct)
+        if self.has_topping:
+            for p in self.top_polys:
+                nct.add_polygon(p, self.n_top)
+            cp = props(nct)
+        else:
+            cp = nc
+        self._sec_cache[ckey] = (nc, cp)
+        return nc, cp
+
+    def interface_width(self):
+        """Contact width between the precast and the topping (bv for horizontal shear)."""
+        if not self.has_topping:
+            return 0.0
+        dy = 1e-3
+        w_pre = self.geom.band(self.H - dy, self.H)[0] / dy
+        w_top = sum(shp.band(p, self.H, self.H + dy)[0] for p in self.top_polys) / dy
+        return min(w_pre, w_top) if w_top > 0 else w_pre
+
+    def section_at(self, x):
+        key = tuple(i for i, s in enumerate(self.dt.strands)
+                    if min(x - s.debond_start, self.L - x - s.debond_end) > -1e-9)
+        if not key:
+            key = tuple(range(len(self.dt.strands)))
+        return self._transformed(key, x)
+
+    # ------------------------------------------------------------ loads
+
+    def case_loading(self, case):
+        dt = self.dt
+        ld = Loading()
+        if case == "SW":
+            ld.add_uniform(0.0, self.L, self.w_sw)
+            return ld
+        if case == "Dt":
+            ld.add_uniform(0.0, self.L, self.w_top)
+            return ld
+        if case in ("Lspan", "Lovh"):
+            xa, xb = dt.bearing_start, self.L - dt.bearing_end
+            return self.case_loading("L").clip(xa, xb, inside=case == "Lspan")
+        key = {"Dnc": "Dnc", "Dc": "D"}.get(case, case)
+        for ll in dt.line_loads:
+            w0 = ll.w_start.get(key, 0.0)
+            w1 = (ll.w_end or ll.w_start).get(key, 0.0)
+            ld.add_uniform(ll.start, ll.end, w0, w1)
+        for pl in dt.point_loads:
+            ld.add_point(pl.x, pl.P.get(key, 0.0))
+        for pm in dt.point_moments:
+            ld.add_moment(pm.x, pm.M.get(key, 0.0))
+        return ld
+
+    def case_torque(self, case):
+        """Distributed / concentrated torques (lb-in/in, lb-in) from eccentric loads of a case."""
+        dt = self.dt
+        ld = Loading()
+        if case in ("SW", "Dt"):
+            return ld
+        key = {"Dnc": "Dnc", "Dc": "D"}.get(case, case)
+        for ll in dt.line_loads:
+            e0 = ll.ecc_start
+            e1 = ll.ecc_start if ll.ecc_end is None else ll.ecc_end
+            w0 = ll.w_start.get(key, 0.0)
+            w1 = (ll.w_end or ll.w_start).get(key, 0.0)
+            ld.add_uniform(ll.start, ll.end, w0 * e0, w1 * e1)
+        for pl in dt.point_loads:
+            ld.add_point(pl.x, pl.P.get(key, 0.0) * pl.ecc)
+        return ld
+
+    def torsion_section(self):
+        """Zia-Hsu sum(x^2 y) and the tie core of the shear (web) rectangles, inside the tie cover."""
+        c = self.c.torsion_cover
+        xxy, cores = 0.0, []
+        for p in self.geom.shear:
+            w = max(q[0] for q in p) - min(q[0] for q in p)
+            h = max(q[1] for q in p) - min(q[1] for q in p)
+            x, y = min(w, h) - 2 * c, max(w, h) - 2 * c
+            if x > 0 and y > 0:
+                xxy += x * x * y
+                cores.append((x, y))
+        return xxy, cores
+
+    def combo_factor(self, combo, case):
+        f = combo.factors
+        if case in DEAD_CASES:
+            return f.get("D", 0.0)
+        return f.get(case, 0.0)
+
+    # ------------------------------------------------------------ strands along the member
+
+    def bond_fraction(self, s, x, lt):
+        """Fraction of the strand's effective prestress at x (transfer length lt, doubled if debonded)."""
+        out = 1.0
+        for start, deb in ((x, s.debond_start), (self.L - x, s.debond_end)):
+            t = lt * (self.c.debond_dev_multiplier if deb > 0 else 1.0)
+            d = start - deb
+            if d <= 0:
+                return 0.0
+            out = min(out, d / t if d < t else 1.0)
+        return out
+
+    def present(self, s, x):
+        return x > s.debond_start - 1e-9 and (self.L - x) > s.debond_end - 1e-9
+
+    def _each(self, v):
+        """A per-strand list from a scalar or a list."""
+        return v if isinstance(v, (list, tuple)) else [v] * len(self.dt.strands)
+
+    def strand_force(self, x, fs, lt):
+        """Total prestress force and its centroid height at x; fs and lt scalar or per strand."""
+        P = Py = 0.0
+        for s, f_s, l_s in zip(self.dt.strands, self._each(fs), self._each(lt)):
+            f = self.bond_fraction(s, x, l_s)
+            if f > 0:
+                P += s.area * f_s * f
+                Py += s.area * f_s * f * s.y_at(x)
+        return P, (Py / P if P else 0.0)
+
+    def vertical_prestress(self, x, fs, lt, side=+1):
+        """Vertical component of the prestress of draped strands at x (lb), positive when it acts
+        upward (strands rising toward the ends: it opposes the shear from gravity load)."""
+        Vp = 0.0
+        if not self.draped:
+            return 0.0
+        for s, f_s, l_s in zip(self.dt.strands, self._each(fs), self._each(lt)):
+            f = self.bond_fraction(s, x, l_s)
+            if f > 0 and s.profile:
+                # force along the strand pulls toward both ends; the net upward push on the concrete
+                # left of x is -P dy/dx
+                Vp += -s.area * f_s * f * s.slope_at(x, side)
+        return Vp
+
+    def bonded_area_centroid(self, x, lt):
+        A = Ay = 0.0
+        for s, l_s in zip(self.dt.strands, self._each(lt)):
+            f = self.bond_fraction(s, x, l_s)
+            if f > 0:
+                A += s.area * f
+                Ay += s.area * f * s.y_at(x)
+        return A, (Ay / A if A else 0.0)
+
+    def present_centroid(self, x):
+        A = Ay = 0.0
+        for s in self.dt.strands:
+            if self.present(s, x) and min(x - s.debond_start, self.L - x - s.debond_end) > 0:
+                A += s.area
+                Ay += s.area * s.y_at(x)
+        return A, (Ay / A if A else 0.0)
+
+    # ------------------------------------------------------------ mild reinforcement (rebar, mesh)
+
+    def bar_steel(self, b):
+        return self.dt.mesh_steel if b.kind == "mesh" else self.dt.rebar_steel
+
+    def bars_at(self, x):
+        return tuple(i for i, b in enumerate(self.dt.bars) if b.start - 1e-9 <= x <= b.end + 1e-9)
+
+    def bar_ld(self, b, fc, anchor="straight"):
+        """Development length (in): ACI 25.4.2.3 with (cb + Ktr)/db = 2.5, psi_t = 1.3 for bars with
+        more than 12 in of concrete cast below them, psi_s = 0.8 for No. 6 and smaller -- as Eriksson;
+        hooked (25.4.3) and headed (25.4.4) ends develop over ldh / ldt."""
+        lam = self.dt.concrete.lightweight_lambda
+        fy = self.bar_steel(b).fy
+        sq = min(math.sqrt(fc), 100.0)          # ACI 25.4.1.4
+        db = b.diameter
+        if anchor == "hook":
+            return max(fy / (50.0 * lam * sq) * db, 8 * db, 6.0)
+        if anchor == "headed":
+            return max(0.016 * fy / sq * db, 8 * db, 6.0)
+        psi_t = 1.3 if b.y - self.geom.ymin > 12.0 else 1.0
+        psi_s = 0.8 if db <= 0.75 + 1e-6 else 1.0
+        ld = 0.075 * fy * psi_t * psi_s / (lam * sq * 2.5) * db * self.c.mild_dev_multiplier
+        return max(ld, 12.0)
+
+    def bar_developed(self, b, x, fc):
+        """Fraction of the bar's yield force that can develop at x (linear over ld from each bar end)."""
+        out = 1.0
+        for d, anchor in ((x - b.start, b.start_anchor), (b.end - x, b.end_anchor)):
+            if d < -1e-9:
+                return 0.0
+            out = min(out, d / self.bar_ld(b, fc, anchor))
+        return max(0.0, min(1.0, out))
+
+    def av_per_in(self, x):
+        """Provided stirrup area per unit length at x (in2/in)."""
+        av = self.dt.stirrup_av_per_in
+        for z in self.dt.stirrup_zones:
+            if z.spacing <= 0:
+                continue
+            spans = [(z.start - z.spacing, z.start + z.length + z.spacing)]
+            if z.symmetric:
+                spans.append((self.L - spans[0][1], self.L - spans[0][0]))
+            if any(a - 1e-9 <= x <= b + 1e-9 for a, b in spans):
+                av += z.av / z.spacing
+        return av
+
+    # ------------------------------------------------------------ losses (PCI Design Handbook / Zia et al.)
+
+    def fpj(self):
+        """Area-weighted jacking stress (the single value when all strands share one pull)."""
+        A = self.dt.aps
+        return sum(s.area * f for s, f in zip(self.dt.strands, self.fpj_i)) / A if A else 0.0
+
+    def relaxation_C(self, r=None):
+        r = self.dt.strand_steel.pull if r is None else r
+        if self.dt.strand_steel.low_relaxation:
+            return r / 0.21 * (r / 0.9 - 0.55) if r >= 0.54 else r / 4.25
+        return r / 0.19 * (r / 0.85 - 0.55) if r >= 0.54 else r / 3.4
+
+    def fcir(self, x, Mg):
+        """Concrete stress at the strand cg just after transfer (Kcir applied to prestress terms)."""
+        lo = self.c.losses
+        P, ycg = self.strand_force(x, self.fpj_i, self._lt_ref)
+        if P <= 0:
+            return 0.0
+        nc = self.section_at(x)[0]
+        u = getattr(nc, "u", None)
+        if u is not None:
+            xcg = self.strand_xcg(x, self._lt_ref)
+            return -u.sigma(P, xcg, ycg, Mg, [(xcg, ycg)], kp=lo.Kcir)[0]
+        e = nc.yb - ycg
+        return lo.Kcir * (P / nc.A + P * e * e / nc.I) - Mg * e / nc.I
+
+    def strand_xcg(self, x, lt):
+        """Lateral position of the bonded strand centroid at x (for unsymmetric sections)."""
+        A = Ax = 0.0
+        for s, l_s in zip(self.dt.strands, self._each(lt)):
+            f = self.bond_fraction(s, x, l_s)
+            if f > 0:
+                A += s.area * f
+                Ax += s.area * f * s.x
+        return Ax / A if A else 0.0
+
+    def losses_at(self, x, stage, Mg_rel, Mg_inplace, Mds_nc, Mds_c):
+        """Loss components (psi) at x for 'transfer', 'construction' or 'final'."""
+        lo = self.c.losses
+        sp = self.dt.strand_steel
+        fpj = self.fpj()
+        if lo.method.upper() == "MANUAL":
+            # Eriksson: the initial loss at release (all ES) and through construction, the final value is
+            # the total final loss, split 40 % ES, 25 % CR, 25 % SH, 10 % RE; the in-place camber uses
+            # fpj - ES - RE as with the PCI method (half the final loss)
+            split = {"ES": 0.40, "CR": 0.25, "SH": 0.25, "RE": 0.10}
+            if stage == "transfer":
+                tl, parts = lo.manual_initial, {"ES": 1.0}
+            elif stage == "construction":
+                tl, parts = lo.manual_initial, split
+            elif stage == "camber":
+                tl, parts = 0.5 * lo.manual_final, {"ES": 0.8, "RE": 0.2}
+            else:
+                tl, parts = lo.manual_final, split
+            out = {k: parts.get(k, 0.0) * tl * fpj for k in ("ES", "CR", "SH", "RE")}
+            out.update({"TL": tl * fpj, "fcir": 0.0, "fcds": 0.0, "TL_i": [tl * f for f in self.fpj_i]})
+            return out
+        A, _ = self.bonded_area_centroid(x, self._lt_ref)
+        if A <= 0:
+            return {"ES": 0.0, "CR": 0.0, "SH": 0.0, "RE": 0.0, "TL": 0.0, "fcir": 0.0, "fcds": 0.0,
+                    "TL_i": [0.0] * len(self.dt.strands)}
+        # losses are evaluated at the centroid of the prestress force (matters when pulls differ)
+        _, ycg = self.strand_force(x, self.fpj_i, self._lt_ref)
+        nc, cp = self.section_at(x)
+        e_nc = nc.yb - ycg
+        Mg = Mg_rel if stage == "transfer" else Mg_inplace
+        fcir = self.fcir(x, Mg)
+        ES = lo.Kes * self.Eps * fcir / self.Eci
+        C = self.relaxation_C()
+        Kre, J = (5000.0, 0.04) if sp.low_relaxation else (20000.0, 0.15)
+        if sp.fpu < 260000:
+            Kre, J = (4630.0, 0.037) if sp.low_relaxation else (18500.0, 0.14)
+        if stage in ("transfer", "construction"):
+            t = lo.time_release_hr if stage == "transfer" else lo.time_erection_hr
+            re_i = [self._re_time(f - ES, t) for f in self.fpj_i]
+            out = {"ES": ES, "CR": 0.0, "SH": 0.0, "fcir": fcir, "fcds": 0.0}
+        else:
+            u = getattr(nc, "u", None)
+            if u is not None and not self.has_topping:
+                xcg = self.strand_xcg(x, self._lt_ref)
+                fcds = u.sigma(0.0, xcg, ycg, Mds_nc + Mds_c, [(xcg, ycg)])[0]
+            else:
+                fcds = Mds_nc * e_nc / nc.I
+                if self.has_topping:
+                    fcds += Mds_c * (cp.yb - ycg) / cp.I
+                else:
+                    fcds += Mds_c * e_nc / nc.I
+            ec = self.Ec
+            CR = max(0.0, lo.Kcr * self.Eps / ec * (fcir - fcds))
+            SH = 8.2e-6 * lo.Ksh * self.Eps * (1 - 0.06 * self.vs_ratio) * (100 - lo.humidity)
+            if lo.relaxation_pull == "average":
+                r_avg = sum(s.area * r for s, r in zip(self.dt.strands, self.pulls)) / self.dt.aps
+                re_i = [max(0.0, (Kre - J * (SH + CR + ES)) * self.relaxation_C(r_avg))] * len(self.pulls)
+            else:
+                re_i = [max(0.0, (Kre - J * (SH + CR + ES)) * self.relaxation_C(r)) for r in self.pulls]
+            out = {"ES": ES, "CR": CR, "SH": SH, "fcir": fcir, "fcds": -fcds}
+            if stage == "camber":
+                # prestress Eriksson uses for the in-place camber that the long-time multiplier scales
+                out.update({"CR": 0.0, "SH": 0.0})
+        common = out["ES"] + out["CR"] + out["SH"]
+        out["TL_i"] = [common + r for r in re_i]
+        A = self.dt.aps
+        out["RE"] = sum(s.area * r for s, r in zip(self.dt.strands, re_i)) / A
+        out["TL"] = common + out["RE"]
+        return out
+
+    def _re_time(self, fsi, t_hr):
+        """Intrinsic relaxation up to time t (Magura et al.), low-relaxation strand."""
+        sp = self.dt.strand_steel
+        fpy = 0.9 * sp.fpu if sp.low_relaxation else 0.85 * sp.fpu
+        k = 45.0 if sp.low_relaxation else 10.0
+        r = fsi / fpy - 0.55
+        if r <= 0 or t_hr <= 1:
+            return 0.0
+        return fsi * math.log10(t_hr) / k * r
+
+    # ------------------------------------------------------------ stage helpers
+
+    def beam_for(self, stage):
+        dt = self.dt
+        if stage in ("transfer", "stripping", "transportation", "erection"):
+            hs = {"transfer": dt.stripping, "stripping": dt.stripping,
+                  "transportation": dt.transportation, "erection": dt.erection}[stage]
+            if stage == "transfer" and self.c.transfer_supports == "ends":
+                return SimpleBeam(self.L, 0.0, self.L)
+            return SimpleBeam(self.L, hs.left_lift, self.L - hs.right_lift)
+        return SimpleBeam(self.L, dt.bearing_start, self.L - dt.bearing_end)
+
+    def _side(self, x):
+        """Shear is reported just right of x (Eriksson's convention), except at the member's far end."""
+        return +1 if x < self.L - 1e-6 else -1
+
+    def _moments(self, beam, loading):
+        out = []
+        for r in self.xr:
+            x = r * self.L
+            V, M = beam.VM(loading, x)
+            out.append((V, M))
+        return out
+
+    def prestress_state(self, stage, beam):
+        """Per-point losses and effective force for a stage. Iterates the transfer length on the
+        midspan effective stress, as Eriksson does."""
+        inplace_beam = self.beam_for("inplace")
+        sw = self.case_loading("SW")
+        dt_load = self.case_loading("Dt") + self.case_loading("Dnc")
+        dc_load = Loading()
+        for k in self.sustained:
+            dc_load = dc_load + self.case_loading(k)
+        fpj = self.fpj()
+        dbs = [s.diameter for s in self.dt.strands]
+        self._lt_ref = [f / 3000.0 * d for f, d in zip(self.fpj_i, dbs)]
+        mid = self.L / 2
+        kind = {"transfer": "transfer", "stripping": "transfer", "transportation": "construction",
+                "erection": "construction", "construction": "construction", "camber": "camber"}.get(stage, "final")
+        rel_beam = self.beam_for("transfer")
+
+        def loss(x):
+            Mg_rel = rel_beam.VM(sw, x)[1]
+            Mg_ip = inplace_beam.VM(sw, x)[1]
+            Mnc = inplace_beam.VM(dt_load, x)[1]
+            Mc = inplace_beam.VM(dc_load, x)[1]
+            return self.losses_at(x, kind, Mg_rel, Mg_ip, Mnc, Mc)
+
+        for _ in range(4):
+            lm = loss(mid)
+            self._lt_ref = [max(f - t, 0.0) / 3000.0 * d for f, t, d in zip(self.fpj_i, lm["TL_i"], dbs)]
+        lt = list(self._lt_ref)
+        A = self.dt.aps
+        out = []
+        for r in self.xr:
+            x = r * self.L
+            lo = loss(x)
+            fse_i = [max(f - t, 0.0) for f, t in zip(self.fpj_i, lo["TL_i"])]
+            fse = sum(s.area * f for s, f in zip(self.dt.strands, fse_i)) / A
+            P, ycg = self.strand_force(x, fse_i, lt)
+            out.append({"x": x, "losses": lo, "fse": fse, "fse_i": fse_i, "P": P, "ycg": ycg, "lt": lt,
+                        "lt_mean": sum(lt) / len(lt)})
+        return out
+
+    # ------------------------------------------------------------ stresses
+
+    def stresses(self, x, P, ycg, M_nc, M_c, composite):
+        """Fibre stresses (psi, compression negative): bottom & top of precast, top of topping.
+        Unsymmetric (laterally unrestrained) sections: the most tensile and most compressive
+        vertex stresses from biaxial bending are returned in place of bottom / top."""
+        nc, cp = self.section_at(x)
+        u = getattr(nc, "u", None)
+        if u is not None and not self.has_topping:
+            sig = u.sigma(P, self.strand_xcg(x, self._lt_ref) if P else u.xc, ycg if P else u.yc, M_nc + M_c)
+            return max(sig), min(sig), 0.0
+        e = nc.yb - ycg
+        fb = -P / nc.A - P * e / nc.Sb + M_nc / nc.Sb
+        ft = -P / nc.A + P * e / nc.St - M_nc / nc.St
+        ftt = 0.0
+        if composite and self.has_topping:
+            fb += M_c / cp.Sb
+            ft += -M_c * (self.H - cp.yb) / cp.I
+            ftt = -M_c * (self.Hc - cp.yb) / cp.I * self.n_top
+        elif M_c:
+            fb += M_c / nc.Sb
+            ft -= M_c / nc.St
+        return fb, ft, ftt
+
+    def stress_plane(self, x, P, ycg, M):
+        """(a, bx, by): fibre stress (tension +) = a + bx x + by y on the precast at x."""
+        nc = self.section_at(x)[0]
+        u = getattr(nc, "u", None)
+        if u is not None and not self.has_topping:
+            xs = self.strand_xcg(x, self._lt_ref) if P else u.xc
+            s0, sx, sy = u.sigma(P, xs, ycg if P else u.yc, M, [(0.0, 0.0), (1.0, 0.0), (0.0, 1.0)])
+            return s0, sx - s0, sy - s0
+        fb, ft, _ = self.stresses(x, P, ycg, M, 0.0, False)
+        y0, y1 = self.geom.ymin, self.H
+        by = (ft - fb) / (y1 - y0)
+        return fb - by * y0, 0.0, by
+
+    def tension_force(self, plane):
+        """Resultant of the tensile stresses in the (uncracked) concrete, lb."""
+        a, bx, by = plane
+        n = math.hypot(bx, by)
+        if n < 1e-12:
+            return max(a, 0.0) * self.nc_gross.A
+        T = 0.0
+        for poly, sg in [(p, 1.0) for p in self.geom.solids] + [(p, -1.0) for p in self.geom.voids]:
+            ar, cx, cy = shp.halfplane(poly, bx / n, by / n, -a / n)
+            T += sg * ar * (a + bx * cx + by * cy)
+        return max(T, 0.0)
+
+    def release_steel(self, x, plane, fci):
+        """(As required, As provided) for the concrete tension force (ACI 24.5.3.2.1 / R24.5.3.2):
+        bonded bars in the tensile zone at fs = 0.5 fy <= 30 ksi, credited for their development."""
+        fy = self.dt.rebar_steel.fy
+        fs = min(0.5 * fy, 30000.0)
+        a, bx, by = plane
+        prov = sum(b.area * self.bar_developed(b, x, fci) for i in self.bars_at(x) for b in (self.dt.bars[i],)
+                   if a + bx * b.x + by * b.y > 0)
+        return self.tension_force(plane) / fs, prov
+
+    # ------------------------------------------------------------ release / handling stages
+
+    def handling_stage(self, stage, multiplier):
+        beam = self.beam_for(stage)
+        ps = self.prestress_state(stage, beam)
+        sw = self.case_loading("SW").scaled(multiplier)
+        if stage == "construction":
+            # erected on the bearings, topping and non-composite dead load on the bare tee
+            sw = sw + self.case_loading("Dt") + self.case_loading("Dnc")
+        con = self.dt.concrete
+        fci = con.fci if stage in ("transfer", "stripping") else con.fc
+        lam = con.lightweight_lambda
+        c = self.c
+        rows = []
+        for r, st in zip(self.xr, ps):
+            x = st["x"]
+            V, M = beam.VM(sw, x, self._side(x))
+            fb, ft, _ = self.stresses(x, st["P"], st["ycg"], M, 0.0, False)
+            end_zone = min(x, self.L - x) <= max(st["lt"]) + 1e-9
+            if stage in ("transfer", "stripping"):
+                ten_lim = (c.transfer_tension_end if end_zone else c.transfer_tension) * lam * math.sqrt(fci)
+                comp_lim = (c.transfer_compression_end if end_zone else c.transfer_compression) * fci
+            else:
+                # handling after release and the construction stage: service limits (ACI 24.5.2 / 24.5.4)
+                ten_lim = c.class_u * lam * math.sqrt(fci)
+                comp_lim = c.service_comp_total * fci
+            tension = max(0.0, fb, ft)
+            as_req = as_prov = 0.0
+            if stage in ("transfer", "stripping") and (self.dt.bars or tension > ten_lim):
+                as_req, as_prov = self.release_steel(x, self.stress_plane(x, st["P"], st["ycg"], M), fci)
+                as_req = as_req if tension > ten_lim else 0.0   # required only beyond the limit, as Eriksson
+            rows.append({
+                "As_req": as_req, "As_prov": as_prov,
+                "tension_ok": tension <= ten_lim or (as_req > 0 and as_prov >= as_req),
+                "x": x, "xr": r, "M": M, "V": V, "P": st["P"], "fse": st["fse"], "lt": st["lt_mean"],
+                **{"loss_" + k: v for k, v in st["losses"].items()},
+                "f_bot": fb, "f_top": ft,
+                "tension": max(0.0, fb, ft), "compression": max(0.0, -fb, -ft),
+                "tension_limit": ten_lim, "compression_limit": comp_lim,
+            })
+        res = StageResult(stage, rows)
+        worst_t = max(rows, key=lambda p: p["tension"] / p["tension_limit"])
+        worst_c = max(rows, key=lambda p: p["compression"] / p["compression_limit"])
+        res.summary = {
+            "max_tension_psi": worst_t["tension"], "tension_limit_psi": worst_t["tension_limit"],
+            "tension_at_xr": worst_t["xr"],
+            "max_compression_psi": worst_c["compression"], "compression_limit_psi": worst_c["compression_limit"],
+            "compression_at_xr": worst_c["xr"],
+            "tension_ok": all(p["tension_ok"] for p in rows),
+            "As_req_max": max(p["As_req"] for p in rows),
+        }
+        short = max(rows, key=lambda p: p["As_req"] - p["As_prov"])
+        res.summary["As_prov_at_req"] = short["As_prov"]
+        res.summary["As_req_at_short"] = short["As_req"]
+        if not res.summary["tension_ok"]:
+            res.messages.append(f"{stage}: tension {worst_t['tension']:.0f} psi exceeds {worst_t['tension_limit']:.0f} psi; "
+                                f"bonded reinforcement {short['As_req']:.2f} in2 required, {short['As_prov']:.2f} in2 "
+                                f"developed at x/L = {short['xr']:.3f} (ACI 24.5.3.2.1)")
+        elif worst_t["tension"] > worst_t["tension_limit"]:
+            res.messages.append(f"{stage}: tension {worst_t['tension']:.0f} psi exceeds {worst_t['tension_limit']:.0f} psi; "
+                                "carried by the bonded reinforcement provided")
+        if worst_c["compression"] > worst_c["compression_limit"]:
+            res.messages.append(f"{stage}: compression {worst_c['compression']:.0f} psi exceeds {worst_c['compression_limit']:.0f} psi")
+        res.deflection = self.handling_camber(stage, beam, ps, multiplier)
+        return res
+
+    # ------------------------------------------------------------ deflections
+
+    def _ps_curvature(self, ps, E):
+        def k(x):
+            j = self._nearest(x)
+            # recompute force exactly at x with the stage's fse/lt
+            st = ps[j]
+            P, ycg = self.strand_force(x, st["fse_i"], st["lt"])
+            nc = self.section_at(x)[0]
+            u = getattr(nc, "u", None)
+            if u is not None and P:
+                # lateral strand eccentricity couples into vertical curvature through Izy
+                return u.curvature(P, self.strand_xcg(x, st["lt"]), ycg, 0.0, E)
+            return -P * (nc.yb - ycg) / (E * nc.I)
+        return k
+
+    def _nearest(self, x):
+        r = x / self.L
+        best, bi = 9, 0
+        for i, v in enumerate(self.xr):
+            if abs(v - r) < best:
+                best, bi = abs(v - r), i
+        return bi
+
+    def _load_curvature(self, beam, loading, E, composite=False):
+        j = 1 if composite else 0
+        return lambda x: beam.VM(loading, x)[1] / (E * self.section_at(x)[j].I)
+
+    def handling_camber(self, stage, beam, ps, multiplier):
+        mid = self.L / 2
+        k_ps = self._ps_curvature(ps, self.Eci)
+        sw = self.case_loading("SW").scaled(multiplier)
+        d_ps = beam.deflection(k_ps, mid)
+        d_sw = beam.deflection(self._load_curvature(beam, sw, self.Eci), mid)
+        return {"ps_in": d_ps, "sw_in": d_sw, "net_in": d_ps + d_sw}
+
+    # ------------------------------------------------------------ flexural strength
+
+    def flexural_capacity(self, x, fse_x, lt, fse_dev=None):
+        """phi*Mn (lb-in) at x with strand stress limited by development (ACI 25.4.8 / 21.2.3).
+        fse_x, lt, fse_dev: per strand (or scalar). fse_dev is the effective stress used for the
+        transfer/development ramp (Eriksson: the midspan value); fse_x is the local effective
+        stress, used for the strain state and for phi. The Whitney block is integrated over the
+        actual section (topping, precast, voids) by polygon clipping."""
+        dt = self.dt
+        sp = dt.strand_steel
+        fse_x = self._each(fse_x)
+        lt = self._each(lt)
+        fse_dev = fse_x if fse_dev is None else self._each(fse_dev)
+        if dt.unsymmetric_bending and not self.has_topping:
+            return self._flexure_biaxial(x, fse_x, lt, fse_dev)
+        composite = self.has_topping
+        Htot = self.Hc if composite else self.H
+        fc_pre = dt.concrete.fc
+        fc_top = dt.topping.concrete.fc if composite else fc_pre
+        b1 = beta1(fc_top if composite else fc_pre)
+
+        def compression(a):
+            """Force and depth (from the top) of the 0.85 f'c block of depth a."""
+            y0 = Htot - a
+            C = Cq = 0.0
+            if composite:
+                for p in self.top_polys:
+                    ar, q = shp.band(p, y0, Htot + 1e-9)
+                    C += 0.85 * fc_top * ar
+                    Cq += 0.85 * fc_top * q
+            ar, q = self.geom.band(max(y0, self.geom.ymin), self.H + 1e-9) if y0 < self.H else (0.0, 0.0)
+            C += 0.85 * fc_pre * ar
+            Cq += 0.85 * fc_pre * q
+            return C, (Htot - Cq / C if C else 0.0)
+
+        strands = []
+        for i, s in enumerate(dt.strands):
+            if not self.present(s, x):
+                continue
+            d_end = min(x - s.debond_start, self.L - x - s.debond_end)
+            if d_end <= 0 or fse_x[i] <= 0:
+                continue
+            strands.append((i, s, Htot - s.y_at(x), d_end))
+        if not strands:
+            return 0.0, {"fps": 0.0, "c": 0.0, "phi": self.c.phi_flexure, "dp": 0.0, "Mn": 0.0}
+        phi_t = self.c.phi_flexure
+        # bonded bars and mesh wires: elastic-plastic, force limited by development (area x fraction)
+        bars = [(b, Htot - b.y, self.bar_developed(b, x, fc_pre)) for i in self.bars_at(x)
+                for b in (dt.bars[i],) if b.use_for_flexure]
+
+        def bar_forces(c):
+            F = Fm = Fpos = 0.0
+            for b, d, k in bars:
+                st = self.bar_steel(b)
+                f = b.area * k * max(-st.fy, min(st.fy, st.Es * self.c.ecu * (d - c) / c))
+                F += f
+                Fm += f * d
+                Fpos += max(f, 0.0)
+            return F, Fm, Fpos
+
+        def forces(c):
+            T = Tm = Tphi = 0.0
+            fps_max = 0.0
+            for i, s, dp, d_end in strands:
+                fl, fd = fse_x[i], fse_dev[i]
+                eps = fl / sp.Eps + self.c.ecu * (dp - c) / c
+                fps = min(strand_stress(eps, sp.fpu, sp.Eps), sp.fpu)
+                debonded = s.debond_start > 0 or s.debond_end > 0
+                mult = self.c.debond_dev_multiplier if debonded else self.c.strand_dev_multiplier
+                lt_s = lt[i] * (self.c.debond_dev_multiplier if debonded else 1.0)
+                ld = mult * (fd / 3000.0 + max(fps - fd, 0.0) / 1000.0) * s.diameter
+                # strand stress along the development length (ACI 25.4.8.3)
+                if d_end < lt_s:
+                    f = fd * d_end / lt_s
+                elif d_end < ld:
+                    f = fd + (fps - fd) * (d_end - lt_s) / max(ld - lt_s, 1e-9)
+                else:
+                    f = fps
+                f = min(f, fps)
+                # phi (ACI 21.2.3): 0.75 up to fse, rising to the tension-controlled value as the
+                # strand stress develops to fps (interpolated on stress, as Eriksson does)
+                t = (f - fl) / (fps - fl) if fps > fl else 1.0
+                ph = 0.75 + (phi_t - 0.75) * min(1.0, max(0.0, t))
+                T += s.area * f
+                Tm += s.area * f * dp
+                Tphi += s.area * f * ph
+                fps_max = max(fps_max, fps)
+            F, Fm, Fpos = bar_forces(c)
+            # phi from the strands' development only (Eriksson: bars do not raise it)
+            return T, Tm, fps_max, (Tphi / T if T else phi_t), F, Fm
+
+        lo, hi = 1e-4, Htot / b1
+        for _ in range(80):
+            c = (lo + hi) / 2
+            T, Tm, fps_max, phi, F, Fm = forces(c)
+            C, _ = compression(min(b1 * c, Htot))
+            if C > T + F:
+                hi = c
+            else:
+                lo = c
+        c = (lo + hi) / 2
+        T, Tm, fps_max, phi, F, Fm = forces(c)
+        a = min(b1 * c, Htot)
+        C, yc = compression(a)
+        dp = Tm / T if T else 0.0           # depth of the prestress force
+        Mn = Tm + Fm - (T + F) * yc
+        # depth of the tension reinforcement force (strands + bars in tension), used for shear d
+        tb = [(b.area * k * min(self.bar_steel(b).fy, self.bar_steel(b).Es * self.c.ecu * (d - c) / c), d)
+              for b, d, k in bars if d > c]
+        Ft = sum(f for f, _ in tb)
+        d_t = (Tm + sum(f * d for f, d in tb)) / (T + Ft) if T + Ft else dp
+        # tension-controlled check on the extreme tension steel
+        dt_ext = max([dp for _, _, dp, _ in strands] + [d for b, d, k in bars if k > 0 and d > c])
+        eps_t = self.c.ecu * (dt_ext - c) / c
+        if eps_t < 0.005:
+            phi = min(phi, self.c.phi_compression + (phi_t - self.c.phi_compression) * max(0.0, eps_t - 0.002) / 0.003)
+        # fps reported as T / Aps of the strands present (as Eriksson); fps_max = most-strained strand
+        aps = sum(s.area for _, s, _, _ in strands)
+        As_t = sum(b.area * k for b, d, k in bars if d > c)
+        As_c = sum(b.area * k for b, d, k in bars if d <= c)
+        return phi * Mn, {"Mn": Mn, "fps": T / aps, "fps_max": fps_max, "c": c, "a": a, "phi": phi, "dp": dp, "T": T,
+                          "As": As_t, "As_comp": As_c, "Fs": F, "d_tension": d_t}
+
+    def flexural_capacity_negative(self, x, fse_x, lt, fse_dev=None):
+        """Hogging phi*Mn (returned negative, lb-in): 0.85 f'c block from the bottom of the precast,
+        bonded bars and the (prestrained) strands as tension steel by strain compatibility -- as Eriksson
+        over interior supports and overhangs. The topping, on the tension side, is ignored."""
+        dt = self.dt
+        sp = dt.strand_steel
+        fse_x = self._each(fse_x)
+        lt = self._each(lt)
+        fse_dev = fse_x if fse_dev is None else self._each(fse_dev)
+        fc = dt.concrete.fc
+        b1 = beta1(fc)
+        y0 = self.geom.ymin
+        strands = [(i, s, s.y_at(x) - y0, min(x - s.debond_start, self.L - x - s.debond_end))
+                   for i, s in enumerate(dt.strands) if self.present(s, x)]
+        strands = [t for t in strands if t[3] > 0 and fse_x[t[0]] > 0]
+        bars = [(b, b.y - y0, self.bar_developed(b, x, fc)) for i in self.bars_at(x)
+                for b in (dt.bars[i],) if b.use_for_flexure]
+        if not strands and not bars:
+            return 0.0, {"Mn": 0.0, "c": 0.0, "phi": self.c.phi_flexure, "dp": 0.0}
+        H = self.H - y0
+
+        def state(c):
+            T = Tm = Tphi = 0.0
+            for i, s, d, d_end in strands:
+                eps = fse_x[i] / sp.Eps + self.c.ecu * (d - c) / c
+                f, ph, _ = self._strand_developed(s, fse_x[i], fse_dev[i], lt[i], d_end, eps)
+                T += s.area * f
+                Tm += s.area * f * d
+                Tphi += s.area * f * ph
+            F = Fm = 0.0
+            for b, d, k in bars:
+                st = self.bar_steel(b)
+                f = b.area * k * max(-st.fy, min(st.fy, st.Es * self.c.ecu * (d - c) / c))
+                F += f
+                Fm += f * d
+            ar, q = self.geom.band(y0, y0 + min(b1 * c, H))
+            C = 0.85 * fc * ar
+            return T, Tm, Tphi, F, Fm, C, (q / ar - y0 if ar else 0.0)
+
+        lo, hi = 1e-4, H / b1
+        for _ in range(80):
+            c = (lo + hi) / 2
+            T, Tm, Tphi, F, Fm, C, _ = state(c)
+            if C > T + F:
+                hi = c
+            else:
+                lo = c
+        c = (lo + hi) / 2
+        T, Tm, Tphi, F, Fm, C, yc = state(c)
+        Mn = Tm + Fm - (T + F) * yc
+        phi = Tphi / T if T else self.c.phi_flexure
+        tb = [(b.area * k * min(self.bar_steel(b).fy, self.bar_steel(b).Es * self.c.ecu * (d - c) / c), d)
+              for b, d, k in bars if d > c]
+        Ft = sum(f for f, _ in tb)
+        d_t = (Tm + sum(f * d for f, d in tb)) / (T + Ft) if T + Ft else 0.0
+        eps_t = self.c.ecu * (max([d for _, _, d, _ in strands] + [d for b, d, k in bars]) - c) / c
+        if eps_t < 0.005:
+            phi = min(phi, self.c.phi_compression + (self.c.phi_flexure - self.c.phi_compression) * max(0.0, eps_t - 0.002) / 0.003)
+        return -phi * Mn, {"Mn": -Mn, "c": c, "phi": phi, "dp": Tm / T if T else 0.0, "d_tension": d_t,
+                           "As": sum(b.area * k for b, d, k in bars if d > c)}
+
+    def _strand_developed(self, s, fl, fd, lt_i, d_end, eps):
+        """(developed stress, phi, fps) of one strand at strain eps (ACI 25.4.8.3, 21.2.3)."""
+        sp = self.dt.strand_steel
+        fps = min(strand_stress(eps, sp.fpu, sp.Eps), sp.fpu)
+        debonded = s.debond_start > 0 or s.debond_end > 0
+        mult = self.c.debond_dev_multiplier if debonded else self.c.strand_dev_multiplier
+        lt_s = lt_i * (self.c.debond_dev_multiplier if debonded else 1.0)
+        ld = mult * (fd / 3000.0 + max(fps - fd, 0.0) / 1000.0) * s.diameter
+        if d_end < lt_s:
+            f = fd * d_end / lt_s
+        elif d_end < ld:
+            f = fd + (fps - fd) * (d_end - lt_s) / max(ld - lt_s, 1e-9)
+        else:
+            f = fps
+        f = min(f, fps)
+        t = (f - fl) / (fps - fl) if fps > fl else 1.0
+        phi_t = self.c.phi_flexure
+        return f, 0.75 + (phi_t - 0.75) * min(1.0, max(0.0, t)), fps
+
+    def _flexure_biaxial(self, x, fse_x, lt, fse_dev):
+        """Nominal strength of a laterally unrestrained unsymmetric section under vertical load:
+        the neutral axis is inclined until the compression and tension resultants lie on the same
+        vertical line (no lateral moment). Whitney block clipped from the actual polygon."""
+        dt = self.dt
+        geom = self.geom
+        fc = dt.concrete.fc
+        b1 = beta1(fc)
+        strands = []
+        for i, s in enumerate(dt.strands):
+            if not self.present(s, x):
+                continue
+            d_end = min(x - s.debond_start, self.L - x - s.debond_end)
+            if d_end > 0 and fse_x[i] > 0:
+                strands.append((i, s, d_end))
+        if not strands:
+            return 0.0, {"fps": 0.0, "c": 0.0, "phi": self.c.phi_flexure, "dp": 0.0, "Mn": 0.0}
+        verts = [p for poly in geom.solids for p in poly]
+
+        def solve(theta):
+            nx, ny = -math.sin(theta), math.cos(theta)       # unit normal toward compression
+            smax = max(nx * p[0] + ny * p[1] for p in verts)
+
+            def state(c):
+                a = b1 * c
+                C = Cx = Cy = 0.0
+                for poly, sign in [(p, 1.0) for p in geom.solids] + [(p, -1.0) for p in geom.voids]:
+                    ar, xc_, yc_ = shp.halfplane(poly, nx, ny, smax - a)
+                    C += sign * 0.85 * fc * ar
+                    Cx += sign * 0.85 * fc * ar * xc_
+                    Cy += sign * 0.85 * fc * ar * yc_
+                T = Tx = Ty = Tphi = 0.0
+                fps_max = 0.0
+                for i, s, d_end in strands:
+                    sy = s.y_at(x)
+                    d = smax - (nx * s.x + ny * sy)
+                    eps = fse_x[i] / dt.strand_steel.Eps + self.c.ecu * (d - c) / c
+                    f, ph, fps = self._strand_developed(s, fse_x[i], fse_dev[i], lt[i], d_end, eps)
+                    T += s.area * f
+                    Tx += s.area * f * s.x
+                    Ty += s.area * f * sy
+                    Tphi += s.area * f * ph
+                    fps_max = max(fps_max, fps)
+                return C, Cx, Cy, T, Tx, Ty, Tphi, fps_max
+
+            lo, hi = 1e-4, 2 * geom.H / b1
+            for _ in range(60):
+                c = (lo + hi) / 2
+                C, *_ = state(c)
+                T = state(c)[3]
+                if C > T:
+                    hi = c
+                else:
+                    lo = c
+            c = (lo + hi) / 2
+            C, Cx, Cy, T, Tx, Ty, Tphi, fps_max = state(c)
+            xC = Cx / C if C else 0.0
+            xT = Tx / T if T else 0.0
+            return xC - xT, c, C, Cy / C if C else 0.0, T, Ty / T if T else 0.0, Tphi / T if T else 0.0, fps_max
+
+        # find the inclination with collinear resultants (bisection on the lateral offset)
+        a, b = -1.2, 1.2
+        ga = solve(a)[0]
+        best = None
+        for _ in range(50):
+            m = (a + b) / 2
+            r = solve(m)
+            best = r
+            if abs(r[0]) < 1e-4:
+                break
+            if (r[0] > 0) == (ga > 0):
+                a, ga = m, r[0]
+            else:
+                b = m
+        g, c, C, yC, T, yT, phi, fps_max = best
+        Mn = T * (yC - yT)
+        # depths measured normal to the inclined neutral axis (used for shear d)
+        nx, ny = -math.sin(m), math.cos(m)
+        s_all = [nx * p[0] + ny * p[1] for p in verts]
+        xT = sum(dt.strands[i].x * dt.strands[i].area for i, _, _ in strands) / sum(dt.strands[i].area for i, _, _ in strands)
+        dp = max(s_all) - (nx * xT + ny * yT)
+        aps = sum(dt.strands[i].area for i, _, _ in strands)
+        return phi * Mn, {"Mn": Mn, "fps": T / aps, "fps_max": fps_max, "c": c, "a": beta1(fc) * c, "phi": phi, "dp": dp, "T": T,
+                          "h": max(s_all) - min(s_all), "theta": m}
+
+    # ------------------------------------------------------------ in-place analysis
+
+    def inplace(self):
+        dt = self.dt
+        c = self.c
+        beam = self.beam_for("inplace")
+        ps_rel = self.prestress_state("transfer", self.beam_for("transfer"))
+        ps = self.prestress_state("inplace", beam)
+        self._ps_inplace = ps
+        con = dt.concrete
+        fc = con.fc
+        lam = con.lightweight_lambda
+        sqfc = math.sqrt(fc)
+        cases = ("SW", "Dt", "Dnc", "Dc") + self.live_cases
+        loads = {k: self.case_loading(k) for k in cases}
+        if dt.roof_as_live:
+            pass
+        VM = {k: [beam.VM(loads[k], r * self.L, self._side(r * self.L)) for r in self.xr] for k in cases}
+        nc_cases = ("SW", "Dt", "Dnc")
+
+        res = StageResult("inplace", [])
+        # ---- service combinations
+        for combo in self.combos("service"):
+            rows = []
+            for i, r in enumerate(self.xr):
+                st = ps[i]
+                f = lambda k: self.combo_factor(combo, k)
+                Mnc = sum(f(k) * VM[k][i][1] for k in nc_cases)
+                Mc = sum(f(k) * VM[k][i][1] for k in ("Dc",) + self.live_cases)
+                Msc = sum(f(k) * VM[k][i][1] for k in self.sustained)
+                V = sum(f(k) * VM[k][i][0] for k in cases)
+                fb, ft, ftt = self.stresses(st["x"], st["P"], st["ycg"], Mnc, Mc, True)
+                fbs, fts, ftts = self.stresses(st["x"], st["P"], st["ycg"], Mnc, Msc, True)
+                rows.append({"x": st["x"], "xr": r, "M": Mnc + Mc, "V": V, "P": st["P"], "fse": st["fse"],
+                             **{"loss_" + k: v for k, v in st["losses"].items()},
+                             "f_bot": fb, "f_top": ft, "f_top_topping": ftt,
+                             "tension": max(0.0, fb, ft), "tension_bottom": max(0.0, fb),
+                             "comp_total": max(0.0, -ft, -fb),
+                             "comp_sustained": max(0.0, -fts, -fbs),
+                             "topping_comp_total": max(0.0, -ftt), "topping_comp_sustained": max(0.0, -ftts)})
+            res.combos[combo.label] = rows
+        # ---- strength combinations (torsion: torque diagram from eccentric loads, both ends restrained)
+        torques = {k: self.case_torque(k) for k in cases}
+        TQ = {k: [beam.VM(torques[k], r * self.L, self._side(r * self.L))[0] for r in self.xr]
+              for k in cases if torques[k].segments or torques[k].points}
+        strength = {}
+        for combo in self.combos("strength"):
+            rows = []
+            for i, r in enumerate(self.xr):
+                f = lambda k: self.combo_factor(combo, k)
+                Mu = sum(f(k) * VM[k][i][1] for k in cases)
+                Vu = sum(f(k) * VM[k][i][0] for k in cases)
+                Tu = sum(f(k) * TQ[k][i] for k in TQ)
+                rows.append({"x": ps[i]["x"], "xr": r, "Mu": Mu, "Vu": Vu, "Tu": Tu,
+                             "Md": sum(VM[k][i][1] for k in self.dead_cases),
+                             "Vd": sum(VM[k][i][0] for k in self.dead_cases)})
+            strength[combo.label] = rows
+        # ---- capacities per point (flexure, shear, horizontal shear, cracking)
+        cap = []
+        fse_mid = ps[min(range(len(self.xr)), key=lambda j: abs(self.xr[j] - 0.5))]["fse_i"]
+        for i, r in enumerate(self.xr):
+            st = ps[i]
+            x = st["x"]
+            phiMn, fl = self.flexural_capacity(x, st["fse_i"], st["lt"], fse_mid)
+            row = {"phiMn": phiMn, "phiMn_pos": phiMn, **{"flex_" + k: v for k, v in fl.items()}}
+            # hogging (over interior supports, overhangs, applied moments): negative capacity
+            if any(rr[i]["Mu"] < -1e-6 for rr in strength.values()):
+                phiMn_n, fn = self.flexural_capacity_negative(x, st["fse_i"], st["lt"], fse_mid)
+                row.update({"phiMn_neg": phiMn_n, **{"neg_" + k: v for k, v in fn.items()}})
+                # reported capacity follows the sign of the first combination's moment, as Eriksson
+                if next(iter(strength.values()))[i]["Mu"] < 0:
+                    row["phiMn"] = phiMn_n
+            cap.append(row)
+        res.capacity = cap
+        res.strength = strength
+        self._shear_checks(res, ps, VM, beam)
+        self._service_summary(res)
+        self._strength_summary(res)
+        res.deflection = self.inplace_deflections(beam, ps, ps_rel, loads)
+        self._deflection_summary(res)
+        return res
+
+    def _shear_checks(self, res, ps, VM, beam):
+        dt = self.dt
+        c = self.c
+        fc = dt.concrete.fc
+        lam = dt.concrete.lightweight_lambda
+        sqfc = math.sqrt(fc)
+        h = self.H
+        t_top = self.Hc - self.H if self.has_topping else 0.0
+        bv = self.interface_width()
+        xxy, cores = self.torsion_section()
+        for label, rows in res.strength.items():
+            for i, row in enumerate(rows):
+                st = ps[i]
+                x = st["x"]
+                nc, cp = self.section_at(x)
+                # d: depth of the developed strand force below the top of the precast, >= 0.8h (ACI 22.5.2.1)
+                hog = row["Mu"] < -1e-6 and "neg_d_tension" in res.capacity[i]
+                if hog:   # tension steel near the top, compression face at the bottom of the precast
+                    dp = res.capacity[i]["neg_d_tension"]
+                else:
+                    dp_force = res.capacity[i].get("flex_d_tension", res.capacity[i].get("flex_dp", 0.0))
+                    dp = dp_force - t_top if dp_force else 0.0
+                d = max(dp, 0.8 * h)
+                bwd = self.geom.shear_area_above(d)
+                bw = bwd / d
+                P, ycgP = st["P"], st["ycg"]
+                e = nc.yb - ycgP if P else 0.0
+                # Vcw (ACI 22.5.8.3.2): fpc at the centroid of the composite section, from prestress and
+                # the moments resisted by the precast alone
+                Mnc_d = sum(VM[k][i][1] for k in ("SW", "Dt", "Dnc"))
+                if self.has_topping:
+                    yc = cp.yb - nc.yb
+                    fpc = P / nc.A - P * e * yc / nc.I + Mnc_d * yc / nc.I
+                else:
+                    fpc = P / nc.A
+                # + Vp, the vertical component of draped prestress, where it opposes the shear
+                Vp = self.vertical_prestress(x, st["fse_i"], st["lt"], self._side(x))
+                Vp = max(0.0, Vp if row["Vu"] >= 0 else -Vp)
+                Vcw = (3.5 * lam * sqfc + 0.3 * fpc) * bwd + Vp
+                # Vci (ACI 22.5.8.3.1)
+                Vu, Mu = abs(row["Vu"]), abs(row["Mu"])
+                Vd, Md = abs(row["Vd"]), abs(row["Md"])
+                Vi, Mmax = max(Vu - Vd, 0.0), max(Mu - Md, 0.0)
+                fpe = P / nc.A + P * e / nc.Sb
+                Mc_d = sum(VM[k][i][1] for k in self.sustained)
+                Sbc = cp.Sb
+                fd = Mnc_d / nc.Sb + Mc_d / Sbc
+                Mcre = Sbc * (6 * lam * sqfc + fpe - fd)
+                if hog:   # flexure-shear cracking from the top fibre (tension there under hogging)
+                    Stc = cp.I / (self.Hc - cp.yb)
+                    fpe_t = P / nc.A - P * e / nc.St          # prestress compression at the top (+)
+                    fd_t = -Mnc_d / nc.St - Mc_d / Stc        # dead-load tension at the top (+)
+                    Mcre = Stc * (6 * lam * sqfc + fpe_t - fd_t)
+                u = getattr(nc, "u", None)
+                if u is not None and not self.has_topping and P:
+                    # moment beyond the dead-load state that cracks the most tensile vertex at 6 sqrt(f'c)
+                    xcg = self.strand_xcg(x, st["lt"])
+                    s0 = u.sigma(P, xcg, ycgP, Mnc_d + Mc_d)
+                    s1 = u.sigma(P, xcg, ycgP, Mnc_d + Mc_d + 1.0)
+                    cands = [(6 * lam * sqfc - a) / (b - a) for a, b in zip(s0, s1) if b - a > 1e-15]
+                    Mcre = min(cands) if cands else Mcre
+                Vci_min = 1.7 * lam * sqfc * bwd
+                if Mmax > 1e-6:
+                    Vci = 0.6 * lam * sqfc * bwd + Vd + Vi * Mcre / Mmax
+                else:
+                    Vci = float("inf")
+                Vci = max(Vci, Vci_min)
+                Vc = min(Vci, Vcw)
+                # torsion (PCI Design Handbook, Zia-Hsu): shear and torsion capacities interact when
+                # Tu exceeds the threshold phi 0.5 lam sqrt(f'c) gamma sum(x^2 y)
+                Tu = abs(row.get("Tu", 0.0))
+                gamma = math.sqrt(max(0.0, 1 + 10 * (P / cp.A) / fc))  # fpc on the (composite) section, as Eriksson
+                Tc_p = 0.8 * lam * sqfc * xxy * (2.5 * gamma - 1.5)
+                Tmin = c.phi_shear * 0.5 * lam * sqfc * gamma * xxy
+                Tc = 0.0
+                at_s = al = 0.0
+                if c.torsion_method == "ACI":
+                    # ACI 318-14 22.7: threshold on the web (shear) section, thin-walled tube design
+                    Acp = sum(sec.polygon_terms(p)[0] for p in self.geom.shear)
+                    Pcp = sum(sec.perimeter(p) for p in self.geom.shear)
+                    fpc_t = P / cp.A
+                    Tmin = c.phi_shear * lam * sqfc * Acp ** 2 / Pcp * math.sqrt(1 + fpc_t / (4 * lam * sqfc))
+                    Tc_p = 0.0
+                    if Tu > Tmin and cores:
+                        x1, y1 = cores[0]
+                        Ao = 0.85 * x1 * y1
+                        at_s = Tu / (c.phi_shear * 2 * Ao * dt.mild.fy)          # cot(45) = 1
+                        al = at_s * 2 * (x1 + y1)
+                elif Tu > Tmin and Tc_p > 0 and Vu > 0 and Vc > 0:
+                    Tc = Tc_p / math.sqrt(1 + (Tc_p * Vu / (Vc * Tu)) ** 2)
+                    k_red = 1 / math.sqrt(1 + (Vc * Tu / (Tc_p * Vu)) ** 2)
+                    Vci, Vcw, Vc = Vci * k_red, Vcw * k_red, Vc * k_red
+                    x1, y1 = cores[0] if cores else (1.0, 1.0)
+                    alpha_t = min(1.5, 0.66 + 0.33 * y1 / x1)
+                    at_s = max(0.0, Tu / c.phi_shear - Tc) / (alpha_t * x1 * y1 * dt.mild.fy)
+                    al = 2 * at_s * (x1 + y1)
+                Vs_max = 8 * sqfc * bwd
+                av = self.av_per_in(x)
+                Vs = min(av * dt.mild.fy * d, Vs_max)
+                phiVn = c.phi_shear * (Vc + Vs)
+                Vs_req = max(0.0, Vu / c.phi_shear - Vc)
+                aps = sum(s.area for s in dt.strands)
+                av_min = min(max(0.75 * sqfc * bw / dt.mild.fy, 50 * bw / dt.mild.fy),
+                             aps * dt.strand_steel.fpu / (80 * dt.mild.fy * d) * math.sqrt(d / bw)) if d else 0.0
+                need_min = Vu > 0.5 * c.phi_shear * Vc
+                # horizontal shear (ACI 16.4.4), bv = contact width at the top of the precast
+                vuh = Vu / (bv * d) if self.has_topping else 0.0
+                row.update({"Vci": Vci, "Vcw": Vcw, "Vp": Vp, "Vc": Vc, "phiVn": phiVn, "Vs_req": Vs_req,
+                            "Av_req_per_in": Vs_req / (dt.mild.fy * d) if d else 0.0,
+                            "Av_min_per_in": av_min if need_min else 0.0, "Av_prov_per_in": av, "Vs": Vs,
+                            "d_shear": d, "bw": bw, "Mcre": Mcre, "fpc": fpc, "vuh": vuh, "Vs_max": Vs_max,
+                            "Tu": row.get("Tu", 0.0), "Tc": Tc, "Tc_prime": Tc_p, "Tmin": Tmin,
+                            "At_s_req": at_s, "Al_req": al,
+                            "shear_util": Vu / phiVn if phiVn else 0.0})
+
+    def _service_summary(self, res):
+        con = self.dt.concrete
+        fc = con.fc
+        sq = math.sqrt(fc)
+        c = self.c
+        worst = None
+        for label, rows in res.combos.items():
+            for r in rows:
+                if worst is None or r["tension_bottom"] > worst[1]["tension_bottom"]:
+                    worst = (label, r)
+        ft = worst[1]["tension_bottom"]  # precompressed tensile zone
+        lim_u = c.class_u * con.lightweight_lambda * sq
+        lim_t = c.class_t * con.lightweight_lambda * sq
+        cls = "U" if ft <= lim_u else ("T" if ft <= lim_t else "C")
+        comp = max(((r["comp_total"], l, r) for l, rows in res.combos.items() for r in rows), key=lambda t: t[0])
+        sust = max(((r["comp_sustained"], l, r) for l, rows in res.combos.items() for r in rows), key=lambda t: t[0])
+        res.summary.update({
+            "ft_any_psi": max(r["tension"] for rows in res.combos.values() for r in rows),
+            "service_class": cls, "ft_psi": ft, "ft_at_xr": worst[1]["xr"], "ft_combo": worst[0],
+            "class_u_limit_psi": lim_u, "class_t_limit_psi": lim_t,
+            "fc_total_psi": comp[0], "fc_total_limit_psi": c.service_comp_total * fc, "fc_total_at_xr": comp[2]["xr"],
+            "fc_sust_psi": sust[0], "fc_sust_limit_psi": c.service_comp_sustained * fc,
+        })
+        if self.has_topping:
+            ft_c = self.dt.topping.concrete.fc
+            tc = max(r["topping_comp_total"] for rows in res.combos.values() for r in rows)
+            res.summary.update({"topping_fc_total_psi": tc, "topping_fc_total_limit_psi": c.service_comp_total * ft_c})
+        if cls == "C":
+            res.messages.append("Class C: cracked-section stress (delta fps) and crack-control checks apply")
+
+    def _strength_summary(self, res):
+        best = None
+        for label, rows in res.strength.items():
+            for i, r in enumerate(rows):
+                ci = res.capacity[i]
+                if r["Mu"] < -1e-6 and "phiMn_neg" in ci:
+                    cap = ci["phiMn_neg"]
+                    u = r["Mu"] / cap if cap < 0 else float("inf")
+                else:
+                    cap = ci["phiMn_pos"]
+                    u = r["Mu"] / cap if cap > 0 else (0.0 if r["Mu"] <= 1.0 else float("inf"))
+                r["flex_util"] = u
+                r["phiMn"] = cap
+                if best is None or u > best[0]:
+                    best = (u, label, i)
+        u, label, i = best
+        rows = res.strength[label]
+        mu_max = max((r["Mu"], l) for l, rr in res.strength.items() for r in rr)
+        vu_max = max((abs(r["Vu"]), l) for l, rr in res.strength.items() for r in rr)
+        sh = max(((r["shear_util"], l, j) for l, rr in res.strength.items() for j, r in enumerate(rr)
+                  if self._beyond_critical(r["x"])), key=lambda t: t[0])
+        sr = res.strength[sh[1]][sh[2]]
+        vs = max(((r["Vs_req"], r["shear_util"], l, j) for l, rr in res.strength.items() for j, r in enumerate(rr)),
+                 key=lambda t: (t[0], t[1]))
+        res.summary.update({"Vs_req_max": vs[0], "Vs_req_at_xr": self.xr[vs[3]], "shear_util_at_vs_max": vs[1],
+                            "phiVn_at_vs_max": res.strength[vs[2]][vs[3]]["phiVn"]})
+        mid = min(range(len(self.xr)), key=lambda j: abs(self.xr[j] - 0.5))
+        res.summary.update({
+            "flexure_util": u, "flexure_combo": label, "flexure_at_xr": self.xr[i],
+            "Mu_max": mu_max[0], "phiMn_mid": res.capacity[mid]["phiMn"], "phiMn_at_util": rows[i]["phiMn"],
+            "fps_mid": res.capacity[mid]["flex_fps"], "c_mid": res.capacity[mid]["flex_c"],
+            "Vu_max": vu_max[0],
+            # Eriksson's summary shear: the largest positive value (its "controlling" ShearY)
+            "Vu_max_pos": max(r["Vu"] for rr in res.strength.values() for r in rr),
+            "shear_util": sh[0], "shear_at_xr": sr["xr"], "shear_Vu": abs(sr["Vu"]), "shear_phiVn": sr["phiVn"],
+            "shear_Vs_req": sr["Vs_req"],
+            "vuh_max": max(r["vuh"] for rr in res.strength.values() for r in rr),
+        })
+        # 1.2 Mcr <= phi Mn (ACI 9.6.2.1) at midspan; waived where phi Mn >= 2 Mu and phi Vn >= 2 Vu (9.6.2.2)
+        res.summary["Mcr_mid"] = mcr = self.cracking_moment(mid, res)
+        phimn_mid = res.capacity[mid]["phiMn"]
+        mu_mid = max(rr[mid]["Mu"] for rr in res.strength.values())
+        vu_ok = all(rr[mid]["phiVn"] >= 2 * abs(rr[mid]["Vu"]) for rr in res.strength.values())
+        res.summary["mcr_ok"] = 1.2 * mcr <= phimn_mid or (phimn_mid >= 2 * mu_mid and vu_ok)
+        # shear: Vs required beyond the section limit 8 sqrt(f'c) bw d (ACI 22.5.1.2)
+        over = [(r["Vs_req"] - r["Vs_max"], r["xr"]) for rr in res.strength.values() for r in rr if r["Vs_req"] > r["Vs_max"]]
+        res.summary["shear_section_ok"] = not over
+        # provided stirrups: Av >= Av,min where Vu > phi Vc / 2 (ACI 9.6.3.1), and phi Vn >= Vu
+        if self.dt.stirrup_zones or self.dt.stirrup_av_per_in > 0:
+            rows_all = [r for rr in res.strength.values() for r in rr if self._beyond_critical(r["x"])]
+            res.summary["av_min_ok"] = all(r["Av_prov_per_in"] >= r["Av_min_per_in"] - 1e-12 for r in rows_all)
+            if not res.summary["av_min_ok"]:
+                res.messages.append("Minimum shear reinforcement exceeds provided, Av,min > Av,provided")
+        if u > 1.0:
+            res.messages.append("Flexure utilization exceeds 1.0, Mu / phiMn > 1.0")
+        if not res.summary["mcr_ok"]:
+            res.messages.append(f"1.2 Mcr = {1.2 * mcr / 12000:.1f} kip-ft exceeds phiMn = {phimn_mid / 12000:.1f} kip-ft (ACI 9.6.2.1)")
+        if sh[0] > 1.0:
+            res.messages.append(f"Shear reinforcement required: Vs = {sr['Vs_req'] / 1000:.1f} kip at x/L = {sr['xr']:.3f}")
+        if over:
+            res.messages.append(f"Vs required exceeds 8 sqrt(f'c) bw d at x/L = {max(over)[1]:.3f}: enlarge the section (ACI 22.5.1.2)")
+        v = res.summary["vuh_max"]
+        if not self.has_topping:
+            pass
+        elif v > 0.75 * 500:
+            res.messages.append(f"Horizontal shear {v:.0f} psi exceeds phi*500 psi: design by shear friction (ACI 16.4.4)")
+        elif v > 0.75 * 260:
+            res.messages.append(f"Horizontal shear {v:.0f} psi exceeds phi*260 psi: ties and roughened surface, vnh per 16.4.4.2(c)")
+        elif v > 0.75 * 80:
+            res.messages.append(f"Horizontal shear {v:.0f} psi exceeds phi*80 psi: minimum ties and roughened surface required")
+
+    def _beyond_critical(self, x):
+        dt = self.dt
+        if self.c.check_shear_within_critical:
+            return True
+        dcrit = dt.bearing_length / 2 + self.H / 2
+        a = dt.bearing_start + dcrit
+        b = self.L - dt.bearing_end - dcrit
+        return a - 1e-6 <= x <= b + 1e-6
+
+    def cracking_moment(self, i, res):
+        """Total moment at first cracking of the bottom fibre (composite), lb-in."""
+        rows = next(iter(res.combos.values()))
+        r = rows[i]
+        P = r["P"]
+        # recover the eccentric prestress at this point
+        x = r["x"]
+        nc, cp = self.section_at(x)
+        st = self._ps_inplace[i]
+        _, ycg = self.strand_force(x, st["fse_i"], st["lt"])
+        e = nc.yb - ycg
+        fpe = P / nc.A + P * e / nc.Sb
+        beam = self.beam_for("inplace")
+        Mnc = sum(beam.VM(self.case_loading(k), x)[1] for k in ("SW", "Dt", "Dnc"))
+        fr = self.c.fr * self.dt.concrete.lightweight_lambda * math.sqrt(self.dt.concrete.fc)
+        u = getattr(nc, "u", None)
+        if u is not None and not self.has_topping and P:
+            # biaxial stresses are linear in M: first vertex to reach fr sets the cracking moment
+            xcg = self.strand_xcg(x, st["lt"])
+            s0 = u.sigma(P, xcg, ycg, 0.0)
+            s1 = u.sigma(P, xcg, ycg, 1.0)
+            cands = [(fr - a) / (b - a) for a, b in zip(s0, s1) if b - a > 1e-15]
+            return min(cands) if cands else float("inf")
+        if res.strength and next(iter(res.strength.values()))[i]["Mu"] < -1e-6:
+            # hogging: first cracking of the top fibre of the composite section (negative moment)
+            ps_top = -P / nc.A + P * e / nc.St - Mnc / nc.St      # tension + at the top of the precast
+            return Mnc - (fr - ps_top) * cp.I / (self.Hc - cp.yb)
+        return Mnc + cp.Sb * (fr + fpe - Mnc / nc.Sb)
+
+    # ------------------------------------------------------------ long-term deflections (PCI multipliers)
+
+    def inplace_deflections(self, beam, ps, ps_rel, loads):
+        dm = self.c.deflection
+        topped = self.has_topping
+        mid = self.L / 2
+        Ec, Eci = self.Ec, self.Eci
+        ps_cam = self.prestress_state("camber", beam)
+        # deflections at midspan (first) and at every analysis point (overhang tips included)
+        self._defl_x = [mid] + [r * self.L for r in self.xr]
+        D = lambda k: beam.deflection(k, self._defl_x)
+        p_ps = D(self._ps_curvature(ps_cam, Eci))
+        base_ps_release = beam.deflection(self._ps_curvature(ps_rel, Eci), mid)
+        p_sw = D(self._load_curvature(beam, loads["SW"], Eci))
+        p_dt = D(self._load_curvature(beam, loads["Dt"], Ec))
+        p_dnc = D(self._load_curvature(beam, loads["Dnc"], Ec))
+        sus = Loading()
+        for k in self.sustained:
+            sus = sus + loads[k]
+        p_dc = D(self._load_curvature(beam, sus, Ec, True))
+        base_ps, base_sw, base_dt, base_dnc, base_dc = p_ps[0], p_sw[0], p_dt[0], p_dnc[0], p_dc[0]
+        m_ps = dm.inplace_camber_topped if topped else dm.inplace_camber
+        m_sw = dm.inplace_sw_topped if topped else dm.inplace_sw
+        dead_p = [m_ps * a + m_sw * b + dm.inplace_topping * c + dm.inplace_dl * d + dm.inplace_dl * e
+                  for a, b, c, d, e in zip(p_ps, p_sw, p_dt, p_dnc, p_dc)]
+        dead = dead_p[0]
+        live = {}
+        live_p = {}
+        dfps = {}
+        for combo in self.combos("service"):
+            ld = Loading()
+            for k in self.live_cases:
+                if k in self.sustained:
+                    continue
+                f = self.combo_factor(combo, k)
+                if f:
+                    ld = ld + loads[k].scaled(f)
+            live_p[combo.label] = self._live_deflection(beam, ld, ps, loads)
+            live[combo.label] = live_p[combo.label][0]
+            dfps[combo.label] = self._last_dfps
+        # erection: PCI multipliers on release camber, self weight and non-composite dead load placed before erection
+        erect = {"camber": dm.erection_camber * base_ps_release, "sw": dm.erection_sw * (base_sw + base_dnc)}
+        return {"release_camber_in": base_ps_release + base_sw, "base_ps_in": base_ps, "base_sw_in": base_sw,
+                "base_topping_in": base_dt, "base_dnc_in": base_dnc, "base_dc_in": base_dc,
+                "erection_net_in": erect["camber"] + erect["sw"],
+                "dead_longterm_in": dead, "live_in": live, "delta_fps": dfps,
+                "profile_x": self._defl_x[1:], "dead_profile_in": dead_p[1:],
+                "live_profile_in": {k: v[1:] for k, v in live_p.items()},
+                "multipliers": {"ps": m_ps, "sw": m_sw, "topping": dm.inplace_topping, "dl": dm.inplace_dl}}
+
+    def _fibre_section(self):
+        if not hasattr(self, "_fibres"):
+            from .cracked import FibreSection
+            dt = self.dt
+            self._fibres = FibreSection(self.geom, self.top_polys if self.has_topping else [], self.n_top,
+                                        dt.strands, self.Ec, self.Eps)
+        return self._fibres
+
+    def cracked_point(self, i, st, Mnc, Mdc, Mc_total):
+        """Stage-2 curvature and delta fps at analysis point i under composite moment Mc_total
+        (strain compatibility, no concrete tension once the bottom fibre exceeds fr)."""
+        x = st["x"]
+        nc, cp = self.section_at(x)
+        P, ycg = st["P"], st["ycg"]
+        e = nc.yb - ycg
+        fr = self.c.fr * self.dt.concrete.lightweight_lambda * math.sqrt(self.dt.concrete.fc)
+        fb = -P / nc.A - P * e / nc.Sb + Mnc / nc.Sb + Mc_total / cp.Sb
+        # unsymmetric sections stay elastic (I_eff); the fibre model assumes symmetric bending
+        cracked = fb > fr and P > 0 and getattr(nc, "u", None) is None
+        if not cracked:
+            return Mc_total / (self.Ec * cp.I), 0.0, False
+        fs = self._fibre_section()
+        n = self.Eps / self.Ec
+        sig1 = lambda y: -P / nc.A + (P * e - Mnc) * (y - nc.yb) / nc.I
+        fs1 = []
+        for s in self.dt.strands:
+            f = self.bond_fraction(s, x, st["lt"][len(fs1)])
+            fs1.append(st["fse_i"][len(fs1)] * f + n * (-Mnc * (s.y_at(x) - nc.yb) / nc.I) * (1 if f > 0 else 0))
+        bars = [(b.y, b.area, self.bar_steel(b).Es, self.bar_steel(b).Es / self.Ec * sig1(b.y))
+                for i in self.bars_at(x) for b in (self.dt.bars[i],)]
+        k, e0, fsl = fs.response(sig1, fs1, Mc_total, True, cp.yb, [s.y_at(x) for s in self.dt.strands], bars)
+        # delta fps: strand stress at the strand centroid beyond decompression of the concrete there
+        A = sum(s.area for s, f in zip(self.dt.strands, fs1) if f > 0)
+        f_cg = sum(s.area * v for s, v, f in zip(self.dt.strands, fsl, fs1) if f > 0) / A if A else 0.0
+        f1_cg = sum(s.area * v for s, v in zip(self.dt.strands, fs1) if v > 0) / A if A else 0.0
+        fdc = f1_cg + n * (-sig1(ycg))
+        return k, f_cg - fdc, True
+
+    def _live_deflection(self, beam, ld, ps, loads):
+        """Live-load deflection from stage-2 curvatures: elastic where uncracked, strain compatibility
+        (no concrete tension) where the bottom fibre exceeds the modulus of rupture."""
+        mid = self.L / 2
+        xs, ks = [], []
+        dfps = []
+        for i, st in enumerate(ps):
+            x = st["x"]
+            Mnc = sum(beam.VM(loads[k], x)[1] for k in ("SW", "Dt", "Dnc"))
+            Mdc = sum(beam.VM(loads[k], x)[1] for k in self.sustained)
+            Ml = beam.VM(ld, x)[1]
+            cp = self.section_at(x)[1]
+            k_d = Mdc / (self.Ec * cp.I)
+            k_dl, d_fps, cracked = self.cracked_point(i, st, Mnc, Mdc, Mdc + Ml)
+            xs.append(x)
+            ks.append(k_dl - k_d)
+            dfps.append((d_fps, x) if cracked else (0.0, x))
+        self._last_dfps = max(dfps)
+
+        def curv(x):
+            for j in range(1, len(xs)):
+                if x <= xs[j]:
+                    t = (x - xs[j - 1]) / (xs[j] - xs[j - 1]) if xs[j] > xs[j - 1] else 0.0
+                    return ks[j - 1] + t * (ks[j] - ks[j - 1])
+            return ks[-1]
+        return beam.deflection(curv, getattr(self, "_defl_x", [mid]))
+
+    def _deflection_summary(self, res):
+        d = res.deflection
+        dt = self.dt
+        span = dt.span
+        xa, xb = dt.bearing_start, self.L - dt.bearing_end
+
+        def allow(x, n):
+            """span / n inside the bearings; 2 x overhang / n on a cantilever."""
+            if x < xa - 1e-6:
+                return 2 * xa / n
+            if x > xb + 1e-6:
+                return 2 * (self.L - xb) / n
+            return span / n
+
+        xs = d["profile_x"]
+        dead_p = d["dead_profile_in"]
+        live_p = d["live_profile_in"] or {"": [0.0] * len(xs)}
+        # most downward live and total deflection anywhere along the member (Eriksson's summary values)
+        live = min(min(v) for v in live_p.values())
+        total = min(min(a + b for a, b in zip(dead_p, v)) for v in live_p.values())
+        worst_l = max(((abs(v[j]) / allow(x, self.c.defl_live_limit), x) for v in live_p.values()
+                       for j, x in enumerate(xs) if v[j] < 0), default=(0.0, self.L / 2))
+        worst_t = max(((abs(dead_p[j] + v[j]) / allow(x, self.c.defl_total_limit), x) for v in live_p.values()
+                       for j, x in enumerate(xs)), default=(0.0, self.L / 2))
+        res.summary.update({
+            "defl_dead_longterm_in": d["dead_longterm_in"],
+            "defl_live_in": live,
+            "defl_total_in": total,
+            "defl_live_allow_in": allow(worst_l[1], self.c.defl_live_limit),
+            "defl_total_allow_in": allow(worst_t[1], self.c.defl_total_limit),
+            "defl_live_ratio": worst_l[0], "defl_total_ratio": worst_t[0],
+            "release_camber_in": d["release_camber_in"],
+            "erection_camber_in": d["erection_net_in"],
+        })
+        res.summary["defl_total_down_in"] = min(0.0, total)
+        dfps = max(d["delta_fps"].values()) if d.get("delta_fps") else (0.0, 0.0)
+        res.summary["delta_fps_psi"], res.summary["delta_fps_at_x"] = dfps
+        if res.summary.get("service_class") == "C" and dfps[0] > 36000:
+            res.messages.append(f"Class C failure: delta fps {dfps[0] / 1000:.1f} ksi exceeds 36 ksi")
+        if worst_l[0] > 1.0:
+            res.messages.append("Live load deflection exceeds the allowable limit")
+        if worst_t[0] > 1.0:
+            res.messages.append("Total deflection exceeds the allowable limit")
+
+    # ------------------------------------------------------------ everything
+
+    def cast_solver(self):
+        """Solver for the member in its casting position when it is cast flat (e.g. a spandrel cast
+        on its outer face): the section is turned 90 degrees, so the wall thickness is the depth and
+        the strands' lateral positions become their heights. Used for release and stripping."""
+        if not getattr(self.dt.shape, "cast_flat", False):
+            return self
+        import copy
+        from .shapes import PolygonShape
+        g = self.geom
+        x0 = g.xmin
+        turn = lambda pts: [(y, x - x0) for x, y in pts]
+        d = copy.deepcopy(self.dt)
+        d.shape = PolygonShape(outline=turn(g.solids[0]), voids=[turn(v) for v in g.voids],
+                               shear=[turn(p) for p in g.solids], kind=self.dt.shape.kind + " (cast flat)")
+        for s in d.strands:
+            # a drape is vertical in place, i.e. across the thickness-free direction when cast flat
+            s.x, s.y, s.profile = s.y, s.x - x0, None
+        for b in d.bars:
+            b.x, b.y = b.y, b.x - x0
+        d.topping = type(d.topping)()
+        d.unsymmetric_bending = False
+        return DoubleTeeSolver(d, locations=self.xr)
+
+    def run(self):
+        dt = self.dt
+        cast = self.cast_solver()
+        out = {"transfer": cast.handling_stage("transfer", 1.0)}
+        if dt.stripping.include:
+            out["stripping"] = cast.handling_stage("stripping", dt.stripping.multiplier)
+        if dt.transportation.include:
+            out["transportation"] = self.handling_stage("transportation", dt.transportation.multiplier)
+        if dt.erection.include:
+            out["erection"] = self.handling_stage("erection", dt.erection.multiplier)
+        out["construction"] = self.handling_stage("construction", 1.0)
+        out["inplace"] = self.inplace()
+        return out
+
+
+def checks(res):
+    """Every pass/fail check of a run: list of (name, ok, detail). Shear above 1.0 is not a failure
+    (stirrups required) unless Vs exceeds the section limit."""
+    s = res["inplace"].summary
+    out = []
+    for key in ("transfer", "stripping", "transportation", "erection", "construction"):
+        if key not in res:
+            continue
+        r = res[key].summary
+        t_ok = r.get("tension_ok", r["max_tension_psi"] <= r["tension_limit_psi"])
+        over = r["max_tension_psi"] > r["tension_limit_psi"]
+        note = ""
+        if over and t_ok:
+            note = f" - carried by bonded reinforcement ({r['As_req_max']:.2f} in2 required)"
+        elif not t_ok:
+            note = (f" - bonded reinforcement required: {r.get('As_req_at_short', 0):.2f} in2, "
+                    f"{r.get('As_prov_at_req', 0):.2f} in2 provided (ACI 24.5.3.2.1)")
+        out.append((f"{key} tension", t_ok, f"{r['max_tension_psi']:.0f} / {r['tension_limit_psi']:.0f} psi" + note))
+        out.append((f"{key} compression", r["max_compression_psi"] <= r["compression_limit_psi"],
+                    f"{r['max_compression_psi']:.0f} / {r['compression_limit_psi']:.0f} psi"))
+    out += [
+        ("flexure", s["flexure_util"] <= 1.0, f"Mu/phiMn {s['flexure_util']:.3f}"),
+        ("1.2 Mcr", s.get("mcr_ok", True), f"1.2Mcr {1.2 * s['Mcr_mid'] / 12000:.1f} kip-ft"),
+        ("shear section", s.get("shear_section_ok", True), "Vs,req <= 8 sqrt(f'c) bw d"),
+    ]
+    if "av_min_ok" in s:   # stirrups provided: check them (otherwise Av required is reported)
+        out += [("shear (stirrups provided)", s["shear_util"] <= 1.0, f"Vu/phiVn {s['shear_util']:.3f}"),
+                ("minimum shear reinforcement", s["av_min_ok"], "Av >= Av,min (ACI 9.6.3)")]
+    out += [
+        ("service class", s["service_class"] != "C" or s.get("delta_fps_psi", 0.0) <= 36000, f"Class {s['service_class']}"),
+        ("compression", s["fc_total_psi"] <= s["fc_total_limit_psi"] and s["fc_sust_psi"] <= s["fc_sust_limit_psi"],
+         f"{s['fc_total_psi']:.0f} / {s['fc_total_limit_psi']:.0f} psi"),
+        ("live deflection", s.get("defl_live_ratio", 0.0) <= 1.0, f"{s['defl_live_in']:.2f} in"),
+        ("total deflection", s.get("defl_total_ratio", 0.0) <= 1.0, f"{s['defl_total_in']:.2f} in"),
+    ]
+    return out
+
+
+def _no_chamfer(shape):
+    from dataclasses import replace
+    return replace(shape, chamfer_stem_flange=0.0, chamfer_stem_bottom=0.0)

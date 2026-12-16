@@ -1,0 +1,8 @@
+span_ft,live_plf,live_psf,controls,camber_release_in,camber_erection_in,camber_longterm_in
+40.0,1794.0,149.5,flexure,0.31,0.55,0.4
+44.0,1314.0,109.5,flexure,0.34,0.6,0.34
+48.0,950.0,79.1,flexure,0.36,0.62,0.21
+52.0,666.0,55.5,flexure,0.36,0.62,-0.01
+56.0,441.0,36.7,flexure,0.33,0.57,-0.33
+60.0,259.0,21.6,flexure,0.28,0.47,-0.78
+64.0,0.0,0.0,flexure (fails with no live load),0.2,0.31,-1.37

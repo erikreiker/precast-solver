@@ -1,0 +1,36 @@
+Precast member solver (dt_solver) - full project
+=================================================
+
+Independent ACI 318-14 / PCI 7th ed. solver for pretensioned precast members (double / single /
+multi-stem tees, inverted tees, L beams, spandrels, hollow core, stadium risers, any polygon),
+checked against Eriksson Beam v5.3 on 37 cases. The solver is pure Python 3 (3.8 or later), no
+packages needed; Eriksson Beam is NOT needed to run it.
+
+Run the solver
+  Double-click "Start GUI.bat" (needs Python on the PATH), or open a command prompt in this folder:
+    python -m dt_solver gui
+        opens the GUI at http://127.0.0.1:8765/ (local only). "New" starts from Eriksson's template
+        for each section type; "Open .ebf / .json" loads an Eriksson file or a sample; "Save .json"
+        keeps a design; "Analyze" runs every check.
+    python -m dt_solver analyze "samples\DT 50ft demo.json"
+    python -m dt_solver analyze "some Eriksson file.ebf"
+    python -m dt_solver loadtable "samples\DT 50ft demo.json" --spans 40:64:4
+    python -m dt_solver verify          compares the solver with Eriksson's saved results for all
+                                        37 cases (writes verification\results.md; takes a few minutes)
+
+Folder
+  dt_solver\               the solver and the GUI (dt_solver\gui); dt_solver\README.md is the manual
+  verification\            the 37 Eriksson cases (cases\), Eriksson's saved results (reference\),
+                           results.md (latest comparison) and the tools that build and check cases
+  eriksson_beam\           scripts Eriksson Beam itself (needs Eriksson installed and licensed,
+                           32-bit Python + pythonnet); see eriksson_beam\README.md
+  .venv32\                 the 32-bit Python environment for eriksson_beam on THIS PC only (on another
+                           PC install 32-bit Python 3.12, then: python -m venv .venv32 and
+                           .venv32\Scripts\pip install pythonnet==3.2.1)
+  samples\                 example designs
+  HOW TO USE.txt, FINDINGS.md and the .bat launchers: the Eriksson scripting tools
+
+New verification cases (needs a licensed Eriksson Beam)
+  .venv32\Scripts\python.exe verification\make_api_cases.py "<case name>"
+  .venv32\Scripts\python.exe verification\extract_reference.py "verification\cases\<case name>.ebf"
+  python -m dt_solver verify

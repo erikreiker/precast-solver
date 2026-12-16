@@ -1,0 +1,44 @@
+Eriksson Beam Python
+====================
+
+Runs Eriksson Beam v5's own analysis without opening Beam. Uses the 32-bit Python in
+%LOCALAPPDATA%\Programs\python312-x86 (keep that folder) and the .venv32 folder here.
+
+Double-click / drag-and-drop
+  Report - drop .ebf files here.bat   drag .ebf files onto it -> results in the window
+  Batch - drop spans.csv here.bat     drag a spans CSV onto it -> asks for the template .ebf,
+                                      writes one .ebf per row + results.csv to results\...
+
+spans.csv format (see samples\spans.csv):
+  name,span_ft,live_plf,sdl_plf
+  DT 50ft,50,500,
+  (live_plf / sdl_plf optional; blank = keep the template's value)
+
+Command line
+  eriksson-beam.bat report "file.ebf"
+  eriksson-beam.bat batch spans.csv --template "Test File.ebf" --out results\run1
+  eriksson-beam.bat decode "file.ebf" "file.json"     (readable JSON)
+  eriksson-beam.bat encode "file.json" "file.ebf"
+
+Python scripting: see eriksson_beam\README.md.
+
+Eriksson's "License" window, if it appears, is closed after 0.5 s (same as clicking X);
+Eriksson's own check still decides the outcome (currently demo mode). Set
+ERIKSSON_LICENCE_AUTOCLOSE=off to answer it yourself.
+
+FINDINGS.md has the full reverse-engineering notes.
+
+Double tee solver (dt_solver) - independent of Eriksson Beam
+  Double tee - drop .json or .ebf here.bat   full analysis report + points CSV
+  eriksson-beam.bat is not needed; the commands are:
+    .venv32\Scripts\python.exe -m dt_solver analyze "samples\DT 50ft demo.json"
+    .venv32\Scripts\python.exe -m dt_solver loadtable "samples\DT 50ft demo.json" --spans 40:64:4
+    .venv32\Scripts\python.exe -m dt_solver verify      (compare with Eriksson; writes verification\results.md)
+  Start GUI.bat opens the input screens in the browser (http://127.0.0.1:8765/): sections, strands with
+  debonding and drape points, reinforcement (bars, mesh, stirrup zones), loads (line, point, moments,
+  pattern live), handling, criteria. Open .ebf / .json, save .json.
+  It reads harped strands, rebar, mesh, stirrups, point moments, cantilevers and pattern live load from
+  Eriksson files; dapped ends are not modelled (such files are refused).
+  New verification cases: verification\make_api_cases.py (edits a file through Eriksson's own API, needs
+  .venv32), then verification\extract_reference.py on the new .ebf.
+  See dt_solver\README.md for features, input format and the verification summary.

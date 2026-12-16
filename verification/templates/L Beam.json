@@ -1,0 +1,2016 @@
+{
+  "$id": "1",
+  "$type": "Eriksson.Core.Project.Beam.BeamProject, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+  "ConcreteExtents": {
+    "$id": "2",
+    "$type": "Eriksson.Core.Project.Beam.ConcreteExtents, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+    "parent": {
+      "$ref": "1"
+    },
+    "Length": 600.0,
+    "ExternallyDefinedConcreteExtents": false,
+    "Booleans": {
+      "$type": "System.Collections.ObjectModel.ObservableCollection`1[[Eriksson.Core.Members.Booleans.RectangularBoolean, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null]], System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "$values": []
+    },
+    "ContainsLedge": true,
+    "Sections": {
+      "$type": "Eriksson.Core.Section.SectionRegionList, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "$values": [
+        {
+          "$id": "3",
+          "$type": "Eriksson.Core.Region`1[[Eriksson.Core.Section.ISection, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null]], ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "End": {
+            "$id": "4",
+            "$type": "Eriksson.Core.Geometry.Point3D, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+            "ParseData": "1;0;0"
+          },
+          "iEnd": {
+            "$id": "5",
+            "$type": "Eriksson.Core.Section.InvertedTSection, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+            "centerStem": null,
+            "stemLocation": null,
+            "LedgeDraft": 0.0,
+            "Booleans": {
+              "$type": "System.Collections.Generic.List`1[[Eriksson.Core.Section.SectionBoolean, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null]], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+              "$values": []
+            },
+            "FlangeFillet": {
+              "$id": "6",
+              "$type": "Eriksson.Core.Section.CornerCondition, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+              "maxPointsOnBend": 10,
+              "Distance": 0.5,
+              "Type": 0,
+              "ID": "",
+              "Label": ""
+            },
+            "FlangeLeftThickness": 11.5,
+            "FlangeRightThickness": 11.5,
+            "FlangeWidth": 32.0,
+            "IncludeSolidZonesInShear": false,
+            "IncludeSolidZonesInTorsion": false,
+            "Material": {
+              "$id": "7",
+              "$type": "Eriksson.Core.Material.Concrete, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+              "InitialProperties": {
+                "$id": "8",
+                "$type": "Eriksson.Core.Material.ConcreteProperties, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+                "Fc": 0.0,
+                "Ec": 0.0
+              },
+              "FinalProperties": {
+                "$id": "9",
+                "$type": "Eriksson.Core.Material.ConcreteProperties, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+                "Fc": 0.0,
+                "Ec": 0.0
+              },
+              "AggSize": 1.0,
+              "ConcreteType": 0,
+              "ecu": 0.003,
+              "Fc": 5000.0,
+              "ModulusOfRuptureMultiplier": 7.5,
+              "StiffnessMultiplier": 1.0,
+              "ElasticModulus": 4286830.0,
+              "PoissonsRatio": 0.0,
+              "StrainCurve": {
+                "$id": "10",
+                "$type": "Eriksson.Core.Material.ConcreteCurve, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+                "fc": 5000.0,
+                "Wc": 150.0,
+                "Ec": 0.0,
+                "StressScale": 0.0
+              },
+              "ThermalExpansion": 6E-06,
+              "UnitWeight": 150.0,
+              "ID": "",
+              "Label": ""
+            },
+            "MemberOrientation": 0.0,
+            "Orgin": {
+              "$id": "11",
+              "$type": "Eriksson.Core.Geometry.Point2D, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+              "ParseData": "0;0"
+            },
+            "SectionProperties": {
+              "$id": "12",
+              "$type": "Eriksson.Core.Section.SectionProperties, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+              "Area": 1052.0,
+              "BoundingBox": {
+                "$id": "13",
+                "$type": "Eriksson.Core.Geometry.Rect, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+                "Bottom": 0.0,
+                "BottomLeft": {
+                  "$type": "Eriksson.Core.Geometry.Point2D, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+                  "ParseData": "0;0"
+                },
+                "BottomRight": {
+                  "$type": "Eriksson.Core.Geometry.Point2D, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+                  "ParseData": "32;0"
+                },
+                "Center": {
+                  "$type": "Eriksson.Core.Geometry.Point2D, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+                  "ParseData": "16;20"
+                },
+                "Height": 40.0,
+                "Left": 0.0,
+                "Location": {
+                  "$id": "14",
+                  "$type": "Eriksson.Core.Geometry.Point2D, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+                  "ParseData": "0;40"
+                },
+                "Right": 32.0,
+                "Size": {
+                  "$id": "15",
+                  "$type": "Eriksson.Core.Geometry.Size, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+                  "Height": 40.0,
+                  "Width": 32.0,
+                  "ID": "",
+                  "Label": ""
+                },
+                "Top": 40.0,
+                "TopLeft": {
+                  "$type": "Eriksson.Core.Geometry.Point2D, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+                  "ParseData": "0;40"
+                },
+                "TopRight": {
+                  "$type": "Eriksson.Core.Geometry.Point2D, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+                  "ParseData": "32;40"
+                },
+                "Width": 32.0,
+                "X": 0.0,
+                "Y": 40.0,
+                "MaxDimension": 40.0,
+                "ID": "",
+                "Label": ""
+              },
+              "Cx": 18.600760456273765,
+              "Cy": 18.75380228136882,
+              "Cxl": 18.600760456273765,
+              "Cyb": 18.75380228136882,
+              "Height": 40.0,
+              "Iyy": 68062.986058301642,
+              "Izy": 19141.596958174905,
+              "Izz": 146061.90145754119,
+              "J": 214124.88751584283,
+              "PrincipleAxis": 0.22813713049773246,
+              "Width": 32.0,
+              "St": 6874.731346845032,
+              "Sb": 7788.38868332573
+            },
+            "SectionPropertyModifiers": {
+              "$type": "System.Collections.Generic.List`1[[Eriksson.Core.Section.ISectionPropertyModifier, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null]], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+              "$values": []
+            },
+            "StemEccentricity": 4.0,
+            "StemFillet": {
+              "$id": "16",
+              "$type": "Eriksson.Core.Section.CornerCondition, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+              "maxPointsOnBend": 10,
+              "Distance": 0.5,
+              "Type": 0,
+              "ID": "",
+              "Label": ""
+            },
+            "StemHeight": 28.5,
+            "StemWidth": 24.0,
+            "TorsionMethod": 0,
+            "UseFlangeInShear": false,
+            "UseFlangeInTorsion": false,
+            "ID": "",
+            "Label": "PRE"
+          },
+          "InterpolationMethod": 0,
+          "jEnd": {
+            "$ref": "5"
+          },
+          "Start": {
+            "$id": "17",
+            "$type": "Eriksson.Core.Geometry.Point3D, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+            "ParseData": "0;0;0"
+          },
+          "ID": "",
+          "Label": ""
+        }
+      ]
+    },
+    "SectionType": 1,
+    "Topping": {
+      "$id": "18",
+      "$type": "Eriksson.Core.Project.Beam.Topping, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "MinimumBayWidth": 720.0,
+      "CalculateWidthMethod": 0,
+      "Eccentricity": 15.0,
+      "End": {
+        "$id": "19",
+        "$type": "Eriksson.Core.Project.Beam.DatumedLengthLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "Datum": 1,
+        "Location": 0.0,
+        "ID": "",
+        "Label": ""
+      },
+      "EndThickness": 3.0,
+      "FixedValue": 4.0,
+      "HaunchThickness": 2.0,
+      "HaunchWidth": 24.0,
+      "MidThickness": 3.0,
+      "Start": {
+        "$id": "20",
+        "$type": "Eriksson.Core.Project.Beam.DatumedLengthLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "Datum": 0,
+        "Location": 0.0,
+        "ID": "",
+        "Label": ""
+      },
+      "StartThickness": 3.0,
+      "ToppingAlignment": 2,
+      "ToppingType": 1,
+      "Width": 42.0,
+      "IsIncluded": true,
+      "ID": "",
+      "Label": ""
+    },
+    "TypicalSection": {
+      "$id": "21",
+      "$type": "Eriksson.Core.Section.InvertedTSection, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "centerStem": false,
+      "stemLocation": 0.0,
+      "LedgeDraft": 0.0,
+      "Booleans": {
+        "$type": "System.Collections.Generic.List`1[[Eriksson.Core.Section.SectionBoolean, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null]], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+        "$values": []
+      },
+      "FlangeFillet": {
+        "$id": "22",
+        "$type": "Eriksson.Core.Section.CornerCondition, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "maxPointsOnBend": 0,
+        "Distance": 0.5,
+        "Type": 0,
+        "ID": "",
+        "Label": ""
+      },
+      "FlangeLeftThickness": 11.5,
+      "FlangeRightThickness": 11.5,
+      "FlangeWidth": 32.0,
+      "IncludeSolidZonesInShear": false,
+      "IncludeSolidZonesInTorsion": false,
+      "Material": {
+        "$id": "23",
+        "$type": "Eriksson.Core.Material.Concrete, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "InitialProperties": {
+          "$id": "24",
+          "$type": "Eriksson.Core.Material.ConcreteProperties, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "Fc": 0.0,
+          "Ec": 0.0
+        },
+        "FinalProperties": {
+          "$id": "25",
+          "$type": "Eriksson.Core.Material.ConcreteProperties, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "Fc": 0.0,
+          "Ec": 0.0
+        },
+        "AggSize": 1.0,
+        "ConcreteType": 0,
+        "ecu": 0.003,
+        "Fc": 5000.0,
+        "ModulusOfRuptureMultiplier": 7.5,
+        "StiffnessMultiplier": 1.0,
+        "ElasticModulus": 4286830.0,
+        "PoissonsRatio": 0.0,
+        "StrainCurve": {
+          "$ref": "10"
+        },
+        "ThermalExpansion": 6E-06,
+        "UnitWeight": 150.0,
+        "ID": "",
+        "Label": ""
+      },
+      "MemberOrientation": 0.0,
+      "Orgin": {
+        "$id": "26",
+        "$type": "Eriksson.Core.Geometry.Point2D, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "ParseData": "0;0"
+      },
+      "SectionProperties": {
+        "$id": "27",
+        "$type": "Eriksson.Core.Section.SectionProperties, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "Area": 1052.0,
+        "BoundingBox": {
+          "$id": "28",
+          "$type": "Eriksson.Core.Geometry.Rect, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "Bottom": 0.0,
+          "BottomLeft": {
+            "$type": "Eriksson.Core.Geometry.Point2D, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+            "ParseData": "0;0"
+          },
+          "BottomRight": {
+            "$type": "Eriksson.Core.Geometry.Point2D, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+            "ParseData": "32;0"
+          },
+          "Center": {
+            "$type": "Eriksson.Core.Geometry.Point2D, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+            "ParseData": "16;20"
+          },
+          "Height": 40.0,
+          "Left": 0.0,
+          "Location": {
+            "$id": "29",
+            "$type": "Eriksson.Core.Geometry.Point2D, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+            "ParseData": "0;40"
+          },
+          "Right": 32.0,
+          "Size": {
+            "$id": "30",
+            "$type": "Eriksson.Core.Geometry.Size, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+            "Height": 40.0,
+            "Width": 32.0,
+            "ID": "",
+            "Label": ""
+          },
+          "Top": 40.0,
+          "TopLeft": {
+            "$type": "Eriksson.Core.Geometry.Point2D, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+            "ParseData": "0;40"
+          },
+          "TopRight": {
+            "$type": "Eriksson.Core.Geometry.Point2D, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+            "ParseData": "32;40"
+          },
+          "Width": 32.0,
+          "X": 0.0,
+          "Y": 40.0,
+          "MaxDimension": 40.0,
+          "ID": "",
+          "Label": ""
+        },
+        "Cx": 18.600760456273765,
+        "Cy": 18.75380228136882,
+        "Cxl": 18.600760456273765,
+        "Cyb": 18.75380228136882,
+        "Height": 40.0,
+        "Iyy": 68062.986058301642,
+        "Izy": 19141.596958174905,
+        "Izz": 146061.90145754119,
+        "J": 214124.88751584283,
+        "PrincipleAxis": 0.22813713049773246,
+        "Width": 32.0,
+        "St": 6874.731346845032,
+        "Sb": 7788.38868332573
+      },
+      "SectionPropertyModifiers": null,
+      "StemEccentricity": 4.0,
+      "StemFillet": {
+        "$id": "31",
+        "$type": "Eriksson.Core.Section.CornerCondition, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "maxPointsOnBend": 0,
+        "Distance": 0.5,
+        "Type": 0,
+        "ID": "",
+        "Label": ""
+      },
+      "StemHeight": 28.5,
+      "StemWidth": 24.0,
+      "TorsionMethod": 0,
+      "UseFlangeInShear": false,
+      "UseFlangeInTorsion": false,
+      "ID": "",
+      "Label": ""
+    },
+    "ID": "",
+    "Label": ""
+  },
+  "DesignCriteria": {
+    "$id": "32",
+    "$type": "Eriksson.Core.Project.Beam.DesignCriteria, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+    "TransverseSteel": {
+      "$id": "33",
+      "$type": "Eriksson.Core.Material.Steel, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "ElasticModulus": 29000000.0,
+      "Ultimate": 90000.0,
+      "Yield": 60000.0,
+      "PoissonsRatio": 0.0,
+      "StrainCurve": {
+        "$id": "34",
+        "$type": "Eriksson.Core.Material.YieldCurve, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "ey_c": -0.0020689655172413794,
+        "ey_t": 0.0020689655172413794,
+        "fy_c": -60000.0,
+        "fy_t": 60000.0
+      },
+      "ThermalExpansion": 0.0,
+      "UnitWeight": 0.0,
+      "ID": "",
+      "Label": ""
+    },
+    "AnalysisOptions": {
+      "$id": "35",
+      "$type": "Eriksson.Core.Project.Beam.AnalysisOptions, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "AdditionalCompressionSteel": 0.0,
+      "DeflectionLimitSpan": 1,
+      "DeflectionMultipliers": {
+        "$id": "36",
+        "$type": "Eriksson.Core.Members.CamberMultipliers, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "Erection": {
+          "$id": "37",
+          "$type": "Eriksson.Core.Members.CamberMultipliers+ErectionMultipliers, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "Camber": 1.8,
+          "Camber_topped": 1.8,
+          "SW": 1.85,
+          "SW_topped": 1.85,
+          "ID": "",
+          "Label": ""
+        },
+        "Inplace": {
+          "$id": "38",
+          "$type": "Eriksson.Core.Members.CamberMultipliers+InplaceMultipliers, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "Camber": 2.45,
+          "Camber_topped": 2.2,
+          "DL": 3.0,
+          "DL_topped": 3.0,
+          "SW": 2.7,
+          "SW_topped": 2.4,
+          "Topping": 2.3,
+          "ID": "",
+          "Label": ""
+        },
+        "ID": "",
+        "Label": ""
+      },
+      "UseMidSpanSectionProperties": false,
+      "DeflectionStiffnessMultiplier": 1.0,
+      "ReinforcementTransformation": 1,
+      "FlexureBiaxialMethod": 0,
+      "AllowableBarStress": 0,
+      "SupportNonStructElem": false,
+      "IncludeWindAndSeismicCombinations": true,
+      "FlexureCapacityIgnoreDistance": 0.0,
+      "Ecu": 0.003,
+      "FlexureMethod": 0,
+      "UseMueHorizontalShear": false,
+      "PrefreVQoverI": false,
+      "HorizontalShearDemand": 0,
+      "HorizontalShearMethod": 0,
+      "IgnoreHorizontalStrandEcc": true,
+      "IgnoreShearWhenCheckingMcrack": false,
+      "IgnoreToppingStresses": false,
+      "Ktr": 0.0,
+      "LoadSpacing": 60.0,
+      "MildDevelopmentMultiplier": 1.0,
+      "ReduceShearNearSupports": false,
+      "CheckShearTorsionWithinCriticalDistance": true,
+      "ReduceTorsionNearSupports": false,
+      "ShearCover": 0.0,
+      "ShearTopping": 0,
+      "StrandDebondingMultiplier": 2.0,
+      "StrandDevelopmentMultiplier": 1.0,
+      "TimeFactor": 2.0,
+      "TorsionCover": 1.0,
+      "TorsionMethod": 1,
+      "TorsionSupportLocation": 12.0,
+      "TorsionSupportSpacing": 72.0,
+      "TorsionXXY": 18392.0,
+      "TreatAsSlab": false,
+      "UseACI24_2_4_1_1ForMildDeflectionMutliplier": true,
+      "UseFlangeInShear": false,
+      "UseFlangeInTorsion": false,
+      "UseMildReinInDeflections": false,
+      "UsePlainConcreteStrength": true,
+      "UsePrincipalAxis": false,
+      "XXYCalculationMethod": 0,
+      "CompositeNonComposite": 0,
+      "ID": "",
+      "Label": ""
+    },
+    "ConcreteFinal": {
+      "$id": "39",
+      "$type": "Eriksson.Core.Material.Concrete, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "InitialProperties": {
+        "$id": "40",
+        "$type": "Eriksson.Core.Material.ConcreteProperties, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "Fc": 4200.0,
+        "Ec": 3928940.0
+      },
+      "FinalProperties": {
+        "$id": "41",
+        "$type": "Eriksson.Core.Material.ConcreteProperties, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "Fc": 8000.0,
+        "Ec": 5422450.0
+      },
+      "AggSize": 1.0,
+      "ConcreteType": 2,
+      "ecu": 0.003,
+      "Fc": 8000.0,
+      "ModulusOfRuptureMultiplier": 7.5,
+      "StiffnessMultiplier": 1.0,
+      "ElasticModulus": 5422450.0,
+      "PoissonsRatio": 0.0,
+      "StrainCurve": {
+        "$id": "42",
+        "$type": "Eriksson.Core.Material.ConcreteCurve, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "fc": 8000.0,
+        "Wc": 150.0,
+        "Ec": 5422450.0,
+        "StressScale": 1.0
+      },
+      "ThermalExpansion": 6E-06,
+      "UnitWeight": 150.0,
+      "ID": "",
+      "Label": ""
+    },
+    "ConcreteInitial": {
+      "$id": "43",
+      "$type": "Eriksson.Core.Material.Concrete, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "InitialProperties": {
+        "$id": "44",
+        "$type": "Eriksson.Core.Material.ConcreteProperties, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "Fc": 0.0,
+        "Ec": 0.0
+      },
+      "FinalProperties": {
+        "$id": "45",
+        "$type": "Eriksson.Core.Material.ConcreteProperties, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "Fc": 0.0,
+        "Ec": 0.0
+      },
+      "AggSize": 1.0,
+      "ConcreteType": 2,
+      "ecu": 0.003,
+      "Fc": 4200.0,
+      "ModulusOfRuptureMultiplier": 7.5,
+      "StiffnessMultiplier": 1.0,
+      "ElasticModulus": 3928940.0,
+      "PoissonsRatio": 0.0,
+      "StrainCurve": {
+        "$id": "46",
+        "$type": "Eriksson.Core.Material.ConcreteCurve, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "fc": 4200.0,
+        "Wc": 150.0,
+        "Ec": 3928940.0,
+        "StressScale": 1.0
+      },
+      "ThermalExpansion": 6E-06,
+      "UnitWeight": 150.0,
+      "ID": "",
+      "Label": ""
+    },
+    "ConcreteTopper": {
+      "$id": "47",
+      "$type": "Eriksson.Core.Material.Concrete, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "InitialProperties": {
+        "$id": "48",
+        "$type": "Eriksson.Core.Material.ConcreteProperties, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "Fc": 4000.0,
+        "Ec": 3834250.0
+      },
+      "FinalProperties": {
+        "$ref": "48"
+      },
+      "AggSize": 1.0,
+      "ConcreteType": 2,
+      "ecu": 0.003,
+      "Fc": 4000.0,
+      "ModulusOfRuptureMultiplier": 7.5,
+      "StiffnessMultiplier": 1.0,
+      "ElasticModulus": 3834250.0,
+      "PoissonsRatio": 0.0,
+      "StrainCurve": {
+        "$id": "49",
+        "$type": "Eriksson.Core.Material.ConcreteCurve, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "fc": 4000.0,
+        "Wc": 150.0,
+        "Ec": 3834250.0,
+        "StressScale": 1.0
+      },
+      "ThermalExpansion": 6E-06,
+      "UnitWeight": 150.0,
+      "ID": "",
+      "Label": ""
+    },
+    "ConcreteType": 2,
+    "LossParameters": {
+      "$id": "50",
+      "$type": "Eriksson.Core.Members.PrestressLossParameters, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "ConcreteType": 0,
+      "CureMethod": 0,
+      "Humidity": 70.0,
+      "IncludeLiveLoadRegain": false,
+      "LossMethod": 0,
+      "ManualFinalLosses": 0.08,
+      "ManualInitialLosses": 0.15,
+      "StrandType": 0,
+      "TimeAtErection": 21.0,
+      "TimeAtLoading": 30.0,
+      "TimeAtStripping": 0.33333333333333331,
+      "ID": "",
+      "Label": ""
+    },
+    "MeshSteel": {
+      "$id": "51",
+      "$type": "Eriksson.Core.Material.Steel, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "ElasticModulus": 29000000.0,
+      "Ultimate": 90000.0,
+      "Yield": 60000.0,
+      "PoissonsRatio": 0.0,
+      "StrainCurve": {
+        "$id": "52",
+        "$type": "Eriksson.Core.Material.YieldCurve, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "ey_c": -0.0020689655172413794,
+        "ey_t": 0.0020689655172413794,
+        "fy_c": -60000.0,
+        "fy_t": 60000.0
+      },
+      "ThermalExpansion": 0.0,
+      "UnitWeight": 0.0,
+      "ID": "",
+      "Label": ""
+    },
+    "ModulusOfRuptureMultiplier": 7.5,
+    "Properties": {
+      "$id": "53",
+      "$type": "Eriksson.Core.Project.Information, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "CompanyLogo": null,
+      "ProgramNameVersion": null,
+      "Checker": "Checker",
+      "Client": "Client Name",
+      "ConcreteMix": "Concrete Mix",
+      "Date": "2022-05-04T07:03:57.3699665-04:00",
+      "Description": "Description",
+      "Designer": "Designer",
+      "DesignNumber": "EL01",
+      "ErectWith": "User Defined",
+      "JobNumber": "Job Number",
+      "Location": "Project Location",
+      "MemberSpecification": 3,
+      "PCIDesignHandbookEdition": 1,
+      "Project": "New Project",
+      "Revision": "",
+      "ShowCompanyLogo": false,
+      "ShowPCIHandbookOption": false,
+      "Specification": "ACI 318-14, PCI Design Handbook 8ᵗʰ Edition",
+      "StripWith": "User Defined",
+      "Task": "Task Name",
+      "Version": "4.10.1.0",
+      "ID": "",
+      "Label": ""
+    },
+    "RebarSteel": {
+      "$id": "54",
+      "$type": "Eriksson.Core.Material.Steel, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "ElasticModulus": 29000000.0,
+      "Ultimate": 90000.0,
+      "Yield": 60000.0,
+      "PoissonsRatio": 0.0,
+      "StrainCurve": {
+        "$id": "55",
+        "$type": "Eriksson.Core.Material.YieldCurve, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "ey_c": -0.0020689655172413794,
+        "ey_t": 0.0020689655172413794,
+        "fy_c": -60000.0,
+        "fy_t": 60000.0
+      },
+      "ThermalExpansion": 0.0,
+      "UnitWeight": 0.0,
+      "ID": "",
+      "Label": ""
+    },
+    "ResistanceFactors": {
+      "$id": "56",
+      "$type": "Eriksson.Core.Members.ResistanceFactors, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "Compression": 0.65,
+      "Shear": 0.75,
+      "Tension": 0.9,
+      "Torsion": 0.75,
+      "ID": "",
+      "Label": ""
+    },
+    "ServiceabilityRequirements": {
+      "$id": "57",
+      "$type": "Eriksson.Core.Members.ACIServiceabilityRequirements, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "DeflectionLimit": 240.0,
+      "LLDeflectionLimit": 360.0,
+      "Service": {
+        "$id": "58",
+        "$type": "Eriksson.Core.Members.ACIServiceabilityRequirements+ServiceLimits, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "CompressionSustainedLoad": 0.45,
+        "CompressionTotalLoad": 0.6,
+        "PercentTransientLoadSustrained": 0.0,
+        "SkinReinforcementCover": 1.5,
+        "TensionClassCLimit": 12.0,
+        "TensionClassULimit": 7.5,
+        "ID": "",
+        "Label": ""
+      },
+      "Transfer": {
+        "$id": "59",
+        "$type": "Eriksson.Core.Members.ACIServiceabilityRequirements+TransferLimits, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "CompressionAllOtherLocations": 0.7,
+        "CompressionEndOfSimplySuported": 0.7,
+        "EndZoneLength": 0,
+        "SupportType": 1,
+        "TensionAllOtherLocations": 6.0,
+        "TensionEndOfSimplySuported": 6.0,
+        "AllowableBarStress": 0,
+        "ID": "",
+        "Label": ""
+      },
+      "ID": "",
+      "Label": ""
+    },
+    "ServiceCombinations": {
+      "$type": "Eriksson.Core.Force.LoadCombinationCollection, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "$values": [
+        {
+          "$id": "60",
+          "$type": "Eriksson.Core.Force.LoadCombination, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "O": 0.0,
+          "D": 1.0,
+          "E": 0.0,
+          "H_Max": 0.0,
+          "H_Min": 0.0,
+          "IncludeCombination": true,
+          "L": 0.0,
+          "Label": "1.0D",
+          "Lr": 0.0,
+          "R": 0.0,
+          "T": 0.0,
+          "W": 0.0,
+          "ID": ""
+        },
+        {
+          "$id": "61",
+          "$type": "Eriksson.Core.Force.LoadCombination, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "O": 0.0,
+          "D": 1.0,
+          "E": 0.0,
+          "H_Max": 0.0,
+          "H_Min": 0.0,
+          "IncludeCombination": true,
+          "L": 1.0,
+          "Label": "1.0D + 1.0L",
+          "Lr": 0.0,
+          "R": 0.0,
+          "T": 0.0,
+          "W": 0.0,
+          "ID": ""
+        },
+        {
+          "$id": "62",
+          "$type": "Eriksson.Core.Force.LoadCombination, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "O": 0.0,
+          "D": 1.0,
+          "E": 0.0,
+          "H_Max": 0.0,
+          "H_Min": 0.0,
+          "IncludeCombination": false,
+          "L": 0.0,
+          "Label": "1.0D + 1.0R",
+          "Lr": 1.0,
+          "R": 1.0,
+          "T": 0.0,
+          "W": 0.0,
+          "ID": ""
+        },
+        {
+          "$id": "63",
+          "$type": "Eriksson.Core.Force.LoadCombination, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "O": 0.0,
+          "D": 1.0,
+          "E": 0.0,
+          "H_Max": 0.0,
+          "H_Min": 0.0,
+          "IncludeCombination": true,
+          "L": 0.75,
+          "Label": "1.0D + 0.75L + 0.75R",
+          "Lr": 0.75,
+          "R": 0.75,
+          "T": 0.0,
+          "W": 0.0,
+          "ID": ""
+        },
+        {
+          "$id": "64",
+          "$type": "Eriksson.Core.Force.LoadCombination, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "O": 0.0,
+          "D": 1.0,
+          "E": 0.0,
+          "H_Max": 0.0,
+          "H_Min": 0.0,
+          "IncludeCombination": true,
+          "L": 0.0,
+          "Label": "1.0D + 0.6W",
+          "Lr": 0.0,
+          "R": 0.0,
+          "T": 0.0,
+          "W": 0.6,
+          "ID": ""
+        },
+        {
+          "$id": "65",
+          "$type": "Eriksson.Core.Force.LoadCombination, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "O": 0.0,
+          "D": 1.0,
+          "E": 0.7,
+          "H_Max": 0.0,
+          "H_Min": 0.0,
+          "IncludeCombination": false,
+          "L": 0.0,
+          "Label": "1.0D + 0.7E",
+          "Lr": 0.0,
+          "R": 0.0,
+          "T": 0.0,
+          "W": 0.0,
+          "ID": ""
+        },
+        {
+          "$id": "66",
+          "$type": "Eriksson.Core.Force.LoadCombination, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "O": 0.0,
+          "D": 1.0,
+          "E": 0.0,
+          "H_Max": 0.0,
+          "H_Min": 0.0,
+          "IncludeCombination": true,
+          "L": 0.75,
+          "Label": "1.0D + 0.75L + 0.45W + 0.75R",
+          "Lr": 0.75,
+          "R": 0.75,
+          "T": 0.0,
+          "W": 0.44999999999999996,
+          "ID": ""
+        },
+        {
+          "$id": "67",
+          "$type": "Eriksson.Core.Force.LoadCombination, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "O": 0.0,
+          "D": 1.0,
+          "E": 0.52499999999999991,
+          "H_Max": 0.0,
+          "H_Min": 0.0,
+          "IncludeCombination": false,
+          "L": 0.75,
+          "Label": "1.0D + 0.75L + 0.525E + 0.75R",
+          "Lr": 0.75,
+          "R": 0.75,
+          "T": 0.0,
+          "W": 0.0,
+          "ID": ""
+        },
+        {
+          "$id": "68",
+          "$type": "Eriksson.Core.Force.LoadCombination, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "O": 0.0,
+          "D": 0.6,
+          "E": 0.0,
+          "H_Max": 0.0,
+          "H_Min": 0.0,
+          "IncludeCombination": true,
+          "L": 0.0,
+          "Label": "0.6D + 0.6W",
+          "Lr": 0.0,
+          "R": 0.0,
+          "T": 0.0,
+          "W": 0.6,
+          "ID": ""
+        },
+        {
+          "$id": "69",
+          "$type": "Eriksson.Core.Force.LoadCombination, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "O": 0.0,
+          "D": 0.6,
+          "E": 0.7,
+          "H_Max": 0.0,
+          "H_Min": 0.0,
+          "IncludeCombination": false,
+          "L": 0.0,
+          "Label": "0.6D + 0.7E",
+          "Lr": 0.0,
+          "R": 0.0,
+          "T": 0.0,
+          "W": 0.0,
+          "ID": ""
+        }
+      ]
+    },
+    "StrandSteel": {
+      "$id": "70",
+      "$type": "Eriksson.Core.Material.Prestress, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "FpuEnum": 1,
+      "StrandType": 0,
+      "ElasticModulus": 29000000.0,
+      "Ultimate": 270000.0,
+      "Yield": 60000.0,
+      "PoissonsRatio": 0.0,
+      "StrainCurve": {
+        "$id": "71",
+        "$type": "Eriksson.Core.Material.StrandCurve_PCI, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "Ep": 29000000.0,
+        "fpu": 270000.0
+      },
+      "ThermalExpansion": 0.0,
+      "UnitWeight": 0.0,
+      "ID": "",
+      "Label": ""
+    },
+    "StrengthCombinations": {
+      "$type": "Eriksson.Core.Force.LoadCombinationCollection, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "$values": [
+        {
+          "$id": "72",
+          "$type": "Eriksson.Core.Force.LoadCombination, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "O": 0.0,
+          "D": 1.4,
+          "E": 0.0,
+          "H_Max": 0.0,
+          "H_Min": 0.0,
+          "IncludeCombination": true,
+          "L": 0.0,
+          "Label": "1.4D",
+          "Lr": 0.0,
+          "R": 0.0,
+          "T": 0.0,
+          "W": 0.0,
+          "ID": ""
+        },
+        {
+          "$id": "73",
+          "$type": "Eriksson.Core.Force.LoadCombination, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "O": 0.0,
+          "D": 1.2,
+          "E": 0.0,
+          "H_Max": 0.0,
+          "H_Min": 0.0,
+          "IncludeCombination": true,
+          "L": 1.6,
+          "Label": "1.2D + 1.6L + 0.5R",
+          "Lr": 0.5,
+          "R": 0.5,
+          "T": 0.0,
+          "W": 0.0,
+          "ID": ""
+        },
+        {
+          "$id": "74",
+          "$type": "Eriksson.Core.Force.LoadCombination, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "O": 0.0,
+          "D": 1.2,
+          "E": 0.0,
+          "H_Max": 0.0,
+          "H_Min": 0.0,
+          "IncludeCombination": true,
+          "L": 1.0,
+          "Label": "1.2D + 1.0L + 1.6R",
+          "Lr": 1.6,
+          "R": 1.6,
+          "T": 0.0,
+          "W": 0.0,
+          "ID": ""
+        },
+        {
+          "$id": "75",
+          "$type": "Eriksson.Core.Force.LoadCombination, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "O": 0.0,
+          "D": 1.2,
+          "E": 0.0,
+          "H_Max": 0.0,
+          "H_Min": 0.0,
+          "IncludeCombination": true,
+          "L": 0.0,
+          "Label": "1.2D + 0.5W + 1.6R",
+          "Lr": 1.6,
+          "R": 1.6,
+          "T": 0.0,
+          "W": 0.5,
+          "ID": ""
+        },
+        {
+          "$id": "76",
+          "$type": "Eriksson.Core.Force.LoadCombination, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "O": 0.0,
+          "D": 1.2,
+          "E": 0.0,
+          "H_Max": 0.0,
+          "H_Min": 0.0,
+          "IncludeCombination": true,
+          "L": 1.0,
+          "Label": "1.2D + 1.0L + 1.0W + 0.5R",
+          "Lr": 0.5,
+          "R": 0.5,
+          "T": 0.0,
+          "W": 1.0,
+          "ID": ""
+        },
+        {
+          "$id": "77",
+          "$type": "Eriksson.Core.Force.LoadCombination, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "O": 0.0,
+          "D": 1.2,
+          "E": 1.0,
+          "H_Max": 0.0,
+          "H_Min": 0.0,
+          "IncludeCombination": false,
+          "L": 1.0,
+          "Label": "1.2D + 1.0L + 1.0E + 0.2R",
+          "Lr": 0.2,
+          "R": 0.2,
+          "T": 0.0,
+          "W": 0.0,
+          "ID": ""
+        },
+        {
+          "$id": "78",
+          "$type": "Eriksson.Core.Force.LoadCombination, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "O": 0.0,
+          "D": 0.9,
+          "E": 0.0,
+          "H_Max": 0.0,
+          "H_Min": 0.0,
+          "IncludeCombination": true,
+          "L": 0.0,
+          "Label": "0.9D + 1.0W",
+          "Lr": 0.0,
+          "R": 0.0,
+          "T": 0.0,
+          "W": 1.0,
+          "ID": ""
+        },
+        {
+          "$id": "79",
+          "$type": "Eriksson.Core.Force.LoadCombination, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "O": 0.0,
+          "D": 0.9,
+          "E": 1.0,
+          "H_Max": 0.0,
+          "H_Min": 0.0,
+          "IncludeCombination": false,
+          "L": 0.0,
+          "Label": "0.9D + 1.0E",
+          "Lr": 0.0,
+          "R": 0.0,
+          "T": 0.0,
+          "W": 0.0,
+          "ID": ""
+        }
+      ]
+    },
+    "UnitWeight": 150.0,
+    "ID": "",
+    "Label": ""
+  },
+  "FileName": "C:\\Users\\Justi\\source\\repos\\Eriksson Beam\\Main\\Eriksson Beam\\Eriksson Beam\\Resources\\L Beam.ebf",
+  "FileVersion": "4.10.1.0",
+  "OutputOptions": {
+    "$id": "80",
+    "$type": "Eriksson.Interface.OutputOptions, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+    "ReverseTableOrder": false,
+    "PrintOptions": {
+      "$id": "81",
+      "$type": "Eriksson.Core.Project.Beam.BeamPrintOptions, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "ShowWarningsAndErrors": true,
+      "ShowConcreteExtents": true,
+      "ShowStructuralModel": true,
+      "ShowReinforcement": true,
+      "ShowDesignCriteria": true,
+      "ShowPerformanceSummary": true,
+      "ShowDesignSummary": true,
+      "ShowDesignParameters": true,
+      "ShowTransfer": true,
+      "ShowStripping": true,
+      "ShowTransportation": true,
+      "ShowErection": true,
+      "ShowStrengthSummary": true,
+      "ShowStrengthCombinations": true,
+      "ShowLoadCaseSummary": true,
+      "ShowServiceSummary": true,
+      "ShowDeflections": true,
+      "ShowServiceCombinations": true,
+      "ShowDetailedFlexure": true,
+      "ShowBearingDesign": true,
+      "ShowVibrationAnalysis": true,
+      "ShowLoadingSummary": true,
+      "ShowDapDesign": true,
+      "ShowLedgeDesign": true,
+      "ShowHorizontalShear": true,
+      "WarningsAndErrorsEnabled": true,
+      "DesignParametersEnabled": true,
+      "TransferEnabled": true,
+      "StrippingEnabled": true,
+      "TransportationEnabled": true,
+      "ErectionEnabled": true,
+      "LoadCaseSummaryEnabled": true,
+      "DetailedFlexureEnabled": true,
+      "StrengthSummaryEnabled": true,
+      "DeflectionsEnabled": true,
+      "ServiceSummaryEnabled": true,
+      "HorizontalShearEnabled": true,
+      "BearingDesignEnabled": true,
+      "LedgeDesignEnabled": true,
+      "DapDesignEnabled": true,
+      "VibrationAnalysisEnabled": true,
+      "AllSelected": true,
+      "ShowAdditionalChecks": true,
+      "ShowConstruction": true,
+      "ShowHandling": true,
+      "ShowSecondaryErection": true,
+      "ID": "",
+      "Label": ""
+    },
+    "InplaceAnalysisReport": {
+      "$id": "82",
+      "$type": "Eriksson.Interface.AnalysisReportOptions, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "AxialStyle": {
+        "$id": "83",
+        "$type": "Eriksson.Core.Project.ReportSectionStyle, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "DisplayAny": true,
+        "DisplayGraphs": false,
+        "DisplaySectionViews": false,
+        "DisplayStyle": "Tables",
+        "DisplayTables": true
+      },
+      "ColorCodeShear": true,
+      "ColorCodeAxial": true,
+      "AdditionalChecksStyle": {
+        "$id": "84",
+        "$type": "Eriksson.Core.Project.ReportSectionStyle, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "DisplayAny": true,
+        "DisplayGraphs": false,
+        "DisplaySectionViews": false,
+        "DisplayStyle": "Tables",
+        "DisplayTables": true
+      },
+      "ColorCodeDeflection": true,
+      "ColorCodeFlexure": true,
+      "CompressionShadingStyle": 2,
+      "DrawLimits": true,
+      "FlexureStyle": {
+        "$id": "85",
+        "$type": "Eriksson.Core.Project.ReportSectionStyle, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "DisplayAny": true,
+        "DisplayGraphs": false,
+        "DisplaySectionViews": false,
+        "DisplayStyle": "Tables",
+        "DisplayTables": true
+      },
+      "ShearStyle": {
+        "$id": "86",
+        "$type": "Eriksson.Core.Project.ReportSectionStyle, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "DisplayAny": true,
+        "DisplayGraphs": false,
+        "DisplaySectionViews": false,
+        "DisplayStyle": "Tables",
+        "DisplayTables": true
+      },
+      "StressStyle": {
+        "$id": "87",
+        "$type": "Eriksson.Core.Project.ReportSectionStyle, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "DisplayAny": true,
+        "DisplayGraphs": false,
+        "DisplaySectionViews": false,
+        "DisplayStyle": "Tables",
+        "DisplayTables": true
+      },
+      "TensionShadingStyle": 2,
+      "TorsionStyle": {
+        "$id": "88",
+        "$type": "Eriksson.Core.Project.ReportSectionStyle, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "DisplayAny": true,
+        "DisplayGraphs": false,
+        "DisplaySectionViews": false,
+        "DisplayStyle": "Tables",
+        "DisplayTables": true
+      },
+      "ShowZAxisResults": false,
+      "ShowYAxisResults": false,
+      "ShowResultantAxisResults": true,
+      "ID": "",
+      "Label": ""
+    },
+    "InitialAnalysisReport": {
+      "$id": "89",
+      "$type": "Eriksson.Interface.AnalysisReportOptions, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "AxialStyle": {
+        "$id": "90",
+        "$type": "Eriksson.Core.Project.ReportSectionStyle, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "DisplayAny": true,
+        "DisplayGraphs": false,
+        "DisplaySectionViews": false,
+        "DisplayStyle": "Tables",
+        "DisplayTables": true
+      },
+      "ColorCodeShear": true,
+      "ColorCodeAxial": true,
+      "AdditionalChecksStyle": {
+        "$id": "91",
+        "$type": "Eriksson.Core.Project.ReportSectionStyle, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "DisplayAny": true,
+        "DisplayGraphs": false,
+        "DisplaySectionViews": false,
+        "DisplayStyle": "Tables",
+        "DisplayTables": true
+      },
+      "ColorCodeDeflection": true,
+      "ColorCodeFlexure": true,
+      "CompressionShadingStyle": 2,
+      "DrawLimits": true,
+      "FlexureStyle": {
+        "$id": "92",
+        "$type": "Eriksson.Core.Project.ReportSectionStyle, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "DisplayAny": true,
+        "DisplayGraphs": false,
+        "DisplaySectionViews": false,
+        "DisplayStyle": "Tables",
+        "DisplayTables": true
+      },
+      "ShearStyle": {
+        "$id": "93",
+        "$type": "Eriksson.Core.Project.ReportSectionStyle, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "DisplayAny": true,
+        "DisplayGraphs": false,
+        "DisplaySectionViews": false,
+        "DisplayStyle": "Tables",
+        "DisplayTables": true
+      },
+      "StressStyle": {
+        "$id": "94",
+        "$type": "Eriksson.Core.Project.ReportSectionStyle, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "DisplayAny": true,
+        "DisplayGraphs": false,
+        "DisplaySectionViews": false,
+        "DisplayStyle": "Tables",
+        "DisplayTables": true
+      },
+      "TensionShadingStyle": 2,
+      "TorsionStyle": {
+        "$id": "95",
+        "$type": "Eriksson.Core.Project.ReportSectionStyle, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "DisplayAny": true,
+        "DisplayGraphs": false,
+        "DisplaySectionViews": false,
+        "DisplayStyle": "Tables",
+        "DisplayTables": true
+      },
+      "ShowZAxisResults": false,
+      "ShowYAxisResults": false,
+      "ShowResultantAxisResults": true,
+      "ID": "",
+      "Label": ""
+    },
+    "DesignSummary": {
+      "$id": "96",
+      "$type": "Eriksson.Interface.DesignSummaryOptions, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "DesignNumber": null,
+      "TransverseStart": 0.0,
+      "TransverseEnd": 0.5,
+      "GeneralNotes": "Add notes here",
+      "NotesX": 0.0,
+      "NotesY": 0.0,
+      "Checker": "Checker",
+      "CompanyImagePath": null,
+      "ConcreteMix": "Standard Mix",
+      "ErectWith": "Erection",
+      "FirstViewLocation": 0.5,
+      "Revision": "1",
+      "SecondViewLocation": 0.0,
+      "StripWith": "Strip",
+      "ViewCount": 0,
+      "ID": "",
+      "Label": ""
+    },
+    "PerformanceSummary": {
+      "$id": "97",
+      "$type": "Eriksson.Interface.PerformanceSummaryOptions, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "ColorCodeDeflection": false,
+      "ColorCodeFlexure": true,
+      "CompressionShadingStyle": 0,
+      "DrawLimits": true,
+      "DrawStressOnSameScale": false,
+      "TensionShadingStyle": 0,
+      "ID": "",
+      "Label": ""
+    },
+    "Printing": {
+      "$id": "98",
+      "$type": "Eriksson.Core.Project.Beam.BeamPrintOptions, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "ShowWarningsAndErrors": true,
+      "ShowConcreteExtents": true,
+      "ShowStructuralModel": true,
+      "ShowReinforcement": true,
+      "ShowDesignCriteria": true,
+      "ShowPerformanceSummary": true,
+      "ShowDesignSummary": true,
+      "ShowDesignParameters": true,
+      "ShowTransfer": true,
+      "ShowStripping": true,
+      "ShowTransportation": true,
+      "ShowErection": true,
+      "ShowStrengthSummary": true,
+      "ShowStrengthCombinations": true,
+      "ShowLoadCaseSummary": true,
+      "ShowServiceSummary": true,
+      "ShowDeflections": true,
+      "ShowServiceCombinations": true,
+      "ShowDetailedFlexure": true,
+      "ShowBearingDesign": true,
+      "ShowVibrationAnalysis": true,
+      "ShowLoadingSummary": true,
+      "ShowDapDesign": true,
+      "ShowLedgeDesign": true,
+      "ShowHorizontalShear": true,
+      "WarningsAndErrorsEnabled": true,
+      "DesignParametersEnabled": true,
+      "TransferEnabled": true,
+      "StrippingEnabled": true,
+      "TransportationEnabled": true,
+      "ErectionEnabled": true,
+      "LoadCaseSummaryEnabled": true,
+      "DetailedFlexureEnabled": true,
+      "StrengthSummaryEnabled": true,
+      "DeflectionsEnabled": true,
+      "ServiceSummaryEnabled": true,
+      "HorizontalShearEnabled": true,
+      "BearingDesignEnabled": true,
+      "LedgeDesignEnabled": true,
+      "DapDesignEnabled": true,
+      "VibrationAnalysisEnabled": true,
+      "AllSelected": true,
+      "ShowAdditionalChecks": true,
+      "ShowConstruction": true,
+      "ShowHandling": true,
+      "ShowSecondaryErection": true,
+      "ID": "",
+      "Label": ""
+    },
+    "ID": "",
+    "Label": ""
+  },
+  "Reinforcement": {
+    "$id": "99",
+    "$type": "Eriksson.Core.Project.Beam.Reinforcement, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+    "TransverseReinforcement": {
+      "$id": "100",
+      "$type": "Eriksson.Core.Project.Beam.TransverseReinforcement, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "TransverseEntity": {
+        "$type": "System.Collections.ObjectModel.ObservableCollection`1[[Eriksson.Core.Project.Beam.TransverseReinforcementEntity, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null]], System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+        "$values": []
+      },
+      "TransverseMode": 0
+    },
+    "AutoDesign": false,
+    "AutoDesignOptions": {
+      "$id": "101",
+      "$type": "Eriksson.Core.Project.Beam.AutoDesignOptions, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "AvailableSizesFlexure": {
+        "$type": "System.Collections.Generic.List`1[[System.Object, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+        "$values": [
+          1,
+          3
+        ]
+      },
+      "AvailableSizesShear": {
+        "$type": "System.Collections.Generic.List`1[[System.Object, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+        "$values": [
+          0,
+          1
+        ]
+      },
+      "FlexureCover": 0.0,
+      "FlexureType": 0,
+      "ShearType": 0,
+      "ShearWireSize": 11,
+      "ShearWireSpacing": 6.0,
+      "ID": "",
+      "Label": ""
+    },
+    "ContainsMild": false,
+    "Debonding": {
+      "$type": "System.Collections.ObjectModel.ObservableCollection`1[[Eriksson.Core.Project.Beam.Debonding, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null]], System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "$values": [
+        {
+          "$id": "102",
+          "$type": "Eriksson.Core.Project.Beam.Debonding, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "EndDebondingLength": 96.0,
+          "StartDebondingLength": 96.0,
+          "StrandIDs": {
+            "$type": "System.Collections.ObjectModel.ObservableCollection`1[[System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]], System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+            "$values": [
+              17,
+              19,
+              22,
+              24
+            ]
+          },
+          "ID": "",
+          "Label": ""
+        }
+      ]
+    },
+    "Draping": {
+      "$type": "System.Collections.ObjectModel.ObservableCollection`1[[Eriksson.Core.Project.Beam.StrandDraping, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null]], System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "$values": []
+    },
+    "IsCenterlineInputAllowed": false,
+    "IsMemberPrestressed": true,
+    "Mesh": {
+      "$type": "System.Collections.ObjectModel.ObservableCollection`1[[Eriksson.Core.Project.Beam.Mesh, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null]], System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "$values": []
+    },
+    "Rebar": {
+      "$type": "System.Collections.ObjectModel.ObservableCollection`1[[Eriksson.Core.Project.Beam.Rebar, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null]], System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "$values": []
+    },
+    "StrandGroups": {
+      "$type": "System.Collections.ObjectModel.ObservableCollection`1[[Eriksson.Core.Project.Beam.StrandGroup, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null]], System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "$values": [
+        {
+          "$id": "103",
+          "$type": "Eriksson.Core.Project.Beam.StrandGroup, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "bottomChangedLast": true,
+          "leftChangedLast": false,
+          "BottomRowLocation": {
+            "$id": "104",
+            "$type": "Eriksson.Core.Project.Beam.DatumedHeightLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+            "Datum": 1,
+            "Location": 2.0,
+            "ID": "",
+            "Label": ""
+          },
+          "ColumnQuantity": 2,
+          "Diameter": 0.6,
+          "DrapingID": 0,
+          "EndDebondingLength": 0.0,
+          "LeftColumnLocation": {
+            "$id": "105",
+            "$type": "Eriksson.Core.Project.Beam.DatumedWidthLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+            "Datum": 0,
+            "Location": 2.0,
+            "ID": "",
+            "Label": ""
+          },
+          "PercentPull": 0.7,
+          "TotalArea": 0.868,
+          "RightColumnLocation": {
+            "$id": "106",
+            "$type": "Eriksson.Core.Project.Beam.DatumedWidthLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+            "Datum": 1,
+            "Location": 2.0,
+            "ID": "",
+            "Label": ""
+          },
+          "RowQuantity": 2,
+          "RowSpacing": 7.5,
+          "StartDebondingLength": 0.0,
+          "StrandDiameter": 5,
+          "ID": "1-4",
+          "Label": ""
+        },
+        {
+          "$id": "107",
+          "$type": "Eriksson.Core.Project.Beam.StrandGroup, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "bottomChangedLast": true,
+          "leftChangedLast": false,
+          "BottomRowLocation": {
+            "$id": "108",
+            "$type": "Eriksson.Core.Project.Beam.DatumedHeightLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+            "Datum": 1,
+            "Location": 2.0,
+            "ID": "",
+            "Label": ""
+          },
+          "ColumnQuantity": 11,
+          "Diameter": 0.6,
+          "DrapingID": 0,
+          "EndDebondingLength": 0.0,
+          "LeftColumnLocation": {
+            "$id": "109",
+            "$type": "Eriksson.Core.Project.Beam.DatumedWidthLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+            "Datum": 0,
+            "Location": 4.0,
+            "ID": "",
+            "Label": ""
+          },
+          "PercentPull": 0.7,
+          "TotalArea": 2.387,
+          "RightColumnLocation": {
+            "$id": "110",
+            "$type": "Eriksson.Core.Project.Beam.DatumedWidthLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+            "Datum": 1,
+            "Location": 4.0,
+            "ID": "",
+            "Label": ""
+          },
+          "RowQuantity": 1,
+          "RowSpacing": 7.5,
+          "StartDebondingLength": 0.0,
+          "StrandDiameter": 5,
+          "ID": "5-15",
+          "Label": ""
+        },
+        {
+          "$id": "111",
+          "$type": "Eriksson.Core.Project.Beam.StrandGroup, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "bottomChangedLast": true,
+          "leftChangedLast": true,
+          "BottomRowLocation": {
+            "$id": "112",
+            "$type": "Eriksson.Core.Project.Beam.DatumedHeightLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+            "Datum": 1,
+            "Location": 4.0,
+            "ID": "",
+            "Label": ""
+          },
+          "ColumnQuantity": 10,
+          "Diameter": 0.6,
+          "DrapingID": 0,
+          "EndDebondingLength": 0.0,
+          "LeftColumnLocation": {
+            "$id": "113",
+            "$type": "Eriksson.Core.Project.Beam.DatumedWidthLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+            "Datum": 0,
+            "Location": 10.5,
+            "ID": "",
+            "Label": ""
+          },
+          "PercentPull": 0.7,
+          "TotalArea": 2.17,
+          "RightColumnLocation": {
+            "$id": "114",
+            "$type": "Eriksson.Core.Project.Beam.DatumedWidthLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+            "Datum": 1,
+            "Location": 2.0,
+            "ID": "",
+            "Label": ""
+          },
+          "RowQuantity": 1,
+          "RowSpacing": 7.5,
+          "StartDebondingLength": 0.0,
+          "StrandDiameter": 5,
+          "ID": "16-25",
+          "Label": ""
+        },
+        {
+          "$id": "115",
+          "$type": "Eriksson.Core.Project.Beam.StrandGroup, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "bottomChangedLast": true,
+          "leftChangedLast": true,
+          "BottomRowLocation": {
+            "$id": "116",
+            "$type": "Eriksson.Core.Project.Beam.DatumedHeightLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+            "Datum": 1,
+            "Location": 38.0,
+            "ID": "",
+            "Label": ""
+          },
+          "ColumnQuantity": 2,
+          "Diameter": 0.6,
+          "DrapingID": 0,
+          "EndDebondingLength": 0.0,
+          "LeftColumnLocation": {
+            "$id": "117",
+            "$type": "Eriksson.Core.Project.Beam.DatumedWidthLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+            "Datum": 0,
+            "Location": 10.0,
+            "ID": "",
+            "Label": ""
+          },
+          "PercentPull": 0.7,
+          "TotalArea": 0.434,
+          "RightColumnLocation": {
+            "$id": "118",
+            "$type": "Eriksson.Core.Project.Beam.DatumedWidthLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+            "Datum": 1,
+            "Location": 2.0,
+            "ID": "",
+            "Label": ""
+          },
+          "RowQuantity": 1,
+          "RowSpacing": 7.5,
+          "StartDebondingLength": 0.0,
+          "StrandDiameter": 5,
+          "ID": "26-27",
+          "Label": ""
+        }
+      ]
+    },
+    "UseCenterlineInputForMesh": false,
+    "UseCenterlineInputForRebar": false,
+    "UseCenterlineInputForStrand": false,
+    "ID": "",
+    "Label": ""
+  },
+  "Settings": {
+    "$id": "119",
+    "$type": "Eriksson.Core.Project.Beam.BeamSettings, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+    "AnalysisPoints": {
+      "$id": "120",
+      "$type": "Eriksson.Core.Project.Outputs.AnalysisPointsSettings, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "AnalysisPoints": {
+        "$type": "System.Collections.Generic.List`1[[Eriksson.Core.Project.PointData, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null]], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+        "$values": []
+      },
+      "BaseAnalysisPoints": 101
+    },
+    "ResultPoints": {
+      "$id": "121",
+      "$type": "Eriksson.Core.Project.Outputs.ResultLocations, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "AssumeSymmerticResults": false,
+      "FinalStages": {
+        "$id": "122",
+        "$type": "Eriksson.Core.Project.Outputs.ResultLocations+StageOptions, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "Flexure": {
+          "$id": "123",
+          "$type": "Eriksson.Core.Project.Outputs.CaseOptions, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "AddRowIfErrorExists": false,
+          "hiddenLocations": {
+            "$type": "System.Collections.Generic.List`1[[Eriksson.Core.Project.Outputs.MandatoryLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null]], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+            "$values": []
+          },
+          "BaseTableRows": 21,
+          "MandatoryLocations": {
+            "$type": "System.Collections.Generic.List`1[[Eriksson.Core.Project.Outputs.MandatoryLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null]], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+            "$values": []
+          }
+        },
+        "Shear": {
+          "$id": "124",
+          "$type": "Eriksson.Core.Project.Outputs.CaseOptions, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "AddRowIfErrorExists": false,
+          "hiddenLocations": {
+            "$type": "System.Collections.Generic.List`1[[Eriksson.Core.Project.Outputs.MandatoryLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null]], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+            "$values": [
+              {
+                "$id": "125",
+                "$type": "Eriksson.Core.Project.Outputs.MandatoryLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+                "TableEntry": true,
+                "SectionView": false,
+                "AbsoluteLocation": 43.0,
+                "PieceLength": 600.0,
+                "RelativeLocation": 0.07166666666666667
+              },
+              {
+                "$id": "126",
+                "$type": "Eriksson.Core.Project.Outputs.MandatoryLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+                "TableEntry": true,
+                "SectionView": false,
+                "AbsoluteLocation": 557.0,
+                "PieceLength": 600.0,
+                "RelativeLocation": 0.92833333333333334
+              }
+            ]
+          },
+          "BaseTableRows": 21,
+          "MandatoryLocations": {
+            "$type": "System.Collections.Generic.List`1[[Eriksson.Core.Project.Outputs.MandatoryLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null]], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+            "$values": []
+          }
+        },
+        "Stress": {
+          "$id": "127",
+          "$type": "Eriksson.Core.Project.Outputs.CaseOptions, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "AddRowIfErrorExists": false,
+          "hiddenLocations": {
+            "$type": "System.Collections.Generic.List`1[[Eriksson.Core.Project.Outputs.MandatoryLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null]], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+            "$values": []
+          },
+          "BaseTableRows": 21,
+          "MandatoryLocations": {
+            "$type": "System.Collections.Generic.List`1[[Eriksson.Core.Project.Outputs.MandatoryLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null]], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+            "$values": []
+          }
+        }
+      },
+      "InitialStages": {
+        "$id": "128",
+        "$type": "Eriksson.Core.Project.Outputs.ResultLocations+StageOptions, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "Flexure": {
+          "$id": "129",
+          "$type": "Eriksson.Core.Project.Outputs.CaseOptions, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "AddRowIfErrorExists": false,
+          "hiddenLocations": {
+            "$type": "System.Collections.Generic.List`1[[Eriksson.Core.Project.Outputs.MandatoryLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null]], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+            "$values": []
+          },
+          "BaseTableRows": 21,
+          "MandatoryLocations": {
+            "$type": "System.Collections.Generic.List`1[[Eriksson.Core.Project.Outputs.MandatoryLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null]], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+            "$values": []
+          }
+        },
+        "Shear": {
+          "$id": "130",
+          "$type": "Eriksson.Core.Project.Outputs.CaseOptions, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "AddRowIfErrorExists": false,
+          "hiddenLocations": {
+            "$type": "System.Collections.Generic.List`1[[Eriksson.Core.Project.Outputs.MandatoryLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null]], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+            "$values": []
+          },
+          "BaseTableRows": 21,
+          "MandatoryLocations": {
+            "$type": "System.Collections.Generic.List`1[[Eriksson.Core.Project.Outputs.MandatoryLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null]], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+            "$values": []
+          }
+        },
+        "Stress": {
+          "$id": "131",
+          "$type": "Eriksson.Core.Project.Outputs.CaseOptions, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "AddRowIfErrorExists": false,
+          "hiddenLocations": {
+            "$type": "System.Collections.Generic.List`1[[Eriksson.Core.Project.Outputs.MandatoryLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null]], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+            "$values": []
+          },
+          "BaseTableRows": 21,
+          "MandatoryLocations": {
+            "$type": "System.Collections.Generic.List`1[[Eriksson.Core.Project.Outputs.MandatoryLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null]], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+            "$values": []
+          }
+        }
+      }
+    }
+  },
+  "StructuralModel": {
+    "$id": "132",
+    "$type": "Eriksson.Core.Project.Beam.StructuralModel, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+    "SelfWeightEccentricity": 0.0,
+    "TreatRoofLoadsAsLiveLoads": true,
+    "PointMoments": {
+      "$type": "System.Collections.ObjectModel.ObservableCollection`1[[Eriksson.Core.Project.Beam.ConcentratedLoad, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null]], System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "$values": []
+    },
+    "Bearing": {
+      "$id": "133",
+      "$type": "Eriksson.Core.Project.Beam.BearingInformation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "SimplySupportedDuration": 0,
+      "FixityExists": false,
+      "BearingAnalysisPerformed": true,
+      "BearingPoints": 1,
+      "A1A2Ratio": 1.0,
+      "EndBearing": {
+        "$id": "134",
+        "$type": "Eriksson.Core.Project.Beam.BearingInformation+BearingParameters, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "SupportType": 0,
+        "Length": 6.0,
+        "Location": {
+          "$id": "135",
+          "$type": "Eriksson.Core.Geometry.DatumedLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "Datum": 1,
+          "Location": 0.0
+        },
+        "Width": 39.5
+      },
+      "NuVuRatio": 0.2,
+      "UserDefinedCrValue": 0.0,
+      "OverrideCr": false,
+      "FrictionCoeff": 1.4,
+      "StartBearing": {
+        "$id": "136",
+        "$type": "Eriksson.Core.Project.Beam.BearingInformation+BearingParameters, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "SupportType": 0,
+        "Length": 6.0,
+        "Location": {
+          "$id": "137",
+          "$type": "Eriksson.Core.Geometry.DatumedLocation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "Datum": 0,
+          "Location": 0.0
+        },
+        "Width": 39.5
+      }
+    },
+    "Dap": {
+      "$id": "138",
+      "$type": "Eriksson.Core.Project.Beam.DapInformation, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "AssumedBarDiameter": 0.0,
+      "Dapped": false,
+      "EndDap": {
+        "$id": "139",
+        "$type": "Eriksson.Core.Project.Beam.DapInformation+DapPameters, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "DapEnd": false,
+        "DeckHeldback": false,
+        "Height": 0.0,
+        "Length": 0.0
+      },
+      "ModifyConcreteExtents": false,
+      "AshCover": 0.0,
+      "LoadEccentricity": 0.0,
+      "NuVu": 0.2,
+      "StartDap": {
+        "$id": "140",
+        "$type": "Eriksson.Core.Project.Beam.DapInformation+DapPameters, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "DapEnd": false,
+        "DeckHeldback": false,
+        "Height": 0.0,
+        "Length": 0.0
+      },
+      "ThinWebbedMember": false
+    },
+    "HCSLoadDistribution": {
+      "$id": "141",
+      "$type": "Eriksson.Core.Project.Beam.StructuralModelObjects.HollowCoreLoadDistribution, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "CenterLength": 0.5,
+      "CenterWidth": 0.5,
+      "DistributeLoads": false,
+      "EndLength": 0.25,
+      "EndWidth": 48.0,
+      "PlankType": 1,
+      "StartLength": 0.25,
+      "StartWidth": 48.0
+    },
+    "IgnoreLeftCantileverLoading": false,
+    "IgnoreRightCantileverLoading": false,
+    "PatternLiveLoads": false,
+    "AutoAddToppingWeight": true,
+    "ConcentratedLoads": {
+      "$type": "System.Collections.ObjectModel.ObservableCollection`1[[Eriksson.Core.Project.Beam.ConcentratedLoad, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null]], System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "$values": []
+    },
+    "ContainsTorsion": true,
+    "DistributedLoads": {
+      "$type": "System.Collections.ObjectModel.ObservableCollection`1[[Eriksson.Core.Project.Beam.DistributedLoad, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null]], System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "$values": [
+        {
+          "$id": "142",
+          "$type": "Eriksson.Core.Project.Beam.DistributedLoad, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "DontDistribute": false,
+          "EndLoad": {
+            "$id": "143",
+            "$type": "Eriksson.Core.Project.Beam.ConcentratedLoad, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+            "DontDistribute": false,
+            "Topping": 0.0,
+            "Datum": 1,
+            "DeadComposite": 20.0,
+            "DeadNonComposite": 0.0,
+            "Eccentricity": 0.0,
+            "Live": 80.0,
+            "Location": 0.0,
+            "Orientation": 0,
+            "Pressure": 36.0,
+            "Roof": 0.0,
+            "Seismic": 0.0,
+            "Suction": 0.0,
+            "ID": "",
+            "Label": ""
+          },
+          "LoadType": 0,
+          "Orientation": 0,
+          "StartLoad": {
+            "$id": "144",
+            "$type": "Eriksson.Core.Project.Beam.ConcentratedLoad, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+            "DontDistribute": false,
+            "Topping": 0.0,
+            "Datum": 0,
+            "DeadComposite": 20.0,
+            "DeadNonComposite": 0.0,
+            "Eccentricity": 0.0,
+            "Live": 80.0,
+            "Location": 0.0,
+            "Orientation": 0,
+            "Pressure": 36.0,
+            "Roof": 0.0,
+            "Seismic": 0.0,
+            "Suction": 0.0,
+            "ID": "",
+            "Label": ""
+          },
+          "TributaryWidth": 0.0,
+          "ID": "1",
+          "Label": ""
+        },
+        {
+          "$id": "145",
+          "$type": "Eriksson.Core.Project.Beam.DistributedLoad, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+          "DontDistribute": false,
+          "EndLoad": {
+            "$id": "146",
+            "$type": "Eriksson.Core.Project.Beam.ConcentratedLoad, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+            "DontDistribute": false,
+            "Topping": 0.0,
+            "Datum": 1,
+            "DeadComposite": 295.0,
+            "DeadNonComposite": 2465.0,
+            "Eccentricity": 18.0,
+            "Live": 1180.0,
+            "Location": 0.0,
+            "Orientation": 0,
+            "Pressure": 531.0,
+            "Roof": 0.0,
+            "Seismic": 0.0,
+            "Suction": 0.0,
+            "ID": "",
+            "Label": ""
+          },
+          "LoadType": 0,
+          "Orientation": 0,
+          "StartLoad": {
+            "$id": "147",
+            "$type": "Eriksson.Core.Project.Beam.ConcentratedLoad, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+            "DontDistribute": false,
+            "Topping": 0.0,
+            "Datum": 0,
+            "DeadComposite": 295.0,
+            "DeadNonComposite": 2465.0,
+            "Eccentricity": 18.0,
+            "Live": 1180.0,
+            "Location": 0.0,
+            "Orientation": 0,
+            "Pressure": 531.0,
+            "Roof": 0.0,
+            "Seismic": 0.0,
+            "Suction": 0.0,
+            "ID": "",
+            "Label": ""
+          },
+          "TributaryWidth": 0.0,
+          "ID": "2",
+          "Label": ""
+        }
+      ]
+    },
+    "IncludeLateralLoads": false,
+    "SelfWeightMultiplier": 1.0,
+    "SHOptions": {
+      "$id": "148",
+      "$type": "Eriksson.Core.Project.Beam.StrippingAndHandlingOptions, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "ErectionConfiguration": {
+        "$id": "149",
+        "$type": "Eriksson.Core.Project.Beam.LiftingConfiguration, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "LeftLiftLocation2": 0.0,
+        "RightLiftLocation2": 0.0,
+        "PickPoints": 0,
+        "DownwardFace": 0,
+        "IncludeStage": false,
+        "LeftLiftLocation": 24.0,
+        "LoadMultiplier": 1.2,
+        "RightLiftLocation": 24.0,
+        "Strength": 0,
+        "StressLimit": 0,
+        "ID": "",
+        "Label": ""
+      },
+      "HandlingConfiguration": {
+        "$id": "150",
+        "$type": "Eriksson.Core.Project.Beam.LiftingConfiguration, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "LeftLiftLocation2": 0.0,
+        "RightLiftLocation2": 0.0,
+        "PickPoints": 0,
+        "DownwardFace": 0,
+        "IncludeStage": false,
+        "LeftLiftLocation": 24.0,
+        "LoadMultiplier": 1.5,
+        "RightLiftLocation": 24.0,
+        "Strength": 0,
+        "StressLimit": 0,
+        "ID": "",
+        "Label": ""
+      },
+      "MinSlingAngle": 60.0,
+      "StrippingConfiguration": {
+        "$id": "151",
+        "$type": "Eriksson.Core.Project.Beam.LiftingConfiguration, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+        "LeftLiftLocation2": 0.0,
+        "RightLiftLocation2": 0.0,
+        "PickPoints": 0,
+        "DownwardFace": 0,
+        "IncludeStage": true,
+        "LeftLiftLocation": 72.0,
+        "LoadMultiplier": 1.4,
+        "RightLiftLocation": 72.0,
+        "Strength": 0,
+        "StressLimit": 0,
+        "ID": "",
+        "Label": ""
+      },
+      "ID": "",
+      "Label": ""
+    },
+    "VibrationOptions": {
+      "$id": "152",
+      "$type": "Eriksson.Core.Project.Beam.VibrationAnalysisOptions, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "AdditionalExpectedLoad": 0.0,
+      "AccelerationLimit": 0.06,
+      "DifferentBays": false,
+      "DynamicLoadFactor": 0.3,
+      "LoadingWidth": 60.0,
+      "ForcingFrequency": 2.5,
+      "IncludeAnalysis": false,
+      "kr": 1.7,
+      "ParticipantWeight": 0.20833333333333334
+    },
+    "Ledge": {
+      "$id": "153",
+      "$type": "Eriksson.Core.Project.Beam.LedgeDesignOptions, ErikssonDataStructure, Version=4.10.1.0, Culture=neutral, PublicKeyToken=null",
+      "PerformAnalysis": true,
+      "Cover": 1.0,
+      "ClosedTiesUsedForLedgeReinforcement": true,
+      "EccLeft": 4.0,
+      "EccRight": 4.0,
+      "EndDistributionWidth": 8.0,
+      "LoadBearingWidth": 4.0,
+      "LoadsCloselySpacedOrUniform": false,
+      "LoadSpacing": 60.0,
+      "MidDistributionWidth": 60.0,
+      "NuVuRatio": 0.2,
+      "VuLeft": 30000.0,
+      "VuRight": 30000.0
+    },
+    "ID": "",
+    "Label": ""
+  },
+  "ID": "",
+  "Label": "C:\\Users\\Justi\\source\\repos\\Eriksson Beam\\Main\\Eriksson Beam\\Eriksson Beam\\Resources\\L Beam.ebf"
+}

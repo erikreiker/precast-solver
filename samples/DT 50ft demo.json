@@ -1,0 +1,14 @@
+{
+  "name": "12DT32 demo, 50 ft",
+  "length_ft": 50,
+  "section": {"flange_width_in": 143.5, "flange_thickness_in": 2.0, "stem_height_in": 30.0,
+              "stem_top_width_in": 7.75, "stem_bottom_width_in": 5.75, "stem_spacing_in": 72.0, "stems": 2},
+  "concrete": {"fc_psi": 5000, "fci_psi": 3500, "unit_weight_pcf": 150},
+  "topping": {"thickness_in": 3.0, "width_in": 144.0, "fc_psi": 4000},
+  "strands": {"diameter_in": 0.5, "area_in2": 0.153, "fpu_psi": 270000, "pull": 0.70,
+              "rows_in": [2, 4, 6, 8, 10],
+              "debond": [{"row_in": 4, "length_in": 60}]},
+  "bearing": {"start_in": 0, "end_in": 0, "length_in": 6},
+  "loads": {"sdl_plf": 120, "live_plf": 750},
+  "stripping": {"lift_in": 24, "multiplier": 1.4}
+}
