@@ -267,7 +267,7 @@ function sig() {
       parts.push(rows.length, (f.groups || []).map((g) => +groupOn(f, g, rows)).join(""));
       if (f.path === "strands.list") parts.push(rows.map((r) => r.y_in).join(","));
     }
-    if (f.widget === "stem_rows") parts.push(stemRowKeys());
+    if (f.widget === "stem_rows" || f.widget === "girder_rows") parts.push(stemRowKeys());
     if (f.type === "check_toggle") parts.push(checkOn(f.check));
   }
   parts.push([...openRows].sort().join(","), wState.w_sp_mode || "");
@@ -595,7 +595,7 @@ function stemCentres() {
 function widgetHTML(f) {
   const o = f.options || {};
   const tool = (inner) => `<div class="tool" role="group" aria-labelledby="wl_${pid(f.widget)}"><div class="lab" id="wl_${pid(f.widget)}">${esc(f.label)}</div>${f.help ? `<p class="help">${esc(f.help)}</p>` : ""}${inner}</div>`;
-  if (f.widget === "stem_rows") return stemRowsHTML(f);
+  if (f.widget === "stem_rows" || f.widget === "girder_rows") return stemRowsHTML(f);
   if (f.widget === "polygon") return polygonHTML(f);
   const y0 = yMin() + 2, lay = barLayout(y0);
   if (f.widget === "strand_pattern") {
@@ -650,31 +650,43 @@ function stemRowsSummary() {
   const draped = list.filter((s) => s.drape_x1_ft != null || s.profile).length;
   return `${plural(list.length, "strand")}, Aps ${list.reduce((a, s) => a + (+s.area_in2 || 0), 0).toFixed(3)} in²${draped ? `, ${draped} draped (edit under More options)` : ""}`;
 }
+let srMode = "stem";   // stem: one strand per stem (double tee); girder: n strands across a row
 function stemRowsHTML(f) {
+  srMode = f.widget === "girder_rows" ? "girder" : "stem";
+  const G = srMode === "girder";
   const list = model.strands?.list || [];
   const rows = new Map();
   list.forEach((s, i) => {
     if (s.drape_x1_ft != null || s.profile) return;
     const k = (+s.y_in).toFixed(3);
-    if (!rows.has(k)) rows.set(k, {y: +s.y_in, idx: [], ds: new Set(), de: new Set()});
-    const r = rows.get(k); r.idx.push(i); r.ds.add(+(s.debond_start_in || 0)); r.de.add(+(s.debond_end_in || 0));
+    if (!rows.has(k)) rows.set(k, {y: +s.y_in, idx: [], ds: new Set(), de: new Set(), d: new Set()});
+    const r = rows.get(k); r.idx.push(i); r.ds.add(+(s.debond_start_in || 0)); r.de.add(+(s.debond_end_in || 0)); r.d.add(+s.diameter_in);
   });
   const sorted = [...rows.values()].sort((a, b) => a.y - b.y);
+  for (const r of sorted) { const xs = r.idx.map((i) => +list[i].x_in).sort((a, b) => a - b); r.xl = xs[0]; r.xr = xs[xs.length - 1]; }
   const nStem = (model.section?.stems) || 2;
   const one = (set) => set.size === 1 ? [...set][0] : "";
+  const inp = (id, k, val, label, ph = "") => `<td><input type="text" inputmode="decimal" id="sr_${id}_${k}" data-sr="${id}" data-k="${k}" value="${esc(val)}" placeholder="${ph}" aria-label="${esc(label)}"></td>`;
   // ids follow the row's first strand (stable while heights are edited and rows re-sort)
-  const body = sorted.map((r, k) => { const id = r.idx[0]; return `<tr><th scope="row" class="idx">${k + 1}</th>
-    <td><input type="text" inputmode="decimal" id="sr_${id}_y" data-sr="${id}" data-k="y" value="${r.y}" aria-label="Row ${k + 1}: height (in)"></td>
-    <td class="idx" style="text-align:left">${r.idx.length === nStem ? `${r.idx.length}, one per stem` : `${r.idx.length} <span class="muted">(member has ${nStem} stems)</span>`}</td>
-    <td><input type="text" inputmode="decimal" id="sr_${id}_ds" data-sr="${id}" data-k="ds" value="${one(r.ds)}" placeholder="${r.ds.size > 1 ? "mixed" : ""}" aria-label="Row ${k + 1}: debond left (in)"></td>
-    <td><input type="text" inputmode="decimal" id="sr_${id}_de" data-sr="${id}" data-k="de" value="${one(r.de)}" placeholder="${r.de.size > 1 ? "mixed" : ""}" aria-label="Row ${k + 1}: debond right (in)"></td>
-    <td><button type="button" class="btn ghost small danger" data-srdel="${id}" aria-label="Delete strand row ${k + 1} (${r.idx.length} strands at ${r.y} in)">Delete</button></td></tr>`; }).join("");
+  const body = sorted.map((r, k) => {
+    const id = r.idx[0], R = `Row ${k + 1}`;
+    const sz = r.d.size === 1 ? strandSizeOf([...r.d][0]) : null;
+    const mid = G ? inp(id, "n", r.idx.length, `${R}: number of strands`) + inp(id, "xl", +r.xl.toFixed(3), `${R}: first strand x (in)`) + inp(id, "xr", +r.xr.toFixed(3), `${R}: last strand x (in)`) +
+        `<td><select id="sr_${id}_sz" data-sr="${id}" data-k="sz" aria-label="${R}: strand size">${sz ? "" : `<option value="" selected>mixed</option>`}${STRAND_DIAS.map(([d, , l]) => `<option value="${d}" ${sz && sz[0] === d ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></td>`
+      : `<td class="idx" style="text-align:left">${r.idx.length === nStem ? `${r.idx.length}, one per stem` : `${r.idx.length} <span class="muted">(member has ${nStem} stems)</span>`}</td>`;
+    return `<tr><th scope="row" class="idx">${k + 1}</th>${inp(id, "y", r.y, `${R}: height (in)`)}${mid}
+    ${inp(id, "ds", one(r.ds), `${R}: debond left (in)`, r.ds.size > 1 ? "mixed" : "")}${inp(id, "de", one(r.de), `${R}: debond right (in)`, r.de.size > 1 ? "mixed" : "")}
+    <td><button type="button" class="btn ghost small danger" tabindex="-1" data-srdel="${id}" title="Delete this row" aria-label="Delete strand row ${k + 1} (${r.idx.length} strands at ${r.y} in)">✕</button></td></tr>`; }).join("");
   srRows = sorted;
   const iss = allIssues().filter((i) => i.path === "strands.list");
-  return `<div class="field tblfield"><div class="lab" id="sr_l">${esc(f.label)}</div><p class="help">${esc(f.help)} Heights from the bottom of the stems; debond lengths from each end.</p>
-    <div class="tblwrap" id="sr_w"><table class="tbl" aria-labelledby="sr_l"><thead><tr><th scope="col">#</th><th scope="col">Height <span class="u">(in)</span></th><th scope="col">Strands</th><th scope="col">Debond left <span class="u">(in)</span></th><th scope="col">Debond right <span class="u">(in)</span></th><th scope="col"><span class="sr-only">Delete</span></th></tr></thead><tbody>${body || `<tr><td colspan="6" class="empty-row">No strand rows.</td></tr>`}</tbody></table></div>
+  const head = G ? `<th scope="col">Strands</th><th scope="col">First x <span class="u">(in)</span></th><th scope="col">Last x <span class="u">(in)</span></th><th scope="col">Size</th>` : `<th scope="col">Strands</th>`;
+  const ncol = G ? 9 : 6;
+  return `<div class="field tblfield"><div class="lab" id="sr_l">${esc(f.label)}</div><p class="help">${esc(f.help)} ${G ? "Strands are spaced evenly from the first to the last x (from the left edge). " : "Heights from the bottom of the stems; "}Debond lengths from each end.</p>
+    <div class="tblwrap" id="sr_w"><table class="tbl" aria-labelledby="sr_l"><thead><tr><th scope="col">#</th><th scope="col">Height <span class="u">(in)</span></th>${head}<th scope="col">Debond left <span class="u">(in)</span></th><th scope="col">Debond right <span class="u">(in)</span></th><th scope="col"><span class="sr-only">Delete</span></th></tr></thead><tbody>${body || `<tr><td colspan="${ncol}" class="empty-row">No strand rows.</td></tr>`}</tbody></table></div>
     <div class="tbl-foot"><label for="sr_new">New row at height</label><div class="inp" style="max-width:9rem"><input type="text" inputmode="decimal" id="sr_new" autocomplete="off"><span class="unit">in</span></div>
-      <button type="button" class="btn small" data-act="sr-add" aria-label="Add a strand row at that height">+ Add row</button><span class="sum" id="sr_sum">${stemRowsSummary()}</span></div>
+      <button type="button" class="btn small" data-act="sr-add" aria-label="Add a strand row at that height">+ Add row</button>
+      ${sorted.length ? `<label for="sr_delsel" class="sr-del-l">Delete row</label><select id="sr_delsel" style="max-width:10rem">${sorted.map((r, k) => `<option value="${r.idx[0]}">${k + 1}: ${r.y} in (${r.idx.length})</option>`).join("")}</select><button type="button" class="btn small ghost danger" data-act="sr-del">Delete</button>` : ""}
+      <span class="sum" id="sr_sum">${stemRowsSummary()}</span></div>
     <div class="msg ${fieldCls(iss)}" id="sr_m">${msgInner(iss)}</div></div>`;
 }
 
@@ -755,11 +767,21 @@ function widgetAction(act) {
     for (const [x, lab] of add) model.analysis_points.push({x_ft: +x.toFixed(4), label: lab});
     model.analysis_points.sort((p, q) => p.x_ft - q.x_ft);
     status(add.length ? `${plural(add.length, "point")} added` : "Those points are already in the list");
+  } else if (act === "sr-del") {
+    const id = +$("sr_delsel").value; const r = srRows.find((q) => q.idx[0] === id); if (!r) return;
+    pushUndo(`Strand row at ${r.y} in deleted`);
+    const drop = new Set(r.idx);
+    model.strands.list = model.strands.list.filter((_, i) => !drop.has(i));
+    statusHTML(undoHTML(`Strand row at ${r.y} in deleted`));
+    changed(); setTimeout(() => ($("sr_delsel") || $("sr_new"))?.focus(), 0); return;
   } else if (act === "sr-add") {
     const y = parseFloat($("sr_new").value);
     if (isNaN(y)) return status("Enter the row height", true);
     const last = model.strands.list.filter((s) => s.drape_x1_ft == null).slice(-1)[0] || {area_in2: 0.153, diameter_in: 0.5, pull: model.strands.pull ?? 0.7};
-    for (const x of stemCentres()) model.strands.list.push({x_in: +x.toFixed(4), y_in: y, area_in2: last.area_in2, diameter_in: last.diameter_in, pull: last.pull ?? model.strands.pull ?? 0.7, debond_start_in: 0, debond_end_in: 0});
+    let xs = stemCentres();
+    if (srMode === "girder") { const L = barLayout(y); xs = L.xs.length > 1 ? L.xs : [L.xs[0]]; }
+    pushUndo(`strand row at ${y} in added`);
+    for (const x of xs) model.strands.list.push({x_in: +x.toFixed(4), y_in: y, area_in2: last.area_in2, diameter_in: last.diameter_in, pull: last.pull ?? model.strands.pull ?? 0.7, debond_start_in: 0, debond_end_in: 0});
     $("sr_new").value = ""; $("sr_new").defaultValue = "";
     status(`Row at ${y} in added`);
     changed(); setTimeout(() => $("sr_new")?.focus(), 0); return;
@@ -775,6 +797,7 @@ document.addEventListener("click", (e) => {
   if (t.dataset.view) { setView(t.dataset.view); return; }
   if (t.dataset.act === "analyze") { analyze(); return; }
   if (t.dataset.act === "undo") { undoDelete(); return; }
+  if (t.dataset.act === "rename") { if (pendingName) { model.name = pendingName; $("designName").value = pendingName; const nf = $("f_name"); if (nf) { nf.value = pendingName; nf.defaultValue = pendingName; } status(`Renamed to “${pendingName}”`); pendingName = null; changed(); } return; }
   if (t.dataset.act) { widgetAction(t.dataset.act); return; }
   if (t.dataset.add) {
     const f = findField(t.dataset.add); const arr = getPath(model, f.path) || [];
@@ -879,6 +902,13 @@ document.addEventListener("change", (e) => {
     model.section[k] = k === "outline" ? (v[0] || []) : v;
     changed(); return;
   }
+  if (t.dataset.sr != null && t.dataset.k === "sz") {
+    const r = srRows.find((q) => q.idx[0] === +t.dataset.sr); const s = strandSizeOf(parseFloat(t.value));
+    if (!r || !s) return;
+    pushUndo("strand size changed");
+    for (const i of r.idx) { model.strands.list[i].diameter_in = s[0]; model.strands.list[i].area_in2 = s[1]; }
+    changed(); return;
+  }
   if (t.dataset.sr != null) {
     const r = srRows.find((q) => q.idx[0] === +t.dataset.sr); if (!r) return;
     const blank = t.value.trim() === "";
@@ -890,9 +920,27 @@ document.addEventListener("change", (e) => {
       if (other && !confirm(`A strand row is already at ${v} in. Merge the ${plural(r.idx.length, "strand")} into that row?`)) { t.value = r.y; t.defaultValue = String(r.y); return; }
       pushUndo("Strand row height changed");
     }
+    const k = t.dataset.k, L = model.strands.list;
+    if (k === "n" || k === "xl" || k === "xr") {   // girder rows: count and x range, strands evenly spaced
+      // the row as the model holds it now (the cached rows are only refreshed when the form is rebuilt)
+      const y0 = L[r.idx[0]].y_in;
+      let idx = L.map((s, i) => i).filter((i) => !(L[i].drape_x1_ft != null || L[i].profile) && Math.abs(L[i].y_in - y0) < 1e-9)
+        .sort((a, b) => L[a].x_in - L[b].x_in);
+      r.xl = L[idx[0]].x_in; r.xr = L[idx[idx.length - 1]].x_in;
+      const n = k === "n" ? Math.round(v) : idx.length;
+      if (n < 1) { t.setAttribute("aria-invalid", "true"); return status("A row needs at least one strand (delete the row instead)", true); }
+      pushUndo("strand row changed");
+      const xl = k === "xl" ? v : r.xl, xr = k === "xr" ? v : r.xr;
+      if (n > idx.length) { for (let q = idx.length; q < n; q++) { L.push(clone(L[idx[0]])); idx.push(L.length - 1); } }
+      let drop = new Set();
+      if (n < idx.length) { const keep = idx.slice().sort((a, b) => a - b).slice(0, n); drop = new Set(idx.filter((i) => !keep.includes(i))); idx = idx.filter((i) => !drop.has(i)); }
+      idx.sort((a, b) => a - b).forEach((i, q) => { L[i].x_in = +(n === 1 ? xl : xl + (xr - xl) * q / (n - 1)).toFixed(4); });
+      if (drop.size) model.strands.list = L.filter((_, i) => !drop.has(i));
+      changed(); return;
+    }
     for (const i of r.idx) {
-      const s = model.strands.list[i];
-      if (t.dataset.k === "y") s.y_in = v; else if (t.dataset.k === "ds") s.debond_start_in = v; else s.debond_end_in = v;
+      const s = L[i];
+      if (k === "y") s.y_in = v; else if (k === "ds") s.debond_start_in = v; else s.debond_end_in = v;
     }
     changed(); return;
   }
@@ -950,12 +998,23 @@ document.addEventListener("change", (e) => {
       if (s === "") v = (f && f.nullable) ? null : undefined;
       else { v = Number(s); if (isNaN(v)) { rawInvalid[p] = t.value; changed(); return; } if (f && f.scale) v = v / f.scale; }
     }
+    const before = getPath(model, p);
     if (v === undefined) delPath(model, p); else setPath(model, p, v);
+    if (p === "length_ft" && typeof v === "number" && typeof before === "number" && v !== before) offerRename(before, v);
     for (const m of (f && f.mirror) || []) { if (v === undefined) delPath(model, m); else setPath(model, m, v); }
     if (p === "name") $("designName").value = model.name || "";
     changed();
   }
 });
+// the design name usually carries the length ("..., 50 ft"): offer to keep it in step
+let pendingName = null;
+function offerRename(oldL, newL) {
+  const nm = model.name || "";
+  const re = new RegExp(`(^|[^\\d.])${String(+oldL).replace(".", "\\.")}(\\s*(?:ft|'|-?foot))`);
+  if (!re.test(nm)) return;
+  pendingName = nm.replace(re, `$1${+newL}$2`);
+  statusHTML(`Length changed. Rename the design to “${esc(pendingName)}”? <button type="button" class="btn small" data-act="rename">Rename</button>`);
+}
 function syncCell(tp, i, k, v) { const e = $(`c_${pid(tp)}_${i}_${pid(k)}`); if (e) { e.value = v; e.defaultValue = String(v); } }
 
 document.addEventListener("keydown", (e) => {
@@ -1266,11 +1325,12 @@ function locTable(cols, rows, caption) {
   // cols: [{h, u, get(L) -> number|null|string, d (decimals), gov: "max"|"min"|null, util: bool}]
   const gov = cols.map((c) => {
     if (!c.gov) return null;
-    const v = rows.map((L) => c.get(L)).filter((x) => typeof x === "number" && isFinite(x));
+    const v = rows.filter((L) => !(c.crit && L.crit_zone)).map((L) => c.get(L)).filter((x) => typeof x === "number" && isFinite(x));
     return v.length ? (c.gov === "max" ? Math.max(...v) : Math.min(...v)) : null;
   });
   const cell = (c, L, k) => {
     const v = c.get(L);
+    if (c.crit && L.crit_zone && typeof v === "number") return `<td data-l="${esc(c.h)}" class="nc" title="Not checked: within h/2 of the support">(${v.toFixed(2)})<span class="sr-only"> not checked, within h/2 of the support</span></td>`;
     let txt = v == null ? "—" : typeof v === "number" ? (c.util ? v.toFixed(2) : (v + 0).toFixed(c.d ?? 1).replace(/^-(0\.?0*)$/, "$1")) : esc(v);
     const isG = gov[k] != null && typeof v === "number" && Math.abs(v - gov[k]) < 1e-9 && Math.abs(v) > 1e-9;
     const over = c.util && typeof v === "number" && v > 1;
@@ -1278,7 +1338,7 @@ function locTable(cols, rows, caption) {
   };
   return `<div class="loctable"><table class="checks loc-t"><caption class="sr-only">${esc(caption)}</caption><thead><tr><th scope="col">Location</th>${cols.map((c) => `<th scope="col">${esc(c.h)}${c.u ? `<div class="u">${esc(c.u)}</div>` : ""}</th>`).join("")}</tr></thead>
     <tbody>${rows.map((L) => `<tr class="${L.user ? "user" : ""}">${locCell(L)}${cols.map((c, k) => cell(c, L, k)).join("")}</tr>`).join("")}</tbody></table></div>
-    <p class="help">Highlighted: the largest value of each column (governing). Values are the envelope of the strength combinations at each location.</p>`;
+    <p class="help">Highlighted: the largest value of each column (governing). Values are the envelope of the strength combinations at each location.${cols.some((c) => c.crit) && rows.some((L) => L.crit_zone) ? " Utilizations in grey brackets are not checked: within h/2 of the support, shear and torsion are designed for the values at h/2 (ACI 318-14 9.4.3.2); a point load or dap inside that zone makes them count." : ""}</p>`;
 }
 function chooser(name, items, cur) {
   return `<div class="seg chooser" role="group" aria-label="${esc(name)}">${items.map(([k, l]) => `<button type="button" data-chooser="${esc(name)}" data-k="${k}" aria-pressed="${k === cur}">${esc(l)}</button>`).join("")}</div>`;
@@ -1299,7 +1359,7 @@ function strengthPanel() {
     {h: "Vu", u: "kip", get: (L) => L.shear.Vu, gov: "max"}, {h: "φVc", u: "kip", get: (L) => L.shear.phiVc},
     {h: "Vs req'd", u: "kip", get: (L) => L.shear.Vs_req, gov: "max"}, {h: "Av/s req'd", u: "in²/ft", get: (L) => L.shear.Av_req, gov: "max", d: 3},
     {h: "Av/s provided", u: "in²/ft", get: (L) => L.shear.Av_prov, d: 3}, {h: "φVn", u: "kip", get: (L) => L.shear.phiVn},
-    {h: "Vu / φVn", get: (L) => L.shear.util, gov: "max", util: true}];
+    {h: "Vu / φVn", get: (L) => L.shear.util, gov: "max", util: true, crit: true}];
   if (strGroup === "hs") cols = [
     {h: "Vuh", u: "kip", get: (L) => L.hs?.Vuh, gov: "max"}, {h: "vuh", u: "psi", get: (L) => L.hs?.vuh, gov: "max", d: 0},
     {h: "Interface", get: (L) => L.hs?.surface}, {h: "Ties Av/s req'd", u: "in²/ft", get: (L) => L.hs?.ties, gov: "max", d: 3},
@@ -1312,7 +1372,7 @@ function strengthPanel() {
       {h: "At/s per leg", u: "in²/ft", get: (L) => L.torsion?.At_s, gov: "max", d: 3},
       {h: "(Av + 2At)/s closed ties", u: "in²/ft", get: (L) => L.torsion ? L.shear.Av_req + 2 * L.torsion.At_s : null, gov: "max", d: 3}]).concat([
       {h: "Aℓ", u: "in²", get: (L) => L.torsion?.Al, gov: "max", d: 2},
-      {h: "Section limit", get: (L) => L.torsion?.util, gov: "max", util: true}]);
+      {h: "Section limit", get: (L) => L.torsion?.util, gov: "max", util: true, crit: true}]);
   }
   const t0 = rows.find((L) => L.torsion)?.torsion;
   const note = strGroup === "torsion" ? `<p class="help">Method: ${esc(t0?.method === "Slender" ? "slender spandrel (PCI): Asv/s is the vertical web steel at the inside face; Aℓ the longitudinal steel" : t0?.method === "PCI" ? "PCI Zia-Hsu" : "ACI 318-14 22.7 (thin-walled tube)")}. Av/s in the shear table does not include torsion; closed ties need (Av + 2At)/s.${P.ledge && !model.pattern_live ? " Live load on one ledge at a time is considered only with 'Pattern live load' on (Loads, More options)." : ""} Section: the ACI 22.7.7.1 cross-section limit ratio (Eriksson's geometry limit) or Tu / φTn,max.</p>` : "";
@@ -1548,6 +1608,7 @@ function save() {
 function normalizeModel(m) {
   m.loads = m.loads || {}; for (const k of ["lines", "points", "moments"]) m.loads[k] = m.loads[k] || [];
   m.mild = m.mild || {}; m.mild.bars = m.mild.bars || []; m.mild.wires = m.mild.wires || [];
+  m.mild.groups = m.mild.groups || []; m.mild.mesh = m.mild.mesh || [];
   m.stirrups = m.stirrups || {}; m.stirrups.zones = m.stirrups.zones || [];
   m.strands = m.strands || {}; m.strands.list = m.strands.list || [];
   m.criteria = m.criteria || {}; m.topping = m.topping || {thickness_in: 0};

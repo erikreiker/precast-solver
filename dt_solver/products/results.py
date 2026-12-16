@@ -107,6 +107,10 @@ def check_rows(res, dt=None):
                           f"(x/L {worst[2]:.3f}, ACI 9.6.3)")
             else:
                 util, label = 0.0, "Av,min / Av provided"
+        elif name.startswith("shear + torsion section"):
+            r_ = s.get("torsion_section_ratio")
+            util = r_ if r_ is not None and r_ < 99 else None
+            label = "section limit ratio" if "ACI" in name else "Tu / φTn,max"
         elif name.startswith("shear at thin-webbed dap"):
             util, label = s.get("dap_zone_util"), "Vs required / Vs provided"
             if util is not None and util >= 99:

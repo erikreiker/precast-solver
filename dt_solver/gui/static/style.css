@@ -348,3 +348,15 @@ main#main, #rpanel, .tblwrap { min-width: 0; max-width: 100%; }
   table.loc-t td { text-align: left; border: 0; padding: 1px 0; }
   table.loc-t td::before { content: attr(data-l); display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
 }
+
+table.loc-t td.nc { color: var(--muted); font-weight: 400; }
+
+/* strand rows: fit the column (no sideways scrolling) */
+#sr_w { overflow-x: visible; }
+#sr_w table.tbl { table-layout: fixed; width: 100%; }
+#sr_w table.tbl th { white-space: normal; font-size: 11.5px; line-height: 1.2; vertical-align: bottom; }
+#sr_w table.tbl th:first-child, #sr_w table.tbl td:first-child, #sr_w table.tbl th.idx { width: 1.8rem; }
+#sr_w table.tbl th:last-child { width: 2.2rem; }
+#sr_w table.tbl input, #sr_w table.tbl select { width: 100%; min-width: 0; box-sizing: border-box; }
+#sr_w td.idx { white-space: normal; font-size: 12px; }
+.sr-del-l { margin-left: 8px; }

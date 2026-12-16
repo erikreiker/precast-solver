@@ -78,6 +78,21 @@ def location_table(dt, solver, res, named):
             g["labels"].append(label)
             g["kinds"].append(kind)
     phi = dt.criteria.phi_shear
+    # between a support and its h/2 critical section shear (and torsion) are designed for the value at h/2
+    # (ACI 318-14 9.4.3.2) unless a concentrated load or a dap acts inside that zone
+    a_, b_ = dt.bearing_start, L - dt.bearing_end
+    dcrit = dt.bearing_length / 2 + solver.H / 2
+    pts = [p.x for p in dt.point_loads]
+    dap = (dt.extras or {}).get("dap")
+
+    def crit_zone(x):
+        left, right = a_ - 1e-6 <= x < a_ + dcrit - 1e-6, b_ - dcrit + 1e-6 < x <= b_ + 1e-6
+        if not (left or right):
+            return False
+        lo, hi = (a_, a_ + dcrit) if left else (b_ - dcrit, b_)
+        if any(lo - 1e-6 <= px <= hi + 1e-6 for px in pts) or dap is not None:
+            return False
+        return True
     topped = bool(getattr(solver, "has_topping", False))
     rows = []
     for j in sorted(groups):
@@ -127,7 +142,7 @@ def location_table(dt, solver, res, named):
         svc["service"] = {"top": min(r["f_top"] for r in cr), "bot": max(r["f_bot"] for r in cr),
                           "top_max": max(r["f_top"] for r in cr)}
         g = groups[j]
-        rows.append({"x_ft": xr[j] * L / 12, "xr": xr[j], "labels": g["labels"], "kinds": g["kinds"],
+        rows.append({"x_ft": xr[j] * L / 12, "xr": xr[j], "crit_zone": crit_zone(xr[j] * L), "labels": g["labels"], "kinds": g["kinds"],
                      "user": "user" in g["kinds"], "flexure": flex, "shear": shear, "hs": hs, "torsion": tor,
                      "service": svc})
     return rows

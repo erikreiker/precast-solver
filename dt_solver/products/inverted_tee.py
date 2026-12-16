@@ -53,7 +53,10 @@ class Girder(Product):
                                 "above the stem. 0 = untopped."),
                 materials_section(),
                 strands_section("Strands in the bottom flange and stem; top strands control release tension. "
-                                "x from the left edge of the flange, y from the bottom.", pattern_modes=("grid",)),
+                                "x from the left edge of the flange, y from the bottom.", pattern_modes=("grid",),
+                                primary_widget=widget("girder_rows", "Strand rows",
+                                                      "One line per height: number of strands, their x range, size and debonding."),
+                                table_advanced=True),
                 reinforcement_section(intro="Top bars for release tension, stirrups for shear and torsion. Ledge "
                                       "reinforcement (hanger, ledge flexure, punching) is not designed by this program."),
                 self.loads_form(), handling_section(), criteria_section()]

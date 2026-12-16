@@ -391,7 +391,8 @@ def to_dict(dt):
                  "bars": [{"x_in": b.x, "y_in": b.y, "area_in2": b.area, "diameter_in": b.diameter,
                            "start_ft": b.start / 12.0, "end_ft": b.end / 12.0, "start_anchor": b.start_anchor,
                            "end_anchor": b.end_anchor} for b in dt.bars if b.kind == "rebar"],
-                 "mesh": [], "wires": [{"x_in": b.x, "y_in": b.y, "area_in2": b.area, "start_ft": b.start / 12.0,
+                 # groups and mesh sheets are written out as bars and wires
+                 "groups": [], "mesh": [], "wires": [{"x_in": b.x, "y_in": b.y, "area_in2": b.area, "start_ft": b.start / 12.0,
                                         "end_ft": b.end / 12.0, "use_for_flexure": b.use_for_flexure}
                                        for b in dt.bars if b.kind == "mesh"]},
     }
