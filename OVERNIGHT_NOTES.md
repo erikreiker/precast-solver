@@ -1,47 +1,52 @@
 # Overnight notes (2026-12-15 → 16)
 
-Running log of decisions and assumptions made while you were away. Branch: `feature-parity` (pushed to GitHub after each checked piece). `main` is untouched.
+Decisions and assumptions made while you were away. Branch `feature-parity`, pushed to GitHub after each
+checked piece; `main` is untouched. Last check: `python -m dt_solver verify` **PASS on 82 Eriksson cases**,
+JSON save/reopen identical on every case, `.ebf` API 46 tests, dap 6 tests, geometry 10/10.
+
+## Status: feature parity for your four products is done
+Double tee, T-girder (inverted tee), L-girder and spandrel match Eriksson Beam on everything it reports for
+them, except the small documented gaps below. Every piece was reviewed by Fable and the findings fixed.
+
+Remaining, documented differences (`dt_solver\README.md` "Known differences", `HANDOFF.md`):
+- Early relaxation: Eriksson's relaxation loss at 8 h / 720 h is ~25 % lower than ours (≈0.1–0.3 % of prestress force).
+- Double-tee flange bar development: no test case isolates it.
+- Dap "modify concrete extents": recess not cut from the member analysis (Eriksson's own output for it breaks down).
+- Not modelled: provided horizontal-shear interface ties and provided torsion ties (only what is *required* is reported); Eriksson's separate lateral (biaxial) analysis for spandrels (you dropped lateral loads).
 
 ## Needs your decision
-_(none yet)_
+- **Merge to `main`?** Everything is on `feature-parity`. Say the word and I'll open a pull request or merge.
+- **Out-of-scope samples still FAIL as shipped** (old `samples\Inverted T 50ft.json`, hollow core, polygon, stadium riser). Left alone per your scope; I can delete the old IT sample or fix them if you want.
 
 ## Scope you set
-- Products: double tee, T-girder (inverted tee), L-girder, spandrel only. Hollow core, stadium riser, single / 3-stem tee and polygon apps are left working as they are, not extended.
-- Dropped: ledge design (PCI edition changed), vibration, lateral loads on spandrels.
-- Shortening: double tees only.
+- Products: double tee, T-girder, L-girder, spandrel only. Hollow core, stadium riser, single / 3-stem tee and polygon apps still work but were not extended.
+- Dropped: ledge design (PCI edition changed), vibration, lateral loads on spandrels. Shortening: double tees only.
+
+## Policy used throughout
+Where matching Eriksson would be **unconservative**, that behaviour is switched on only for files opened from
+Eriksson (`.ebf`), so verification still matches; designs made in the GUI or JSON get the ACI / conservative
+choice. A results message lists any Eriksson-only options active on a GUI/JSON design. Applies to: dap check,
+hogging-zone shear depth, cracked live deflection, crack-control spacing factor, cracked-section prestress,
+mixed-pull loss split, relaxation pull.
 
 ## Decisions and assumptions
-1. **Dap check, two modes.** Files opened from Eriksson (`.ebf`) reproduce Eriksson exactly (incl. its unconservative habits: reaction halved per web even for a single tee, φVn from *required* Av/Ah, shear span a = 0 by default). Designs made in the GUI / JSON use a stricter "design" mode: real stem count, provided bars, geometric shear span, plus two checks Eriksson doesn't run (shear-friction limit ACI 318-14 Table 22.9.4.4, a/d ≤ 1). Switch with the advanced `eriksson` option.
-2. **Bearing:** plain-concrete capacity exceeded is shown as "end reinforcement REQUIRED (As, Ash)" rather than a FAIL, the same way shear shows "stirrups required". Eriksson's quirks (Cr from min(lb²/2, 9 in²), crack length fixed at 21 in, tee web width from a stem-count formula) are reproduced and documented in `dt_solver/checks/bearing.py`.
-3. **Release steel:** Eriksson uses fs = 0.6 fy ≤ 30 ksi (verified at fy 40/60/75); we now match.
-4. **GUI verdict:** three states — PASS, PASS – reinforcement required (stirrups, torsion At/s and Aℓ, slender-spandrel Asv/s, crack-control spacing, bearing As/Ash listed in the banner), FAIL.
-5. **Ledge-load sign:** T-girder + = right ledge; L-girder and spandrel + = toward the ledge (matches Eriksson import).
-6. **Slender-spandrel torsion** formula was inferred by probing Eriksson with 6 tieback layouts (not from the PCI text). Two of its limit checks (CheckLine22, TuMax) not yet reproduced.
-7. **Section key names** for T-girder / L-girder / spandrel JSON (`flange_width`, `stem_width`…) have no `_in` suffix unlike double tee. Left as is to avoid breaking saved files.
-8. **"System out of memory" dialogs** come from the 32-bit Python running Eriksson. A watcher script (scratchpad `dismiss_oom.ps1`) clicks OK on those dialogs only, and Eriksson runs are now one case per process.
+1. **Dap check, two modes.** `.ebf`: exactly Eriksson (incl. reaction halved per web even for a single tee, φVn from *required* Av/Ah, shear span a = 0). GUI/JSON: real stem count, provided bars, geometric shear span, plus checks Eriksson doesn't run (shear-friction limit ACI Table 22.9.4.4, a/d ≤ 1). Eriksson's code class is literally `PciDesignHandbook_7th.DapChecks`, so the 7th-edition method is what it uses.
+2. **Bearing:** plain-concrete capacity exceeded is shown as "end reinforcement required (As, Ash)", like "stirrups required", not as FAIL. Eriksson's quirks (Cr from min(lb²/2, 9 in²), crack length fixed 21 in, tee web width from a stem-count formula) reproduced and documented.
+3. **Release steel:** fs = 0.6 fy ≤ 30 ksi (ACI R24.5.3.2; Eriksson matches at fy 40/60/75).
+4. **GUI verdict:** PASS / PASS – reinforcement required (stirrups, torsion At/s & Aℓ, slender Asv/s, horizontal-shear ties, crack-control spacing, bearing As/Ash listed) / FAIL.
+5. **Shear and torsion inside h/2 of a support** are shown greyed "not checked" (ACI 9.4.3.2) unless a point load or dap is inside that zone.
+6. **Shear + torsion cross-section limit (ACI 22.7.7.1)** is a pass/fail check, from the support when "check shear within critical distance" is on (as Eriksson does). The spandrel template failed it (1.12), so I made the template a realistic passing design (10 in wall instead of 8 in) rather than weaken the check.
+7. **Torsion method:** Eriksson double-tee files say "slender spandrel"; that method is used only for spandrels, others fall back to ACI with a warning. Slender-spandrel rules (Asv/s, TuMax, CheckLine22) were inferred by probing Eriksson, not from the PCI text — they match exactly on 9 cases.
+8. **Cracked live deflection (Class T / C):** `.ebf` uses Eriksson's bilinear method with cracked I varying along the member (within ~1 %); GUI/JSON default is the PCI Handbook bilinear with one cracked I (15–25 % more deflection on lightly cracked tees). Option "Cracked live-load deflection" under Design criteria → More options.
+9. **Crack control:** ACI 5/6 spacing factor only when deformed bars are in the tension-face layer (Eriksson applies it when any bonded bar or mesh is in tension — `.ebf` only). Stem mesh counts as shear steel only when it spans the stem and meets ACI 25.7.1.4 / 9.7.6.2.2.
+10. **Deflection limits:** a support set back less than the member depth isn't treated as a cantilever; real cantilevers use 2a/n (stricter than Eriksson, which uses span/n everywhere).
+11. **Ledges:** pattern live load matches Eriksson (each live combination repeated with eccentric live on one side only; Eriksson patterns live load L only, not roof/snow). Sign: T-girder + = right ledge; L-girder and spandrel + = toward the ledge.
+12. **Templates:** double tee live load 62.5 → typical 50 psf; T- and L-girder templates got top bars so release passes. All four open as "PASS – reinforcement required".
+13. **JSON key names** for T-girder / L-girder / spandrel sections (`flange_width`, …) have no `_in` suffix unlike the double tee — left as is so saved files keep working.
+14. **"System out of memory" dialogs** came from the 32-bit Python running Eriksson when several runs overlapped. Eriksson runs are now one case per process; a watcher script clicked OK on those dialogs only while I worked (stopped now).
 
-## Done (pushed)
-- Plug-in check framework, Eriksson probe tool
-- `ebf_api`: edit .ebf files from Python / CLI (46 tests, verified in Eriksson), Fable-reviewed and fixed
-- Dapped ends (7 cases exact) + Fable fixes
-- Bearing design (48 cases exact)
-- Product apps + single-column GUI, Fable-reviewed and fixed
-- Core: horizontal shear, crack control flag, torsion (ACI, Zia-Hsu, slender spandrel), release fs
-
-## Added at your request (done, pushed 567c804)
-- **Strength tab** (first Results tab): one row per location (supports, h/2, transfer lengths incl. debonded, harp points, point loads, midspan, your points), with Flexure / Shear / Horizontal shear / Torsion groups so it fits the column; becomes cards below 1180 px; governing value per column highlighted. **Service tab**: top/bottom stresses per stage per location.
-- **Analysis locations step**: row cards (distance in ft + label), quick-add for midspan, quarter/tenth points, h from supports, each point load; drawn on the elevation as P1, P2…; saved in JSON as `analysis_points`. Locations are exact solver stations, not interpolated.
-- Decision: shear and torsion at the support itself (inside h/2) are shown greyed as "not checked" (ACI 22.5.3.2) unless a point load or dap is in that zone, matching how they count toward the verdict.
-- Decision: the ACI 22.7.7.1 shear + torsion cross-section limit is now a pass/fail check. Eriksson checks it right from the support when "check shear within critical distance" is on (as in its files), so we follow that option. Consequence: the spandrel template failed (ratio 1.12), so the template is being made a realistic passing design (thicker wall) rather than weakening the check.
-- **Policy (applies everywhere):** where matching Eriksson would be unconservative, that behaviour is used only for files opened from Eriksson (.ebf) so verification still matches; designs made in the GUI / JSON get the ACI or conservative choice. Applies to: dap check, hogging-zone shear depth, horizontal-shear ties with lightweight concrete.
-- Decision: Eriksson's double-tee files say "slender spandrel" torsion; that method is used only for spandrels, other sections fall back to ACI with a warning.
-- Decision (revised after Fable's final review): cracked live deflection (Class T / C). Eriksson uses a bilinear method with a cracked I that varies along the member; it's ACI-permitted but 15–26 % lighter than the PCI Handbook hand method on double tees. So: `.ebf` imports use Eriksson's method (matches it within ~1 %); GUI / JSON designs default to the PCI Handbook bilinear with one cracked I over the whole length (more conservative). The older no-tension curvature method stays available as `criteria.live_defl_cracked = "fibre"`.
-- Decision: crack-control spacing uses ACI's 5/6 factor only when deformed bars sit in the tension-face layer; otherwise 2/3. Stem mesh counts as shear steel only when it spans the stem depth and meets ACI 25.7.1.4/9.7.6.2.2.
-- Decision: ledge pattern live load matches Eriksson's option (each live combination repeated with the eccentric live load on one side only).
-- Decision: deflection — a support set back less than the member depth is not treated as a cantilever (Eriksson applies span/n everywhere; real cantilevers longer than the depth use 2a/n, which is stricter than Eriksson, documented as known difference 11).
-- Decision: double tee template live load changed from 62.5 to a typical 50 psf.
-
-## In progress
-- Core solver: IT/L composite block (D8), shear d near IT/L ends, cracked live deflection (D7), crack-control Δfps with bars, mesh as Av, relaxation, flange bar development, DT cantilever hogging, dap ModifyConcreteExtents, Eriksson template import error.
-- Shortening for double tees; vibration removal.
-- Second Fable GUI review.
+## What's new (all pushed)
+- **Product apps + GUI**: launcher → one app per product; numbered input steps in one column (tables are row cards, no sideways scrolling); live section and elevation drawings; Strength and Service summary tabs (one row per location); **Analysis locations** step (your own points, quick-add midspan / tenth points / h from supports / point loads; also read from Eriksson files); 3-way verdict; undo (Ctrl+Z); keyboard-safe entry. Screenshots in `docs\screenshots\`. Start with `Start GUI.bat` or `python -m dt_solver gui`.
+- **Check plug-ins** (`dt_solver\checks\`): dapped ends, bearing, double-tee shortening.
+- **Core**: horizontal shear (check row + ties), crack control, torsion (ACI / Zia-Hsu / slender spandrel), ledge pattern live load, composite block through the haunch, shear depth near girder ends, cracked deflection, mixed pulls, mesh rules.
+- **`ebf_api\`**: read / edit / validate `.ebf` files from Python or CLI for other agents (`python -m ebf_api --help`, `ebf_api\README.md`); every edit is all-or-nothing and was verified by opening the result in Eriksson.
