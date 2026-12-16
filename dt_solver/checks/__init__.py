@@ -23,7 +23,7 @@ import importlib
 
 # Ledge design (PCI hanger / punching / ledge flexure) is deliberately not included: Eriksson Beam v5.3
 # follows an older PCI Design Handbook whose ledge provisions changed substantially in later editions.
-REGISTRY = ["dap", "bearing"]
+REGISTRY = ["dap", "bearing", "shortening"]  # "vibration" dropped by the user
 
 
 def modules():
