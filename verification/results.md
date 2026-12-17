@@ -3492,7 +3492,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.11% | ok |
-| phiVn along member | 9.50% | KNOWN |
+| phiVn along member | 0.02% | ok |
 | final prestress force | 0.00% | ok |
 | horizontal shear vuh | 0.02% | ok |
 | horizontal shear Av required | 0.08% | ok |
@@ -3507,10 +3507,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 9.50% | KNOWN |
-| Vci along member (every combination) | 9.50% | KNOWN |
+| Vc along member (every combination) | 0.02% | ok |
+| Vci along member (every combination) | 0.00% | ok |
 | Vcw along member (every combination) | 0.02% | ok |
-| discrete points: Mu, Vc, phiMn | 6.12% | KNOWN |
+| discrete points: Mu, Vc, phiMn | 0.11% | ok |
 | discrete points: final losses | 0.00% | ok |
 
 ## T-Inverted T bearing

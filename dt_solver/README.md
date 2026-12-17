@@ -289,9 +289,12 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    (fits creep but not the DT 55 ft / point loads). Eriksson reports crack width and depth as 0 (no crack-width
    method active), so none is computed.
 9. (Resolved) Shear d near the ends of inverted tees / L beams: matched through the development model of item 4;
-   the L-beam Zia-Hsu Tc through Eriksson's Vci rule for 0.9D combinations (Mu − Md < 0 and Vu − Vd < 0: the
-   signed ratio Vi/Mmax is used). Remaining: the overhang beyond a bearing set back from the end (hogging d,
-   item 5 — "T-Inverted T bearing").
+   the L-beam Zia-Hsu Tc through Eriksson's Vci rule for 0.9D combinations: wherever Mmax = Mu − Md < 0
+   Vci = 0.6λ√f'c bw d + Vd + |Vi|·Mcre / |Mmax| (Vi = Vu − Vd of either sign; with Vu − Vd ≥ 0 dt_solver used
+   to leave Vci unbounded — Eriksson's value is matched within 0.002 % at the 14 such points of "DT 60ft
+   cantilever pattern" and 8 of an L-beam probe). Mmax > 0 with Vi < 0 keeps Vi = 0 (Eriksson's Vci there is
+   its minimum on every case seen, which does not tell the rules apart). Remaining: the overhang beyond a
+   bearing set back from the end (hogging d, item 5 — "T-Inverted T bearing").
 10. Slender spandrel torsion (PCI 8th ed., Eriksson "SlenderSpandrel"): fitted to Eriksson on 6 tieback
    layouts — Asv/s = Tu/(φ fy Dw k L), Aℓ = Asv/s · L, Dw = web − cover; end region (within h of the bearing
    centreline, i.e. the bearing location + half the bearing length: probed on 24 / 30 / 40 ft spandrels and with
@@ -306,6 +309,8 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
 12. Eriksson-matching choices that are not conservative are on only for .ebf imports (and verification);
    JSON / GUI models default to the ACI / conservative choice: `shear_d_hogging` ("eriksson" on import,
    "conservative" default; a message is written when a governing hogging shear row uses d > h),
+   `vci_mcre` ("eriksson" on import, "aci" default; item 16; a message gives the x/L range and the Vci / Vc
+   increase wherever it changes Vci),
    `cracked_prestress` ("eriksson" on import, "consistent" default; item 8), `mixed_pull_fse` and
    `losses.relaxation_pull` ("proportional" / "average" on import, "absolute" / "strand" default; item 3),
    `live_defl_cracked` ("bilinear" on import, "pci" default; item 2), `crack_control_bars` ("any" on import,
@@ -329,12 +334,24 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    load whose eccentricity changes sign is split at e = 0 and each part assigned to its side. Crack control
    (Class C, ACI 24.3.2) is checked at the bottom (sagging) tension face only, as Eriksson reports it; a
    cantilever's top face over the support is not checked.
-16. Vci where the dead load alone cracks the bottom fibre (ACI's Mcre < 0, "T-Inverted T 60ft fc7000" at
-   x/L 0.28–0.33): dt_solver keeps the signed Mcre, so Vci falls to 1.7λ√f'c·bw·d; Eriksson uses a positive Mcre
-   there (|Mcre| where the section is uncracked under service loads, somewhat less further in), up to 9.5 %
-   higher Vci. Not followed: it is not conservative and not exactly reproducible. Under a negative dead-load
-   moment (hogging) Eriksson's Mcre is the bottom-fibre value less 2·|Md| (exact on the 60 ft cantilever tee);
-   dt_solver follows it with `shear_d_hogging = "eriksson"` (.ebf imports).
+16. (Matched, option) Vci where the dead load alone cracks the bottom fibre (ACI's Mcre < 0). ACI keeps the sign,
+   so Vci falls to 1.7λ√f'c·bw·d. Eriksson uses Mcre = |Mcr − |Md||, Mcr the total moment at which the bottom
+   fibre reaches 6λ√f'c with the loads staged: on a topped member Mcr = max(Sb (6λ√f'c + fpe),
+   Mnc + Sbc (6λ√f'c + fpe − Mnc/Sb)), i.e. the precast's own cracking moment once the non-composite dead load
+   alone reaches it (the composite formula, which is ACI's Mcre + Md, then falls below it). Its
+   `Cracking.CrackingMoment` follows the same staging at 7.5λ√f'c (equal to Sb (fr + fpe) from x/L 0.33 on
+   "T-Inverted T 60ft fc7000"). Under a negative dead-load moment (hogging) the same rule is the bottom-fibre
+   value less 2·|Md| (exact on the 60 ft cantilever tee; with `shear_d_hogging = "eriksson"`). Positive Mcre is
+   unchanged. `criteria.vci_mcre = "eriksson"` (set by the .ebf import; JSON / GUI default "aci", item 12)
+   applies it and writes a result message (x/L range, Vci and Vc increase) wherever it changes Vci - it is not
+   conservative. Probed in Eriksson (worst Vci over the in-span points of every combination where the rule
+   applies; the ACI rule's error in parentheses): "T-Inverted T 60ft fc7000" 144 points, 72 of them on the
+   precast-alone branch (x/L 0.30–0.70), within 0.0001 % (9.5 %); the same girder with dead load × 1.3 (378
+   points, precast-alone x/L 0.22–0.78) 0.0001 % (32.8 %), with a 60 kip midspan live point load 0.0003 %
+   (10.6 %), with f'c 6000 0.0003 % (13.6 %), with 150 plf more composite dead load 0.0003 % (13.3 %),
+   untopped with dead × 1.4 (441 points, |Mcre| up to 1420 kip-ft) 0.003 % (33 %); an L beam with a
+   1500–3000 plf non-composite trapezoid (197 points, 160 precast-alone) 0.0002 % (13.7 %); an untopped
+   spandrel with dead × 5 (120 points) 0.0002 % (35 %).
 17. Open: Δfps, crack-control flags and the cracked total deflection of Class C composite girders with large
    non-composite or composite dead loads ("T-Inverted T point loads", "T-Inverted T 60ft fc7000"): Δfps 3–7 %
    off (5.5 % with the actual load split, −10.7 % with all dead load composite, −2 % untopped, top strands
