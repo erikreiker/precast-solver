@@ -556,7 +556,8 @@ class DoubleTeeSolver:
     def bar_ld(self, b, fc, anchor="straight", initial=False):
         """Development length (in): ACI 25.4.2.3 with (cb + Ktr)/db = 2.5, psi_t = 1.3 for bars with
         more than 12 in of concrete cast below them, psi_s = 0.8 for No. 6 and smaller -- as Eriksson;
-        hooked (25.4.3) and headed (25.4.4) ends develop over ldh / ldt."""
+        hooked (25.4.3) and headed (25.4.4) ends develop over ldh / ldt (a mechanical end needs no length:
+        bar_developed)."""
         lam = self.dev_lambda(initial)
         fy = self.bar_steel(b).fy
         sq = min(math.sqrt(fc), 100.0)          # ACI 25.4.1.4
@@ -617,12 +618,17 @@ class DoubleTeeSolver:
         "aci" / "eriksson" it develops over ldc (ACI 25.4.9; hooks and heads do not help, 25.4.1.2), except
         that "eriksson" counts a bar with a hooked start fully developed from max(0.8 x 0.02 fy/(lam sqrt(f'c))
         db x mild_dev_multiplier, 8 db, 6 in) past that start (Eriksson Beam; its end hook is not counted;
-        README item 34). "tension" (default): the tension development length, as a bar in tension."""
+        README item 34). "tension" (default): the tension development length, as a bar in tension.
+        A mechanically anchored end ("mechanical": a device developing fy, ACI 25.4.5.1) develops the bar
+        fully from the bar end, in tension and compression, at release and in service (Eriksson's
+        MechanicallyAnchored the same; README item 34)."""
         mode = getattr(self.c, "bar_dev_compression", "tension") if compression else "tension"
         out = 1.0
         for d, anchor, start in ((x - b.start, b.start_anchor, True), (b.end - x, b.end_anchor, False)):
             if d < -1e-9:
                 return 0.0
+            if anchor == "mechanical":
+                continue
             if mode == "tension":
                 out = min(out, d / self.bar_ld(b, fc, anchor, initial))
             elif not (mode == "eriksson" and start and anchor == "hook"

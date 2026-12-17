@@ -64,7 +64,7 @@ fibre analysis, the shear bw·d (web polygons) and torsion.
 | Feature | Notes |
 |---|---|
 | Strands | Straight, debonded, draped/harped (one or two drape points; profile used for section properties, eccentricity, losses, camber, dp and Vp) |
-| Mild steel | Rebar groups and mesh wires: transformed section, strain-compatibility flexure (developed per ACI 25.4.2.3 / hooks / heads), cracked analysis, release tension steel |
+| Mild steel | Rebar groups and mesh wires: transformed section, strain-compatibility flexure (developed per ACI 25.4.2.3 / hooks / heads / mechanical devices), cracked analysis, release tension steel |
 | Losses | PCI Design Handbook (Zia et al.) at every point; per-strand pull (mixed pulls); manual losses (Eriksson's split) |
 | Stages | Transfer and stripping (lift points), optional transportation/erection, construction, in-place |
 | Release tension | Beyond the limit: bonded reinforcement As = T / (0.6 fy ≤ 30 ksi, as Eriksson — probed at fy 40/60/75 ksi) from the uncracked tension block (ACI 24.5.3.2.1), developed bars credited |
@@ -1322,7 +1322,13 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    linearly over ldc and counts fully developed from 0.8·0.02 fy/(λ√f'c)·db × the multiplier, at least 8 db
    and 6 in (ACI 25.4.3's ldh with a 0.8 factor; probed thresholds #5 7.75, #8 12.39, #3 6.0, f'c 3000 10.95,
    multiplier 1.5 11.62, sand-lightweight 14.61 in, each between two probe points 0.1 to 0.25 in apart); a
-   hooked end is ignored. "aci" = ldc with no credit for hooks or heads (the code's rule; ldc is shorter
+   hooked end is ignored. A mechanically anchored end (Eriksson's `MechanicallyAnchored`, imported as
+   "mechanical"; it imported as "headed" before) develops the bar fully from the bar end itself, in every
+   mode and everywhere bars are developed - φMn in tension and compression, release tension steel, the
+   cracked analysis (ACI 25.4.5.1: a device that develops fy). Eriksson the same (holdout: AsCompression = A
+   from 0 in past a mechanical start and a mechanical end, AsTension = A at a mechanical start, release As
+   provided = A; as "headed" φMn was up to 8.2 % low in tension and 1.27 % in compression, release As
+   provided 57 % low, delta fps 17 % off). "aci" = ldc with no credit for hooks or heads (the code's rule; ldc is shorter
    than the tension ld, so it gives more φMn than the conservative default "tension"); "eriksson" = "aci"
    plus the hooked start, not conservative, flagged in the messages when used on JSON input. Release
    (transfer) reinforcement and the cracked analysis keep the tension development. Open: Eriksson develops a
@@ -1332,7 +1338,9 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    1.25× dt_solver's As provided; no corpus or suite case has a hooked bar. Verification cases "T-Spandrel top
    bars from 312 in x3" (B1, 0.56 % with "tension") and "T-L Beam compression bars overhang" (untopped,
    f'c 4000: ldc = 0.02 fy/√f'c db = 11.86 in for the top bars from 240 in, sagging, and the bottom bars from
-   565 in in the 30 in overhang, hogging; 1.10 % with "tension", 0.14 % with ldc = 0.0003 fy db alone): exact.
+   565 in in the 30 in overhang, hogging; 1.10 % with "tension", 0.14 % with ldc = 0.0003 fy db alone): exact;
+   "T-L Beam top bars mechanical ends" (#5 top bars from 12 in to mid-span, mechanically anchored at both
+   ends; with the "headed" import release As provided 100 % and φMn 3.1 % off): exact.
    Result: suite "T-Spandrel top bars negative crack spacing" φMn along the member 0.08 % → 0.00 % (and
    "T-Inverted T D4 50ft overhang bars pattern", below); B1 / B2 / B3 0.560 % → 0.0023 %; on the 363-case
    corpus 66 rows changed, all better (the bars'

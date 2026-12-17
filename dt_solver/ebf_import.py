@@ -281,7 +281,9 @@ def strands_in_concrete(strands, shape, topping):
     return kept, dropped
 
 
-ANCHOR = {0: "straight", 1: "headed", 2: "hook", 3: "hook", 4: "headed"}
+# Eriksson's bar-end conditions: Straight, Headed, Hook90, Hook180, MechanicallyAnchored (a device developing
+# fy: fully developed from the bar end everywhere, README item 34)
+ANCHOR = {0: "straight", 1: "headed", 2: "hook", 3: "hook", 4: "mechanical"}
 
 
 def _height(loc, H):

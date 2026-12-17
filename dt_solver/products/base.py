@@ -245,8 +245,10 @@ BAR_COLUMNS = [
     col("size", "Bar size", "", type="bar_size", help="Sets the area and diameter"),
     col("area_in2", "Area", "in²"), col("diameter_in", "Diameter", "in"),
     col("start_ft", "From", "ft"), col("end_ft", "To", "ft"),
-    col("start_anchor", "Left end", "", type="choice", choices=["straight", "hook", "headed"], group="anchor"),
-    col("end_anchor", "Right end", "", type="choice", choices=["straight", "hook", "headed"], group="anchor"),
+    col("start_anchor", "Left end", "", type="choice", choices=["straight", "hook", "headed", "mechanical"],
+        group="anchor"),
+    col("end_anchor", "Right end", "", type="choice", choices=["straight", "hook", "headed", "mechanical"],
+        group="anchor"),
 ]
 WIRE_COLUMNS = [col("x_in", "x", "in"), col("y_in", "y", "in"), col("area_in2", "Area", "in²"),
                 col("start_ft", "From", "ft"), col("end_ft", "To", "ft"),

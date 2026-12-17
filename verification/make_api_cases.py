@@ -100,6 +100,14 @@ def lb_compression_bars(p):
     bars(p, "US_Rebar_5", 1, 2, 3.0, 37.0, 10.0, 2.0, 565.0, 2.0)
 
 
+def lb_top_bars_mechanical(p):
+    """L beam: two #5 top bars 2 in below the top from 12 in to mid-span (300 in from the end), mechanically
+    anchored at both ends: in tension at release next to the support, in the flexural compression zone at
+    mid-span."""
+    bars(p, "US_Rebar_5", 1, 2, 38.0, 2.0, 10.0, 2.0, 12.0, 300.0, start_cond="MechanicallyAnchored",
+         end_cond="MechanicallyAnchored")
+
+
 def dt_mesh(p):
     """Flange mesh (horizontal, line wires along the member) and stem mesh (vertical)."""
     from Eriksson.Core.Project.Beam import Mesh
@@ -820,6 +828,12 @@ CASES = {
         untopped, concrete(4000.0, 3500.0), bearings(10.0, 30.0, 6.0, 10.0),
         ecc_point_loads((585.0, 3000.0, 4000.0, 18.0)), lb_compression_bars,
         analysis_points(244.0, 248.0, 250.0, 252.0, 254.0, 566.0, 568.0, 571.0, 574.0, 576.0, 578.0))),
+    # a MechanicallyAnchored bar end develops the bar fully from the end - at release (top tension steel
+    # provided) and in phiMn (here the bars in compression at both ends); it imported as a headed end (README
+    # 34): untopped L beam, f'c 4000, #5 top bars from 12 in to mid-span, mechanical at both ends
+    "T-L Beam top bars mechanical ends": ("T-L Beam.ebf", combine(
+        untopped, concrete(4000.0, 3500.0), lb_top_bars_mechanical,
+        analysis_points(12.0, 13.0, 15.0, 18.0, 22.0, 26.0, 286.0, 290.0, 294.0, 297.0, 299.0, 299.5, 300.0))),
 }
 
 

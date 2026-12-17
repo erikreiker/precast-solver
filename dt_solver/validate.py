@@ -101,8 +101,9 @@ def validate(dt):
             raise ValueError(f"bar {i} at ({b.x:g}, {b.y:g}) in is outside the concrete")
         if not (-1e-6 <= b.start < b.end <= L + 1e-6):
             raise ValueError(f"bar {i}: extent {b.start / 12:g}-{b.end / 12:g} ft is outside the member")
-        if b.start_anchor not in ("straight", "hook", "headed") or b.end_anchor not in ("straight", "hook", "headed"):
-            raise ValueError(f"bar {i}: anchorage must be straight, hook or headed")
+        anchors = ("straight", "hook", "headed", "mechanical")
+        if b.start_anchor not in anchors or b.end_anchor not in anchors:
+            raise ValueError(f"bar {i}: anchorage must be straight, hook, headed or mechanical")
     if any((s.pull if s.pull is not None else sp.pull) > 0.80 for s in dt.strands):
         warnings.append("strand pull above 0.80 fpu (ACI 20.3.2.5.1 limits jacking stress to 0.80 fpu)")
 

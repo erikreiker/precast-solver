@@ -113,7 +113,8 @@ class MildBar:
     start: float
     end: float
     kind: str = "rebar"            # rebar | mesh (steel from dt.rebar_steel / dt.mesh_steel)
-    start_anchor: str = "straight"  # straight | hook | headed (development at that bar end)
+    start_anchor: str = "straight"  # straight | hook | headed | mechanical (development at that bar end;
+                                    # mechanical: a device developing fy, fully developed from the end)
     end_anchor: str = "straight"
     use_for_flexure: bool = True    # mesh: Eriksson's "use line wires for phiMn"
     cross_spacing: float = 0.0      # mesh: spacing of the sheet's cross wires (in; 0 = unknown); the wire
