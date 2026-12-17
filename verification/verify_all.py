@@ -256,6 +256,9 @@ TOL = {"Mu (kip-ft)": (0.001, 0.2), "phiMn (kip-ft)": (0.005, 1.0), "Mu/phiMn": 
        "Vu (kip)": (0.001, 0.1), "Vs req'd (kip)": (0.01, 0.2), "vuh (psi)": (0.01, 0.2), "ft any fibre (psi)": (0.01, 5),
        "fc total (psi)": (0.01, 5), "fc sustained (psi)": (0.01, 5), "live defl (in)": (0.05, 0.01),
        "total defl (in)": (0.05, 0.02), "losses (%)": (0.01, 0.1)}
+# members uncracked in service (Eriksson Class U): the long-term deflections match to 0.1 % (README 19;
+# seen: within 0.03 %); Class T / C keep the looser tolerance above (cracked live load, README 2)
+TOL_UNCRACKED = {"live defl (in)": (0.001, 0.00005), "total defl (in)": (0.001, 0.00005)}
 POINT_TOL = {"transfer stresses": 0.01, "in-place stresses": 0.01, "phiMn along member": 0.01,
              "phiVn along member": 0.01, "final prestress force": 0.01, "release As required": 0.01,
              "release As provided": 0.01, "horizontal shear vuh": 0.01, "horizontal shear Av required": 0.01,
@@ -396,7 +399,8 @@ def main(names=None):
             else:
                 diff = o - e
                 d = f"{diff:+.{dec}f}" + (f" ({diff / e * 100:+.1f}%)" if abs(e) > 1e-9 and abs(diff) > 10 ** -dec else "")
-                rel, ab = TOL.get(label, (0.01, 0.0))
+                uncracked = ref["summary"].get("service_class") == "U" and label in TOL_UNCRACKED
+                rel, ab = (TOL_UNCRACKED if uncracked else TOL).get(label, (0.01, 0.0))
                 ok = abs(diff) <= max(ab, rel * abs(e))
             st = status(name, label, ok)
             if st == "FAIL":
