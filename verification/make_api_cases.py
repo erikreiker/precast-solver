@@ -807,6 +807,14 @@ CASES = {
     # ends under 1.0D with the transferred mean (README 3 (c))
     "T-Inverted T untopped top strands 0.15": ("T-Inverted T untopped.ebf", combine(
         strand_group(3, pull=0.15), analysis_points(150.0, 250.0, 300.0, 420.0))),
+    # manual losses with mixed pulls (README 3 (d)): every strand loses the percentage of its own pull, the reported
+    # loss is the percentage of the count-weighted mean pull of the strands present at x and the camber takes it
+    # as a fraction of (c)'s present area mean. Girder template, manual 10 % / 12 %, bottom row of 0.5 in strands
+    # at 0.55 with four of them debonded 60 in, top pair 0.20 (holdout "HO MPC girder manual losses": with the
+    # transferred mean on the manual loss the force was 2.2 % low at the ends, stresses 11 %, deflection 5 % off)
+    "T-girder template manual losses mixed pulls": ("T-girder template.ebf", combine(
+        manual_losses, strand_group(1, pull=0.55), strand_diameter(1, "_500"), debond([7, 10, 15, 18], 60.0, 60.0),
+        strand_group(3, pull=0.20), analysis_points(60.0, 96.0, 504.0, 540.0))),
 }
 
 

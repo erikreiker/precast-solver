@@ -725,6 +725,19 @@ class DoubleTeeSolver:
             return sum(s.area * r for s, r in zip(self.dt.strands, self.pulls)) / self.dt.aps
         return sum(wi * r for wi, r in zip(w, self.pulls)) / sum(w)
 
+    def _count_present_pull(self, x):
+        """Mean jacking ratio fpj / fpu of the strands present at x (as _present_pull), each strand counted
+        once whatever its area: with manual losses and mixed pulls Eriksson's reported loss is the manual
+        percentage of this mean (README item 3 (d))."""
+        w = [1.0 if self.present(s, x) else 0.0 for s in self.dt.strands]
+        if sum(w) <= 0:
+            return sum(self.pulls) / len(self.pulls)
+        return sum(wi * r for wi, r in zip(w, self.pulls)) / sum(w)
+
+    def _proportional_pulls(self):
+        """criteria.mixed_pull_fse = "proportional" (Eriksson Beam, .ebf imports) with more than one pull."""
+        return getattr(self.c, "mixed_pull_fse", "absolute") == "proportional" and len(set(self.fpj_i)) > 1
+
     def losses_at(self, x, stage, Mg_rel, Mg_inplace, Mds_nc, Mds_c):
         """Loss components (psi) at x for 'transfer', 'construction' or 'final'."""
         lo = self.c.losses
@@ -743,8 +756,14 @@ class DoubleTeeSolver:
                 tl, parts = 0.5 * lo.manual_final, {"ES": 0.8, "RE": 0.2}
             else:
                 tl, parts = lo.manual_final, split
-            out = {k: parts.get(k, 0.0) * tl * fpj for k in ("ES", "CR", "SH", "RE")}
-            out.update({"TL": tl * fpj, "fcir": 0.0, "fcds": 0.0, "TL_i": [tl * f for f in self.fpj_i]})
+            # every strand loses the percentage of its own jacking stress (TL_i). With mixed pulls and the
+            # proportional split (Eriksson, .ebf imports) the loss it reports - and the one the deflections'
+            # prestress takes as a fraction of the present mean (prestress_state) - is the percentage of the
+            # count-weighted mean jacking stress of the strands present at x (README item 3 (d))
+            fref = self._count_present_pull(x) * sp.fpu if self._proportional_pulls() else fpj
+            out = {k: parts.get(k, 0.0) * tl * fref for k in ("ES", "CR", "SH", "RE")}
+            out.update({"TL": tl * fref, "fcir": 0.0, "fcds": 0.0, "TL_i": [tl * f for f in self.fpj_i],
+                        "ratio": tl})
             return out
         A, _ = self.bonded_area_centroid(x, self._lt_ref)
         if A <= 0:
@@ -883,15 +902,23 @@ class DoubleTeeSolver:
             return self.losses_at(x, k, Mg_rel, Mg_ip, Mnc, Mc)
 
         A = self.dt.aps
-        proportional = getattr(self.c, "mixed_pull_fse", "absolute") == "proportional" and len(set(self.fpj_i)) > 1
+        proportional = self._proportional_pulls()
+        manual = self.c.losses.method.upper() == "MANUAL"
 
-        def fse_of(lo, x, mean_pull=self._mean_pull):
-            if proportional:
+        def fse_of(lo, x, mean_pull=None):
+            if proportional and not (manual and mean_pull is None):
                 # Eriksson: the loss as a fraction of the mean jacking stress at x (weighted by the
                 # transferred area, _mean_pull), applied to every strand: the same force as an absolute
-                # loss, but more of it in the high-pull strands and a longer lt for the low-pull ones
-                tl = sum(s.area * t for s, t in zip(self.dt.strands, lo["TL_i"])) / A
-                fref = mean_pull(x) * self.dt.strand_steel.fpu
+                # loss, but more of it in the high-pull strands and a longer lt for the low-pull ones.
+                # Manual losses: the stresses' prestress is each strand's own percentage (TL_i, below); only
+                # the deflections' (mean_pull = _present_pull) takes Eriksson's reported loss - the percentage
+                # of the count-weighted present mean (losses_at) - as a fraction of the present mean
+                # (README item 3 (d))
+                if manual:
+                    tl = lo["TL"]
+                else:
+                    tl = sum(s.area * t for s, t in zip(self.dt.strands, lo["TL_i"])) / A
+                fref = (mean_pull or self._mean_pull)(x) * self.dt.strand_steel.fpu
                 return [max(f * (1.0 - tl / fref), 0.0) for f in self.fpj_i]
             return [max(f - t, 0.0) for f, t in zip(self.fpj_i, lo["TL_i"])]
 
@@ -916,7 +943,7 @@ class DoubleTeeSolver:
             # Eriksson takes the proportional loss as a fraction of the mean pull of the strands present at
             # x, weighted by area alone (_present_pull), not of the transferred mean its stresses use - the
             # two differ only where strands of different pulls are part-way through their transfer length
-            # (README item 3 (c))
+            # (README item 3 (c); manual losses: item 3 (d))
             fse_d = fse_of(lo, x, self._present_pull) if proportional else fse_i
             out.append({"x": x, "losses": lo, "fse": fse, "fse_i": fse_i, "fse_defl_i": fse_d, "P": P,
                         "ycg": ycg, "lt": lt, "lt_mean": sum(lt) / len(lt)})

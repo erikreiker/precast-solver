@@ -305,6 +305,27 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    stage, to 1e-9) follows if each strand's lt is taken from the stage's stress at the analysis station nearest
    the middle of its own bonded length (on these probes also the station before it; the exact middle: 3e-5)
    instead of the member's mid-span; φMn is still 7.8 % off at x/L ≈ 1 (tested in scratch, not implemented).
+   (d) Manual losses with mixed pulls (same option, .ebf imports): (b)'s proportional split does not apply -
+   every strand loses the manual percentage m of its own jacking stress, fse_i = fpj_i (1 − m), for the
+   stresses, losses, force and strength of every stage. The loss Eriksson reports (ES / CR / SH / RE in psi, the
+   40 / 25 / 25 / 10 split; the cracked analysis's creep strain, item 17, follows its CR) is m times the
+   count-weighted mean jacking stress of the strands present at x (each strand once whatever its area, the
+   debond point included), and its ratio is m. The deflections' prestress is (c)'s fpj_i (1 − TL / fpj_present(x))
+   with that TL - so with strands of different areas it is not fpj_i (1 − m), even at mid-span. Found on the
+   holdout "HO MPC girder manual losses" (girder template, manual 10 % / 12 %, bottom row of 0.5 in strands at
+   0.55 with four of them debonded 60 in, the top pair at 0.20): with (b)'s mean on the manual loss the force
+   was 2.2 % low at the ends, the in-place stresses 11 %, Mcr 0.9 %, δfps 5.9 % and the total deflection 5.1 %
+   off; Eriksson's reported ES is m x the count-weighted present mean to 0.01 psi at every point (x < 60 in,
+   60 – 96 in and beyond: the means of 24, 28 and 32 strands), and the camber curvature backed out of
+   `thetaZ` then matches to 1e-13 (the area-weighted all-strand mean: 8e-4 off at mid-span). Confirmed on
+   "HO MPC spandrel manual losses" (spandrel template with its 0.11 dummy strands, 8 % / 16 %: force 12 % low
+   near the ends, stresses 17.8 % off) and "HO MPC LB manual losses" (55 ft L beam, bottom row of 0.5 in
+   strands at 0.50 with four of them debonded 72 in, 12 % / 20 %: torsion At/s 9.2 %, stresses 7.7 %, total
+   deflection 6.3 % off): every row within 0.08 % (that total deflection 7.8e-6 in off near zero; the camber
+   curvature within 1e-12). JSON / GUI models (the absolute default) already take fpj_i (1 − m) and report m
+   times the area-weighted fpj. Verification case "T-girder template manual losses mixed pulls". Not covered:
+   with manual losses Eriksson's construction-stage camber (not compared) is 0.95 / 0.90 of ours on "DT 50ft
+   manual losses" (equal pulls; initial loss 10 %) times ours, a separate open difference.
 4. (Resolved) Composite compression block (inverted tee / L beam, D8): β1 is taken for the area-weighted f'c
    over the compression depth (topping + haunch + precast), which reproduces Eriksson's c, a and φMn (≤ 0.3 %;
    ≤ 0.006 % with item 19's rules).
@@ -484,7 +505,7 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    staged analysis of item 8), `mixed_pull_fse` and
    `losses.relaxation_pull` ("proportional" / "average" on import, "absolute" / "strand" default; item 3; the
    proportional split also gives the deflections' prestress its own mean, item 3 (c): slightly more camber in
-   the transfer zones),
+   the transfer zones; with manual losses each strand keeps its own percentage, item 3 (d)),
    `live_defl_cracked` ("bilinear" on import, "pci" default; item 2), `crack_control_bars` ("any" on import,
    "tension_layer" default; item 8), `losses.relaxation_constants` ("eriksson" on import, "pci" default; item 1:
    not conservative for stress-relieved strand, flagged then), `comp_zone_steel` ("eriksson" on import, "none"
