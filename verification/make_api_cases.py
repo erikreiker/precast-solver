@@ -354,6 +354,21 @@ def concrete(fc=None, fci=None):
     return f
 
 
+def topping_concrete(fc=None, thick=None):
+    """Composite topping: f'c with Ec = 33 wc^1.5 sqrt(f'c), and a uniform thickness (start = mid = end)."""
+    def f(p):
+        tp = p.ConcreteExtents.Topping
+        if thick is not None:
+            tp.StartThickness = tp.MidThickness = tp.EndThickness = float(thick)
+        if fc:
+            tc = p.DesignCriteria.Concrete.Topping
+            tc.Fc = float(fc)
+            tc.Ec = round(33 * tc.Wc ** 1.5 * tc.Fc ** 0.5)
+        print("   topping", tp.MidThickness, "in, f'c", p.DesignCriteria.Concrete.Topping.Fc,
+              "Ec", p.DesignCriteria.Concrete.Topping.Ec)
+    return f
+
+
 def humidity(h):
     return lambda p: setattr(p.DesignCriteria.LossParameters, "Humidity", float(h))
 
@@ -621,6 +636,17 @@ CASES = {
     "T-Inverted T overhang hogging": ("T-Inverted T.ebf", combine(
         bearings(0.0, 126.0), scale_loads(0.5),
         analysis_points(464.0, 470.0, 473.0, 475.0, 478.0, 484.0, 494.0, 503.0, 505.0, 530.0, 570.0))),
+    # Eriksson's summary tension (README 33): the precast's or the composite topping's, whichever is the larger
+    # fraction of its own 7.5 sqrt(f'c), with that concrete's limits and class. The 8 ft cantilever with 80 kip
+    # composite dead load at the tip and a 5 in topping of f'c 3000: topping 471 psi (1.146 of 411) controls
+    # over the precast's 516 psi (0.972 of 530) - Class T from the topping, the precast alone Class U
+    "DT 60ft cantilever topping5 fc3000 tip80": ("DT 60ft cantilever.ebf", combine(
+        topping_concrete(3000.0, 5.0), ecc_point_loads((719.0, 80000.0, 0.0, 0.0)))),
+    # ... and the other way: a topping of f'c 8000 under 62 kip at the tip, its 545 psi the larger stress but
+    # 0.812 of its 671 psi limit; the precast's 485 psi (0.915 of 530) controls - Class U (62 kip, not 60: no
+    # analysis point next to the span's point of zero moment, where Vci = Vi Mcre / Mmax is ill-conditioned)
+    "DT 60ft cantilever topping fc8000 tip62": ("DT 60ft cantilever.ebf", combine(
+        topping_concrete(8000.0), ecc_point_loads((719.0, 62000.0, 0.0, 0.0)))),
 }
 
 

@@ -443,7 +443,8 @@ def criteria_section():
                "Files opened from Eriksson use its rule.", default="spacing", advanced=True),
         choice("criteria.service_class_fibre", "Class U / T / C from",
                [("bottom", "Tension in the precompressed tension zone (bottom; ACI 24.5.2.1)"),
-                ("any", "Largest tension in any fibre (Eriksson, conservative)")],
+                ("any", "Largest tension in any fibre, or in a composite topping against its own f'c "
+                        "(Eriksson, conservative)")],
                "Files opened from Eriksson use its rule.", default="bottom", advanced=True),
         choice("criteria.per_foot_width", "Hollow core: per-foot results per",
                [("slab", "Foot of slab width"),

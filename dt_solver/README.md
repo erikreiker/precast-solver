@@ -68,7 +68,7 @@ fibre analysis, the shear bw·d (web polygons) and torsion.
 | Losses | PCI Design Handbook (Zia et al.) at every point; per-strand pull (mixed pulls); manual losses (Eriksson's split) |
 | Stages | Transfer and stripping (lift points), optional transportation/erection, construction, in-place |
 | Release tension | Beyond the limit: bonded reinforcement As = T / (0.6 fy ≤ 30 ksi, as Eriksson — probed at fy 40/60/75 ksi) from the uncracked tension block (ACI 24.5.3.2.1), developed bars credited |
-| Service | Fibre stresses for every combination, total & sustained compression of the precast and of a composite topping (its own f'c, item 26), Class U/T/C |
+| Service | Fibre stresses for every combination, total & sustained compression of the precast and of a composite topping (its own f'c, item 26), the topping's tension under a hogging moment (item 33), Class U/T/C |
 | Cracked section | Staged strain-compatibility fibre analysis (strands and bars, no concrete tension): cracked transformed Icr per point, Δfps (36 ksi Class C limit) |
 | Flexure | Strain compatibility, PCI strand curve (or Eriksson's, item 19), development (ACI 25.4.8) and φ (21.2.3, with the 21.2.2 transition zone); steel inside the compression zone (Eriksson's displaced-concrete rule as an option, item 19); biaxial for unsymmetric members; hogging capacity over interior supports / overhangs; 1.2Mcr |
 | Shear | Vci / Vcw + Vp (ACI 22.5.8.3), d = max(0.8h, tension-steel depth), provided stirrup zones (Vs, Av,min) or Av required |
@@ -455,8 +455,8 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    where the dead-load state is hogging; with both and `total_defl_dead = "combination"` (the import's set)
    the dead-load deflection takes Eriksson's stage-wise cracked fractions (all item 17). A JSON / GUI design
    with any of these set to the Eriksson value gets a result message naming them. `service_class_fibre`
-   ("any" on import, "bottom" default; item 28) is Eriksson's but conservative and not flagged. `losses.early_relaxation`
-   ("eriksson" / "magura") and `losses.handling_losses` ("release" / "construction") are also set on import
+   ("any" on import, "bottom" default; items 28 and 33) is Eriksson's but conservative and not flagged.
+   `losses.early_relaxation` ("eriksson" / "magura") and `losses.handling_losses` ("release" / "construction") are also set on import
    only (item 1); they lower the losses before the in-place stage (more prestress at release and handling: the
    conservative side for the stress checks there), so they are not flagged; nor are `phi_dev_transition`
    ("interpolate" on import, "min" default; item 19: a lower φ), `deflection_integration` ("stations" on
@@ -976,7 +976,8 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    "T-Inverted T P2 30ft unloaded fc5000" (no superimposed load: top 603 psi > 7.5√f'c = 530 psi from the
    prestress alone, bottom in compression) are Class T in Eriksson. `criteria.service_class_fibre = "any"` (.ebf
    imports; conservative); default "bottom". The class does not change Eriksson's crack control (bottom face
-   only, item 15) or its cracked analysis (item 17).
+   only, item 15) or its cracked analysis (item 17). On a composite topping the topping's tension competes,
+   each against its own limit (item 33).
 29. (Resolved) Pattern live load on ledges with the eccentric live load on one side only: Eriksson repeats a
    live combination only with a pattern that differs from it and keeps some live load - the eccentric live load
    on one side removed when centric live load or live load on the other side remains. Live load on one side
@@ -1059,6 +1060,46 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    `stemLocation`, which the importer reads - they agree in every suite and corpus file, but a file saved
    through the API after a width change keeps the old eccentricity; and Eriksson's transfer-stage Xxy stays the
    file's stored TorsionXXY (24512 on "HX IT ledge24") - only in-place torsion is compared.
+33. (Resolved) Summary tension: the composite topping's under a hogging moment. Eriksson's `AllStresses[1].Tension`
+   at every point is the tension at the top of the composite topping (item 26's stress, n_top times the
+   composite section's, under Dc and the transient loads), and its summary tension (`ft_psi`, with
+   `class_u_limit_psi` / `class_t_limit_psi` and the class) is the precast's largest tension in any fibre (item
+   28) or the topping's largest, whichever is the larger fraction of its own concrete's Class U limit 7.5√f'c,
+   over every in-place combination and point; the limits and the class are that concrete's. dt_solver had no
+   tension in the topping: "HC SP topped setback" (spandrel, precast nowhere in tension, topping 10.77 psi over
+   its 36 in set-back bearing) gave 0 psi, and the double-tee cantilever "ho_dtcant_tip80" (80 kip composite
+   dead load at the tip of an 8 ft overhang) 651.2 psi, the precast's, where Eriksson reports the topping's
+   592.3 psi (592.3 / 474.3 = 1.249 > 651.2 / 530.3 = 1.228; its limits 474 / 759 psi are the f'c 4000
+   topping's). Probes on that cantilever separate the candidate rules (DT 60 ft, 5000 psi precast):
+   - 5 in topping of f'c 3000, 80 kip: topping 470.94 psi = 1.146 × 411 against the precast's 515.58 psi =
+     0.972 × 530: Eriksson reports 470.94 psi, limits 411 / 657, Class T - the topping although its stress is
+     the smaller, and the class from it (the precast alone is Class U);
+   - topping f'c 8000, 60 kip: topping 528.10 psi = 0.787 × 671 against 477.14 psi = 0.900 × 530: Eriksson
+     reports the precast's 477.14 psi, Class U - not the larger stress, nor the largest stress among the points'
+     own controlling fibres (482.39 psi, the topping at x/L 0.83);
+   - topping f'c = precast f'c = 5000, 80 kip: topping 625.63 psi > precast 619.87 psi, reported 625.63;
+   - holdout, hollow core with a 4 ft overhang (topping f'c 3000, 22 kip at the tip): Eriksson's 465.50 psi in
+     the topping (1.133 × 411) over its precast's 633.74 psi (1.091 × 581) - the rule holds on Eriksson's own
+     numbers (dt_solver's moments there differ: Eriksson spreads a point load on hollow core over a width that
+     varies along the slab, not modelled).
+   Eriksson's per-point `ServiceClass` follows the same rule ("ho_dtcant_tip80" x/L 0.80: precast 0.768,
+   topping 1.039 of its limit → Class T). dt_solver's rows now carry `topping_tension` (equal to Eriksson's
+   on all 151 topped corpus cases: worst 4e-6 with a 50 psi floor), the summary `topping_ft_psi` with its
+   limits `topping_class_*_limit_psi`, and the controlling tension `ft_ctrl_psi` / `ft_ctrl_in` ("precast" /
+   "topping") / `ft_ctrl_u_limit_psi` / `ft_ctrl_t_limit_psi` (reporting, always). With
+   `criteria.service_class_fibre = "any"` (.ebf imports, item 28) the class comes from the controlling tension
+   against its own limits (conservative: the topping can only raise the class); the default "bottom" keeps
+   ACI 24.5.2.1's precompressed tensile zone and the precast's limits. `service_class_ft_psi` /
+   `service_class_from` / `service_class_*_limit_psi` give the tension the class comes from. With
+   `lambda_rules = "eriksson"` no λ on the topping's limits either (Eriksson's topping limits are exactly
+   7.5 / 12 √f'c on every topped corpus case). `verify_all.py` compares the controlling tension and its two
+   limits with Eriksson's summary ("ft any fibre", "ft Class U / T limit") and the topping's tension at every
+   point of every combination. Verification cases "DT 60ft cantilever topping5 fc3000 tip80" and "DT 60ft
+   cantilever topping fc8000 tip62" (the first two probes; 62 kip so that no analysis point sits at the span's
+   point of zero moment, where Vci = Vi Mcre / Mmax is ill-conditioned): exact. Both control flexure at the
+   cantilever's bearing (Mu/φMn 3.34 / 2.60, matched), where Eriksson's summary Fps (111 / 114 ksi) is not the
+   strands' fps of dt_solver's hogging analysis (237 ksi): open, outside this item (KNOWN on these two cases).
+   Result: "HC SP topped setback" 21.5 % → 0, "ho_dtcant_tip80" 9.95 % → 0 (summary tension).
 
 Other Eriksson options reproduced: user analysis points (`Settings.AnalysisPoints` → `extra_points_in`, rows
 flagged `user_point`; values at the points match Eriksson), pattern live load on ledges
@@ -1091,8 +1132,9 @@ Input checks and defaults:
 
 Eriksson behaviours reproduced deliberately: roof loads are case R, transient when "treat roof loads as live"
 is on, otherwise sustained; shear is also checked inside the critical section; the summary tension is the
-largest tension at any fibre; the summary shear is the largest positive Vu; the summary Vs required is the Vs
-at the point needing the most Av/s for strength (= Vs / (fy d), `Vs_req_at_av_max`; it differs from the
+largest tension at any fibre of the precast or at the top of a composite topping, whichever is the larger
+fraction of its own Class U limit (item 33); the summary shear is the largest positive Vu; the summary Vs
+required is the Vs at the point needing the most Av/s for strength (= Vs / (fy d), `Vs_req_at_av_max`; it differs from the
 largest Vs, `Vs_req_max`, only next to a bearing with Mu < 0 on a topped member, whose deeper hogging d of
 item 5 carries more Vs with less Av/s: "T-L Beam overhang" 92.16 kip at x = 11 in, not 92.73 kip at the
 bearing, and three overhang probes); the in-place camber multiplier is
