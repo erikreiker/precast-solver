@@ -435,8 +435,8 @@ def load_ebf(path):
         # Eriksson's hogging-zone shear d (h + tension depth) and bottom-fibre Mcre: unconservative,
         # used for .ebf imports only (JSON / GUI default "conservative")
         shear_d_hogging="eriksson",
-        # Eriksson's cracked analysis (delta fps, Icr): prestress Aps fdc on the precast (not
-        # conservative where creep is large; .ebf imports only)
+        # Eriksson's cracked analysis (delta fps, crack control, Icr; README item 17): one strain profile
+        # from decompression, fictitious topping force, its neutral-axis bisection (.ebf imports only)
         cracked_prestress="eriksson",
         # Eriksson's live deflection: PCI bilinear with Icr(x) along the member
         live_defl_cracked="bilinear",

@@ -124,3 +124,72 @@ class FibreSection:
             return 0.0, 0.0, 0.0
         cy = Q / A
         return A, cy, I0 - A * cy * cy
+
+
+class TransformedCrackedSection:
+    """Eriksson Beam's cracked analysis (criteria.cracked_prestress = "eriksson"): one linear strain
+    profile over the whole (composite) height, no concrete tension, steel prestrained.
+
+    regions: [(solids, voids, weight)] polygons of the concrete, weight = E / Ec (1 for the precast,
+    n_top for a topping); the concrete is integrated exactly above the neutral axis.
+    steel: [(y, area, Es / Ec, f0, weight of the concrete it displaces)], f0 the steel stress at zero
+    concrete strain (decompression stress for strands; tension +).
+    Loads: N (axial, tension +) and M (sagging +, about y = 0).
+
+    For a trial neutral axis at depth c below the top, the section is the linear transformed cracked
+    section (concrete above the axis, steel at Es/Ec, less the concrete it displaces above the axis)
+    and the concrete stress follows from N - sum f0 A and M + sum f0 A y. The axis is found as
+    Eriksson does, by bisection on c over [0, h] until the stress at the trial axis is below `tol`
+    (1 psi); the section and the stresses are those at the last trial axis."""
+
+    def __init__(self, regions, ybot, ytop):
+        self.regions, self.ybot, self.ytop = regions, ybot, ytop
+
+    def _concrete(self, yna):
+        """Weighted A, Q, I (about y = 0) of the concrete above yna."""
+        from .section import polygon_terms
+        from .shapes import _clip
+        A = Q = I = 0.0
+        for solids, voids, w in self.regions:
+            for polys, sgn in ((solids, w), (voids, -w)):
+                for p in polys:
+                    c = _clip(p, yna, keep_above=True) if yna > min(q[1] for q in p) else p
+                    if len(c) >= 3:
+                        a, q, i = polygon_terms(c)
+                        A, Q, I = A + sgn * a, Q + sgn * q, I + sgn * i
+        return A, Q, I
+
+    def state(self, yna, steel, N, M):
+        """(A, cy, I, sigma(y)) of the cracked transformed section with its neutral axis at yna."""
+        A, Q, I = self._concrete(yna)
+        Fs = Ms = 0.0
+        for y, a, ns, f0, wd in steel:
+            w = a * (ns - (wd if y >= yna else 0.0))
+            A, Q, I = A + w, Q + w * y, I + w * y * y
+            Fs, Ms = Fs + f0 * a, Ms + f0 * a * y
+        cy = Q / A
+        Ic = I - A * cy * cy
+        Nn = N - Fs                       # net axial force on the transformed section (tension +)
+        Mc = M + Ms + Nn * cy             # sagging moment about its centroid
+        return A, cy, Ic, (lambda y: Nn / A - Mc * (y - cy) / Ic)
+
+    def analyse(self, steel, N, M, tol=1.0, levels=60):
+        """Returns (cracked, depth c, A, cy, I, sigma(y)); not cracked when the whole section is in
+        compression (props of the uncracked transformed section, c above the height)."""
+        h = self.ytop - self.ybot
+        A, cy, I, sig = self.state(self.ybot - 1e-6, steel, N, M)
+        if sig(self.ybot) <= 0:
+            return False, h + 1e-6, A, cy, I, sig
+        lo, hi = 0.0, h
+        for _ in range(levels):
+            c = 0.5 * (lo + hi)
+            yna = self.ytop - c
+            A, cy, I, sig = self.state(yna, steel, N, M)
+            f = sig(yna)
+            if abs(f) < tol:
+                break
+            if f > 0:
+                hi = c        # tension at the trial axis: the axis is higher
+            else:
+                lo = c
+        return True, c, A, cy, I, sig

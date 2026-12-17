@@ -168,6 +168,28 @@ def run_case(ebf, ref):
     if dl:
         pts["delta fps (crack-control points)"] = worst_rel(dl, 1000.0)
         pts["crack spacing limit"] = worst_rel(sp, 1.0)
+    # Eriksson's cracked analysis runs at every point: delta fps wherever it reports one > 0, and the I
+    # of its cracked section there (SectionProperties.CompositeCracked.Izz, saved point by point in
+    # reference\<case>.cracked.json by extract_cracked.py)
+    crp = os.path.join(ROOT, "verification", "reference", os.path.splitext(os.path.basename(ebf))[0] + ".cracked.json")
+    crk = json.load(open(crp, encoding="utf-8"))["combos"] if os.path.exists(crp) else None
+    da, ic = [], []
+    for ci, combo in enumerate(ref["stages"]["InPlace"]["ServiceResults"]):
+        rows_o = ip.combos[labels[ci]]
+        cpts = crk[ci]["points"] if crk is not None else []
+        for k, p in enumerate(combo["points"]):
+            e = p.get("Service.DeltaFps") or 0.0
+            if e <= 0:
+                continue
+            o = rows_o[idx[round(p["x"], 9)]]
+            da.append((o["delta_fps"], e))
+            q = cpts[k] if k < len(cpts) else None
+            if q is not None and abs(q["x"] - p["x"]) < 1e-9 and "CompositeCracked.Izz" in q:
+                ic.append((o.get("Icr") or 0.0, q["CompositeCracked.Izz"]))
+    if da:
+        pts["delta fps (all Class C points)"] = worst_rel(da, 1000.0)
+    if ic:
+        pts["Icr (cracked points)"] = worst_rel(ic, 1.0)
     pts.update(loss_points(s, res, ref, idx))
     pts.update(strength_points(s, dt, ip, ref, idx, sl, kf, inspan))
     return dt, rows, pts
@@ -263,9 +285,9 @@ POINT_TOL = {"transfer stresses": 0.01, "in-place stresses": 0.01, "phiMn along 
              "torsion At/s required": 0.01, "torsion Al required": 0.01, "torsion Tc / Tmin": 0.01,
              # count of points where crack control is required in one program and not the other
              "crack control required (points differing)": 0.0,
-             # staged no-tension analysis with Eriksson's prestress Aps fdc and bar shrinkage + creep
-             # (README 8): within 1.2 % at the Class C points of every case
-             "delta fps (crack-control points)": 0.02, "crack spacing limit": 0.02,
+             # Eriksson's cracked analysis (README 8, 17): exact up to its 1 psi neutral-axis bisection
+             "delta fps (crack-control points)": 0.001, "crack spacing limit": 0.001,
+             "delta fps (all Class C points)": 0.001, "Icr (cracked points)": 0.001,
              # prestress losses, as a fraction of fpj (0.05 % of 189 ksi is ~95 psi; seen: ~2 psi)
              "in-place losses ES/CR/SH/RE": 0.0005, "transfer..construction loss ES": 0.0005,
              "transfer..construction loss RE": 0.0005,
@@ -278,6 +300,10 @@ KNOWN_ENVELOPE = {
     # README known difference 1: Eriksson's relaxation before the in-place stage is smaller (seen up to
     # 0.44 % of fpj on double tees and tees, 0.19 % on the mixed-pull spandrels)
     "transfer..construction loss RE": 0.005,
+    # README 17: Eriksson's neutral-axis bisection stops on |stress at the trial axis| < ~1 psi, but at ~1 % of
+    # the points one level earlier or later than dt_solver's (its residual there is not reproducible); the
+    # cracked I then differs by up to 0.75 % and a small delta fps by up to 0.4 % of 1000 psi
+    "delta fps (all Class C points)": 0.005, "Icr (cracked points)": 0.01,
 }
 # documented differences (README "Known differences"): reported as KNOWN, not FAIL
 KNOWN = {
@@ -331,17 +357,18 @@ KNOWN.update({("DT 50ft dapped modified", k): "modify concrete extents: dap sect
                                           "in-place losses ES/CR/SH/RE", "transfer..construction loss ES",
                                           "transfer..construction loss RE", "Mu along member (every combination)",
                                           "Vc along member (every combination)", "Vci along member (every combination)",
-                                          "Vcw along member (every combination)")})
+                                          "Vcw along member (every combination)",
+                                          "delta fps (all Class C points)", "Icr (cracked points)")})
 # README 16: Mcre < 0 (cracked under dead load): Eriksson takes a positive Mcre, dt_solver keeps ACI's sign
 KNOWN.update({("T-Inverted T 60ft fc7000", k): "README 16: Mcre < 0 under dead load, Eriksson's Vci uses a "
               "positive Mcre (not conservative)" for k in ("Vc along member (every combination)",
                                                          "Vci along member (every combination)", "phiVn along member",
                                                          "discrete points: Mu, Vc, phiMn")})
-# README 17 (open): staged cracked analysis of Class C composite girders with large dead loads
-KNOWN.update({(c, k): "README 17: cracked Class C girder staging (open)" for c, ks in (
-    ("T-Inverted T 60ft fc7000", ("crack control required (points differing)", "delta fps (crack-control points)",
-                                  "crack spacing limit", "total defl (in)")),
-    ("T-Inverted T point loads", ("crack control required (points differing)",))) for k in ks})
+# README 17: the total deflection of a member cracked by its dead load (Eriksson's stage-wise cracked fractions)
+KNOWN[("T-Inverted T 60ft fc7000", "total defl (in)")] = "README 17: dead-load stages cracked (stage fraction open)"
+# no cracked analysis of unsymmetric (untopped laterally unrestrained) sections: delta fps and Icr not computed
+KNOWN.update({("T-Stadium Riser", k): "README 17: unsymmetric section, no cracked analysis"
+              for k in ("delta fps (all Class C points)", "Icr (cracked points)")})
 # README 18: unsymmetric (L beam) sections stay elastic in the cracked analysis
 KNOWN[("T-L Beam 60ft fc7000", "live defl (in)")] = "README 18: no cracked analysis of unsymmetric sections"
 # same cause in the shortening (dap section cut, self weight and V/S at the daps): up to 4 % on the flexure term

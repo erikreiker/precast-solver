@@ -16,7 +16,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 556 | 556 | +0 | ok |
 | fc total (psi) | 847 | 847 | -0 | ok |
 | fc sustained (psi) | 847 | 847 | -0 | ok |
-| live defl (in) | -0.28 | -0.28 | +0.00 | ok |
+| live defl (in) | -0.28 | -0.28 | -0.00 | ok |
 | total defl (in) | -0.48 | -0.48 | -0.00 | ok |
 | losses (%) | 6.7 | 6.7 | -0.0 | ok |
 | service class | T | T | same | ok |
@@ -32,6 +32,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.03% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -244,6 +246,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.02% | ok |
 | transfer..construction loss RE | 0.44% | KNOWN |
@@ -319,6 +323,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -394,6 +399,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -469,6 +476,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -528,7 +537,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 829 | 829 | +0 | ok |
 | fc total (psi) | 944 | 944 | -0 | ok |
 | fc sustained (psi) | 944 | 944 | -0 | ok |
-| live defl (in) | -1.27 | -1.27 | +0.00 | ok |
+| live defl (in) | -1.27 | -1.27 | -0.00 | ok |
 | total defl (in) | -1.16 | -1.16 | -0.00 | ok |
 | losses (%) | 9.7 | 9.7 | -0.0 | ok |
 | service class | T | T | same | ok |
@@ -544,6 +553,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -684,6 +695,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 43.75% | KNOWN |
 | horizontal shear phiVnh max | 77.78% | KNOWN |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.20% | KNOWN |
+| Icr (cracked points) | 0.74% | KNOWN |
 | in-place losses ES/CR/SH/RE | 3.39% | KNOWN |
 | transfer..construction loss ES | 1.14% | KNOWN |
 | transfer..construction loss RE | 1.45% | KNOWN |
@@ -824,6 +837,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -933,6 +948,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -1073,6 +1090,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -1148,6 +1167,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -1223,6 +1244,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -1261,6 +1284,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.35% | KNOWN |
@@ -1312,6 +1337,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -1387,6 +1414,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
@@ -1464,6 +1493,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -1523,8 +1554,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 935 | 935 | -0 | ok |
 | fc total (psi) | 930 | 930 | +0 | ok |
 | fc sustained (psi) | 930 | 930 | +0 | ok |
-| live defl (in) | -1.55 | -1.56 | +0.00 | ok |
-| total defl (in) | -1.58 | -1.58 | +0.00 | ok |
+| live defl (in) | -1.56 | -1.56 | -0.00 | ok |
+| total defl (in) | -1.58 | -1.58 | -0.00 | ok |
 | losses (%) | 8.9 | 8.9 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -1539,8 +1570,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.01% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| delta fps (crack-control points) | 0.77% | ok |
-| crack spacing limit | 1.17% | ok |
+| delta fps (crack-control points) | 0.01% | ok |
+| crack spacing limit | 0.01% | ok |
+| delta fps (all Class C points) | 0.04% | ok |
+| Icr (cracked points) | 0.72% | KNOWN |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -1616,6 +1649,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.03% | ok |
+| Icr (cracked points) | 0.41% | KNOWN |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -1691,6 +1726,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.02% | ok |
 | transfer..construction loss RE | 0.44% | KNOWN |
@@ -1768,6 +1805,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -1915,6 +1954,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -1955,6 +1996,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -2014,8 +2057,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 640 | 640 | +0 | ok |
 | fc total (psi) | 891 | 891 | -0 | ok |
 | fc sustained (psi) | 891 | 891 | -0 | ok |
-| live defl (in) | -0.57 | -0.57 | +0.00 | ok |
-| total defl (in) | -0.81 | -0.81 | +0.00 | ok |
+| live defl (in) | -0.57 | -0.57 | -0.00 | ok |
+| total defl (in) | -0.81 | -0.81 | -0.00 | ok |
 | losses (%) | 7.7 | 7.7 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -2030,6 +2073,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -2105,6 +2150,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.35% | KNOWN |
@@ -2182,6 +2229,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.03% | ok |
 | horizontal shear phiVnh max | 0.03% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.39% | KNOWN |
+| Icr (cracked points) | 0.75% | KNOWN |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -2259,6 +2308,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.03% | ok |
 | horizontal shear phiVnh max | 0.03% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.37% | KNOWN |
+| Icr (cracked points) | 0.75% | KNOWN |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -2318,8 +2369,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 945 | 945 | +0 | ok |
 | fc total (psi) | 986 | 986 | +0 | ok |
 | fc sustained (psi) | 986 | 986 | +0 | ok |
-| live defl (in) | -2.62 | -2.62 | +0.00 | ok |
-| total defl (in) | -2.17 | -2.17 | -0.00 | ok |
+| live defl (in) | -2.62 | -2.62 | -0.00 | ok |
+| total defl (in) | -2.18 | -2.17 | -0.00 | ok |
 | losses (%) | 13.3 | 13.3 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -2334,8 +2385,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| delta fps (crack-control points) | 0.21% | ok |
-| crack spacing limit | 0.31% | ok |
+| delta fps (crack-control points) | 0.00% | ok |
+| crack spacing limit | 0.00% | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.02% | ok |
 | transfer..construction loss RE | 0.42% | KNOWN |
@@ -2374,8 +2427,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| delta fps (crack-control points) | 0.46% | ok |
-| crack spacing limit | 0.74% | ok |
+| delta fps (crack-control points) | 0.00% | ok |
+| crack spacing limit | 0.00% | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.35% | KNOWN |
@@ -2411,8 +2466,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 879 | 879 | +0 | ok |
 | fc total (psi) | 904 | 904 | -0 | ok |
 | fc sustained (psi) | 904 | 904 | -0 | ok |
-| live defl (in) | -1.73 | -1.73 | +0.00 | ok |
-| total defl (in) | -2.27 | -2.27 | +0.00 | ok |
+| live defl (in) | -1.73 | -1.73 | -0.00 | ok |
+| total defl (in) | -2.27 | -2.27 | -0.00 | ok |
 | losses (%) | 7.7 | 7.7 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -2427,8 +2482,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| delta fps (crack-control points) | 0.51% | ok |
-| crack spacing limit | 0.73% | ok |
+| delta fps (crack-control points) | 0.00% | ok |
+| crack spacing limit | 0.00% | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -2488,8 +2545,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 1064 | 1064 | +0 | ok |
 | fc total (psi) | 881 | 881 | -0 | ok |
 | fc sustained (psi) | 881 | 881 | -0 | ok |
-| live defl (in) | -2.59 | -2.59 | +0.00 | ok |
-| total defl (in) | -3.36 | -3.36 | +0.00 | ok |
+| live defl (in) | -2.59 | -2.59 | -0.00 | ok |
+| total defl (in) | -3.37 | -3.36 | -0.00 | ok |
 | losses (%) | 7.0 | 7.0 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -2504,8 +2561,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| delta fps (crack-control points) | 0.52% | ok |
-| crack spacing limit | 0.73% | ok |
+| delta fps (crack-control points) | 0.00% | ok |
+| crack spacing limit | 0.00% | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -2528,8 +2587,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 1064 | 1064 | +0 | ok |
 | fc total (psi) | 881 | 881 | -0 | ok |
 | fc sustained (psi) | 881 | 881 | -0 | ok |
-| live defl (in) | -2.59 | -2.59 | +0.00 | ok |
-| total defl (in) | -3.36 | -3.36 | +0.00 | ok |
+| live defl (in) | -2.59 | -2.59 | -0.00 | ok |
+| total defl (in) | -3.37 | -3.36 | -0.00 | ok |
 | losses (%) | 7.0 | 7.0 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -2544,8 +2603,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| delta fps (crack-control points) | 0.52% | ok |
-| crack spacing limit | 0.73% | ok |
+| delta fps (crack-control points) | 0.00% | ok |
+| crack spacing limit | 0.00% | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -2568,8 +2629,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 851 | 851 | +0 | ok |
 | fc total (psi) | 994 | 994 | +0 | ok |
 | fc sustained (psi) | 994 | 994 | +0 | ok |
-| live defl (in) | -1.46 | -1.46 | +0.00 | ok |
-| total defl (in) | -1.06 | -1.06 | +0.00 | ok |
+| live defl (in) | -1.46 | -1.46 | -0.00 | ok |
+| total defl (in) | -1.06 | -1.06 | -0.00 | ok |
 | losses (%) | 9.8 | 9.8 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -2584,8 +2645,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| delta fps (crack-control points) | 0.68% | ok |
-| crack spacing limit | 0.89% | ok |
+| delta fps (crack-control points) | 0.00% | ok |
+| crack spacing limit | 0.00% | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -2608,8 +2671,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 908 | 908 | +0 | ok |
 | fc total (psi) | 949 | 949 | +0 | ok |
 | fc sustained (psi) | 949 | 949 | +0 | ok |
-| live defl (in) | -1.64 | -1.65 | +0.01 | ok |
-| total defl (in) | -1.24 | -1.24 | +0.00 | ok |
+| live defl (in) | -1.65 | -1.65 | -0.00 | ok |
+| total defl (in) | -1.25 | -1.24 | -0.00 | ok |
 | losses (%) | 13.1 | 13.1 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -2624,8 +2687,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| delta fps (crack-control points) | 0.17% | ok |
-| crack spacing limit | 0.23% | ok |
+| delta fps (crack-control points) | 0.00% | ok |
+| crack spacing limit | 0.00% | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.02% | ok |
 | transfer..construction loss RE | 0.42% | KNOWN |
@@ -2648,7 +2713,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 1085 | 1085 | +0 | ok |
 | fc total (psi) | 868 | 868 | +0 | ok |
 | fc sustained (psi) | 824 | 824 | -0 | ok |
-| live defl (in) | -1.80 | -1.81 | +0.00 | ok |
+| live defl (in) | -1.81 | -1.81 | -0.00 | ok |
 | total defl (in) | -2.58 | -2.58 | -0.00 | ok |
 | losses (%) | 10.3 | 10.3 | +0.0 | ok |
 | service class | C | C | same | ok |
@@ -2664,8 +2729,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| delta fps (crack-control points) | 1.13% | ok |
-| crack spacing limit | 1.47% | ok |
+| delta fps (crack-control points) | 0.00% | ok |
+| crack spacing limit | 0.00% | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.02% | ok |
 | transfer..construction loss RE | 0.42% | KNOWN |
@@ -2688,8 +2755,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 1028 | 1028 | +0 | ok |
 | fc total (psi) | 861 | 861 | +0 | ok |
 | fc sustained (psi) | 851 | 851 | -0 | ok |
-| live defl (in) | -1.59 | -1.60 | +0.00 | ok |
-| total defl (in) | -2.37 | -2.37 | +0.00 | ok |
+| live defl (in) | -1.60 | -1.60 | -0.00 | ok |
+| total defl (in) | -2.37 | -2.37 | -0.00 | ok |
 | losses (%) | 7.0 | 7.0 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -2704,8 +2771,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| delta fps (crack-control points) | 0.33% | ok |
-| crack spacing limit | 0.41% | ok |
+| delta fps (crack-control points) | 0.00% | ok |
+| crack spacing limit | 0.00% | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -2765,8 +2834,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 1064 | 1064 | +0 | ok |
 | fc total (psi) | 881 | 881 | -0 | ok |
 | fc sustained (psi) | 881 | 881 | -0 | ok |
-| live defl (in) | -2.59 | -2.59 | +0.00 | ok |
-| total defl (in) | -3.36 | -3.36 | +0.00 | ok |
+| live defl (in) | -2.59 | -2.59 | -0.00 | ok |
+| total defl (in) | -3.37 | -3.36 | -0.00 | ok |
 | losses (%) | 7.0 | 7.0 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -2781,8 +2850,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| delta fps (crack-control points) | 0.52% | ok |
-| crack spacing limit | 0.73% | ok |
+| delta fps (crack-control points) | 0.00% | ok |
+| crack spacing limit | 0.00% | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -2805,8 +2876,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 1064 | 1064 | +0 | ok |
 | fc total (psi) | 881 | 881 | -0 | ok |
 | fc sustained (psi) | 881 | 881 | -0 | ok |
-| live defl (in) | -2.59 | -2.59 | +0.00 | ok |
-| total defl (in) | -3.36 | -3.36 | +0.00 | ok |
+| live defl (in) | -2.59 | -2.59 | -0.00 | ok |
+| total defl (in) | -3.37 | -3.36 | -0.00 | ok |
 | losses (%) | 7.0 | 7.0 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -2821,8 +2892,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| delta fps (crack-control points) | 0.52% | ok |
-| crack spacing limit | 0.73% | ok |
+| delta fps (crack-control points) | 0.00% | ok |
+| crack spacing limit | 0.00% | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -2845,8 +2918,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 1064 | 1064 | +0 | ok |
 | fc total (psi) | 881 | 881 | -0 | ok |
 | fc sustained (psi) | 881 | 881 | -0 | ok |
-| live defl (in) | -2.59 | -2.59 | +0.00 | ok |
-| total defl (in) | -3.36 | -3.36 | +0.00 | ok |
+| live defl (in) | -2.59 | -2.59 | -0.00 | ok |
+| total defl (in) | -3.37 | -3.36 | -0.00 | ok |
 | losses (%) | 7.0 | 7.0 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -2861,8 +2934,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| delta fps (crack-control points) | 0.52% | ok |
-| crack spacing limit | 0.73% | ok |
+| delta fps (crack-control points) | 0.00% | ok |
+| crack spacing limit | 0.00% | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -2885,8 +2960,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 1064 | 1064 | +0 | ok |
 | fc total (psi) | 881 | 881 | -0 | ok |
 | fc sustained (psi) | 881 | 881 | -0 | ok |
-| live defl (in) | -2.59 | -2.59 | +0.00 | ok |
-| total defl (in) | -3.36 | -3.36 | +0.00 | ok |
+| live defl (in) | -2.59 | -2.59 | -0.00 | ok |
+| total defl (in) | -3.37 | -3.36 | -0.00 | ok |
 | losses (%) | 7.0 | 7.0 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -2901,8 +2976,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| delta fps (crack-control points) | 0.52% | ok |
-| crack spacing limit | 0.73% | ok |
+| delta fps (crack-control points) | 0.00% | ok |
+| crack spacing limit | 0.00% | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -2925,8 +3002,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 1068 | 1068 | +0 | ok |
 | fc total (psi) | 885 | 885 | -0 | ok |
 | fc sustained (psi) | 885 | 885 | -0 | ok |
-| live defl (in) | -2.84 | -2.84 | +0.00 | ok |
-| total defl (in) | -3.62 | -3.62 | +0.00 | ok |
+| live defl (in) | -2.84 | -2.84 | -0.00 | ok |
+| total defl (in) | -3.62 | -3.62 | -0.00 | ok |
 | losses (%) | 7.1 | 7.1 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -2941,8 +3018,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| delta fps (crack-control points) | 0.48% | ok |
-| crack spacing limit | 0.70% | ok |
+| delta fps (crack-control points) | 0.00% | ok |
+| crack spacing limit | 0.00% | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.01% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -2965,8 +3044,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 1068 | 1068 | +0 | ok |
 | fc total (psi) | 885 | 885 | -0 | ok |
 | fc sustained (psi) | 885 | 885 | -0 | ok |
-| live defl (in) | -2.84 | -2.84 | +0.00 | ok |
-| total defl (in) | -3.62 | -3.62 | +0.00 | ok |
+| live defl (in) | -2.84 | -2.84 | -0.00 | ok |
+| total defl (in) | -3.62 | -3.62 | -0.00 | ok |
 | losses (%) | 7.1 | 7.1 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -2981,8 +3060,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| delta fps (crack-control points) | 0.48% | ok |
-| crack spacing limit | 0.70% | ok |
+| delta fps (crack-control points) | 0.00% | ok |
+| crack spacing limit | 0.00% | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.01% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -3042,8 +3123,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 1068 | 1068 | +0 | ok |
 | fc total (psi) | 885 | 885 | -0 | ok |
 | fc sustained (psi) | 885 | 885 | -0 | ok |
-| live defl (in) | -2.84 | -2.84 | +0.00 | ok |
-| total defl (in) | -3.62 | -3.62 | +0.00 | ok |
+| live defl (in) | -2.84 | -2.84 | -0.00 | ok |
+| total defl (in) | -3.62 | -3.62 | -0.00 | ok |
 | losses (%) | 7.1 | 7.1 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -3058,8 +3139,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| delta fps (crack-control points) | 0.48% | ok |
-| crack spacing limit | 0.70% | ok |
+| delta fps (crack-control points) | 0.00% | ok |
+| crack spacing limit | 0.00% | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.01% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -3119,8 +3202,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 575 | 575 | +0 | ok |
 | fc total (psi) | 1608 | 1608 | -0 | ok |
 | fc sustained (psi) | 1608 | 1608 | -0 | ok |
-| live defl (in) | -0.36 | -0.36 | +0.00 | ok |
-| total defl (in) | -0.67 | -0.67 | +0.00 | ok |
+| live defl (in) | -0.36 | -0.36 | -0.00 | ok |
+| total defl (in) | -0.67 | -0.67 | -0.00 | ok |
 | losses (%) | 10.2 | 10.2 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -3135,6 +3218,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.02% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -3258,8 +3343,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 1529 | 1529 | +0 | ok |
 | fc total (psi) | 2038 | 2038 | +0 | ok |
 | fc sustained (psi) | 1307 | 1307 | +0 | ok |
-| live defl (in) | -5.53 | -5.54 | +0.01 | ok |
-| total defl (in) | -7.04 | -7.05 | +0.01 | ok |
+| live defl (in) | -5.54 | -5.54 | -0.00 | ok |
+| total defl (in) | -7.05 | -7.05 | -0.00 | ok |
 | losses (%) | 6.9 | 6.9 | -0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -3274,8 +3359,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| delta fps (crack-control points) | 1.02% | ok |
-| crack spacing limit | 1.31% | ok |
+| delta fps (crack-control points) | 0.00% | ok |
+| crack spacing limit | 0.00% | ok |
+| delta fps (all Class C points) | 0.03% | ok |
+| Icr (cracked points) | 0.09% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.44% | KNOWN |
@@ -3338,6 +3425,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.03% | ok |
+| Icr (cracked points) | 0.08% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.43% | KNOWN |
@@ -3429,8 +3518,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 2310 | 2310 | +0 | ok |
 | fc total (psi) | 4835 | 4835 | +0 | ok |
 | fc sustained (psi) | 3950 | 3950 | +0 | ok |
-| live defl (in) | -2.13 | -2.11 | -0.02 (+0.9%) | ok |
-| total defl (in) | -6.09 | -7.02 | +0.92 (-13.2%) | KNOWN |
+| live defl (in) | -2.11 | -2.11 | -0.00 | ok |
+| total defl (in) | -6.08 | -7.02 | +0.94 (-13.4%) | KNOWN |
 | losses (%) | 9.5 | 9.5 | -0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -3449,9 +3538,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
-| crack control required (points differing) | 4 | KNOWN |
-| delta fps (crack-control points) | 7.21% | KNOWN |
-| crack spacing limit | 6.72% | KNOWN |
+| crack control required (points differing) | 0 | ok |
+| delta fps (crack-control points) | 0.00% | ok |
+| crack spacing limit | 0.00% | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
@@ -3497,6 +3588,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
@@ -3543,8 +3636,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 917 | 917 | +0 | ok |
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
-| live defl (in) | -0.34 | -0.33 | -0.00 | ok |
-| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| live defl (in) | -0.33 | -0.33 | -0.00 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.00 | ok |
 | losses (%) | 11.5 | 11.5 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -3564,6 +3657,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
@@ -3675,8 +3770,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 917 | 917 | +0 | ok |
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
-| live defl (in) | -0.34 | -0.33 | -0.00 | ok |
-| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| live defl (in) | -0.33 | -0.33 | -0.00 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.00 | ok |
 | losses (%) | 11.5 | 11.5 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -3696,6 +3791,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
@@ -3718,8 +3815,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 917 | 917 | +0 | ok |
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
-| live defl (in) | -0.34 | -0.33 | -0.00 | ok |
-| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| live defl (in) | -0.33 | -0.33 | -0.00 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.00 | ok |
 | losses (%) | 11.5 | 11.5 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -3739,6 +3836,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
@@ -3761,8 +3860,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 917 | 917 | +0 | ok |
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
-| live defl (in) | -0.34 | -0.33 | -0.00 | ok |
-| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| live defl (in) | -0.33 | -0.33 | -0.00 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.00 | ok |
 | losses (%) | 11.5 | 11.5 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -3782,6 +3881,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
@@ -3804,8 +3905,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 972 | 972 | -0 | ok |
 | fc total (psi) | 3150 | 3150 | -0 | ok |
 | fc sustained (psi) | 2513 | 2513 | -0 | ok |
-| live defl (in) | -0.38 | -0.37 | -0.01 | ok |
-| total defl (in) | -1.30 | -1.29 | -0.01 | ok |
+| live defl (in) | -0.37 | -0.37 | -0.00 | ok |
+| total defl (in) | -1.30 | -1.29 | -0.00 | ok |
 | losses (%) | 13.5 | 13.5 | +0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -3825,6 +3926,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.02% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -3849,8 +3952,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 1411 | 1412 | -0 | ok |
 | fc total (psi) | 3591 | 3591 | -0 | ok |
 | fc sustained (psi) | 2642 | 2642 | -0 | ok |
-| live defl (in) | -0.93 | -0.92 | -0.01 | ok |
-| total defl (in) | -2.16 | -2.15 | -0.01 (+0.5%) | ok |
+| live defl (in) | -0.92 | -0.92 | -0.00 | ok |
+| total defl (in) | -2.15 | -2.15 | -0.00 | ok |
 | losses (%) | 10.8 | 10.8 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -3869,7 +3972,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
-| crack control required (points differing) | 6 | KNOWN |
+| crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.01% | ok |
+| Icr (cracked points) | 0.18% | KNOWN |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
@@ -3895,7 +4000,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3060 | 3060 | +0 | ok |
 | fc sustained (psi) | 2431 | 2431 | +0 | ok |
 | live defl (in) | -0.32 | -0.32 | -0.00 | ok |
-| total defl (in) | -1.34 | -1.33 | -0.00 | ok |
+| total defl (in) | -1.33 | -1.33 | -0.00 | ok |
 | losses (%) | 11.6 | 11.6 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -3915,6 +4020,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
@@ -3938,7 +4045,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3060 | 3060 | +0 | ok |
 | fc sustained (psi) | 2431 | 2431 | +0 | ok |
 | live defl (in) | -0.32 | -0.32 | -0.00 | ok |
-| total defl (in) | -1.34 | -1.33 | -0.00 | ok |
+| total defl (in) | -1.33 | -1.33 | -0.00 | ok |
 | losses (%) | 11.6 | 11.6 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -3958,6 +4065,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
@@ -3981,7 +4090,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3060 | 3060 | +0 | ok |
 | fc sustained (psi) | 2431 | 2431 | +0 | ok |
 | live defl (in) | -0.32 | -0.32 | -0.00 | ok |
-| total defl (in) | -1.34 | -1.33 | -0.00 | ok |
+| total defl (in) | -1.33 | -1.33 | -0.00 | ok |
 | losses (%) | 11.6 | 11.6 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -4001,6 +4110,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
@@ -4047,8 +4158,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 917 | 917 | +0 | ok |
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
-| live defl (in) | -0.34 | -0.33 | -0.00 | ok |
-| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| live defl (in) | -0.33 | -0.33 | -0.00 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.00 | ok |
 | losses (%) | 11.5 | 11.5 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -4068,6 +4179,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (ACI, Eriksson Ao) | 0.01% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
@@ -4090,7 +4203,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 1128 | 1128 | -0 | ok |
 | fc total (psi) | 3735 | 3735 | -0 | ok |
 | fc sustained (psi) | 2505 | 2505 | -0 | ok |
-| live defl (in) | -0.70 | -0.71 | +0.00 | ok |
+| live defl (in) | -0.71 | -0.71 | -0.00 | ok |
 | total defl (in) | -1.61 | -1.61 | -0.00 | ok |
 | losses (%) | 11.7 | 11.7 | +0.0 | ok |
 | service class | C | C | same | ok |
@@ -4108,6 +4221,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
@@ -4154,8 +4269,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 917 | 917 | -0 | ok |
 | fc total (psi) | 3129 | 3129 | -0 | ok |
 | fc sustained (psi) | 2493 | 2493 | -0 | ok |
-| live defl (in) | -0.34 | -0.33 | -0.00 | ok |
-| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| live defl (in) | -0.33 | -0.33 | -0.00 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.00 | ok |
 | losses (%) | 11.5 | 11.5 | +0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -4175,6 +4290,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
@@ -4199,8 +4316,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 917 | 917 | +0 | ok |
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
-| live defl (in) | -0.34 | -0.33 | -0.00 | ok |
-| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| live defl (in) | -0.33 | -0.33 | -0.00 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.00 | ok |
 | losses (%) | 11.5 | 11.5 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -4220,6 +4337,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
@@ -4311,7 +4430,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 823 | 823 | +0 | ok |
 | fc total (psi) | 2746 | 2746 | +0 | ok |
 | fc sustained (psi) | 2168 | 2168 | +0 | ok |
-| live defl (in) | -0.44 | -0.51 | +0.07 (-14.6%) | KNOWN |
+| live defl (in) | -0.43 | -0.51 | +0.08 (-14.8%) | KNOWN |
 | total defl (in) | -2.07 | -2.14 | +0.07 (-3.4%) | ok |
 | losses (%) | 10.1 | 10.1 | -0.0 | ok |
 | service class | T | T | same | ok |
@@ -4332,6 +4451,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.02% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.33% | KNOWN |
@@ -4590,6 +4710,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.01% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.02% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.33% | KNOWN |
@@ -4911,6 +5032,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.01% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.18% | KNOWN |
@@ -4951,6 +5074,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.19% | KNOWN |
@@ -5013,6 +5138,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.19% | KNOWN |
@@ -5140,6 +5267,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.19% | KNOWN |
@@ -5180,6 +5309,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.19% | KNOWN |
@@ -5218,6 +5349,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.18% | KNOWN |
@@ -5258,6 +5391,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.19% | KNOWN |
@@ -5296,6 +5431,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.19% | KNOWN |
@@ -5334,6 +5471,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.19% | KNOWN |
@@ -5372,6 +5511,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.19% | KNOWN |
@@ -5410,6 +5551,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.19% | KNOWN |
@@ -5448,6 +5591,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.19% | KNOWN |
@@ -5486,6 +5631,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (ACI, Eriksson Ao) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.19% | KNOWN |
@@ -5524,6 +5671,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.19% | KNOWN |
@@ -5562,6 +5711,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.19% | KNOWN |
@@ -5623,6 +5774,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 100.00% | KNOWN |
+| Icr (cracked points) | 100.00% | KNOWN |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -5669,8 +5822,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 917 | 917 | +0 | ok |
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
-| live defl (in) | -0.34 | -0.33 | -0.00 | ok |
-| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| live defl (in) | -0.33 | -0.33 | -0.00 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.00 | ok |
 | losses (%) | 11.5 | 11.5 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -5690,6 +5843,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
@@ -5712,8 +5867,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 917 | 917 | +0 | ok |
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
-| live defl (in) | -0.34 | -0.33 | -0.00 | ok |
-| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| live defl (in) | -0.33 | -0.33 | -0.00 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.00 | ok |
 | losses (%) | 11.5 | 11.5 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -5733,6 +5888,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.34% | KNOWN |
