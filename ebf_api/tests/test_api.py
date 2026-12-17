@@ -605,6 +605,21 @@ class ReviewFixes(TempDirCase):
         self.assertIn("strand group 0", w)
         self.assertIn("outside the concrete", w)
 
+    def test_outside_concrete_without_the_inclusion_rule(self):
+        # when dt_solver's d / (2 sqrt 2) rule cannot be evaluated, a strand outside the concrete is still reported
+        # (centre test) - not silently dropped
+        import dt_solver.ebf_import as imp
+        from unittest import mock
+        b = BeamFile.open(case("DT 50ft 750"))
+        b.apply([{"op": "set", "path": "Reinforcement.StrandGroups[0].BottomRowLocation.Location", "value": 40.0}])
+        with mock.patch.object(imp, "strands_in_concrete", side_effect=RuntimeError("unreadable")):
+            w = " | ".join(b.check())
+        self.assertIn("strand group 0", w)
+        self.assertIn("outside the concrete", w)
+        b2 = BeamFile.open(case("DT 50ft 750"))
+        with mock.patch.object(imp, "strands_in_concrete", side_effect=RuntimeError("unreadable")):
+            self.assertFalse([m for m in b2.check() if "outside the concrete" in m])
+
     def test_set_span_scale(self):
         b = BeamFile.open(case("DT 50ft 750"))
         b.add_point_load({"D": 1}, x_ft=25)

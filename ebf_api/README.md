@@ -257,7 +257,9 @@ for span in range(40, 66, 5):
 * `check()` lays the strands, bars and mesh wires out as Eriksson does (using dt_solver's section
   geometry) and reports any outside the concrete; a strand also when the concrete does not reach
   d / (2 sqrt 2) beyond its centre on every side (on or too near a face), which Eriksson leaves out of
-  its analysis (dt_solver README item 24). Adding or editing a strand group refuses such strands.
+  its analysis (dt_solver README item 24); if that rule cannot be evaluated (e.g. a topping it cannot
+  read), the strands' centres are tested as the bars' are. Adding or editing a strand group refuses such
+  strands.
 
 ## Verification
 

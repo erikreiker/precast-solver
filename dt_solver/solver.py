@@ -2175,7 +2175,9 @@ class DoubleTeeSolver:
             if on:
                 res.messages.append("Eriksson-matching option(s) active, less conservative than the defaults: "
                                     + ", ".join(on))
-        fr = c.fr * con.lightweight_lambda * sq
+        # the cracked deflection's fr (no lambda with lambda_rules = "eriksson", as its stage fractions), so the
+        # messages below fire where the deflection analysis itself sees the crack
+        fr = self._defl_fr()
         # hogging zones (cantilevers, interior supports): the top cracks, which neither crack control
         # (bottom face only, as Eriksson) nor the cracked live deflection accounts for
         hog = [(r["f_top"], r["xr"]) for rows in res.combos.values() for r in rows if r["M"] < 0 and r["f_top"] > fr]

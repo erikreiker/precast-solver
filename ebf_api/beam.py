@@ -2051,8 +2051,12 @@ class BeamFile:
             drop = {id(s) for s in dropped}
             flags = [id(s) in drop for s in st]
         except Exception:
-            flags = []
+            flags = None
         pos = self._strand_positions() or []
+        if flags is None:
+            # the d / (2 sqrt 2) rule could not be evaluated (e.g. a topping it cannot read): fall back to the
+            # centre-in-concrete test, so a strand outside the concrete is still reported
+            flags = [not inside(x, y) for x, y in pos]
         sid = 0
         for gi, n in enumerate(self.strand_counts()):
             bad = [k + 1 for k in range(sid, sid + n) if k < len(flags) and flags[k]]
