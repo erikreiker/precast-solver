@@ -159,8 +159,9 @@ code class is `PciDesignHandbook_7th.BearingChecks`), as Eriksson Beam v5.3 repo
   Ash = As/μe (= As fy/(μe fys)); μe = φ·1000 λ Acr μ / Vu ≤ 3.4 with Acr = b·h (full depth incl. haunch and
   topping); Acr for the horizontal crack = b·ld (reported); Vs = unfactored service reaction (reported): the
   dead cases always, the other cases when the combination's factor is non-zero, with its sign (a −E
-  combination subtracts the seismic reaction); option `vs_roof_always` (.ebf imports; JSON default off) adds
-  the roof reaction to every combination's Vs.
+  combination subtracts the seismic reaction); options (.ebf imports; JSON defaults off): `vs_roof_always` adds
+  the roof reaction to every combination's Vs, `vs_as_loaded` takes the other cases as loaded whatever the
+  sign of their factor, the seismic reaction reversed only in the −E twins the import adds.
 - **Eriksson's rules found by probing** (not obvious from the Handbook): Eriksson's s·w in Cr = min(lb²/2, 9 in²)
   (lb = bearing length; the bearing width does not enter; Cr = 1 when Nu = 0); √(A2/A1) is not capped at 2;
   φ = 0.65 / 0.75 fixed (not the member's resistance factors); μe cap 3.4 whatever μ (unlike the dap); λ from the
@@ -172,7 +173,13 @@ code class is `PciDesignHandbook_7th.BearingChecks`), as Eriksson Beam v5.3 repo
   and the roof reaction in every combination whatever its factor and whether roof is treated as live
   (`vs_roof_always`; r4 discovery cases "T-Inverted T R4 C6 ..." / "C8 ...": 1.4D's Vs was 10.1 % / 7.7 % low
   without the roof; probe with ledge roof and seismic loads and the seismic combinations on: roof in 1.4D and
-  0.9D ± 1.0E, the seismic reaction subtracted in the −E twins - all exact). With a dap and "modify concrete
+  0.9D ± 1.0E, the seismic reaction subtracted in the −E twins - all exact). A negative factor the user gives a
+  combination does not change the sign (`vs_as_loaded`): r4 holdouts on a spandrel (one ledge, unequal end
+  reactions, upward seismic load) with 0.9D − 1.0W, 1.2D − 0.5L + 0.5R, 1.2D + 1.0L − 1.6R and 0.9D − 1.0E:
+  Eriksson's Vs adds the wind, live, roof and seismic reactions as loaded in those combinations and reverses the
+  seismic reaction only in the −E twins (an upward seismic load: D + R + |E| there) - exact; with the factor's
+  sign Vs was up to 108 % off (L), 17.6 % (W), 22 % (E). Exact on an L beam and a double tee (2 stems) with roof
+  and seismic loads too. With a dap and "modify concrete
   extents" the dap concrete leaves the self weight and the crack planes are taken on the nib (h − dap height).
 - **Verified**: every quantity of every combination at both ends of all cases (`verification\extract_bearing.py`,
   `check_bearing.py`) plus `DT 50ft bearing pads`, `T-Inverted T bearing`, `T-L Beam bearing`,
@@ -937,7 +944,8 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    centre 0.5 / 0.75 / 1.0 / 1.5 in below the top, No. 4 / 5 / 6, 2 / 3 / 6 / 12 bars across): Eriksson's
    developed area `AsTension` exact at every point of every probe and case (DT 50 ft rebar φMn 0.13 % → 0.000 %,
    DT 60 ft cantilever 0.55 % → 0.0003 %). cb is also at most half the clear spacing to the nearest bar present
-   at the bar end (item 34).
+   at the bar end, and the lower bound 1.0 is ACI's simplified table, 1.5 with clear spacing ≥ 2 db and clear
+   cover ≥ db (item 34; with the cover alone the two bounds give the same K).
 21. (Resolved) Torque diagram with a bearing set back from the member end: the member is restrained against
    twist at both bearings, so a torque between them divides in inverse proportion to its distance from each,
    and a torque on the overhang goes to the adjacent bearing in full (`SimpleBeam.torque`). The torque was
@@ -1328,6 +1336,31 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    All probes and C5 exact at every point afterwards (no row over 0.1 %). JSON default ("fixed", K = 2.5)
    unchanged. Verification case "T-Inverted T bars neighbour spacing" (the third probe plus bottom #6 pairs
    3.5 in apart, K 1.83).
+   Holdout correction (r4 holdouts): the lower bound of (cb + Ktr)/db is ACI's simplified Table 25.4.2.2, not a
+   fixed 1.0 - Eriksson uses the lesser ld of 25.4.2.3 and the table: K = min(2.5, max(cb/db, Ks)), Ks = 1.5
+   (the table's 1/25 for No. 6 and smaller, 1/20 for No. 7 and larger) where the clear spacing to the nearest bar
+   present at the bar end is at least 2 db and the clear cover (cover − db/2) at least db, else 1.0 (3/50, 3/40);
+   Ktr = 0 and the table's first row (clear spacing ≥ db with code-minimum stirrups) is not used, even with
+   stirrups provided. Mesh wires are developed on their cover alone (no neighbour; ld = max(ACI, 2 × cross-wire
+   spacing, 8 in) as before); they still count as neighbours of bars. Evidence (release ld backed out of
+   `ProvidedTensionSteel`; each holdout varied one thing the investigation's probes held fixed):
+   - a vertical stack of two #6 (2.5 in apart, clear 1.75 in = 2.33 db) on an inverted tee: K 1.5 at both ends
+     (ld 34.88 in), not half the clear spacing's 1.167 (44.85 in) nor the cover's 2.5;
+   - double tee flange bars: #5 bars 2 in from a #4 (clear 1.44 in ≥ 2 db, cover 1.0 in): K 1.5 for both (half
+     the clear spacing 1.15 / 1.44); four #4 at 2 in: 1.5 either way;
+   - #7 pair 1.5 in apart (clear 0.625 in < db) on an L beam: K 1.0 (half the clear spacing 0.357);
+   - #6 pair 1.75 in apart (clear 1.0 in = 1.33 db): K 1.0 - with no stirrups and with #4 stirrups at 6 in
+     provided (the table's first row would give 1.5, Ktr = 40 Atr/(s n) about 2.44);
+   - a vertical stem mesh wire with a #8 bar 1.0 in from it (L beam) or a #4 bar 0.5 in from it (inverted tee) at
+     the wire's end: the wire develops over 12 in (2 × 6 in cross wires) as without the bar; the bars develop
+     with K 1.0 from the wire;
+   - one #4 beside only one of a pair of #5 bars (inverted tee, at each end): the neighbour sets K for that bar
+     alone (per bar, not per group).
+   With the per-end fixed floor 1.0 the holdouts were up to 12.9 % off (release As provided; φVn 0.67 %, φMn
+   0.22 %); after the correction all of them, the probes, C5 and the corpus are exact (rows identical).
+   Verification case "T-Inverted T bars clear spacing table" (the stack, the 1.33 db pair, the wire beside a
+   bar). Not probed: bars across a void, lap splices (two bars ending at the same point), Ktr from ties around
+   bars in a flange.
 35. (Not modelled; warned) A line load entered backwards - its start past its end along the member, e.g. the
    End datum with start 50 / end 400 in. dt_solver applies it over its span (the import swaps the ends);
    Eriksson Beam v5.3 applies it by its analysis points: probes (624 in inverted tee, D 200 + Dnc 1500 plf at

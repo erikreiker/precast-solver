@@ -13,7 +13,7 @@ from eriksson_beam import codec  # noqa: E402
 
 from .model import (Concrete, Criteria, DeflectionMultipliers, DoubleTee, HandlingStage,
                     LineLoad, LoadCombination, LossOptions, MildBar, PointLoad, PointMoment, Strand, StrandSteel, StirrupZone,
-                    Topping, MildSteel)
+                    Topping, MildSteel, SEISMIC_TWIN_SUFFIX)
 from .shapes import DoubleTeeShape, HollowCoreShape, LedgerShape, RiserShape, SpandrelShape
 
 
@@ -577,7 +577,7 @@ def load_ebf(path):
             if c.factors.get("E"):
                 f = dict(c.factors)
                 f["E"] = -f["E"]
-                out.append(LoadCombination(c.label + " (-E)", f, c.include))
+                out.append(LoadCombination(c.label + SEISMIC_TWIN_SUFFIX, f, c.include))
         return out
 
     sr = dc["ServiceabilityRequirements"]

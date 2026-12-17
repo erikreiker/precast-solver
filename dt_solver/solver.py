@@ -557,7 +557,8 @@ class DoubleTeeSolver:
         """Development length (in): ACI 25.4.2.3 with (cb + Ktr)/db = 2.5, psi_t = 1.3 for bars with
         more than 12 in of concrete cast below them, psi_s = 0.8 for No. 6 and smaller -- as Eriksson;
         hooked (25.4.3) and headed (25.4.4) ends develop over ldh / ldt. at = the bar end the bar develops
-        from (criteria.bar_cover = "section": the bars present there set the spacing part of cb)."""
+        from (criteria.bar_cover = "section": the bars present there set the spacing part of cb and the
+        simplified table's spacing condition)."""
         lam = self.dev_lambda(initial)
         fy = self.bar_steel(b).fy
         sq = min(math.sqrt(fc), 100.0)          # ACI 25.4.1.4
@@ -571,12 +572,16 @@ class DoubleTeeSolver:
         K = 2.5
         cover = self._bar_cover(b, b.start if at is None else at)
         if cover is not None:
-            # criteria.bar_cover = "section" (Eriksson, README 20): this bar's own cb (distance to the nearest
-            # precast surface, or half the clear spacing to a bar present at the bar end) with (cb + Ktr)/db
-            # kept within 1.0 .. 2.5, psi_t = 1.3 only with more than 12 in of concrete directly below it
-            cb, below = cover
+            # criteria.bar_cover = "section" (Eriksson, README 20 / 34): the lesser ld of ACI 25.4.2.3 and the
+            # simplified Table 25.4.2.2. cb = this bar's distance to the nearest precast surface or half the clear
+            # spacing to a bar present at the bar end, whichever is less; (cb + Ktr)/db (Ktr = 0) at most 2.5 and
+            # at least the table's 1.5 (clear spacing >= 2 db and clear cover >= db; no stirrup condition) or
+            # 1.0 (other cases); psi_t = 1.3 only with more than 12 in of concrete directly below the bar
+            c, below, clear = cover
             psi_t = 1.3 if below > 12.0 else 1.0
-            K = min(2.5, max(1.0, cb / db))
+            cb = min(c, clear / 2.0)
+            k_table = 1.5 if clear >= 2.0 * db - 1e-9 and c - db / 2.0 >= db - 1e-9 else 1.0
+            K = min(2.5, max(k_table, cb / db))
         ld = 0.075 * fy * psi_t * psi_s / (lam * sq * K) * db * self.c.mild_dev_multiplier
         # mesh wires with known cross-wire spacing s develop over two cross wires: ld = max(ACI, 2 s, 8 in)
         # (Eriksson, matched on stem mesh with s = 4, 5, 6, 8 in: 8, 10, 12, 16 in; ACI 25.4.6.2 minimum
@@ -586,26 +591,28 @@ class DoubleTeeSolver:
         return max(ld, 12.0)
 
     def _bar_cover(self, b, xe):
-        """(cb, concrete height below the bar) of a bar inside the precast section developing from its end
-        at xe, when criteria.bar_cover = "section"; None otherwise (or for a bar outside the precast).
-        cb (Eriksson, README 20): the lesser of the distance from the bar centre to the nearest precast
-        surface and half the CLEAR distance (centre distance less both half diameters) to the nearest other
+        """(cover, concrete height below the bar, clear spacing) of a bar inside the precast section developing
+        from its end at xe, when criteria.bar_cover = "section"; None otherwise (or for a bar outside the
+        precast). cover: distance from the bar centre to the nearest precast surface (README 20); clear
+        spacing (README 34): the CLEAR distance (centre distance less both half diameters) to the nearest other
         bar or mesh wire (any group; strands do not count) present at xe -- a neighbour that starts inside the
-        development length does not count, one ending at xe does."""
+        development length does not count, one ending at xe does; infinite without one, and for a mesh wire
+        (Eriksson develops mesh wires on their cover alone)."""
         if getattr(self.c, "bar_cover", "fixed") != "section":
             return None
         cache = self.__dict__.setdefault("_bar_cover_cache", {})
-        key = (b.x, b.y, b.diameter, xe)
+        key = (b.x, b.y, b.diameter, b.kind, xe)
         if key not in cache:
             g = self.geom
             if shp.in_concrete(g.solids, g.voids, b.x, b.y):
-                cb = shp.surface_distance(g.solids, g.voids, b.x, b.y)
-                for o in self.dt.bars:
-                    if o is b or not o.start - 1e-9 <= xe <= o.end + 1e-9:
-                        continue
-                    clear = math.hypot(o.x - b.x, o.y - b.y) - (o.diameter + b.diameter) / 2.0
-                    cb = min(cb, clear / 2.0)
-                cache[key] = (cb, shp.depth_below(g.solids, g.voids, b.x, b.y))
+                clear = math.inf
+                if b.kind != "mesh":
+                    for o in self.dt.bars:
+                        if o is b or not o.start - 1e-9 <= xe <= o.end + 1e-9:
+                            continue
+                        clear = min(clear, math.hypot(o.x - b.x, o.y - b.y) - (o.diameter + b.diameter) / 2.0)
+                cache[key] = (shp.surface_distance(g.solids, g.voids, b.x, b.y),
+                              shp.depth_below(g.solids, g.voids, b.x, b.y), clear)
             else:
                 cache[key] = None
         return cache[key]

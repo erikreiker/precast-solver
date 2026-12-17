@@ -103,6 +103,21 @@ def dt_mesh(p):
     p.Reinforcement.Mesh.Add(m)
 
 
+def mesh_vertical(x, bottom=3.0, top=3.0, spacing=6.0, start=2.0, end=2.0):
+    """A vertical mesh sheet at x (from the left edge), wires from `bottom` (above the bottom) to `top` (below the
+    top) at `spacing`, along the member from `start` (from the start) to `end` (from the end)."""
+    def f(p):
+        from Eriksson.Core.Project.Beam import Mesh
+        m = Mesh()
+        m.Orientation = type(m.Orientation).Vertical
+        m.Elevation = float(x)
+        m.StartPositionInCrossSection, m.EndPositionInCrossSection = float(bottom), float(top)
+        m.StartPositionDownLength, m.EndPositionDownLength = float(start), float(end)
+        m.LineWire.Spacing = float(spacing)
+        p.Reinforcement.Mesh.Add(m)
+    return f
+
+
 def dt60_rebar(p):
     bars(p, "US_Rebar_7", 1, 2, 3.0, 29.0, 35.75, 35.75)
 
@@ -847,14 +862,35 @@ CASES = {
         analysis_points(4.0, 6.0, 8.0, 9.5, 10.5, 12.0, 14.0, 16.0, 20.0, 24.0, 28.0, 450.0, 456.0, 460.0,
                         464.0, 465.5, 467.0, 470.0, 473.0, 476.0))),
     # bearing service reaction Vs (README "Bearing design"): Eriksson's carries the roof reaction in every
-    # combination (1.4D and 0.9D + 1.0W too; roof treated as live here) and the seismic reaction with the sign of
-    # the combination's factor (the -E twins). 36 ft inverted tee, the seismic combinations switched on, roof and
-    # seismic load on both ledges
+    # combination (1.4D and 0.9D + 1.0W too; roof treated as live here) and the seismic reaction reversed in the
+    # -E twins. 36 ft inverted tee, the seismic combinations switched on, roof and seismic load on both ledges
     "T-Inverted T bearing roof seismic": ("T-Inverted T.ebf", combine(
         length(432), keep_line_loads(0), concrete(7000, 5000), seismic_combinations,
         full_line_load(-16.0, Dnc=1500.0, D=200.0, L=800.0, R=300.0, E=250.0),
         full_line_load(16.0, Dnc=1500.0, D=200.0, L=800.0, R=300.0, E=250.0),
         analysis_points(30.0, 216.0))),
+    # bar development (README 34): the lesser ld of ACI 25.4.2.3 and the simplified Table 25.4.2.2 - (cb + Ktr)/db
+    # at least 1.5 where the clear spacing is at least 2 db and the clear cover at least db, else 1.0 - and mesh
+    # wires developed on their cover alone. Inverted tee, 40 ft, loads x1.5, #6 x3 bottom: a vertical stack of two
+    # #6 bars (x 20, y 33 / 35.5: clear 1.75 in = 2.33 db) from 2 to 120 in - half the clear spacing gives 1.167,
+    # Eriksson 1.5 (release ld 34.88 in); a #6 pair 1.75 in apart (clear 1.0 in = 1.33 db) from 360 in to the end -
+    # 1.0 (ld 52.33 in); vertical stem mesh at x 10 from 300 to 430 in and a #4 bar 0.5 in beside its top wire from
+    # 400 in to the end - the #4 develops from 400 with K 1.0 (ld 34.88 in), the wire ends at 430 over 12 in
+    # (two cross wires) as without the bar (r4 holdouts "T-Inverted T HO1 / HO5 / HO6", "DT HO3")
+    "T-Inverted T bars clear spacing table": ("T-Inverted T.ebf", combine(
+        length(480), concrete(7000, 4500), scale_loads(1.5),
+        lambda p: bars(p, "US_Rebar_6", 1, 3, 7.0, 33.0, 14.0, 14.0),
+        lambda p: bars(p, "US_Rebar_6", 2, 1, 33.0, 4.5, 20.0, 20.0, 2.0, 120.0, start_datum="Start",
+                       end_datum="Start"),
+        lambda p: bars(p, "US_Rebar_6", 1, 2, 37.0, 3.0, 19.125, 19.125, 360.0, 2.0, start_datum="Start",
+                       end_datum="End"),
+        mesh_vertical(10.0, start=300.0, end=50.0),
+        lambda p: bars(p, "US_Rebar_4", 1, 1, 35.0, 5.0, 10.5, 29.5, 400.0, 2.0, start_datum="Start",
+                       end_datum="End"),
+        analysis_points(3.0, 4.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 18.0, 20.0, 22.0, 24.0, 26.0, 28.0, 30.0, 32.0,
+                        34.0, 36.0, 38.0, 40.0, 296.0, 300.0, 304.0, 308.0, 312.0, 316.0, 396.0, 400.0, 404.0, 408.0,
+                        412.0, 416.0, 420.0, 422.0, 424.0, 426.0, 428.0, 429.0, 431.0, 432.0, 436.0, 440.0, 444.0,
+                        448.0, 452.0, 456.0, 460.0, 462.0, 464.0, 468.0, 472.0, 476.0))),
 }
 
 
