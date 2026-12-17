@@ -1,4 +1,5 @@
 """Shear and moment for a member on two supports (with overhangs), loads in lb/in and lb."""
+import bisect
 
 
 class Loading:
@@ -102,11 +103,18 @@ class SimpleBeam:
             M += Rb * (x - self.xb)
         return V, M
 
-    def deflection(self, curvature, x, n=400):
+    def deflection(self, curvature, x, n=400, stations=None):
         """Deflection at x (upward positive) from a curvature function kappa(x) (1/in, sagging +),
-        by integrating twice and enforcing zero deflection at the two supports."""
+        by integrating twice (trapezoid rule) and enforcing zero deflection at the two supports.
+        The grid is n equal steps, or the given stations (in, the member ends are added): Eriksson Beam
+        integrates its analysis points only, which differs by up to ~0.02 % on smooth curvature and
+        more where the curvature has kinks between points (transfer and debond zones)."""
         L = self.L
-        xs = [L * i / n for i in range(n + 1)]
+        if stations:
+            xs = sorted({min(max(float(t), 0.0), L) for t in stations} | {0.0, L})
+        else:
+            xs = [L * i / n for i in range(n + 1)]
+        n = len(xs) - 1
         k = [curvature(t) for t in xs]
         theta = [0.0]
         for i in range(n):
@@ -116,7 +124,10 @@ class SimpleBeam:
             y.append(y[-1] + (theta[i] + theta[i + 1]) / 2 * (xs[i + 1] - xs[i]))
 
         def interp(arr, t):
-            j = min(int(t / L * n), n - 1)
+            if stations:
+                j = max(0, min(bisect.bisect_right(xs, t) - 1, n - 1))
+            else:
+                j = min(int(t / L * n), n - 1)
             f = (t - xs[j]) / (xs[j + 1] - xs[j])
             return arr[j] + f * (arr[j + 1] - arr[j])
 

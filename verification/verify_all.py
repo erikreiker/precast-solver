@@ -168,6 +168,31 @@ def run_case(ebf, ref):
     if dl:
         pts["delta fps (crack-control points)"] = worst_rel(dl, 1000.0)
         pts["crack spacing limit"] = worst_rel(sp, 1.0)
+    # L beams: cracked fraction f of the bilinear live deflection (Eriksson's percentCracked, with the
+    # prestress's lateral bending at the bottom corner; README 18), every service combination, |f - f_E|
+    if getattr(dt.shape, "kind", "") in ("L beam", "l beam"):
+        d = ip.deflection
+        cf = d.get("cracked_fraction", {})
+        pts["cracked fraction f (L beam, every combination)"] = max(
+            (abs(cf.get(labels[ci], 0.0) - max(p.get("Service.Deflections.Total.subResults[4].percentCracked", 0.0)
+                                               for p in combo["points"]))
+             for ci, combo in enumerate(ref["stages"]["InPlace"]["ServiceResults"])), default=0.0)
+        # live and total deflection at every point of every combination with the full dead load and no
+        # wind (Eriksson reports wind apart from its LiveLoad, and 0.6D totals with factored dead load)
+        px = {round(x / s.L, 9): j for j, x in enumerate(d["profile_x"])}
+        lv, tv = [], []
+        for ci, combo in enumerate(ref["stages"]["InPlace"]["ServiceResults"]):
+            cb = next(c for c in s.combos("service") if c.label == labels[ci])
+            if s.combo_factor(cb, "W") or abs(s.combo_factor(cb, "SW") - 1.0) > 1e-9:
+                continue
+            lp = d["live_profile_in"][labels[ci]]
+            for p in combo["points"]:
+                j = px.get(round(p["x"], 9))
+                if j is not None:
+                    lv.append((lp[j], p.get("Service.Deflections.LiveLoad.deltaY[0]", 0.0)))
+                    tv.append((d["dead_profile_in"][j] + lp[j], p.get("Service.Deflections.Total.deltaY[0]", 0.0)))
+        pts["live deflection along member (L beam)"] = worst_rel(lv, 0.01)
+        pts["total deflection along member (L beam)"] = worst_rel(tv, 0.01)
     pts.update(loss_points(s, res, ref, idx))
     pts.update(strength_points(s, dt, ip, ref, idx, sl, kf, inspan))
     return dt, rows, pts
@@ -266,6 +291,11 @@ POINT_TOL = {"transfer stresses": 0.01, "in-place stresses": 0.01, "phiMn along 
              # staged no-tension analysis with Eriksson's prestress Aps fdc and bar shrinkage + creep
              # (README 8): within 1.2 % at the Class C points of every case
              "delta fps (crack-control points)": 0.02, "crack spacing limit": 0.02,
+             # absolute difference of the cracked fraction (0..1; README 18: seen ~1e-6)
+             "cracked fraction f (L beam, every combination)": 0.001,
+             # README 18 / 19: trapezoid rule on the analysis points, in-place camber with the in-place lt
+             # (seen <= 0.05 % uncracked; floor 0.01 in)
+             "live deflection along member (L beam)": 0.001, "total deflection along member (L beam)": 0.001,
              # prestress losses, as a fraction of fpj (0.05 % of 189 ksi is ~95 psi; seen: ~2 psi)
              "in-place losses ES/CR/SH/RE": 0.0005, "transfer..construction loss ES": 0.0005,
              "transfer..construction loss RE": 0.0005,
@@ -342,8 +372,10 @@ KNOWN.update({(c, k): "README 17: cracked Class C girder staging (open)" for c, 
     ("T-Inverted T 60ft fc7000", ("crack control required (points differing)", "delta fps (crack-control points)",
                                   "crack spacing limit", "total defl (in)")),
     ("T-Inverted T point loads", ("crack control required (points differing)",))) for k in ks})
-# README 18: unsymmetric (L beam) sections stay elastic in the cracked analysis
-KNOWN[("T-L Beam 60ft fc7000", "live defl (in)")] = "README 18: no cracked analysis of unsymmetric sections"
+# README 18: the cracked L beam's live deflection carries the staged Icr of a topped section (item 17's open
+# topped staging): Icr 0.3-0.8 % below Eriksson's CompositeCracked.Izz, live deflection +0.4 %
+KNOWN[("T-L Beam 60ft fc7000", "live deflection along member (L beam)")] = \
+    "README 18: topped staged Icr (item 17, open) 0.3-0.8 % low"
 # same cause in the shortening (dap section cut, self weight and V/S at the daps): up to 4 % on the flexure term
 KNOWN.update({("DT 50ft dapped modified", "shortening: " + k + s): "modify concrete extents: dap section cut "
               "not modelled in the member analysis" for s in ("", " (Eriksson P)") for k in (

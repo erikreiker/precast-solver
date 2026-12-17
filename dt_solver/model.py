@@ -237,6 +237,14 @@ class Criteria:
     # the member (Eriksson Beam's rule; less conservative; .ebf imports); "fibre" = staged
     # strain-compatibility curvatures (no concrete tension beyond fr)
     live_defl_cracked: str = "pci"
+    # transfer length of the prestress in the in-place camber (the force the PCI long-time multiplier
+    # scales, fpj - ES - RE): "camber" = lt from that camber stress (default); "final" = the in-place
+    # stage's lt, from fse after all losses (ACI 25.4.8.1), as Eriksson Beam (.ebf imports; a shorter lt,
+    # slightly more camber)
+    camber_lt: str = "camber"
+    # curvature -> deflection: "fine" = trapezoid rule on 400 equal steps (default); "stations" = trapezoid
+    # rule on the analysis points only, as Eriksson Beam (.ebf imports)
+    defl_integration: str = "fine"
     # prestress on the precast in the staged cracked analysis (delta fps, Icr): "eriksson" = Aps fdc,
     # fdc = fse + n |fc at the strand centroid under the prestress and all sustained loads| (Eriksson
     # Beam's cracked analysis; .ebf imports); "consistent" = Aps min(fse, fdc), the more cracked of the

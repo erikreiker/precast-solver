@@ -184,6 +184,8 @@ CRITERIA_ENUMS = {
     "mixed_pull_fse": ("absolute", "proportional"),
     "shear_d_hogging": ("conservative", "eriksson"),
     "live_defl_cracked": ("pci", "bilinear", "fibre"),
+    "camber_lt": ("camber", "final"),
+    "defl_integration": ("fine", "stations"),
     "cracked_prestress": ("consistent", "eriksson"),
     "crack_control_bars": ("tension_layer", "any"),
     "hs_demand": ("total", "composite"),

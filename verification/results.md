@@ -17,7 +17,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 847 | 847 | -0 | ok |
 | fc sustained (psi) | 847 | 847 | -0 | ok |
 | live defl (in) | -0.28 | -0.28 | +0.00 | ok |
-| total defl (in) | -0.48 | -0.48 | -0.00 | ok |
+| total defl (in) | -0.48 | -0.48 | +0.00 | ok |
 | losses (%) | 6.7 | 6.7 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -229,7 +229,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 1083 | 1083 | -0 | ok |
 | fc sustained (psi) | 1083 | 1083 | -0 | ok |
 | live defl (in) | -0.13 | -0.13 | -0.00 | ok |
-| total defl (in) | -0.09 | -0.09 | -0.00 | ok |
+| total defl (in) | -0.09 | -0.09 | +0.00 | ok |
 | losses (%) | 8.7 | 8.7 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -304,7 +304,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 1017 | 1017 | -0 | ok |
 | fc sustained (psi) | 1017 | 1017 | -0 | ok |
 | live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.00 | 0.00 | -0.00 | ok |
+| total defl (in) | 0.00 | 0.00 | +0.00 | ok |
 | losses (%) | 12.5 | 12.5 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -379,7 +379,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 944 | 944 | -0 | ok |
 | fc sustained (psi) | 944 | 944 | -0 | ok |
 | live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.12 | -0.12 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | +0.00 | ok |
 | losses (%) | 9.7 | 9.7 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -454,7 +454,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 944 | 944 | -0 | ok |
 | fc sustained (psi) | 944 | 944 | -0 | ok |
 | live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.12 | -0.12 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | +0.00 | ok |
 | losses (%) | 9.7 | 9.7 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -529,7 +529,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 944 | 944 | -0 | ok |
 | fc sustained (psi) | 944 | 944 | -0 | ok |
 | live defl (in) | -1.27 | -1.27 | +0.00 | ok |
-| total defl (in) | -1.16 | -1.16 | -0.00 | ok |
+| total defl (in) | -1.16 | -1.16 | +0.00 | ok |
 | losses (%) | 9.7 | 9.7 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -809,7 +809,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 944 | 944 | -0 | ok |
 | fc sustained (psi) | 944 | 944 | -0 | ok |
 | live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.12 | -0.12 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | +0.00 | ok |
 | losses (%) | 9.7 | 9.7 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -918,7 +918,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 944 | 944 | -0 | ok |
 | fc sustained (psi) | 944 | 944 | -0 | ok |
 | live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.12 | -0.12 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | +0.00 | ok |
 | losses (%) | 9.7 | 9.7 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -1058,7 +1058,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 944 | 944 | -0 | ok |
 | fc sustained (psi) | 944 | 944 | -0 | ok |
 | live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.12 | -0.12 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | +0.00 | ok |
 | losses (%) | 9.7 | 9.7 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -1133,7 +1133,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 954 | 954 | -0 | ok |
 | fc sustained (psi) | 954 | 954 | -0 | ok |
 | live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.02 | -0.01 | -0.00 | ok |
+| total defl (in) | -0.01 | -0.01 | +0.00 | ok |
 | losses (%) | 10.7 | 10.7 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -1208,7 +1208,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 944 | 944 | -0 | ok |
 | fc sustained (psi) | 944 | 944 | -0 | ok |
 | live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.12 | -0.12 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | +0.00 | ok |
 | losses (%) | 9.7 | 9.7 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -1246,7 +1246,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 976 | 976 | -0 | ok |
 | fc sustained (psi) | 976 | 976 | -0 | ok |
 | live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.13 | -0.12 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | +0.00 | ok |
 | losses (%) | 7.5 | 7.5 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -1447,7 +1447,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 942 | 942 | -0 | ok |
 | fc sustained (psi) | 942 | 942 | -0 | ok |
 | live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.12 | -0.12 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | +0.00 | ok |
 | losses (%) | 9.7 | 9.7 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -1524,7 +1524,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 930 | 930 | +0 | ok |
 | fc sustained (psi) | 930 | 930 | +0 | ok |
 | live defl (in) | -1.55 | -1.56 | +0.00 | ok |
-| total defl (in) | -1.58 | -1.58 | +0.00 | ok |
+| total defl (in) | -1.57 | -1.58 | +0.00 | ok |
 | losses (%) | 8.9 | 8.9 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -1601,7 +1601,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 945 | 945 | +0 | ok |
 | fc sustained (psi) | 945 | 945 | +0 | ok |
 | live defl (in) | -0.23 | -0.23 | +0.00 | ok |
-| total defl (in) | -0.11 | -0.11 | -0.00 | ok |
+| total defl (in) | -0.11 | -0.11 | +0.00 | ok |
 | losses (%) | 9.8 | 9.8 | +0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -1676,7 +1676,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 1021 | 1021 | -0 | ok |
 | fc sustained (psi) | 1021 | 1021 | -0 | ok |
 | live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.02 | -0.02 | -0.00 | ok |
+| total defl (in) | -0.02 | -0.02 | +0.00 | ok |
 | losses (%) | 10.6 | 10.6 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -1751,7 +1751,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 918 | 918 | -0 | ok |
 | fc sustained (psi) | 918 | 918 | -0 | ok |
 | live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.13 | -0.12 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | +0.00 | ok |
 | losses (%) | 9.6 | 9.6 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -1900,7 +1900,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 944 | 944 | -0 | ok |
 | fc sustained (psi) | 944 | 944 | -0 | ok |
 | live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.12 | -0.12 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | +0.00 | ok |
 | losses (%) | 9.7 | 9.7 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -1940,7 +1940,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 944 | 944 | -0 | ok |
 | fc sustained (psi) | 944 | 944 | -0 | ok |
 | live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.12 | -0.12 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | +0.00 | ok |
 | losses (%) | 9.7 | 9.7 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -2090,7 +2090,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 1124 | 1124 | -0 | ok |
 | fc sustained (psi) | 1124 | 1124 | -0 | ok |
 | live defl (in) | 0.00 | 0.00 | +0.00 | ok |
-| total defl (in) | -0.72 | -0.72 | -0.00 | ok |
+| total defl (in) | -0.72 | -0.72 | +0.00 | ok |
 | losses (%) | 8.3 | 8.3 | +0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -2165,7 +2165,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 1538 | 1538 | +0 | ok |
 | fc sustained (psi) | 1491 | 1491 | +0 | ok |
 | live defl (in) | -0.18 | -0.18 | -0.00 | ok |
-| total defl (in) | -0.46 | -0.46 | +0.00 | ok |
+| total defl (in) | -0.46 | -0.46 | -0.00 | ok |
 | losses (%) | 9.8 | 9.8 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -2242,7 +2242,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 1538 | 1538 | +0 | ok |
 | fc sustained (psi) | 1491 | 1491 | +0 | ok |
 | live defl (in) | -0.17 | -0.17 | -0.00 | ok |
-| total defl (in) | -0.45 | -0.45 | +0.00 | ok |
+| total defl (in) | -0.45 | -0.45 | -0.00 | ok |
 | losses (%) | 9.8 | 9.8 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -2319,7 +2319,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 986 | 986 | +0 | ok |
 | fc sustained (psi) | 986 | 986 | +0 | ok |
 | live defl (in) | -2.62 | -2.62 | +0.00 | ok |
-| total defl (in) | -2.17 | -2.17 | -0.00 | ok |
+| total defl (in) | -2.17 | -2.17 | +0.00 | ok |
 | losses (%) | 13.3 | 13.3 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -2358,8 +2358,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 1138 | 1138 | +0 | ok |
 | fc total (psi) | 874 | 874 | +0 | ok |
 | fc sustained (psi) | 848 | 848 | -0 | ok |
-| live defl (in) | -3.25 | -3.25 | -0.00 | ok |
-| total defl (in) | -4.03 | -4.02 | -0.00 | ok |
+| live defl (in) | -3.25 | -3.25 | +0.00 | ok |
+| total defl (in) | -4.02 | -4.02 | +0.00 | ok |
 | losses (%) | 10.9 | 10.9 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -2569,7 +2569,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 994 | 994 | +0 | ok |
 | fc sustained (psi) | 994 | 994 | +0 | ok |
 | live defl (in) | -1.46 | -1.46 | +0.00 | ok |
-| total defl (in) | -1.06 | -1.06 | +0.00 | ok |
+| total defl (in) | -1.05 | -1.06 | +0.00 | ok |
 | losses (%) | 9.8 | 9.8 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -2609,7 +2609,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 949 | 949 | +0 | ok |
 | fc sustained (psi) | 949 | 949 | +0 | ok |
 | live defl (in) | -1.64 | -1.65 | +0.01 | ok |
-| total defl (in) | -1.24 | -1.24 | +0.00 | ok |
+| total defl (in) | -1.24 | -1.24 | +0.01 | ok |
 | losses (%) | 13.1 | 13.1 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -2649,7 +2649,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 868 | 868 | +0 | ok |
 | fc sustained (psi) | 824 | 824 | -0 | ok |
 | live defl (in) | -1.80 | -1.81 | +0.00 | ok |
-| total defl (in) | -2.58 | -2.58 | -0.00 | ok |
+| total defl (in) | -2.58 | -2.58 | +0.00 | ok |
 | losses (%) | 10.3 | 10.3 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -2926,7 +2926,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 885 | 885 | -0 | ok |
 | fc sustained (psi) | 885 | 885 | -0 | ok |
 | live defl (in) | -2.84 | -2.84 | +0.00 | ok |
-| total defl (in) | -3.62 | -3.62 | +0.00 | ok |
+| total defl (in) | -3.61 | -3.62 | +0.00 | ok |
 | losses (%) | 7.1 | 7.1 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -2966,7 +2966,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 885 | 885 | -0 | ok |
 | fc sustained (psi) | 885 | 885 | -0 | ok |
 | live defl (in) | -2.84 | -2.84 | +0.00 | ok |
-| total defl (in) | -3.62 | -3.62 | +0.00 | ok |
+| total defl (in) | -3.61 | -3.62 | +0.00 | ok |
 | losses (%) | 7.1 | 7.1 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -3043,7 +3043,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 885 | 885 | -0 | ok |
 | fc sustained (psi) | 885 | 885 | -0 | ok |
 | live defl (in) | -2.84 | -2.84 | +0.00 | ok |
-| total defl (in) | -3.62 | -3.62 | +0.00 | ok |
+| total defl (in) | -3.61 | -3.62 | +0.00 | ok |
 | losses (%) | 7.1 | 7.1 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -3385,7 +3385,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 2243 | 2243 | -0 | ok |
 | fc sustained (psi) | 1716 | 1716 | -0 | ok |
 | live defl (in) | -0.10 | -0.10 | -0.00 | ok |
-| total defl (in) | -0.29 | -0.28 | -0.00 | ok |
+| total defl (in) | -0.28 | -0.28 | -0.00 | ok |
 | losses (%) | 14.5 | 14.5 | +0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -3430,7 +3430,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 4835 | 4835 | +0 | ok |
 | fc sustained (psi) | 3950 | 3950 | +0 | ok |
 | live defl (in) | -2.13 | -2.11 | -0.02 (+0.9%) | ok |
-| total defl (in) | -6.09 | -7.02 | +0.92 (-13.2%) | KNOWN |
+| total defl (in) | -6.09 | -7.02 | +0.93 (-13.2%) | KNOWN |
 | losses (%) | 9.5 | 9.5 | -0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -3544,7 +3544,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
 | live defl (in) | -0.34 | -0.33 | -0.00 | ok |
-| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.00 | ok |
 | losses (%) | 11.5 | 11.5 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -3676,7 +3676,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
 | live defl (in) | -0.34 | -0.33 | -0.00 | ok |
-| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.00 | ok |
 | losses (%) | 11.5 | 11.5 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -3719,7 +3719,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
 | live defl (in) | -0.34 | -0.33 | -0.00 | ok |
-| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.00 | ok |
 | losses (%) | 11.5 | 11.5 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -3762,7 +3762,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
 | live defl (in) | -0.34 | -0.33 | -0.00 | ok |
-| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.00 | ok |
 | losses (%) | 11.5 | 11.5 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -3850,7 +3850,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3591 | 3591 | -0 | ok |
 | fc sustained (psi) | 2642 | 2642 | -0 | ok |
 | live defl (in) | -0.93 | -0.92 | -0.01 | ok |
-| total defl (in) | -2.16 | -2.15 | -0.01 (+0.5%) | ok |
+| total defl (in) | -2.16 | -2.15 | -0.01 | ok |
 | losses (%) | 10.8 | 10.8 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -3895,7 +3895,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3060 | 3060 | +0 | ok |
 | fc sustained (psi) | 2431 | 2431 | +0 | ok |
 | live defl (in) | -0.32 | -0.32 | -0.00 | ok |
-| total defl (in) | -1.34 | -1.33 | -0.00 | ok |
+| total defl (in) | -1.33 | -1.33 | -0.00 | ok |
 | losses (%) | 11.6 | 11.6 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -3938,7 +3938,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3060 | 3060 | +0 | ok |
 | fc sustained (psi) | 2431 | 2431 | +0 | ok |
 | live defl (in) | -0.32 | -0.32 | -0.00 | ok |
-| total defl (in) | -1.34 | -1.33 | -0.00 | ok |
+| total defl (in) | -1.33 | -1.33 | -0.00 | ok |
 | losses (%) | 11.6 | 11.6 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -3981,7 +3981,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3060 | 3060 | +0 | ok |
 | fc sustained (psi) | 2431 | 2431 | +0 | ok |
 | live defl (in) | -0.32 | -0.32 | -0.00 | ok |
-| total defl (in) | -1.34 | -1.33 | -0.00 | ok |
+| total defl (in) | -1.33 | -1.33 | -0.00 | ok |
 | losses (%) | 11.6 | 11.6 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -4048,7 +4048,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
 | live defl (in) | -0.34 | -0.33 | -0.00 | ok |
-| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.00 | ok |
 | losses (%) | 11.5 | 11.5 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -4091,7 +4091,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3735 | 3735 | -0 | ok |
 | fc sustained (psi) | 2505 | 2505 | -0 | ok |
 | live defl (in) | -0.70 | -0.71 | +0.00 | ok |
-| total defl (in) | -1.61 | -1.61 | -0.00 | ok |
+| total defl (in) | -1.61 | -1.61 | +0.00 | ok |
 | losses (%) | 11.7 | 11.7 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -4155,7 +4155,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3129 | 3129 | -0 | ok |
 | fc sustained (psi) | 2493 | 2493 | -0 | ok |
 | live defl (in) | -0.34 | -0.33 | -0.00 | ok |
-| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.00 | ok |
 | losses (%) | 11.5 | 11.5 | +0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -4200,7 +4200,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
 | live defl (in) | -0.34 | -0.33 | -0.00 | ok |
-| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.00 | ok |
 | losses (%) | 11.5 | 11.5 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -4267,7 +4267,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 1648 | 1648 | -0 | ok |
 | fc sustained (psi) | 1648 | 1648 | -0 | ok |
 | live defl (in) | -0.06 | -0.06 | -0.00 | ok |
-| total defl (in) | 0.00 | 0.00 | -0.00 | ok |
+| total defl (in) | -0.00 | 0.00 | -0.00 | ok |
 | losses (%) | 16.5 | 16.5 | +0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -4287,6 +4287,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.04% | ok |
 | torsion Tc / Tmin | 0.01% | ok |
 | crack control required (points differing) | 0 | ok |
+| cracked fraction f (L beam, every combination) | 0.00% | ok |
+| live deflection along member (L beam) | 0.00% | ok |
+| total deflection along member (L beam) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.33% | KNOWN |
@@ -4311,8 +4314,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 823 | 823 | +0 | ok |
 | fc total (psi) | 2746 | 2746 | +0 | ok |
 | fc sustained (psi) | 2168 | 2168 | +0 | ok |
-| live defl (in) | -0.44 | -0.51 | +0.07 (-14.6%) | KNOWN |
-| total defl (in) | -2.07 | -2.14 | +0.07 (-3.4%) | ok |
+| live defl (in) | -0.51 | -0.51 | -0.00 | ok |
+| total defl (in) | -2.14 | -2.14 | -0.00 | ok |
 | losses (%) | 10.1 | 10.1 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -4332,6 +4335,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.02% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| cracked fraction f (L beam, every combination) | 0.00% | ok |
+| live deflection along member (L beam) | 0.40% | KNOWN |
+| total deflection along member (L beam) | 0.09% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.33% | KNOWN |
@@ -4377,6 +4383,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.02% | ok |
 | torsion Tc / Tmin | 0.02% | ok |
 | crack control required (points differing) | 0 | ok |
+| cracked fraction f (L beam, every combination) | 0.00% | ok |
+| live deflection along member (L beam) | 0.00% | ok |
+| total deflection along member (L beam) | 0.01% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.33% | KNOWN |
@@ -4444,6 +4453,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.01% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| cracked fraction f (L beam, every combination) | 0.00% | ok |
+| live deflection along member (L beam) | 0.00% | ok |
+| total deflection along member (L beam) | 0.01% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.33% | KNOWN |
@@ -4525,7 +4537,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 1721 | 1721 | +0 | ok |
 | fc sustained (psi) | 1596 | 1596 | -0 | ok |
 | live defl (in) | -0.15 | -0.15 | -0.00 | ok |
-| total defl (in) | -0.06 | -0.05 | -0.00 | ok |
+| total defl (in) | -0.05 | -0.05 | -0.00 | ok |
 | losses (%) | 16.0 | 16.0 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -4545,6 +4557,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.01% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| cracked fraction f (L beam, every combination) | 0.00% | ok |
+| live deflection along member (L beam) | 0.00% | ok |
+| total deflection along member (L beam) | 0.01% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.36% | KNOWN |
@@ -4569,8 +4584,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 572 | 572 | -0 | ok |
 | fc total (psi) | 2286 | 2286 | -0 | ok |
 | fc sustained (psi) | 1624 | 1624 | +0 | ok |
-| live defl (in) | -0.29 | -0.29 | -0.00 | ok |
-| total defl (in) | -0.53 | -0.53 | -0.00 | ok |
+| live defl (in) | -0.29 | -0.29 | +0.00 | ok |
+| total defl (in) | -0.53 | -0.53 | +0.00 | ok |
 | losses (%) | 13.2 | 13.2 | +0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -4590,6 +4605,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.01% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| cracked fraction f (L beam, every combination) | 0.00% | ok |
+| live deflection along member (L beam) | 0.00% | ok |
+| total deflection along member (L beam) | 0.04% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.33% | KNOWN |
@@ -4615,7 +4633,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 1682 | 1682 | +0 | ok |
 | fc sustained (psi) | 1639 | 1639 | -0 | ok |
 | live defl (in) | -0.15 | -0.15 | -0.00 | ok |
-| total defl (in) | -0.17 | -0.16 | -0.00 | ok |
+| total defl (in) | -0.16 | -0.16 | -0.00 | ok |
 | losses (%) | 14.1 | 14.1 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -4635,6 +4653,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| cracked fraction f (L beam, every combination) | 0.00% | ok |
+| live deflection along member (L beam) | 0.00% | ok |
+| total deflection along member (L beam) | 0.01% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.33% | KNOWN |
@@ -4702,6 +4723,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (ACI, Eriksson Ao) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| cracked fraction f (L beam, every combination) | 0.00% | ok |
+| live deflection along member (L beam) | 0.00% | ok |
+| total deflection along member (L beam) | 0.01% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.33% | KNOWN |
@@ -4725,7 +4749,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 1929 | 1929 | -0 | ok |
 | fc sustained (psi) | 1646 | 1646 | +0 | ok |
 | live defl (in) | -0.21 | -0.21 | -0.00 | ok |
-| total defl (in) | -0.07 | -0.06 | -0.00 | ok |
+| total defl (in) | -0.06 | -0.06 | -0.00 | ok |
 | losses (%) | 14.3 | 14.3 | +0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -4742,6 +4766,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| cracked fraction f (L beam, every combination) | 0.00% | ok |
+| live deflection along member (L beam) | 0.00% | ok |
+| total deflection along member (L beam) | 0.01% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.33% | KNOWN |
@@ -4809,6 +4836,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.01% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| cracked fraction f (L beam, every combination) | 0.00% | ok |
+| live deflection along member (L beam) | 0.00% | ok |
+| total deflection along member (L beam) | 0.01% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.01% | ok |
 | transfer..construction loss RE | 0.33% | KNOWN |
@@ -4855,7 +4885,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 97 | 97 | -0 | ok |
 | fc total (psi) | 923 | 923 | -0 | ok |
 | fc sustained (psi) | 450 | 450 | -0 | ok |
-| live defl (in) | -0.02 | -0.02 | -0.00 | ok |
+| live defl (in) | -0.02 | -0.02 | +0.00 | ok |
 | total defl (in) | -0.02 | -0.02 | -0.00 | ok |
 | losses (%) | 8.7 | 8.7 | +0.0 | ok |
 | service class | U | U | same | ok |
@@ -4895,8 +4925,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 561 | 561 | -0 | ok |
 | fc total (psi) | 1513 | 1513 | -0 | ok |
 | fc sustained (psi) | 725 | 725 | -0 | ok |
-| live defl (in) | -0.08 | -0.08 | -0.00 | ok |
-| total defl (in) | -0.18 | -0.18 | -0.00 | ok |
+| live defl (in) | -0.08 | -0.08 | +0.00 | ok |
+| total defl (in) | -0.18 | -0.18 | +0.00 | ok |
 | losses (%) | 8.2 | 8.2 | +0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -5608,7 +5638,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 377 | 377 | -0 | ok |
 | fc total (psi) | 748 | 748 | +0 | ok |
 | fc sustained (psi) | 748 | 748 | +0 | ok |
-| live defl (in) | -0.10 | -0.10 | -0.00 | ok |
+| live defl (in) | -0.10 | -0.10 | +0.00 | ok |
 | total defl (in) | 0.00 | 0.00 | +0.00 | ok |
 | losses (%) | 8.0 | 8.0 | +0.0 | ok |
 | service class | U | U | same | ok |
@@ -5670,7 +5700,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
 | live defl (in) | -0.34 | -0.33 | -0.00 | ok |
-| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.00 | ok |
 | losses (%) | 11.5 | 11.5 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -5713,7 +5743,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
 | live defl (in) | -0.34 | -0.33 | -0.00 | ok |
-| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.00 | ok |
 | losses (%) | 11.5 | 11.5 | -0.0 | ok |
 | service class | T | T | same | ok |
 

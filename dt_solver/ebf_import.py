@@ -440,6 +440,10 @@ def load_ebf(path):
         cracked_prestress="eriksson",
         # Eriksson's live deflection: PCI bilinear with Icr(x) along the member
         live_defl_cracked="bilinear",
+        # Eriksson's deflections: in-place camber with the in-place transfer length, curvature integrated
+        # (trapezoid rule) over its analysis points only
+        camber_lt="final",
+        defl_integration="stations",
         # Eriksson's crack-control 5/6 factor: any bonded bar or mesh wire in tension
         crack_control_bars="any",
         # Eriksson's per-strand stress with mixed pulls: fpj_i (1 - TL / mean fpj)
