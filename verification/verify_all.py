@@ -12,6 +12,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+from dt_solver import shapes as shp  # noqa: E402
 from dt_solver.ebf_import import load_ebf  # noqa: E402
 from dt_solver.solver import DoubleTeeSolver  # noqa: E402
 
@@ -194,31 +195,36 @@ def run_case(ebf, ref):
     if dl:
         pts["delta fps (crack-control points)"] = worst_rel(dl, 1000.0)
         pts["crack spacing limit"] = worst_rel(sp, 1.0)
-    # L beams: cracked fraction f of the bilinear live deflection (Eriksson's percentCracked, with the
-    # prestress's lateral bending at the bottom corner; README 18), every service combination, |f - f_E|
-    if getattr(dt.shape, "kind", "") in ("L beam", "l beam"):
-        d = ip.deflection
-        cf = d.get("cracked_fraction", {})
-        pts["cracked fraction f (L beam, every combination)"] = max(
+    # cracked fraction f of the bilinear live deflection (Eriksson's percentCracked of "All Other Loads",
+    # with the prestress's lateral bending at the bottom corner; README 18), every service combination,
+    # |f - f_E|; every section type with live_defl_cracked = "bilinear" (all .ebf imports)
+    d = ip.deflection
+    cf = d.get("cracked_fraction", {})
+    if getattr(dt.criteria, "live_defl_cracked", "") == "bilinear":
+        pts["cracked fraction f (every combination)"] = max(
             (abs(cf.get(labels[ci], 0.0) - max(p.get("Service.Deflections.Total.subResults[4].percentCracked", 0.0)
                                                for p in combo["points"]))
              for ci, combo in enumerate(ref["stages"]["InPlace"]["ServiceResults"])), default=0.0)
-        # live and total deflection at every point of every combination (live: the floor live load L in
-        # the combination's cracked state, total: the combination's own dead-load factors plus every
-        # transient load; README 22)
+    # live and total deflection at every point of every combination (live: the floor live load L in
+    # the combination's cracked state, total: the combination's own dead-load factors plus every
+    # transient load; README 18, 22): the ledger sections (L beam, inverted tee) and spandrels, cracked
+    # or not (the lateral prestress term of f, README 18)
+    if isinstance(dt.shape, (shp.LedgerShape, shp.SpandrelShape)):
         px = {round(x / s.L, 9): j for j, x in enumerate(d["profile_x"])}
         lv, tv = [], []
         for ci, combo in enumerate(ref["stages"]["InPlace"]["ServiceResults"]):
-            lp = d["live_profile_in"][labels[ci]]
-            tp = (d.get("transient_profile_in") or d["live_profile_in"])[labels[ci]]
+            lp = (d.get("live_profile_in") or {}).get(labels[ci])
+            tp = (d.get("transient_profile_in") or d.get("live_profile_in") or {}).get(labels[ci], lp)
             dp = (d.get("dead_profile_by_combo_in") or {}).get(labels[ci], d["dead_profile_in"])
             for p in combo["points"]:
                 j = px.get(round(p["x"], 9))
-                if j is not None:
+                if j is None:
+                    continue
+                if lp is not None:
                     lv.append((lp[j], p.get("Service.Deflections.LiveLoad.deltaY[0]", 0.0)))
-                    tv.append((dp[j] + tp[j], p.get("Service.Deflections.Total.deltaY[0]", 0.0)))
-        pts["live deflection along member (L beam)"] = worst_rel(lv, 0.01)
-        pts["total deflection along member (L beam)"] = worst_rel(tv, 0.01)
+                tv.append((dp[j] + (tp[j] if tp is not None else 0.0), p.get("Service.Deflections.Total.deltaY[0]", 0.0)))
+        pts["live deflection along member (ledger, spandrel)"] = worst_rel(lv, 0.01)
+        pts["total deflection along member (ledger, spandrel)"] = worst_rel(tv, 0.01)
     # Eriksson's cracked analysis runs at every point: delta fps wherever it reports one > 0, and the I
     # of its cracked section there (SectionProperties.CompositeCracked.Izz, saved point by point in
     # reference\<case>.cracked.json by extract_cracked.py)
@@ -356,11 +362,13 @@ POINT_TOL = {"in-place stresses": 0.01, "phiMn along member": 0.001,
              # Eriksson's cracked analysis (README 8, 17): exact up to its 1 psi neutral-axis bisection
              "delta fps (crack-control points)": 0.001, "crack spacing limit": 0.001,
              "delta fps (all Class C points)": 0.001, "Icr (cracked points)": 0.001,
-             # absolute difference of the cracked fraction (0..1; README 18: seen ~1e-6)
-             "cracked fraction f (L beam, every combination)": 0.001,
+             # absolute difference of the cracked fraction (0..1; README 18: seen <= 1.4e-5 on the
+             # girders, L beams and spandrels, 7.5e-5 on the hollow core)
+             "cracked fraction f (every combination)": 0.001,
              # README 18 / 22: trapezoid rule on the analysis points, in-place camber with the in-place lt,
              # item 17's cracked analysis (seen <= 0.04 %; floor 0.01 in)
-             "live deflection along member (L beam)": 0.001, "total deflection along member (L beam)": 0.001,
+             "live deflection along member (ledger, spandrel)": 0.001,
+             "total deflection along member (ledger, spandrel)": 0.001,
              # prestress losses, as a fraction of fpj (0.05 % of 189 ksi is ~95 psi; seen: ~2 psi in place,
              # < 0.2 psi before; RE before in place: < 0.01 psi with README item 1's rule)
              "in-place losses ES/CR/SH/RE": 0.0005, "transfer..construction loss ES": 0.0005,
@@ -433,6 +441,8 @@ KNOWN.update({("DT 50ft dapped modified", k): "modify concrete extents: dap sect
                                           "delta fps (all Class C points)", "Icr (cracked points)")})
 # README 17: the total deflection of a member cracked by its dead load (Eriksson's stage-wise cracked fractions)
 KNOWN[("T-Inverted T 60ft fc7000", "total defl (in)")] = "README 17: dead-load stages cracked (stage fraction open)"
+KNOWN[("T-Inverted T 60ft fc7000", "total deflection along member (ledger, spandrel)")] = (
+    "README 17: dead-load stages cracked (stage fraction open)")
 # no cracked analysis of unsymmetric (untopped laterally unrestrained) sections: delta fps and Icr not computed
 KNOWN.update({("T-Stadium Riser", k): "README 17: unsymmetric section, no cracked analysis"
               for k in ("delta fps (all Class C points)", "Icr (cracked points)")})

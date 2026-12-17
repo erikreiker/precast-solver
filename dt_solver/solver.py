@@ -257,18 +257,31 @@ class DoubleTeeSolver:
                     if min(x - s.debond_start, self.L - x - s.debond_end) > -1e-9)
         return key or tuple(range(len(self.dt.strands)))
 
+    def strand_force_xcg(self, x, fs, lt):
+        """Lateral position of the prestress force at x: the strands' x weighted by their force (area x
+        effective stress x transferred fraction), as strand_force weights their heights. Differs from the
+        area-weighted strand_xcg only with mixed pulls (the spandrels' 0.11 dummy strands)."""
+        P = Px = 0.0
+        for s, f_s, l_s in zip(self.dt.strands, self._each(fs), self._each(lt)):
+            f = self.bond_fraction(s, x, l_s)
+            if f > 0:
+                P += s.area * f_s * f
+                Px += s.area * f_s * f * s.x
+        return Px / P if P else 0.0
+
     def lateral_ps_tension(self, x, st):
         """Bottom-fibre tension (psi) from the lateral eccentricity of the prestress on a section bent
-        about its horizontal axis (L beams: strands off the vertical centroidal axis of the transformed
-        precast section): P (xc - xcg)(xv - xc) / Iyy at the worst bottom vertex xv (lateral bending
-        about the vertical axis alone, Izy not coupled). Eriksson Beam adds it to the bottom-fibre stress
-        of its cracked fraction (percentCracked, README item 18) on its inverted tee / L beam section at
-        points the service stress alone already cracks (fb > fr), but not to its service stresses or
-        cracking moment, and not on spandrels (their percentCracked stays 0 where this term would crack
-        them). 0 for symmetric strand patterns, other section types and unsymmetric-bending sections."""
+        about its horizontal axis (strands off the vertical centroidal axis of the transformed precast
+        section): P (xc - xp)(xv - xc) / Iyy at the worst bottom vertex xv (lateral bending about the
+        vertical axis alone, Izy not coupled), xp the lateral position of the prestress force
+        (strand_force_xcg: force-weighted, as the force's height ycg). Eriksson Beam adds it to the
+        bottom-fibre stress of its cracked fraction (percentCracked, README item 18) at points the
+        service stress alone already cracks (fb > fr), but not to its service stresses or cracking
+        moment. Matched on L beams, inverted tees and spandrels (README 18). 0 for strand patterns
+        centred on the section and for unsymmetric-bending sections (stadium riser)."""
         P = st["P"]
         nc = self.section_at(x)[0]
-        if P <= 0 or getattr(nc, "u", None) is not None or not isinstance(self.dt.shape, shp.LedgerShape):
+        if P <= 0 or getattr(nc, "u", None) is not None:
             return 0.0
         key = self._bonded_key(x)
         cache = self.__dict__.setdefault("_lat_cache", {})
@@ -276,11 +289,23 @@ class DoubleTeeSolver:
         if ck not in cache:
             cache[ck] = self._nc_section(key, x).props_unsymmetric().u
         u = cache[ck]
-        dx = self.strand_xcg(x, st["lt"]) - u.xc
+        dx = self.strand_force_xcg(x, st["fse_i"], st["lt"]) - u.xc
         if abs(dx) < 1e-9 or u.Iyy <= 0:
             return 0.0
         ymin = min(v[1] for v in u.verts)
         return max(-P * dx * (vx - u.xc) / u.Iyy for vx, vy in u.verts if vy <= ymin + 1e-9)
+
+    def _biaxial_mcr(self, x, st, fr):
+        """Total moment at which the first vertex of an unsymmetric (laterally unrestrained, untopped)
+        section reaches fr under biaxial bending with the prestress (its service stresses' rule); +inf
+        if no vertex gains tension with the moment."""
+        u = self.section_at(x)[0].u
+        P = st["P"]
+        xcg = self.strand_xcg(x, st["lt"]) if P else u.xc
+        ycg = st["ycg"] if P else u.yc
+        s0 = u.sigma(P, xcg, ycg, 0.0)
+        s1 = u.sigma(P, xcg, ycg, 1.0)
+        return min(((fr - a) / (b - a) for a, b in zip(s0, s1) if b - a > 1e-15), default=float("inf"))
 
     def interface_width(self):
         """Contact width between the precast and the topping (bv for horizontal shear)."""
@@ -2340,9 +2365,11 @@ class DoubleTeeSolver:
         section's at the point of maximum total moment, over the whole member (PCI Design Handbook).
         "bilinear" (Eriksson Beam's rule, matched black-box; .ebf imports):
         PCI bilinear with the cracked fraction f = max over the member of (Ma - Mcr) / Ml, clamped to
-        0..1 (Ma total service moment, Mcr total moment cracking the bottom fibre at fr - on an L beam
-        with the prestress's lateral bending at the worst bottom corner added, lateral_ps_tension -
-        Ml the live moment), and
+        0..1 (Ma total service moment, Mcr total moment cracking the bottom fibre at fr - with the
+        prestress's lateral bending at the worst bottom corner added where its force is off the
+        section's vertical axis, lateral_ps_tension; on an unsymmetric section the first vertex at fr
+        under biaxial bending; f = 1 where the sustained load alone cracks a point without transient
+        moment - Ml the live moment), and
             delta = (1 - f) * delta(Ml / Ec I) + f * delta(Ml / Ec Icr(x)),
         both integrated along the member; I = uncracked transformed composite I, Icr(x) = transformed I
         of the cracked section (concrete in compression + steel) from the cracked analysis
@@ -2376,18 +2403,29 @@ class DoubleTeeSolver:
                 # cracked section wherever the bottom is in tension (Eriksson's CompositeCracked)
                 _, d_fps, _ = self.cracked_point(i, st, Mnc, Mdc, Mdc + Ml, fr=0.0)
                 fb = self._last_fb
-                cracked = fb > fr and st["P"] > 0 and getattr(self.section_at(x)[0], "u", None) is None
+                u = getattr(self.section_at(x)[0], "u", None)
+                cracked = fb > fr and st["P"] > 0 and u is None
                 ke.append(Mp / (self.Ec * cp.I))
                 kc.append(Mp / (self.Ec * self._last_Icr) if self._last_Icr > 0 else ke[-1])
                 mps.append(Mp)
                 mas.append(Mnc + Mdc + Ml)
                 icrs.append(self._last_Icr if 0 < self._last_Icr < cp.I - 1e-9 else None)
-                if Ml > 1e-6 * max(1.0, abs(Mnc) + abs(Mdc)):
+                # Ma - Mcr: the total moment beyond first cracking at fr
+                if u is not None and not self.has_topping:
+                    # unsymmetric section: its biaxial stresses, as its service stresses (first vertex at fr)
+                    excess = Mnc + Mdc + Ml - self._biaxial_mcr(x, st, fr)
+                else:
                     # Eriksson's cracked fraction counts the prestress's lateral bending at the worst
-                    # bottom corner of an L beam, at points cracked by the service stress alone
-                    # ("bilinear" only)
+                    # bottom corner, at points cracked by the service stress alone ("bilinear" only)
                     f_lat = self.lateral_ps_tension(x, st) if mode == "bilinear" and fb > fr else 0.0
-                    frac = max(frac, (fb + f_lat - fr) * cp.Sb / Ml)
+                    excess = (fb + f_lat - fr) * cp.Sb
+                tiny = 1e-6 * max(1.0, abs(Mnc) + abs(Mdc))
+                if Ml > tiny:
+                    frac = max(frac, excess / Ml)
+                elif abs(Ml) <= tiny and excess > 0:
+                    # cracked by the sustained load alone where there is no transient moment: (Ma - Mcr) /
+                    # Ml -> +infinity, f = 1 (Eriksson's percentCracked of a 1.0D combination)
+                    frac = 1.0
                 dfps.append((d_fps, x) if cracked else (0.0, x))
                 continue
             k_d = Mdc / (self.Ec * cp.I)
