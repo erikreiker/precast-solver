@@ -168,7 +168,7 @@ class DoubleTeeSolver:
             if not cb.include:
                 continue
             out.append(cb)
-            if self.pattern and cb.factors.get("L"):
+            if self.pattern and cb.factors.get("L") and self._span_pattern_differs():
                 for case, tag in (("Lspan", "live on span"), ("Lovh", "live on overhangs")):
                     f = dict(cb.factors)
                     f[case] = f.pop("L")
@@ -181,6 +181,19 @@ class DoubleTeeSolver:
                     f[case] = f.pop("L")
                     out.append(LoadCombination(f"{cb.label} ({tag})", f))
         return out
+
+    def _span_pattern_differs(self):
+        """The span / overhang live-load patterns are run only where both keep some live load: live load L
+        on the span and on an overhang. Otherwise one of them is the full live load and the other none, and
+        Eriksson does not repeat the combination (as the torsion patterns, README item 29): "T-Spandrel R4-06"
+        (bearings 18 / 6 in, every live point load on the span) has 3 strength combinations and 3 bearing
+        results, not 7."""
+        if getattr(self, "_span_pattern", None) is None:
+            def loaded(case):
+                ld = self.case_loading(case)
+                return bool(ld.segments or ld.points or ld.moments)
+            self._span_pattern = loaded("Lspan") and loaded("Lovh")
+        return self._span_pattern
 
     @staticmethod
     def _ecc_sign(e0, e1=None):
@@ -281,9 +294,19 @@ class DoubleTeeSolver:
             nct.add_point(b.y, b.area, self.bar_steel(b).Es / self.Ec - 1.0, b.x)
         return nct
 
+    def past_debond(self, s, x):
+        """The strand is in the section at x: at or past its debond point at both ends (a strand exactly at
+        its debond point counts, README item 17). criteria.debond_point_test = "fraction" (Eriksson Beam,
+        .ebf imports): the test on x/L in floating point, x/L >= ds/L and x/L <= 1 - de/L - at an end debond
+        point whose fraction (L - de)/L rounds above 1 - de/L the strand is out of the section ("T-L Beam
+        R4-03": 60 in debonding of a 58 ft member, x/L = 636/696)."""
+        if getattr(self.c, "debond_point_test", "distance") == "fraction":
+            xf = x / self.L
+            return xf >= s.debond_start / self.L and xf <= 1.0 - s.debond_end / self.L
+        return min(x - s.debond_start, self.L - x - s.debond_end) > -1e-9
+
     def _bonded_key(self, x):
-        key = tuple(i for i, s in enumerate(self.dt.strands)
-                    if min(x - s.debond_start, self.L - x - s.debond_end) > -1e-9)
+        key = tuple(i for i, s in enumerate(self.dt.strands) if self.past_debond(s, x))
         return key or tuple(range(len(self.dt.strands)))
 
     def strand_force_xcg(self, x, fs, lt):
@@ -571,11 +594,13 @@ class DoubleTeeSolver:
         cover = self._bar_cover(b)
         if cover is not None:
             # criteria.bar_cover = "section" (Eriksson, README 20): this bar's own cb (distance to the nearest
-            # precast surface) with (cb + Ktr)/db kept within 1.0 .. 2.5, psi_t = 1.3 only with more than
-            # 12 in of concrete directly below it
-            cb, below = cover
+            # precast surface, at most half the clear spacing to its neighbours), psi_t = 1.3 only with more
+            # than 12 in of concrete directly below it, and the shorter of ACI 25.4.2.3 ((cb + Ktr)/db up to
+            # 2.5) and ACI Table 25.4.2.2 (K 1.5 where the clear spacing is at least 2 db and the clear cover at
+            # least db, else 1.0)
+            cb, below, k_table = cover
             psi_t = 1.3 if below > 12.0 else 1.0
-            K = min(2.5, max(1.0, cb / db))
+            K = min(2.5, max(k_table, cb / db))
         ld = 0.075 * fy * psi_t * psi_s / (lam * sq * K) * db * self.c.mild_dev_multiplier
         # mesh wires with known cross-wire spacing s develop over two cross wires: ld = max(ACI, 2 s, 8 in)
         # (Eriksson, matched on stem mesh with s = 4, 5, 6, 8 in: 8, 10, 12, 16 in; ACI 25.4.6.2 minimum
@@ -585,17 +610,28 @@ class DoubleTeeSolver:
         return max(ld, 12.0)
 
     def _bar_cover(self, b):
-        """(cb, concrete height below the bar) of a bar inside the precast section, when
-        criteria.bar_cover = "section"; None otherwise (or for a bar outside the precast)."""
+        """(cb, concrete height below the bar, K of ACI Table 25.4.2.2) of a bar inside the precast section,
+        when criteria.bar_cover = "section"; None otherwise (or for a bar outside the precast). Eriksson
+        (README item 20): cb is the distance from the bar centre to the nearest precast surface or half the
+        clear distance to the nearest other bar or mesh wire that runs beside it somewhere along the member,
+        whichever is less (strands do not count); the table's K-equivalent is 1.5 where that clear spacing is
+        at least 2 db and the clear cover at least db, else 1.0."""
         if getattr(self.c, "bar_cover", "fixed") != "section":
             return None
         cache = self.__dict__.setdefault("_bar_cover_cache", {})
-        key = (b.x, b.y)
+        key = (b.x, b.y, b.diameter, b.start, b.end)
         if key not in cache:
             g = self.geom
             if shp.in_concrete(g.solids, g.voids, b.x, b.y):
-                cache[key] = (shp.surface_distance(g.solids, g.voids, b.x, b.y),
-                              shp.depth_below(g.solids, g.voids, b.x, b.y))
+                surface = shp.surface_distance(g.solids, g.voids, b.x, b.y)
+                clear = math.inf
+                for o in self.dt.bars:
+                    dist = math.hypot(o.x - b.x, o.y - b.y)
+                    if dist > 1e-6 and o.start < b.end and b.start < o.end:
+                        clear = min(clear, dist - b.diameter / 2 - o.diameter / 2)
+                db = b.diameter
+                k_table = 1.5 if clear >= 2 * db - 1e-9 and surface - db / 2 >= db - 1e-9 else 1.0
+                cache[key] = (min(surface, clear / 2), shp.depth_below(g.solids, g.voids, b.x, b.y), k_table)
             else:
                 cache[key] = None
         return cache[key]
@@ -1035,12 +1071,15 @@ class DoubleTeeSolver:
 
     # ------------------------------------------------------------ deflections
 
-    def _deflect(self, beam, curvature, x):
+    def _deflect(self, beam, curvature, x, inplace=False):
         """Deflection(s) at x from a curvature function: integrated along the member ("exact", default)
         or, with criteria.deflection_integration = "stations" (Eriksson Beam, .ebf imports), from the
-        curvatures at the analysis stations by the trapezoidal rule (SimpleBeam.deflection_stations)."""
+        curvatures at the analysis stations by the trapezoidal rule (SimpleBeam.deflection_stations) -
+        for the in-place deflections (inplace=True) at the in-place stage's own stations only
+        (self.inplace_xr where given: a transfer-stage point such as an end debond point is not one of
+        them; README item 22)."""
         if getattr(self.c, "deflection_integration", "exact") == "stations":
-            xs = [r * self.L for r in self.xr]
+            xs = [r * self.L for i, r in enumerate(self.xr) if not inplace or self._in_place_station(i)]
             return beam.deflection_stations(xs, [curvature(t) for t in xs], x)
         return beam.deflection(curvature, x)
 
@@ -1746,8 +1785,10 @@ class DoubleTeeSolver:
                     # else h
                     line22 = loc + s_t <= 2 * h / 3 + 1e-9
                     Lc = h - loc if line22 else h
+                    # lambda_rules = "eriksson" (.ebf imports): no lambda in it (README item 23)
+                    lam_t = 1.0 if getattr(c, "lambda_rules", "conservative") == "eriksson" else lam
                     row.update({"torsion_region": region, "Asv_s": at_s, "torsion_check_line22": line22,
-                                "Tn_max_phi": c.phi_shear * 1.13 * lam * sqfc * Dw * Lc ** 2})
+                                "Tn_max_phi": c.phi_shear * 1.13 * lam_t * sqfc * Dw * Lc ** 2})
                 elif c.torsion_method == "ACI":
                     # ACI 318-14 22.7: threshold on the web (shear) section, thin-walled tube design
                     Acp = sum(sec.polygon_terms(p)[0] for p in self.geom.shear)
@@ -1846,7 +1887,11 @@ class DoubleTeeSolver:
                     row["torsion_no_core"] = True
                 Vs_max = 8 * sqfc * bwd
                 av = self.av_per_in(x, row.get("xr"))
-                Vs = min(av * dt.mild.fy * d, Vs_max)
+                # criteria.vs_cap = "eriksson" (.ebf imports): Eriksson's Vs = Av fy d / s in phi Vn with no cap;
+                # the 8 sqrt(f'c) bw d section limit (ACI 22.5.1.2) stays on Vs required (README item 34)
+                Vs = av * dt.mild.fy * d
+                if getattr(c, "vs_cap", "cap") != "eriksson":
+                    Vs = min(Vs, Vs_max)
                 in_zone = bool(self.no_shear_zones) and any(a - 1e-6 <= x <= b + 1e-6 for a, b in self.no_shear_zones)
                 Vs_zone = Vs
                 if in_zone:
@@ -2167,6 +2212,7 @@ class DoubleTeeSolver:
                                    ("lambda_rules = eriksson", getattr(c, "lambda_rules", "") == "eriksson"
                                     and self.dt.concrete.lightweight_lambda < 1.0),
                                    ("stirrup_credit = eriksson", getattr(c, "stirrup_credit", "") == "eriksson"),
+                                   ("vs_cap = eriksson", getattr(c, "vs_cap", "") == "eriksson"),
                                    ("crack_control_cover = nearest", getattr(c, "crack_control_cover", "") == "nearest"),
                                    ("slender_flexure_region = eriksson",
                                     getattr(c, "slender_flexure_region", "") == "eriksson"
@@ -2455,7 +2501,7 @@ class DoubleTeeSolver:
         ps_cam = self.prestress_state("camber", beam)
         # deflections at midspan (first) and at every analysis point (overhang tips included)
         self._defl_x = [mid] + [r * self.L for r in self.xr]
-        D = lambda k: self._deflect(beam, k, self._defl_x)
+        D = lambda k: self._deflect(beam, k, self._defl_x, inplace=True)
         p_ps = D(self._ps_curvature(ps_cam, Eci))
         base_ps_release = self._deflect(beam, self._ps_curvature(ps_rel, Eci), mid)
         p_sw = D(self._load_curvature(beam, loads["SW"], Eci))
@@ -2824,6 +2870,10 @@ class DoubleTeeSolver:
         """Deflections at self._defl_x from curvatures ks at the points xs (stations or interpolated)."""
         at = getattr(self, "_defl_x", [self.L / 2])
         if getattr(self.c, "deflection_integration", "exact") == "stations":
+            if self.inplace_xr is not None:
+                # the in-place stage's own stations only (see _deflect)
+                keep = [j for j, x in enumerate(xs) if round(x / self.L, 9) in self.inplace_xr]
+                xs, ks = [xs[j] for j in keep], [ks[j] for j in keep]
             return beam.deflection_stations(xs, ks, at)
 
         def curv(x):

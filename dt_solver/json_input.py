@@ -206,6 +206,8 @@ CRITERIA_ENUMS = {
     "service_class_fibre": ("bottom", "any"),
     "slender_flexure_region": ("none", "eriksson"),
     "torsion_xxy_split": ("max", "eriksson"),
+    "debond_point_test": ("distance", "fraction"),
+    "vs_cap": ("cap", "eriksson"),
     "hs_demand": ("total", "composite"),
     "hs_method": ("ACI", "PCI"),
     "hs_fc": ("precast", "weakest"),

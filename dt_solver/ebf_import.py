@@ -637,6 +637,12 @@ def load_ebf(path):
         service_class_fibre="any",
         # Eriksson's slender spandrel flexure region (3h or more from the bearings): no torsion steel there
         slender_flexure_region="eriksson",
+        # Eriksson's debond-point test on x/L in floating point (a strand exactly at an end debond point can
+        # be out of the section; README item 17)
+        debond_point_test="fraction",
+        # Eriksson's phi Vn: Vs = Av fy d / s of the stirrups provided, not capped at 8 sqrt(f'c) bw d
+        # (README item 34)
+        vs_cap="eriksson",
         # Eriksson's per-strand stress with mixed pulls: fpj_i (1 - TL / mean fpj)
         mixed_pull_fse="proportional",
         # Eriksson's flexure: concrete stress (Popovics) taken off bars and strands above the neutral
