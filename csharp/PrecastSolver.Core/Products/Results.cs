@@ -198,6 +198,12 @@ namespace PrecastSolver.Products
                                     Or0(Ratio(s["fc_sust_psi"], s["fc_sust_limit_psi"])));
                     label = "stress / limit";
                 }
+                else if (name == "topping compression")
+                {
+                    util = Math.Max(Or0(Ratio(s["topping_fc_total_psi"], s["topping_fc_total_limit_psi"])),
+                                    Or0(Ratio(s["topping_fc_sust_psi"], s["topping_fc_sust_limit_psi"])));
+                    label = "stress / limit";
+                }
                 else if (name == "live deflection")
                 {
                     util = s.Get("defl_live_ratio"); label = "deflection / allowable";

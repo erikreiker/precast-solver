@@ -62,6 +62,22 @@ namespace PrecastSolver.Tests.Ebf
 
         protected static double N(object? v) => PyV.D(v);
         protected static List<object?> L(params object?[] xs) => xs.ToList();
+        /// <summary>The document's values as the solver's reader sees them (plain floats, not RawFloat).</summary>
+        protected static object? PlainOf(object? v)
+        {
+            switch (v)
+            {
+                case RawFloat r: return r.Value;
+                case PyDict d:
+                {
+                    var o = new PyDict();
+                    foreach (var kv in d) o[kv.Key] = PlainOf(kv.Value);
+                    return o;
+                }
+                case List<object?> l: return l.Select(PlainOf).ToList();
+                default: return v;
+            }
+        }
         protected static void AssertPyEq(object? expected, object? actual) =>
             Assert.True(PyV.Eq(expected, actual), $"expected {PyV.Repr(expected)}, got {PyV.Repr(actual)}");
         protected static void Near(double expected, double actual, int places = 7) =>
@@ -335,7 +351,9 @@ namespace PrecastSolver.Tests.Ebf
             AssertPyEq(L(24L, 26L, 29L), b.Doc.Get("Reinforcement.Debonding[0].StrandIDs"));
             var g2 = (PyDict)((List<object?>)b.Summary()["strand_groups"]!)[2]!;
             AssertPyEq(L("23-30", 23L, 30L), L(g2["ids"], g2["first_id"], g2["last_id"]));    // computed, not stored
-            Assert.Equal("21-28", b.Doc.Get("Reinforcement.StrandGroups[2].ID"));   // untouched group: text kept
+            // every group's text is rewritten: Eriksson numbers a group's strands from its ID text (probed)
+            Assert.Equal("23-30", b.Doc.Get("Reinforcement.StrandGroups[2].ID"));
+            Assert.DoesNotContain(b.Check(), w => w.Contains("ID text"));
             Assert.Equal("1-6", b.Doc.Get("Reinforcement.StrandGroups[0].ID"));     // edited group: rewritten
             var st = b.Strands();
             Assert.Equal(32, st.Count);
@@ -550,7 +568,13 @@ namespace PrecastSolver.Tests.Ebf
                 var g = dt.Shape.Geometry();
                 Near(dt.Shape.Height, b.SectionHeightIn()!.Value, 6);
                 Near(g.Xmax - g.Xmin, b.SectionWidthIn()!.Value, 6);
-                Assert.Equal(dt.Strands.Count, b.StrandCount());
+                var laid = EbfImport.StrandsFrom((List<object?>)PlainOf(b.Doc.Get("Reinforcement.StrandGroups"))!, dt.Shape);
+                Assert.Equal(laid.Count, b.StrandCount());
+                // strands on / too near a face are left out of the analysis (dt_solver README item 24) and
+                // reported by check()
+                var out_ = laid.Count - dt.Strands.Count;
+                Assert.True(out_ >= 0, p);
+                Assert.Equal(out_ > 0, b.Check().Any(w => w.Contains("d/(2 sqrt 2)")));
             }
         }
     }
@@ -839,7 +863,7 @@ namespace PrecastSolver.Tests.Ebf
             var s = Beam.Schema();
             Assert.True(((PyDict)s["enums"]!).Has("transfer_support"));
             Assert.True(((PyDict)s["enums"]!).Has("stirrup_shapes"));
-            Assert.Contains("upward", (string)((PyDict)s["load_cases"]!)["Ws"]!);
+            Assert.Contains("downward", (string)((PyDict)s["load_cases"]!)["Ws"]!);   // Eriksson applies suction with the sign entered
             var ops = ((List<object?>)s["operations"]!).Cast<PyDict>().ToList();
             var names = ops.Select(o => (string)o["op"]!).ToHashSet();
             foreach (var n in new[] { "edit_point_load", "edit_line_load", "edit_rebar", "edit_mesh", "edit_stirrup_zone",

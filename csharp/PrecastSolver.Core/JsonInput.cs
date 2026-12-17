@@ -333,9 +333,27 @@ namespace PrecastSolver
             ("torsion_method", new[] { "ACI", "PCI", "Slender" }),
             ("mixed_pull_fse", new[] { "absolute", "proportional" }),
             ("shear_d_hogging", new[] { "conservative", "eriksson" }),
+            ("torsion_over_tnmax", new[] { "no_concrete", "eriksson" }),
+            ("vci_mcre", new[] { "aci", "eriksson" }),
+            ("vci_vi", new[] { "aci", "eriksson" }),
             ("live_defl_cracked", new[] { "pci", "bilinear", "fibre" }),
+            ("camber_lt", new[] { "camber", "final" }),
             ("cracked_prestress", new[] { "consistent", "eriksson" }),
             ("crack_control_bars", new[] { "tension_layer", "any" }),
+            ("crack_control_cover", new[] { "tension_face", "nearest" }),
+            ("comp_zone_steel", new[] { "none", "eriksson" }),
+            ("strand_curve", new[] { "pci", "eriksson" }),
+            ("phi_dev_transition", new[] { "min", "interpolate" }),
+            ("phi_dev_weight", new[] { "force", "area" }),
+            ("bar_cover", new[] { "fixed", "section" }),
+            ("deflection_integration", new[] { "exact", "stations" }),
+            ("live_defl_cases", new[] { "all", "L" }),
+            ("total_defl_dead", new[] { "full", "combination" }),
+            ("lambda_rules", new[] { "conservative", "eriksson" }),
+            ("per_foot_width", new[] { "slab", "topping" }),
+            ("stirrup_credit", new[] { "spacing", "eriksson" }),
+            ("service_class_fibre", new[] { "bottom", "any" }),
+            ("slender_flexure_region", new[] { "none", "eriksson" }),
             ("hs_demand", new[] { "total", "composite" }),
             ("hs_method", new[] { "ACI", "PCI" }),
             ("hs_fc", new[] { "precast", "weakest" }),
@@ -344,6 +362,9 @@ namespace PrecastSolver
         {
             ("method", new[] { "PCI", "MANUAL" }),
             ("relaxation_pull", new[] { "strand", "average" }),
+            ("early_relaxation", new[] { "magura", "eriksson" }),
+            ("relaxation_constants", new[] { "pci", "eriksson" }),
+            ("handling_losses", new[] { "construction", "release" }),
         };
 
         /// <summary>Raise ValueError for an unknown value of a string criteria option.</summary>
@@ -386,7 +407,7 @@ namespace PrecastSolver
             var c = Sub(d, "concrete");
             var concrete = new Concrete(fc: Dg(c, "fc_psi", 5000.0), fci: Dg(c, "fci_psi", 3500.0),
                                         unitWeight: Dg(c, "unit_weight_pcf", 150.0), Ec: DgN(c, "Ec_psi"), Eci: DgN(c, "Eci_psi"),
-                                        lightweightLambda: Dg(c, "lambda", 1.0));
+                                        lightweightLambda: Dg(c, "lambda", 1.0), lambdaInitial: DgN(c, "lambda_initial"));
             var t = Sub(d, "topping");
             var topping = new Topping();
             if (Dg(t, "thickness_in", 0) > 0)
@@ -398,6 +419,7 @@ namespace PrecastSolver
                     Width = t.Has("width_in") ? Py.ToDouble(t["width_in"]) : g.Xmax - g.Xmin,
                     HaunchThickness = Dg(t, "haunch_in", 0.0), HaunchWidth = Dg(t, "haunch_width_in", 0.0),
                     Alignment = Sg(t, "alignment", "center"),
+                    Offset = Py.Truthy(t.Get("offset_in")) ? Py.ToDouble(t["offset_in"]) : 0.0,
                     Concrete = new Concrete(fc: Dg(t, "fc_psi", 4000.0), fci: 0.0, unitWeight: Dg(t, "unit_weight_pcf", 150.0), Ec: DgN(t, "Ec_psi")),
                     Composite = Bg(t, "composite", true), AddWeight = Bg(t, "add_weight", true),
                 };
@@ -561,7 +583,25 @@ namespace PrecastSolver
                 TimeReleaseHr = Dg(lo, "time_release_hr", 8.0), TimeErectionHr = Dg(lo, "time_erection_hr", 720.0),
                 ManualInitial = Dg(lo, "manual_initial", 0.15), ManualFinal = Dg(lo, "manual_final", 0.20),
                 RelaxationPull = Sg(lo, "relaxation_pull", "strand"),
+                EarlyRelaxation = Sg(lo, "early_relaxation", "magura"),
+                RelaxationConstants = Sg(lo, "relaxation_constants", "pci"),
+                HandlingLosses = Sg(lo, "handling_losses", "construction"),
             };
+            foreach (var k in new[] { "Kes", "Kcir", "Kcr", "Ksh", "Kcr_initial" })   // PCI (Zia et al.) coefficients (Kcr 1.6 sand-lightweight)
+            {
+                if (lo.Get(k) != null)
+                {
+                    double v = Py.ToDouble(lo[k]);
+                    switch (k)
+                    {
+                        case "Kes": losses.Kes = v; break;
+                        case "Kcir": losses.Kcir = v; break;
+                        case "Kcr": losses.Kcr = v; break;
+                        case "Ksh": losses.Ksh = v; break;
+                        case "Kcr_initial": losses.KcrInitial = v; break;
+                    }
+                }
+            }
             List<LoadCombination> Combos(string key, List<LoadCombination> dflt)
             {
                 if (cr.Has(key))
@@ -599,6 +639,7 @@ namespace PrecastSolver
             {
                 StrandSteel = steel, Topping = topping,
                 BearingStart = Dg(bd, "start_in", 0.0), BearingEnd = Dg(bd, "end_in", 0.0), BearingLength = Dg(bd, "length_in", 6.0),
+                BearingLengthEnd = DgN(bd, "length_end_in"),
                 LineLoads = lineLoads, PointLoads = pointLoads, PointMoments = pointMoments,
                 PatternLive = Bg(d, "pattern_live", false), Source = Sg(d, "source", "json"),
             };
@@ -700,13 +741,17 @@ namespace PrecastSolver
                 row.Update(DrapeFields(s, dt.Length));
                 strandList.Add(row);
             }
+            var concD = PyDict.Of("fc_psi", c.Fc, "fci_psi", c.Fci, "unit_weight_pcf", c.UnitWeight, "Ec_psi", c.Ec, "Eci_psi", c.Eci,
+                                  "lambda", c.LightweightLambda);
+            if (c.LambdaInitial != null) concD["lambda_initial"] = c.LambdaInitial.Value;
+            var bearD = PyDict.Of("start_in", dt.BearingStart, "end_in", dt.BearingEnd, "length_in", dt.BearingLength);
+            if (dt.BearingLengthEnd != null) bearD["length_end_in"] = dt.BearingLengthEnd.Value;
             var out_ = PyDict.Of(
                 "name", dt.Name, "length_ft", dt.Length / 12.0, "section", sec,
-                "concrete", PyDict.Of("fc_psi", c.Fc, "fci_psi", c.Fci, "unit_weight_pcf", c.UnitWeight, "Ec_psi", c.Ec, "Eci_psi", c.Eci,
-                                      "lambda", c.LightweightLambda),
+                "concrete", concD,
                 "strands", PyDict.Of("fpu_psi", dt.StrandSteel.Fpu, "Eps_psi", dt.StrandSteel.Eps, "pull", dt.StrandSteel.Pull,
                                      "low_relaxation", dt.StrandSteel.LowRelaxation, "list", strandList),
-                "bearing", PyDict.Of("start_in", dt.BearingStart, "end_in", dt.BearingEnd, "length_in", dt.BearingLength),
+                "bearing", bearD,
                 "roof_as_live", dt.RoofAsLive, "unsymmetric_bending", dt.UnsymmetricBending,
                 "stirrups", PyDict.Of("av_in2_per_ft", dt.StirrupAvPerIn * 12.0,
                                       "zones", dt.StirrupZones.Select(z => (object?)PyDict.Of("start_in", z.Start, "length_in", z.Length,
@@ -732,6 +777,8 @@ namespace PrecastSolver
                                             "unit_weight_pcf", t.Concrete.UnitWeight, "Ec_psi", t.Concrete.Ec, "composite", t.Composite,
                                             "add_weight", t.AddWeight, "haunch_in", t.HaunchThickness,
                                             "haunch_width_in", t.HaunchWidth, "alignment", t.Alignment);
+                if (t.Offset != 0)
+                    ((PyDict)out_["topping"]!)["offset_in"] = t.Offset;
             }
             var lines = new List<object?>();
             foreach (var ll in dt.LineLoads)

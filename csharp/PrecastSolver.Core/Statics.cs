@@ -152,6 +152,27 @@ namespace PrecastSolver
             return (V, M);
         }
 
+        /// <summary>Internal torque at x (just right of x when side=+1) from distributed / concentrated torques
+        /// (the load's segments and points), the member restrained against twist at both supports with
+        /// uniform GJ: a torque between the supports divides between them in inverse proportion to its
+        /// distance from each, and a torque on an overhang goes to the support next to it in full (no
+        /// lever arm, unlike a force: VM would hand the far support (x - xa)/(xb - xa) of it, in the
+        /// opposite sense). Same as VM's shear when there are no overhang torques.</summary>
+        public double Torque(Loading load, double x, double side = +1)
+        {
+            var (F, _) = load.Total(L);
+            double F_left = load.Left(Xa).F;                  // torque applied before the first support
+            var inner = load.Clip(Xa, Xb, inside: true);      // between the supports (inclusive)
+            var (Fi, Mi) = inner.Total(L);
+            double Rb = (F - F_left - Fi) + Py.Div(Mi - Fi * Xa, Xb - Xa);
+            double Ra = F - Rb;
+            double xe = x + side * 1e-9;
+            double T = -load.Left(xe).F;
+            if (Xa < xe) T += Ra;
+            if (Xb < xe) T += Rb;
+            return T;
+        }
+
         (List<double> xs, List<double> y) Integrate(Func<double, double> curvature, int n)
         {
             double L = this.L;
@@ -189,6 +210,51 @@ namespace PrecastSolver
             double ya = Interp(xs, y, Xa, n), yb = Interp(xs, y, Xb, n);
             Func<double, double> line = t => ya + (yb - ya) * (t - Xa) / (Xb - Xa);
             return x.Select(t => Interp(xs, y, t, n) - line(t)).ToList();
+        }
+
+        /// <summary>Deflection at x (upward positive) from the curvatures kappa at the given stations (sorted, in),
+        /// Eriksson Beam's way: rotation and then deflection by the trapezoidal rule between consecutive
+        /// stations, zero deflection at the two supports. Between stations the curvature is taken linear
+        /// (rotation exact for it) and the deflection follows the same trapezoidal step.</summary>
+        Func<double, double> StationsAt(IList<double> stations, IList<double> kappa)
+        {
+            var xs = stations;
+            var k = kappa;
+            var th = new List<double> { 0.0 };
+            var y = new List<double> { 0.0 };
+            for (int i = 0; i < xs.Count - 1; i++)
+            {
+                double h = xs[i + 1] - xs[i];
+                th.Add(th[th.Count - 1] + (k[i] + k[i + 1]) / 2 * h);
+                y.Add(y[y.Count - 1] + (th[i] + th[i + 1]) / 2 * h);
+            }
+            return t =>
+            {
+                int j = 0;
+                while (j < xs.Count - 2 && t > xs[j + 1]) j++;
+                double h = xs[j + 1] - xs[j];
+                double u = t - xs[j];
+                if (h <= 0) return y[j];
+                double k_u = k[j] + (k[j + 1] - k[j]) * u / h;
+                double th_u = th[j] + (k[j] + k_u) / 2 * u;
+                return y[j] + (th[j] + th_u) / 2 * u;
+            };
+        }
+
+        public double DeflectionStations(IList<double> stations, IList<double> kappa, double x)
+        {
+            var at = StationsAt(stations, kappa);
+            double ya = at(Xa), yb = at(Xb);
+            return at(x) - (ya + (yb - ya) * (x - Xa) / (Xb - Xa));
+        }
+
+        /// <summary>DeflectionStations at several points (Python's list/tuple x).</summary>
+        public List<double> DeflectionStations(IList<double> stations, IList<double> kappa, IList<double> x)
+        {
+            var at = StationsAt(stations, kappa);
+            double ya = at(Xa), yb = at(Xb);
+            Func<double, double> line = t => ya + (yb - ya) * (t - Xa) / (Xb - Xa);
+            return x.Select(t => at(t) - line(t)).ToList();
         }
     }
 }

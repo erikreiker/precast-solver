@@ -257,7 +257,7 @@ namespace PrecastSolver.Ebf
                 if (-1e-6 <= tw - oldW.Value && tw - oldW.Value <= 1.0 + 1e-6)          // equal, or flange + joint (143.5 -> 144)
                     S(tp + "Width", tw + (W.Value - oldW.Value));
             }
-            if (t == "InvertedTSection" && Eq(G(tp + "CalculateWidthMethod", 1L), 0L))
+            if (T(G(tp + "IsIncluded", false)) && Eq(G(tp + "CalculateWidthMethod", 1L), 0L))
                 S(tp + "Width", CalculatedToppingWidth());
             // mesh that belongs to the flange / a stem of a tee
             if (t == "TBeamSection")
@@ -297,16 +297,13 @@ namespace PrecastSolver.Ebf
             return res;
         }
 
-        /// <summary>Eriksson's calculated (CalculateWidthMethod 0) topping width of an inverted tee / L beam:
-        /// 16 t + haunch width (inverted tee), 6 t + haunch width (L beam) - as in the sample files.</summary>
-        public double CalculatedToppingWidth()
-        {
-            var tp = P(G("ConcreteExtents.Topping"));
-            var mt = tp.Get("MidThickness");
-            var t = D(T(mt) ? mt : 0.0);
-            var hw = tp.Get("HaunchWidth");
-            return (SectionType == "inverted tee" ? 16.0 : 6.0) * t + D(T(hw) ? hw : 0.0);
-        }
+        /// <summary>Eriksson's calculated (CalculateWidthMethod 0) topping width, which it recomputes on analysis
+        /// whatever Width holds: the top width of the precast (stem / wall / flange / slab) plus
+        /// min(16 t, MinimumBayWidth, L/6) when centred, min(6 t, bay/2, L/12) when aligned left / right or
+        /// offset (probed; dt_solver README item 25).</summary>
+        public double CalculatedToppingWidth() =>
+            DtLayout.CalculatedToppingWidth(P(G("ConcreteExtents.Topping")), P(G("ConcreteExtents.TypicalSection")),
+                                            D(G("ConcreteExtents.Length")));
 
         /// <summary>ConcreteExtents.Sections[*].iEnd / jEnd are copies of the typical section; keep their dimensions
         /// equal to it (Eriksson rebuilds them from the typical section when it opens a file).</summary>
@@ -430,25 +427,25 @@ namespace PrecastSolver.Ebf
             S(t + "IsIncluded", true);
             if (haunchThicknessIn.Value != null) S(t + "HaunchThickness", Positive(haunchThicknessIn.Value, "haunch_thickness_in", true));
             if (haunchWidthIn.Value != null) S(t + "HaunchWidth", Positive(haunchWidthIn.Value, "haunch_width_in", true));
-            if (widthIn.Value != null)
-            {
-                S(t + "Width", Positive(widthIn.Value, "width_in"));
-                S(t + "CalculateWidthMethod", 1L);
-            }
-            else if (Eq(G(t + "CalculateWidthMethod", 1L), 0L) && SectionClass == "InvertedTSection")
-                S(t + "Width", CalculatedToppingWidth());   // Eriksson's calculated width
-            else if (!T(G(t + "Width")))
-            {
-                var sw = SectionWidthIn();
-                S(t + "Width", Tn(sw) ? sw!.Value : 0.0);
-                S(t + "CalculateWidthMethod", 1L);
-            }
             if (alignment.Value != null)
             {
                 var al = PyV.Str(alignment.Value).ToLowerInvariant();
                 long a = al == "left" ? 0 : al == "center" || al == "centre" ? 1 : al == "right" ? 2 : -1;
                 if (a < 0) throw new EbfError("alignment must be left, center or right");
                 S(t + "ToppingAlignment", a);
+            }
+            if (widthIn.Value != null)
+            {
+                S(t + "Width", Positive(widthIn.Value, "width_in"));
+                S(t + "CalculateWidthMethod", 1L);
+            }
+            else if (Eq(G(t + "CalculateWidthMethod", 1L), 0L))
+                S(t + "Width", CalculatedToppingWidth());   // Eriksson's calculated width
+            else if (!T(G(t + "Width")))
+            {
+                var sw = SectionWidthIn();
+                S(t + "Width", Tn(sw) ? sw!.Value : 0.0);
+                S(t + "CalculateWidthMethod", 1L);
             }
             const string c = "DesignCriteria.Concrete.Topping.";
             if (fcPsi.Value != null || unitWeightPcf.Value != null)

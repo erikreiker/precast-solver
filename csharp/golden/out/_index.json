@@ -6,6 +6,12 @@
   "verdict": "fail"
  },
  {
+  "name": "case_CK_IT_40ft_wind_point",
+  "input": "CK IT 40ft wind point.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
   "name": "case_DT_40ft",
   "input": "DT 40ft.ebf",
   "ok": true,
@@ -306,6 +312,30 @@
   "verdict": "fail"
  },
  {
+  "name": "case_T-Inverted_T_60ft_nodnc_dc10",
+  "input": "T-Inverted T 60ft nodnc dc10.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_60ft_nodnc_live25",
+  "input": "T-Inverted T 60ft nodnc live25.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_D4_50ft_overhang_bars_pattern",
+  "input": "T-Inverted T D4 50ft overhang bars pattern.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_D5_40ft_dapped_bars_cracked",
+  "input": "T-Inverted T D5 40ft dapped bars cracked.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
   "name": "case_T-Inverted_T_bearing",
   "input": "T-Inverted T bearing.ebf",
   "ok": true,
@@ -314,6 +344,12 @@
  {
   "name": "case_T-Inverted_T_dapped",
   "input": "T-Inverted T dapped.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_eccentric_strands",
+  "input": "T-Inverted T eccentric strands.ebf",
   "ok": true,
   "verdict": "fail"
  },
@@ -348,6 +384,18 @@
   "verdict": "fail"
  },
  {
+  "name": "case_T-Inverted_T_sand_lightweight_user_lambda",
+  "input": "T-Inverted T sand lightweight user lambda.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_setback_20_7",
+  "input": "T-Inverted T setback 20 7.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
   "name": "case_T-Inverted_T_top_steel_fy40",
   "input": "T-Inverted T top steel fy40.ebf",
   "ok": true,
@@ -362,6 +410,12 @@
  {
   "name": "case_T-Inverted_T_top_steel",
   "input": "T-Inverted T top steel.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_topping_offset",
+  "input": "T-Inverted T topping offset.ebf",
   "ok": true,
   "verdict": "fail"
  },
@@ -396,8 +450,20 @@
   "verdict": "fail"
  },
  {
+  "name": "case_T-L_Beam_60ft_fc7000_dnc15",
+  "input": "T-L Beam 60ft fc7000 dnc15.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
   "name": "case_T-L_Beam_60ft_fc7000",
   "input": "T-L Beam 60ft fc7000.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-L_Beam_D8_48ft_untopped_pattern_handling",
+  "input": "T-L Beam D8 48ft untopped pattern handling.ebf",
   "ok": true,
   "verdict": "fail"
  },
@@ -420,8 +486,20 @@
   "verdict": "fail"
  },
  {
+  "name": "case_T-L_Beam_overhang",
+  "input": "T-L Beam overhang.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
   "name": "case_T-L_Beam_point_loads",
   "input": "T-L Beam point loads.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-L_Beam_strands_near_faces",
+  "input": "T-L Beam strands near faces.ebf",
   "ok": true,
   "verdict": "fail"
  },
@@ -456,6 +534,18 @@
   "verdict": "required"
  },
  {
+  "name": "case_T-Spandrel_36ft_cracked_stem_right",
+  "input": "T-Spandrel 36ft cracked stem right.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Spandrel_40ft_cracked",
+  "input": "T-Spandrel 40ft cracked.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
   "name": "case_T-Spandrel_40ft",
   "input": "T-Spandrel 40ft.ebf",
   "ok": true,
@@ -488,6 +578,12 @@
  {
   "name": "case_T-Spandrel_humid50",
   "input": "T-Spandrel humid50.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_T-Spandrel_setback_pads",
+  "input": "T-Spandrel setback pads.ebf",
   "ok": true,
   "verdict": "required"
  },

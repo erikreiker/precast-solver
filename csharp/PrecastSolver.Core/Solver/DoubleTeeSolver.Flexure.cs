@@ -73,18 +73,22 @@ namespace PrecastSolver
                     bars.Add((b, Htot - b.Y, BarDeveloped(b, x, fc_pre)));
             }
 
-            (double, double, double) BarForces(double c)
+            bool displaced = C.CompZoneSteel == "eriksson";
+
+            // (F, F d) of the bars in equilibrium, Eriksson's displaced-concrete reduction included.
+            (double, double) BarForces(double c)
             {
-                double F = 0.0, Fm = 0.0, Fpos = 0.0;
+                double F = 0.0, Fm = 0.0;
                 foreach (var (b, d, k) in bars)
                 {
                     var st = BarSteel(b);
-                    double f = b.Area * k * PMax(-st.Fy, PMin(st.Fy, st.Es * C.Ecu * (d - c) / c));
-                    F += f;
-                    Fm += f * d;
-                    Fpos += PMax(f, 0.0);
+                    double f = PMax(-st.Fy, PMin(st.Fy, st.Es * C.Ecu * (d - c) / c));
+                    if (displaced && d < c)
+                        f -= Py.Copysign(DisplacedStress(Htot - d, C.Ecu * (c - d) / c), f);
+                    F += b.Area * k * f;
+                    Fm += b.Area * k * f * d;
                 }
-                return (F, Fm, Fpos);
+                return (F, Fm);
             }
 
             // Eriksson's development model (fitted on the inverted tee and double tees): the ACI 25.4.8.3
@@ -92,17 +96,22 @@ namespace PrecastSolver
             // developed strand acts as the area A f_dev/fpu at its strain-compatible stress
             double? fps_ref = C.DevAreaModel ? sp.Fpu : (double?)null;
             bool hasRef = fps_ref.HasValue && fps_ref.Value != 0;   // Python truthiness of fps_ref
+            bool area_w = C.PhiDevWeight == "area";
 
-            (double T, double Tm, double fps_max, double phi, double F, double Fm) Forces(double c)
+            // Strand force T and moment Tm (each strand at its developed strain-compatible stress: Eriksson's
+            // Ap fps and prestress depth), the same in equilibrium (Te, Tme: with the displaced-concrete
+            // reduction of strands above the neutral axis, comp_zone_steel = "eriksson"), fps_max, phi
+            // from development, and the bars' (F, F d).
+            (double T, double Tm, double fps_max, double phi, double F, double Fm, double Te, double Tme) Forces(double c)
             {
-                double T = 0.0, Tm = 0.0, Tphi = 0.0;
+                double T = 0.0, Tm = 0.0, Tphi = 0.0, Wphi = 0.0, Te = 0.0, Tme = 0.0;
                 double fps_max = 0.0;
                 LastStrandF = new List<double>();
                 foreach (var (i, s, dp, d_end) in strands)
                 {
                     double fl = fse_x[i], fd = fse_dev[i];
                     double eps = fl / sp.Eps + C.Ecu * (dp - c) / c;
-                    double fps = PMin(Solver.StrandStress(eps, sp.Fpu, sp.Eps), sp.Fpu);
+                    double fps = PMin(Solver.StrandStress(eps, sp.Fpu, sp.Eps, Curve), sp.Fpu);
                     bool debonded = s.DebondStart > 0 || s.DebondEnd > 0;
                     double mult = debonded ? C.DebondDevMultiplier : C.StrandDevMultiplier;
                     double lt_s = lt[i] * (debonded ? C.DebondDevMultiplier : 1.0);
@@ -135,12 +144,23 @@ namespace PrecastSolver
                     LastStrandF.Add(f);
                     T += s.Area * f;
                     Tm += s.Area * f * dp;
-                    Tphi += s.Area * f * ph;
+                    double w = s.Area * (hasRef && area_w ? f_dev : f);   // phi weight (phi_dev_weight)
+                    Tphi += w * ph;
+                    Wphi += w;
+                    double fe = f;
+                    if (displaced && dp < c && fps > 0)
+                    {
+                        // Eriksson: a strand inside the compression zone loses the stress of the concrete at
+                        // its level (as displaced concrete), over its developed area
+                        fe = f - f / fps * DisplacedStress(Htot - dp, C.Ecu * (c - dp) / c);
+                    }
+                    Te += s.Area * fe;
+                    Tme += s.Area * fe * dp;
                     fps_max = PMax(fps_max, fps);
                 }
-                var (F, Fm, _) = BarForces(c);
+                var (F, Fm) = BarForces(c);
                 // phi from the strands' development only (Eriksson: bars do not raise it)
-                return (T, Tm, fps_max, T != 0 ? Tphi / T : phi_t, F, Fm);
+                return (T, Tm, fps_max, Wphi != 0 ? Tphi / Wphi : phi_t, F, Fm, Te, Tme);
             }
 
             // beta1 of the compression zone: Eriksson uses beta1 of the area-weighted f'c over the
@@ -162,17 +182,17 @@ namespace PrecastSolver
                 cN = (lo + hi) / 2;
                 var fr = Forces(cN);
                 var (Cb, _) = Compression(PMin(B1At(cN) * cN, Htot));
-                if (Cb > fr.T + fr.F)
+                if (Cb > fr.Te + fr.F)
                     hi = cN;
                 else
                     lo = cN;
             }
             cN = (lo + hi) / 2;
-            var (T_, Tm_, fpsMax_, phi_, F_, Fm_) = Forces(cN);
+            var (T_, Tm_, fpsMax_, phi_, F_, Fm_, Te_, Tme_) = Forces(cN);
             double aBlk = PMin(B1At(cN) * cN, Htot);
             var (C_, yc) = Compression(aBlk);
             double dp_ = T_ != 0 ? Tm_ / T_ : 0.0;           // depth of the prestress force
-            double Mn = Tm_ + Fm_ - (T_ + F_) * yc;
+            double Mn = Tme_ + Fm_ - (Te_ + F_) * yc;
             // depth of the tension reinforcement force (strands + bars in tension), used for shear d
             var tb = new List<(double f, double d)>();
             foreach (var (b, d, k) in bars)
@@ -194,8 +214,7 @@ namespace PrecastSolver
                 if (k > 0 && d > cN) dExt.Add(d);
             double dt_ext = Py.Max(dExt);
             double eps_t = C.Ecu * (dt_ext - cN) / cN;
-            if (eps_t < 0.005)
-                phi_ = PMin(phi_, C.PhiCompression + (phi_t - C.PhiCompression) * PMax(0.0, eps_t - 0.002) / 0.003);
+            phi_ = PhiTransition(phi_, eps_t);
             // fps reported as T / Aps of the strands present (as Eriksson); fps_max = most-strained strand
             double aps = Py.Sum(strands.Select(t => t.s.Area));
             double As_t = Py.Sum(bars.Where(t => t.d > cN).Select(t => t.b.Area * t.k));
@@ -203,6 +222,32 @@ namespace PrecastSolver
             return (phi_ * Mn, PyDict.Of("Mn", Mn, "fps", Py.Div(T_, aps), "fps_max", fpsMax_, "c", cN, "a", aBlk, "phi", phi_,
                                          "dp", dp_, "T", T_, "As", As_t, "As_comp", As_c, "Fs", F_, "d_tension", d_t,
                                          "fps_tension", fps_t));
+        }
+
+        /// <summary>Stress of the concrete at height y (precast or topping) at compressive strain eps, on
+        /// Eriksson's Popovics curve (eps0 = 0.003, n from the concrete's Ec). In hogging Eriksson takes the
+        /// topping's concrete for steel in the (bottom) compression zone of a composite member (README 19).</summary>
+        internal double DisplacedStress(double y, double eps, bool hogging = false)
+        {
+            if (HasTopping && (hogging || y > H + 1e-9))
+                return Solver.ConcreteStress(eps, Dt.Topping.Concrete.Fc, Ect);
+            return Solver.ConcreteStress(eps, Dt.Concrete.Fc, Ec);
+        }
+
+        /// <summary>phi of a section with net tensile strain eps_t whose tension-controlled value is phi_dev (the
+        /// development-reduced phi of ACI 21.2.3). ACI 21.2.2 transition zone (eps_t 0.002 to 0.005):
+        /// criteria.phi_dev_transition "min" (default) = the lesser of phi_dev and the transition value
+        /// 0.65 .. phi_flexure; "interpolate" (Eriksson Beam, .ebf imports) = interpolate from 0.65 up to
+        /// phi_dev itself (lower: both reductions combine).</summary>
+        internal double PhiTransition(double phi_dev, double eps_t)
+        {
+            if (eps_t >= 0.005)
+                return phi_dev;
+            double t = PMax(0.0, eps_t - 0.002) / 0.003;
+            double pc = C.PhiCompression;
+            if (C.PhiDevTransition == "interpolate")
+                return pc + (phi_dev - pc) * t;
+            return PMin(phi_dev, pc + (C.PhiFlexure - pc) * t);
         }
 
         /// <summary>Hogging phi*Mn (returned negative, lb-in): 0.85 f'c block from the bottom of the precast,
@@ -236,29 +281,38 @@ namespace PrecastSolver
             if (strands.Count == 0 && bars.Count == 0)
                 return (0.0, PyDict.Of("Mn", 0.0, "c", 0.0, "phi", C.PhiFlexure, "dp", 0.0));
             double Hh = H - y0;
+            bool displaced = C.CompZoneSteel == "eriksson";
 
-            (double T, double Tm, double Tphi, double F, double Fm, double Cc, double yc) State(double c)
+            (double T, double Tm, double phi, double F, double Fm, double Cc, double yc, double Te, double Tme) State(double c)
             {
-                double T = 0.0, Tm = 0.0, Tphi = 0.0;
+                double T = 0.0, Tm = 0.0, Tphi = 0.0, Wphi = 0.0, Te = 0.0, Tme = 0.0;
                 foreach (var (i, s, d, d_end) in strands)
                 {
                     double eps = fse_x[i] / sp.Eps + C.Ecu * (d - c) / c;
-                    var (f, ph, _) = StrandDeveloped(s, fse_x[i], fse_dev[i], lt[i], d_end, eps);
+                    var (f, ph, fps, wv) = StrandDeveloped(s, fse_x[i], fse_dev[i], lt[i], d_end, eps);
                     T += s.Area * f;
                     Tm += s.Area * f * d;
-                    Tphi += s.Area * f * ph;
+                    Tphi += s.Area * wv * ph;
+                    Wphi += s.Area * wv;
+                    double fe = f;   // README 19: concrete stress at a strand inside the compression zone (Eriksson)
+                    if (displaced && d < c && fps > 0)
+                        fe = f - f / fps * DisplacedStress(y0 + d, C.Ecu * (c - d) / c, hogging: true);
+                    Te += s.Area * fe;
+                    Tme += s.Area * fe * d;
                 }
                 double F = 0.0, Fm = 0.0;
                 foreach (var (b, d, k) in bars)
                 {
                     var st = BarSteel(b);
-                    double f = b.Area * k * PMax(-st.Fy, PMin(st.Fy, st.Es * C.Ecu * (d - c) / c));
-                    F += f;
-                    Fm += f * d;
+                    double fb = PMax(-st.Fy, PMin(st.Fy, st.Es * C.Ecu * (d - c) / c));
+                    if (displaced && d < c)
+                        fb -= Py.Copysign(DisplacedStress(y0 + d, C.Ecu * (c - d) / c, hogging: true), fb);
+                    F += b.Area * k * fb;
+                    Fm += b.Area * k * fb * d;
                 }
                 var (ar, q) = Geom.Band(y0, y0 + PMin(b1 * c, Hh));
                 double Cc = 0.85 * fc * ar;
-                return (T, Tm, Tphi, F, Fm, Cc, ar != 0 ? q / ar - y0 : 0.0);
+                return (T, Tm, Wphi != 0 ? Tphi / Wphi : C.PhiFlexure, F, Fm, Cc, ar != 0 ? q / ar - y0 : 0.0, Te, Tme);
             }
 
             double lo = 1e-4, hi = Hh / b1;
@@ -267,15 +321,14 @@ namespace PrecastSolver
             {
                 cN = (lo + hi) / 2;
                 var s1 = State(cN);
-                if (s1.Cc > s1.T + s1.F)
+                if (s1.Cc > s1.Te + s1.F)
                     hi = cN;
                 else
                     lo = cN;
             }
             cN = (lo + hi) / 2;
-            var (T_, Tm_, Tphi_, F_, Fm_, _, yc) = State(cN);
-            double Mn = Tm_ + Fm_ - (T_ + F_) * yc;
-            double phi = T_ != 0 ? Tphi_ / T_ : C.PhiFlexure;
+            var (T_, Tm_, phi, F_, Fm_, _, yc, Te_, Tme_) = State(cN);
+            double Mn = Tme_ + Fm_ - (Te_ + F_) * yc;
             var tb = new List<(double f, double d)>();
             foreach (var (b, d, k) in bars)
                 if (d > cN)
@@ -284,17 +337,18 @@ namespace PrecastSolver
             double d_t = T_ + Ft != 0 ? (Tm_ + Py.Sum(tb.Select(t => t.f * t.d))) / (T_ + Ft) : 0.0;
             var ds = strands.Select(t => t.d).Concat(bars.Select(t => t.d)).ToList();
             double eps_t = C.Ecu * (Py.Max(ds) - cN) / cN;
-            if (eps_t < 0.005)
-                phi = PMin(phi, C.PhiCompression + (C.PhiFlexure - C.PhiCompression) * PMax(0.0, eps_t - 0.002) / 0.003);
+            phi = PhiTransition(phi, eps_t);
             return (-phi * Mn, PyDict.Of("Mn", -Mn, "c", cN, "phi", phi, "dp", T_ != 0 ? Tm_ / T_ : 0.0, "d_tension", d_t,
                                          "As", Py.Sum(bars.Where(t => t.d > cN).Select(t => t.b.Area * t.k))));
         }
 
-        /// <summary>(developed stress, phi, fps) of one strand at strain eps (ACI 25.4.8.3, 21.2.3).</summary>
-        internal (double, double, double) StrandDeveloped(Strand s, double fl, double fd, double lt_i, double d_end, double eps)
+        /// <summary>(developed stress, phi, fps, phi weight per unit area) of one strand at strain eps (ACI 25.4.8.3,
+        /// 21.2.3). The phi weight is the developed stress (force weighting) or, with phi_dev_weight = "area"
+        /// and the area model, the development stress f_dev (weighting by the developed area A f_dev/fpu).</summary>
+        internal (double, double, double, double) StrandDeveloped(Strand s, double fl, double fd, double lt_i, double d_end, double eps)
         {
             var sp = Dt.StrandSteel;
-            double fps = PMin(Solver.StrandStress(eps, sp.Fpu, sp.Eps), sp.Fpu);
+            double fps = PMin(Solver.StrandStress(eps, sp.Fpu, sp.Eps, Curve), sp.Fpu);
             bool debonded = s.DebondStart > 0 || s.DebondEnd > 0;
             double mult = debonded ? C.DebondDevMultiplier : C.StrandDevMultiplier;
             double lt_s = lt_i * (debonded ? C.DebondDevMultiplier : 1.0);
@@ -308,9 +362,12 @@ namespace PrecastSolver
             else
                 f = fref;
             double t;
+            double? w = null;
             if (C.DevAreaModel)   // Eriksson: area A f_dev/fpu at the strain-compatible stress
             {
                 t = fref > fl ? (f - fl) / (fref - fl) : 1.0;
+                if (C.PhiDevWeight == "area")
+                    w = f;
                 f = PMin(fps * PMin(1.0, f / fref), fps);
             }
             else
@@ -319,7 +376,7 @@ namespace PrecastSolver
                 t = fps > fl ? (f - fl) / (fps - fl) : 1.0;
             }
             double phi_t = C.PhiFlexure;
-            return (f, 0.75 + (phi_t - 0.75) * PMin(1.0, PMax(0.0, t)), fps);
+            return (f, 0.75 + (phi_t - 0.75) * PMin(1.0, PMax(0.0, t)), fps, w ?? f);
         }
 
         /// <summary>Nominal strength of a laterally unrestrained unsymmetric section under vertical load:
@@ -345,13 +402,14 @@ namespace PrecastSolver
                 return (0.0, PyDict.Of("fps", 0.0, "c", 0.0, "phi", C.PhiFlexure, "dp", 0.0, "Mn", 0.0));
             var verts = geom.Solids.SelectMany(poly => poly).ToList();
             var polysSigned = geom.Solids.Select(p => (p, 1.0)).Concat(geom.Voids.Select(p => (p, -1.0))).ToList();
+            bool displaced = C.CompZoneSteel == "eriksson";
 
-            (double g, double c, double C, double yC, double T, double yT, double phi, double fps_max) Solve(double theta)
+            (double g, double c, double C, double yC, double T, double yT, double phi, double fps_max, double Tu) Solve(double theta)
             {
                 double nx = -Math.Sin(theta), ny = Math.Cos(theta);       // unit normal toward compression
                 double smax = Py.Max(verts.Select(p => nx * p.Item1 + ny * p.Item2));
 
-                (double C, double Cx, double Cy, double T, double Tx, double Ty, double Tphi, double fps_max) State(double c)
+                (double C, double Cx, double Cy, double T, double Tx, double Ty, double phi, double fps_max, double Tu) State(double c)
                 {
                     double a = b1 * c;
                     double Cc = 0.0, Cx = 0.0, Cy = 0.0;
@@ -362,21 +420,25 @@ namespace PrecastSolver
                         Cx += sign * 0.85 * fc * ar * xc_;
                         Cy += sign * 0.85 * fc * ar * yc_;
                     }
-                    double T = 0.0, Tx = 0.0, Ty = 0.0, Tphi = 0.0;
+                    double T = 0.0, Tx = 0.0, Ty = 0.0, Tphi = 0.0, Wphi = 0.0, Tu = 0.0;
                     double fps_max = 0.0;
                     foreach (var (i, s, d_end) in strands)
                     {
                         double sy = s.YAt(x);
                         double d = smax - (nx * s.X + ny * sy);
                         double eps = fse_x[i] / dt.StrandSteel.Eps + C.Ecu * (d - c) / c;
-                        var (f, ph, fps) = StrandDeveloped(s, fse_x[i], fse_dev[i], lt[i], d_end, eps);
+                        var (f, ph, fps, wv) = StrandDeveloped(s, fse_x[i], fse_dev[i], lt[i], d_end, eps);
+                        Tu += s.Area * f;                      // strand force as reported (fps)
+                        if (displaced && d < c && fps > 0)    // README 19: equilibrium force of the strand
+                            f -= f / fps * DisplacedStress(sy, C.Ecu * (c - d) / c);
                         T += s.Area * f;
                         Tx += s.Area * f * s.X;
                         Ty += s.Area * f * sy;
-                        Tphi += s.Area * f * ph;
+                        Tphi += s.Area * wv * ph;
+                        Wphi += s.Area * wv;
                         fps_max = PMax(fps_max, fps);
                     }
-                    return (Cc, Cx, Cy, T, Tx, Ty, Tphi, fps_max);
+                    return (Cc, Cx, Cy, T, Tx, Ty, Wphi != 0 ? Tphi / Wphi : C.PhiFlexure, fps_max, Tu);
                 }
 
                 double lo = 1e-4, hi = 2 * geom.H / b1;
@@ -391,16 +453,16 @@ namespace PrecastSolver
                         lo = c0;
                 }
                 c0 = (lo + hi) / 2;
-                var (C2, Cx2, Cy2, T2, Tx2, Ty2, Tphi2, fpsMax2) = State(c0);
+                var (C2, Cx2, Cy2, T2, Tx2, Ty2, phiD2, fpsMax2, Tu2) = State(c0);
                 double xC = C2 != 0 ? Cx2 / C2 : 0.0;
                 double xT = T2 != 0 ? Tx2 / T2 : 0.0;
-                return (xC - xT, c0, C2, C2 != 0 ? Cy2 / C2 : 0.0, T2, T2 != 0 ? Ty2 / T2 : 0.0, T2 != 0 ? Tphi2 / T2 : 0.0, fpsMax2);
+                return (xC - xT, c0, C2, C2 != 0 ? Cy2 / C2 : 0.0, T2, T2 != 0 ? Ty2 / T2 : 0.0, phiD2, fpsMax2, Tu2);
             }
 
             // find the inclination with collinear resultants (bisection on the lateral offset)
             double aa = -1.2, bb = 1.2;
             double ga = Solve(aa).g;
-            (double g, double c, double C, double yC, double T, double yT, double phi, double fps_max) best = default;
+            (double g, double c, double C, double yC, double T, double yT, double phi, double fps_max, double Tu) best = default;
             double m = 0;
             for (int it = 0; it < 50; it++)
             {
@@ -416,7 +478,7 @@ namespace PrecastSolver
                 else
                     bb = m;
             }
-            var (_, cB, _, yCB, TB, yTB, phiB, fpsMaxB) = best;
+            var (_, cB, _, yCB, TB, yTB, phiB, fpsMaxB, TuB) = best;
             double Mn = TB * (yCB - yTB);
             // depths measured normal to the inclined neutral axis (used for shear d)
             double nxm = -Math.Sin(m), nym = Math.Cos(m);
@@ -425,8 +487,8 @@ namespace PrecastSolver
                                 Py.Sum(strands.Select(t => dt.Strands[t.i].Area)));
             double dp = Py.Max(s_all) - (nxm * xTs + nym * yTB);
             double aps = Py.Sum(strands.Select(t => dt.Strands[t.i].Area));
-            return (phiB * Mn, PyDict.Of("Mn", Mn, "fps", Py.Div(TB, aps), "fps_max", fpsMaxB, "c", cB, "a", Solver.Beta1(fc) * cB,
-                                         "phi", phiB, "dp", dp, "T", TB, "h", Py.Max(s_all) - Py.Min(s_all), "theta", m));
+            return (phiB * Mn, PyDict.Of("Mn", Mn, "fps", Py.Div(TuB, aps), "fps_max", fpsMaxB, "c", cB, "a", Solver.Beta1(fc) * cB,
+                                         "phi", phiB, "dp", dp, "T", TuB, "h", Py.Max(s_all) - Py.Min(s_all), "theta", m));
         }
     }
 }

@@ -180,4 +180,97 @@ namespace PrecastSolver
             return (A, cy, I0 - A * cy * cy);
         }
     }
+
+    /// <summary>Eriksson Beam's cracked analysis (criteria.cracked_prestress = "eriksson"): one linear strain
+    /// profile over the whole (composite) height, no concrete tension, steel prestrained.
+    ///
+    /// regions: [(solids, voids, weight)] polygons of the concrete, weight = E / Ec (1 for the precast,
+    /// n_top for a topping); the concrete is integrated exactly above the neutral axis.
+    /// steel: [(y, area, Es / Ec, f0, weight of the concrete it displaces)], f0 the steel stress at zero
+    /// concrete strain (decompression stress for strands; tension +).
+    /// Loads: N (axial, tension +) and M (sagging +, about y = 0).
+    ///
+    /// For a trial neutral axis at depth c below the top, the section is the linear transformed cracked
+    /// section (concrete above the axis, steel at Es/Ec, less the concrete it displaces above the axis)
+    /// and the concrete stress follows from N - sum f0 A and M + sum f0 A y. The axis is found as
+    /// Eriksson does, by bisection on c over [0, h] until the stress at the trial axis is below `tol`
+    /// (1 psi); the section and the stresses are those at the last trial axis.</summary>
+    public sealed class TransformedCrackedSection
+    {
+        public List<(IList<List<(double, double)>> Solids, IList<List<(double, double)>> Voids, double W)> Regions { get; }
+        public double Ybot { get; }
+        public double Ytop { get; }
+
+        public TransformedCrackedSection(List<(IList<List<(double, double)>> Solids, IList<List<(double, double)>> Voids, double W)> regions,
+                                         double ybot, double ytop)
+        {
+            Regions = regions; Ybot = ybot; Ytop = ytop;
+        }
+
+        /// <summary>Weighted A, Q, I (about y = 0) of the concrete above yna.</summary>
+        (double A, double Q, double I) Concrete(double yna)
+        {
+            double A = 0.0, Q = 0.0, I = 0.0;
+            foreach (var (solids, voids, w) in Regions)
+            {
+                foreach (var (polys, sgn) in new[] { (solids, w), (voids, -w) })
+                {
+                    foreach (var p in polys)
+                    {
+                        var c = yna > Py.Min(p.Select(q => q.Item2)) ? Shapes.Clip(p, yna, keepAbove: true) : p;
+                        if (c.Count >= 3)
+                        {
+                            var (a, q, i) = Section.PolygonTerms(c);
+                            A = A + sgn * a; Q = Q + sgn * q; I = I + sgn * i;
+                        }
+                    }
+                }
+            }
+            return (A, Q, I);
+        }
+
+        /// <summary>(A, cy, I, sigma(y)) of the cracked transformed section with its neutral axis at yna.</summary>
+        public (double A, double Cy, double I, Func<double, double> Sig) State(double yna, IList<(double Y, double A, double Ns, double F0, double Wd)> steel,
+                                                                                double N, double M)
+        {
+            var (A, Q, I) = Concrete(yna);
+            double Fs = 0.0, Ms = 0.0;
+            foreach (var (y, a, ns, f0, wd) in steel)
+            {
+                double w = a * (ns - (y >= yna ? wd : 0.0));
+                A = A + w; Q = Q + w * y; I = I + w * y * y;
+                Fs = Fs + f0 * a; Ms = Ms + f0 * a * y;
+            }
+            double cy = Q / A;
+            double Ic = I - A * cy * cy;
+            double Nn = N - Fs;                       // net axial force on the transformed section (tension +)
+            double Mc = M + Ms + Nn * cy;             // sagging moment about its centroid
+            double A_ = A;
+            return (A, cy, Ic, y => Nn / A_ - Mc * (y - cy) / Ic);
+        }
+
+        /// <summary>Returns (cracked, depth c, A, cy, I, sigma(y)); not cracked when the whole section is in
+        /// compression (props of the uncracked transformed section, c above the height).</summary>
+        public (bool Cracked, double C, double A, double Cy, double I, Func<double, double> Sig) Analyse(
+            IList<(double Y, double A, double Ns, double F0, double Wd)> steel, double N, double M, double tol = 1.0, int levels = 60)
+        {
+            double h = Ytop - Ybot;
+            var (A, cy, I, sig) = State(Ybot - 1e-6, steel, N, M);
+            if (sig(Ybot) <= 0)
+                return (false, h + 1e-6, A, cy, I, sig);
+            double lo = 0.0, hi = h;
+            double c = 0.0;
+            for (int it = 0; it < levels; it++)
+            {
+                c = 0.5 * (lo + hi);
+                double yna = Ytop - c;
+                (A, cy, I, sig) = State(yna, steel, N, M);
+                double f = sig(yna);
+                if (Math.Abs(f) < tol) break;
+                if (f > 0) hi = c;        // tension at the trial axis: the axis is higher
+                else lo = c;
+            }
+            return (true, c, A, cy, I, sig);
+        }
+    }
 }

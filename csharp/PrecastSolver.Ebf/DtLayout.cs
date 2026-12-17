@@ -36,6 +36,36 @@ namespace PrecastSolver.Ebf
         public static List<(double x, double y)> StrandsFrom(List<object?> groups, Shape shape) =>
             EbfImport.StrandsFrom((List<object?>)Plain(groups)!, shape).Select(s => (s.X, s.Y)).ToList();
 
+        /// <summary>topping_from(dict(tp) with CalculateWidthMethod = 0, shape, L, []).width: Eriksson's calculated
+        /// topping width.</summary>
+        public static double CalculatedToppingWidth(PyDict topping, PyDict typicalSection, double L)
+        {
+            var tp = (PyDict)Plain(topping)!;   // dict(...): a copy
+            tp["CalculateWidthMethod"] = 0L;
+            var shape = ShapeFrom(typicalSection);
+            return EbfImport.ToppingFrom(tp, shape, L, new List<string>()).Width;
+        }
+
+        /// <summary>[s in dropped for s in st] with st = strands_from(groups, shape) and dropped from
+        /// strands_in_concrete(st, shape, topping_from(tp, shape, L, []) if tp.get("IsIncluded") else None).</summary>
+        public static List<bool> StrandsDropped(List<object?> groups, Shape shape, PyDict topping, double L)
+        {
+            var st = EbfImport.StrandsFrom((List<object?>)Plain(groups)!, shape);
+            var tp = (PyDict)Plain(topping)!;
+            var top = PyV.Truthy(tp.Get("IsIncluded")) ?EbfImport.ToppingFrom(tp, shape, L, new List<string>()) : null;
+            var (_, dropped) = EbfImport.StrandsInConcrete(st, shape, top);
+            var drop = new HashSet<Strand>(dropped, ReferenceEqualityComparer<Strand>.Instance);
+            return st.Select(s => drop.Contains(s)).ToList();
+        }
+
+        /// <summary>Python's id(s) identity.</summary>
+        sealed class ReferenceEqualityComparer<T> : IEqualityComparer<T> where T : class
+        {
+            public static readonly ReferenceEqualityComparer<T> Instance = new ReferenceEqualityComparer<T>();
+            public bool Equals(T? a, T? b) => ReferenceEquals(a, b);
+            public int GetHashCode(T o) => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(o);
+        }
+
         /// <summary>validate._inside: point in polygon (ray casting); points on the edge count as inside.</summary>
         public static bool InsidePoly(IList<(double, double)> poly, double x, double y)
         {

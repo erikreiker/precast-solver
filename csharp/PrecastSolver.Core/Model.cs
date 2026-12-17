@@ -27,13 +27,20 @@ namespace PrecastSolver
         public double? Ec { get; set; }                      // None = 33 w^1.5 sqrt(f'c)
         public double? Eci { get; set; }
         public double LightweightLambda { get; set; } = 1.0;
+        // lambda of the concrete at release and handling (f'ci); None = lightweight_lambda. Eriksson Beam derives
+        // it differently from the in-place one (.ebf imports, README item 23)
+        public double? LambdaInitial { get; set; }
 
         public Concrete() { }
         public Concrete(double fc = 5000.0, double fci = 3500.0, double unitWeight = 150.0, double? Ec = null, double? Eci = null,
-                        double lightweightLambda = 1.0)
+                        double lightweightLambda = 1.0, double? lambdaInitial = null)
         {
             Fc = fc; Fci = fci; UnitWeight = unitWeight; this.Ec = Ec; this.Eci = Eci; LightweightLambda = lightweightLambda;
+            LambdaInitial = lambdaInitial;
         }
+
+        /// <summary>Python lam_initial()</summary>
+        public double LamInitial() => LambdaInitial == null ? LightweightLambda : LambdaInitial.Value;
 
         /// <summary>Python ec(): Ec if set (and non-zero), else 33 w^1.5 sqrt(f'c).</summary>
         public double EcValue() => (Ec.HasValue && Ec.Value != 0) ? Ec.Value : 33.0 * Math.Pow(UnitWeight, 1.5) * Math.Pow(Fc, 0.5);
@@ -53,7 +60,10 @@ namespace PrecastSolver
         public bool AddWeight { get; set; } = true;      // include its weight as a non-composite dead load
         public double HaunchThickness { get; set; } = 0.0;   // build-up between the precast and the slab (e.g. over a beam)
         public double HaunchWidth { get; set; } = 0.0;       // 0 = the stem/top width of the section
-        public string Alignment { get; set; } = "center";    // center (on the stem / section), left or right edge
+        // center (on the stem / section top, shifted by `offset`), left or right: the slab's edge flush with that
+        // edge of the top of the precast (the stem face of a girder, the wall face of a spandrel)
+        public string Alignment { get; set; } = "center";
+        public double Offset { get; set; } = 0.0;            // centred slab: its centre this far right (+) of the top's centre, in
 
         public Topping() { }
 
@@ -180,8 +190,9 @@ namespace PrecastSolver
     }
 
     /// <summary>Stirrups at `spacing` from `start` over `length` (in, from the member start); av = area of one
-    /// stirrup set across all webs (in2). Eriksson credits a zone from one spacing before its first
-    /// stirrup to one spacing past its last; symmetric zones are mirrored about midspan.</summary>
+    /// stirrup set across all webs (in2). A zone is credited from one spacing before its first stirrup to one
+    /// spacing past its last (criteria.stirrup_credit = "eriksson": 12 in past both ends of its length, overlaps
+    /// summed; README item 27); symmetric zones are mirrored about midspan.</summary>
     public sealed class StirrupZone
     {
         public double Start { get; set; }
@@ -302,10 +313,26 @@ namespace PrecastSolver
         public double Kcir { get; set; } = 0.9;
         public double Kcr { get; set; } = 2.0;
         public double Ksh { get; set; } = 1.0;
+        // Kcr of the concrete at release, for the creep term of the relaxation before the in-place stage
+        // (early_relaxation "eriksson"); None = Kcr. Eriksson Beam takes it from the release concrete
+        // (README item 23: 1.6 when its lambda field makes it sand-lightweight at release, else 2.0)
+        public double? KcrInitial { get; set; }
         // mixed pulls: "strand" = relaxation of each strand at its own pull (default, conservative for
         // the main strands); "average" = one relaxation from the mean pull of the strands transferred at
         // each point (area x transferred fraction), as Eriksson does (.ebf imports)
         public string RelaxationPull { get; set; } = "strand";
+        // relaxation before the in-place stage (release, stripping, construction): "magura" = intrinsic
+        // relaxation of the strand at fpj - ES up to time t (default); "eriksson" = the PCI (Zia et al.)
+        // relaxation C [Kre - J (SH + CR + ES)] with the stage's ES and creep Kcr Eps fcir / E (E = Eci at
+        // release, Ec later) and the final SH, times log10(t_hr) / 5, as Eriksson does (.ebf imports)
+        public string EarlyRelaxation { get; set; } = "magura";
+        // relaxation constants Kre, J, C: "pci" = PCI Design Handbook values for the strand type and grade
+        // (default); "eriksson" = the 270 ksi low-relaxation values whatever the type and grade (.ebf imports)
+        public string RelaxationConstants { get; set; } = "pci";
+        // losses at the transportation / erection stages: "construction" = as at the construction stage
+        // (default); "release" = ES from the stage's own self weight on its lift points and the relaxation
+        // at the release time, as Eriksson does (.ebf imports)
+        public string HandlingLosses { get; set; } = "construction";
 
         public LossOptions() { }
 
@@ -314,7 +341,8 @@ namespace PrecastSolver
         /// <summary>dataclasses.asdict(losses): python field names in declaration order.</summary>
         public PyDict Fields() => PyDict.Of("method", Method, "humidity", Humidity, "time_release_hr", TimeReleaseHr,
             "time_erection_hr", TimeErectionHr, "manual_initial", ManualInitial, "manual_final", ManualFinal,
-            "Kes", Kes, "Kcir", Kcir, "Kcr", Kcr, "Ksh", Ksh, "relaxation_pull", RelaxationPull);
+            "Kes", Kes, "Kcir", Kcir, "Kcr", Kcr, "Ksh", Ksh, "Kcr_initial", KcrInitial, "relaxation_pull", RelaxationPull,
+            "early_relaxation", EarlyRelaxation, "relaxation_constants", RelaxationConstants, "handling_losses", HandlingLosses);
 
         /// <summary>getattr by python field name.</summary>
         public object? GetField(string name) => Fields().Get(name);
@@ -401,21 +429,116 @@ namespace PrecastSolver
         // steel depth, 0.8h) and Mcre at the (tensile) top fibre; "eriksson" = Eriksson Beam's d = h + depth of
         // the tension steel from the compression face and bottom-fibre Mcre (not conservative; .ebf imports)
         public string ShearDHogging { get; set; } = "conservative";
+        // PCI (Zia-Hsu) torsion where Tu exceeds phi Tn,max (the section is too small for the torque; a warning
+        // either way): "no_concrete" = Tc = Vc = 0, the ties carry Tu / phi and the stirrups Vu / phi (default,
+        // conservative); "eriksson" = Eriksson Beam keeps the interaction-reduced Tc and Vc (.ebf imports)
+        public string TorsionOverTnmax { get; set; } = "no_concrete";
+        // Mcre in Vci (ACI 22.5.8.3.1) where the dead load alone cracks the bottom fibre (Mcre < 0): "aci" keeps
+        // the signed Mcre = S (6 lam sqrt(f'c) + fpe - fd), so Vci falls to its minimum 1.7 lam sqrt(f'c) bw d;
+        // "eriksson" = Eriksson Beam's |Mcr - Md|, Mcr the bottom-fibre cracking moment at 6 lam sqrt(f'c) of the
+        // staged section (the precast alone where the non-composite dead load already cracks it) - not
+        // conservative (.ebf imports)
+        public string VciMcre { get; set; } = "aci";
+        // Vi in Vci (ACI 22.5.8.3.1) where |Mu| exceeds |Md| but |Vu| is below |Vd| (0.9D combinations): "aci"
+        // takes Vi = 0, so Vci = 0.6 lam sqrt(f'c) bw d + |Vd| (at least its minimum); "eriksson" = Eriksson
+        // Beam's Vi = | |Vu| - |Vd| | (the difference of the magnitudes, also where Vu and Vd have opposite signs),
+        // Vci = 0.6 lam sqrt(f'c) bw d + |Vd| + Vi Mcre / (|Mu| - |Md|), the magnitude as where |Mu| < |Md| (not
+        // conservative; a result message gives where it raises Vci; .ebf imports; README items 9 and 12)
+        public string VciVi { get; set; } = "aci";
         // live-load deflection of cracked (Class T / C) members (ACI 24.2.3.9): "pci" = PCI Design Handbook
         // bilinear, cracked fraction (Ma - Mcr) / Ml with ONE Icr (cracked transformed section at the point of
         // maximum moment) over the whole member - the default; "bilinear" = the same with Icr(x) varying along
-        // the member (Eriksson Beam's rule; less conservative; .ebf imports); "fibre" = staged
+        // the member and, on inverted tees, L beams and spandrels, the prestress's lateral bending in the bottom
+        // stress of the cracked fraction (Eriksson Beam's rule, README 18; less conservative; .ebf imports);
+        // "fibre" = staged
         // strain-compatibility curvatures (no concrete tension beyond fr)
         public string LiveDeflCracked { get; set; } = "pci";
-        // prestress on the precast in the staged cracked analysis (delta fps, Icr): "eriksson" = Aps fdc,
-        // fdc = fse + n |fc at the strand centroid under the prestress and all sustained loads| (Eriksson
-        // Beam's cracked analysis; .ebf imports); "consistent" = Aps min(fse, fdc), the more cracked of the
-        // two, i.e. never less conservative than "eriksson"
+        // transfer length of the prestress in the in-place camber (the force the PCI long-time multiplier
+        // scales, fpj - ES - RE): "camber" = lt from that camber stress (default); "final" = the in-place
+        // stage's lt, from fse after all losses (ACI 25.4.8.1), as Eriksson Beam (.ebf imports; a shorter lt,
+        // slightly more camber)
+        public string CamberLt { get; set; } = "camber";
+        // cracked-section analysis (delta fps, crack control, Icr): "consistent" = staged (precast elastic
+        // under Aps min(fse, fdc), fdc = fse + n |fc at the strand centroid under the prestress and all
+        // sustained loads|, then the composite no-tension section), the more cracked of the two prestress
+        // forces; "eriksson" = Eriksson Beam's own analysis (one strain profile from decompression at
+        // f (fse_i + n (fcir + fcds)), a fictitious topping force, its 1 psi neutral-axis bisection;
+        // README item 17; .ebf imports)
         public string CrackedPrestress { get; set; } = "consistent";
         // crack-control spacing (Table 24.3.2) with bars: the 5/6 factor applies when "tension_layer" =
         // developed deformed bars (not mesh) in tension at or below the strand centroid, else 2/3; "any" =
         // any bonded bar or mesh wire in tension (Eriksson Beam; .ebf imports)
         public string CrackControlBars { get; set; } = "tension_layer";
+        // cc of a bar in the crack-control spacing (Table 24.3.2): "tension_face" = its clear cover to the tension
+        // face (ACI 24.3.2); "nearest" = Eriksson Beam: its clear cover to the nearest precast surface - a bar near
+        // a side face gives a smaller cc and a larger spacing (not conservative; .ebf imports)
+        public string CrackControlCover { get; set; } = "tension_face";
+        // reinforcement inside the flexural compression zone (above the neutral axis): "none" = each bar or
+        // strand at its own strain-compatible stress (the default); "eriksson" = Eriksson Beam: the stress of
+        // the concrete at its level (Popovics curve, eps0 = 0.003) is taken off its stress magnitude - the
+        // displaced concrete for a compression bar, but also off the tension of a prestressed strand there,
+        // which raises phiMn (not conservative; .ebf imports)
+        public string CompZoneSteel { get; set; } = "none";
+        // strand stress-strain curve in flexure: "pci" = PCI Design Handbook power formula (Eps x eps to
+        // 0.0086, then 270 - 0.04/(eps - 0.007) ksi); "eriksson" = Eriksson Beam's StrandCurve_PCI: Eps x eps
+        // up to 0.9 fpu, then the power branch shifted to meet it there (.ebf imports)
+        public string StrandCurve { get; set; } = "pci";
+        // phi where the strands are not fully developed (ACI 21.2.3) and the section is in the transition
+        // zone (21.2.2): "min" = the lesser of the two; "interpolate" = Eriksson Beam: 0.65 up to the
+        // development-reduced phi (lower; .ebf imports)
+        public string PhiDevTransition { get; set; } = "min";
+        // weighting of the strands' development phi (ACI 21.2.3) with the area model (dev_area_model):
+        // "force" = by each strand's force; "area" = Eriksson Beam: by its developed area A f_dev/fpu (a
+        // fully developed strand counts with its whole area whatever its strain-compatible stress; .ebf imports)
+        public string PhiDevWeight { get; set; } = "force";
+        // development length of straight bars (ACI 25.4.2.3): "fixed" = (cb + Ktr)/db = 2.5 for every bar and
+        // psi_t = 1.3 for bars more than 12 in above the section bottom; "section" = Eriksson Beam: each bar's
+        // cb (distance to the nearest precast surface) with (cb + Ktr)/db kept within 1.0 .. 2.5, and psi_t =
+        // 1.3 only with more than 12 in of concrete directly below the bar (a flange bar between the stems
+        // has 1.0; .ebf imports)
+        public string BarCover { get; set; } = "fixed";
+        // deflections from curvature: "exact" = integrated along the member; "stations" = Eriksson Beam: the
+        // curvature at the analysis stations only, rotation and deflection by the trapezoidal rule between
+        // consecutive stations (a kink between stations - the end of a transfer length - is cut off;
+        // .ebf imports)
+        public string DeflectionIntegration { get; set; } = "exact";
+        // loads in the live-load deflection check: "all" = every transient load of the service combination
+        // (L, Lr, S, R when not sustained, W, E; conservative); "L" = the floor live load L only (ACI 318-14
+        // Table 24.2.2 floors; Eriksson Beam, .ebf imports; a cracked member's L deflection then takes the
+        // cracked fraction and Icr of the combination's whole transient load). The total deflection takes every
+        // load either way.
+        public string LiveDeflCases { get; set; } = "all";
+        // dead load in each combination's total deflection: "full" = the full sustained load in every combination
+        // (ACI 318-14 24.2); "combination" = scaled by the combination's own factors (0.6D: 0.6 x the long-term
+        // dead-load deflections, camber unscaled; a sustained roof load only where the combination has R; the
+        // same factors on the sustained moment in Ma of the cracked live / total deflection; Eriksson Beam, .ebf
+        // imports)
+        public string TotalDeflDead { get; set; } = "full";
+        // where the lightweight factor lambda enters the stress limits, the cracked deflection and horizontal
+        // shear: "conservative" = lambda x every tension limit (ACI 318-14 Tables 24.5.2.1 / 24.5.3.2 have none),
+        // fr = 7.5 lam sqrt(f'c) in the cracked live / total deflection (ACI 24.2.3.5), lambda on the 260 psi row
+        // of Table 16.4.4.2 only; "eriksson" = Eriksson Beam: Class U / T limits and the deflection's fr without
+        // lambda (not conservative), the release and handling tension limits x the initial concrete's lambda
+        // (Concrete.lambda_initial), lambda on 80 / 260 / 500 psi of Table 16.4.4.2 (README item 23; .ebf imports)
+        public string LambdaRules { get; set; } = "conservative";
+        // width a hollow-core slab's per-foot results (Solver.per_foot; reporting only, no check uses it) are
+        // divided by: "slab" = the slab's width; "topping" = the composite topping's width where it is wider than
+        // the slab, as Eriksson Beam (README item 25; .ebf imports)
+        public string PerFootWidth { get; set; } = "slab";
+        // stirrup zones in Vs (ACI 22.5.10.5): "spacing" = a zone gives Av/s from one spacing before its first
+        // stirrup to one spacing past its last, a symmetric zone and its mirror counted once where they overlap;
+        // "eriksson" = Eriksson Beam: each zone (a symmetric zone's mirror as a zone of its own) reaches 12 in past
+        // both ends of its length (to the middle of a narrower gap to the next zone) and adds its Av/s wherever it
+        // reaches - overlapping zones, and a zone and its own mirror, are summed (not conservative; .ebf imports)
+        public string StirrupCredit { get; set; } = "spacing";
+        // Class U / T / C (ACI 24.5.2.1): "bottom" = from the tension in the precompressed tension zone (the
+        // bottom); "any" = Eriksson Beam: from the largest tension in any fibre of the precast - also the top over
+        // an overhang's bearing or under the prestress alone (conservative; .ebf imports)
+        public string ServiceClassFibre { get; set; } = "bottom";
+        // slender spandrels (torsion_method "Slender"): "none" = the transition-region design wherever the end
+        // regions end; "eriksson" = Eriksson Beam's flexure region, 3h or more from both bearing centrelines, with
+        // no torsion reinforcement designed there (At/s = Al = 0; not conservative; .ebf imports)
+        public string SlenderFlexureRegion { get; set; } = "none";
         public double? TorsionXxy { get; set; }                  // user-defined sum(x^2 y), in^4 (None: from the section)
         public double TorsionSupportLocation { get; set; } = 12.0;   // slender spandrel: bottom tieback height above the bottom, in
         public double TorsionSupportSpacing { get; set; } = 72.0;    // slender spandrel: bottom to top tieback, in
@@ -451,8 +574,11 @@ namespace PrecastSolver
             "phi_flexure", "phi_shear", "phi_compression", "ecu", "transfer_compression", "transfer_compression_end",
             "transfer_tension", "transfer_tension_end", "transfer_supports", "service_comp_total", "service_comp_sustained",
             "class_u", "class_t", "fr", "defl_total_limit", "defl_live_limit", "check_shear_within_critical", "torsion_cover",
-            "torsion_method", "dev_area_model", "mixed_pull_fse", "shear_d_hogging", "live_defl_cracked", "cracked_prestress",
-            "crack_control_bars", "torsion_xxy", "torsion_support_location", "torsion_support_spacing", "strand_dev_multiplier",
+            "torsion_method", "dev_area_model", "mixed_pull_fse", "shear_d_hogging", "torsion_over_tnmax", "vci_mcre", "vci_vi",
+            "live_defl_cracked", "camber_lt", "cracked_prestress", "crack_control_bars", "crack_control_cover", "comp_zone_steel",
+            "strand_curve", "phi_dev_transition", "phi_dev_weight", "bar_cover", "deflection_integration", "live_defl_cases",
+            "total_defl_dead", "lambda_rules", "per_foot_width", "stirrup_credit", "service_class_fibre", "slender_flexure_region",
+            "torsion_xxy", "torsion_support_location", "torsion_support_spacing", "strand_dev_multiplier",
             "debond_dev_multiplier", "mild_dev_multiplier", "hs_demand", "hs_method", "hs_mue", "hs_fc",
         };
 
@@ -487,9 +613,27 @@ namespace PrecastSolver
                 case "dev_area_model": return DevAreaModel;
                 case "mixed_pull_fse": return MixedPullFse;
                 case "shear_d_hogging": return ShearDHogging;
+                case "torsion_over_tnmax": return TorsionOverTnmax;
+                case "vci_mcre": return VciMcre;
+                case "vci_vi": return VciVi;
                 case "live_defl_cracked": return LiveDeflCracked;
+                case "camber_lt": return CamberLt;
                 case "cracked_prestress": return CrackedPrestress;
                 case "crack_control_bars": return CrackControlBars;
+                case "crack_control_cover": return CrackControlCover;
+                case "comp_zone_steel": return CompZoneSteel;
+                case "strand_curve": return StrandCurve;
+                case "phi_dev_transition": return PhiDevTransition;
+                case "phi_dev_weight": return PhiDevWeight;
+                case "bar_cover": return BarCover;
+                case "deflection_integration": return DeflectionIntegration;
+                case "live_defl_cases": return LiveDeflCases;
+                case "total_defl_dead": return TotalDeflDead;
+                case "lambda_rules": return LambdaRules;
+                case "per_foot_width": return PerFootWidth;
+                case "stirrup_credit": return StirrupCredit;
+                case "service_class_fibre": return ServiceClassFibre;
+                case "slender_flexure_region": return SlenderFlexureRegion;
                 case "torsion_xxy": return TorsionXxy;
                 case "torsion_support_location": return TorsionSupportLocation;
                 case "torsion_support_spacing": return TorsionSupportSpacing;
@@ -534,9 +678,27 @@ namespace PrecastSolver
                 case "dev_area_model": DevAreaModel = B(); break;
                 case "mixed_pull_fse": MixedPullFse = S(); break;
                 case "shear_d_hogging": ShearDHogging = S(); break;
+                case "torsion_over_tnmax": TorsionOverTnmax = S(); break;
+                case "vci_mcre": VciMcre = S(); break;
+                case "vci_vi": VciVi = S(); break;
                 case "live_defl_cracked": LiveDeflCracked = S(); break;
+                case "camber_lt": CamberLt = S(); break;
                 case "cracked_prestress": CrackedPrestress = S(); break;
                 case "crack_control_bars": CrackControlBars = S(); break;
+                case "crack_control_cover": CrackControlCover = S(); break;
+                case "comp_zone_steel": CompZoneSteel = S(); break;
+                case "strand_curve": StrandCurve = S(); break;
+                case "phi_dev_transition": PhiDevTransition = S(); break;
+                case "phi_dev_weight": PhiDevWeight = S(); break;
+                case "bar_cover": BarCover = S(); break;
+                case "deflection_integration": DeflectionIntegration = S(); break;
+                case "live_defl_cases": LiveDeflCases = S(); break;
+                case "total_defl_dead": TotalDeflDead = S(); break;
+                case "lambda_rules": LambdaRules = S(); break;
+                case "per_foot_width": PerFootWidth = S(); break;
+                case "stirrup_credit": StirrupCredit = S(); break;
+                case "service_class_fibre": ServiceClassFibre = S(); break;
+                case "slender_flexure_region": SlenderFlexureRegion = S(); break;
                 case "torsion_xxy": TorsionXxy = v == null ? (double?)null : D(); break;
                 case "torsion_support_location": TorsionSupportLocation = D(); break;
                 case "torsion_support_spacing": TorsionSupportSpacing = D(); break;
@@ -568,7 +730,11 @@ namespace PrecastSolver
         public Topping Topping { get; set; } = new Topping();
         public double BearingStart { get; set; } = 0.0;         // support location from member start, in
         public double BearingEnd { get; set; } = 0.0;           // from member end, in
-        public double BearingLength { get; set; } = 6.0;
+        public double BearingLength { get; set; } = 6.0;        // pad length of the start bearing (the bearing location is its centre)
+        // pad length of the end bearing when it differs from the start's (None: bearing_length); each end's own pad
+        // sets that end's face of support: the h/2 shear critical section and the slender spandrel end region
+        // (README item 10)
+        public double? BearingLengthEnd { get; set; }
         public List<LineLoad> LineLoads { get; set; } = new List<LineLoad>();
         public List<PointLoad> PointLoads { get; set; } = new List<PointLoad>();
         public List<PointMoment> PointMoments { get; set; } = new List<PointMoment>();
@@ -599,6 +765,9 @@ namespace PrecastSolver
         }
 
         public double Span => Length - BearingStart - BearingEnd;
+
+        /// <summary>Pad length of the bearing at the member end (the start's unless bearing_length_end is given).</summary>
+        public double BearingLengthAtEnd => BearingLengthEnd == null ? BearingLength : BearingLengthEnd.Value;
 
         public double Aps => Py.Sum(Strands.Select(s => s.Area));
 

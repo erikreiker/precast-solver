@@ -152,10 +152,23 @@ namespace PrecastSolver.Ebf
         /// Eriksson lays them out, via dt_solver's geometry). Empty if it cannot tell.</summary>
         List<string> OutsideConcrete()
         {
-            var (geom, inside, _) = Layout();
+            var (geom, inside, shape) = Layout();
             if (geom == null || inside == null) return new List<string>();
             var out_ = new List<string>();
             double H = geom.Ymax, x0 = geom.Xmin, x1 = geom.Xmax;
+            List<bool> flags;
+            try
+            {
+                // Eriksson's own rule (dt_solver README item 24): a strand is analysed only if the concrete reaches
+                // d / (2 sqrt 2) beyond its centre on all four sides
+                var tpv = G("ConcreteExtents.Topping", null);
+                var tpd = T(tpv) ? P(tpv) : new PyDict();
+                flags = DtLayout.StrandsDropped(Lst(G("Reinforcement.StrandGroups")), shape!, tpd, D(G("ConcreteExtents.Length")));
+            }
+            catch (Exception)
+            {
+                flags = new List<bool>();
+            }
             var pos = StrandPositions() ?? new List<(double, double)>();
             int sid = 0;
             var counts = StrandCounts();
@@ -164,11 +177,13 @@ namespace PrecastSolver.Ebf
                 var n = (int)counts[gi];
                 var bad = new List<object?>();
                 for (int k = sid; k < sid + n; k++)
-                    if (k < pos.Count && !inside(pos[k].x, pos[k].y)) bad.Add((long)(k + 1));
+                    if (k < flags.Count && flags[k]) bad.Add((long)(k + 1));
                 if (bad.Count > 0)
                 {
-                    var (x, y) = pos[(int)(long)bad[0]! - 1];
-                    out_.Add($"strand group {gi}: strand(s) {Repr(bad)} outside the concrete (e.g. x={Py.F(x, ".2f")}, y={Py.F(y, ".2f")} in)");
+                    int b0 = (int)(long)bad[0]! - 1;
+                    var (x, y) = b0 < pos.Count ? pos[b0] : (double.NaN, double.NaN);
+                    out_.Add($"strand group {gi}: strand(s) {Repr(bad)} outside the concrete or within d/(2 sqrt 2) of a "
+                             + $"face, which Eriksson leaves out of its analysis (e.g. x={Py.F(x, ".2f")}, y={Py.F(y, ".2f")} in)");
                 }
                 sid += n;
             }
@@ -556,14 +571,24 @@ namespace PrecastSolver.Ebf
                 if (T(dp["dapped"]) && D(dp["length_in"]) > L / 4) w.Add($"{e} dap longer than a quarter of the member");
             }
             var tp = P(s["topping"]);
-            if (T(tp["included"]) && SectionClass == "InvertedTSection" && Eq(tp["width_method"], "calculated"))
+            if (T(tp["included"]) && Eq(tp["width_method"], "calculated"))
             {
-                var want = CalculatedToppingWidth();
+                double? want;
+                try
+                {
+                    want = CalculatedToppingWidth();
+                }
+                catch (Exception)
+                {
+                    want = null;
+                }
                 var tw = tp["width_in"];
-                if (Math.Abs(D(T(tw) ? tw : 0.0) - want) > 1e-6)
-                    w.Add($"topping width {F(tw, "g")} in differs from Eriksson's calculated "
-                          + $"{Py.F(want, "g")} in (16t / 6t + haunch); run set_topping to recompute");
+                if (want != null && Math.Abs(D(T(tw) ? tw : 0.0) - want.Value) > 1e-6)
+                    w.Add($"stored topping width {F(tw, "g")} in differs from Eriksson's calculated {Py.F(want.Value, "g")} in, "
+                          + "which it uses (top width + min(16t, bay, L/6) centred / min(6t, bay/2, L/12) aligned); "
+                          + "run set_topping to store it");
             }
+            w.AddRange(StaleGroupIds());
             w.AddRange(OutsideConcrete());
             return w;
         }

@@ -134,6 +134,17 @@
        "path": "bearing.length_in",
        "type": "number",
        "unit": "in"
+      },
+      {
+       "advanced": true,
+       "blank": "same as left",
+       "help": "Blank = the same as the left. Each support's own pad sets its h/2 critical section and the slender-spandrel end region.",
+       "label": "Right bearing length",
+       "min": 0,
+       "nullable": true,
+       "path": "bearing.length_end_in",
+       "type": "number",
+       "unit": "in"
       }
      ],
      "id": "member",
@@ -3243,18 +3254,227 @@
        "advanced": true,
        "choices": [
         [
+         "tension_face",
+         "Clear cover to the tension face (ACI)"
+        ],
+        [
+         "nearest",
+         "Clear cover to the nearest surface (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "tension_face",
+       "help": "ACI 318-14 24.3.2.",
+       "label": "Crack-control cover cc of a bar",
+       "path": "criteria.crack_control_cover",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
          "consistent",
-         "Aps\u00b7min(fse, decompression) (conservative)"
+         "Staged, Aps\u00b7min(fse, decompression) (conservative)"
         ],
         [
          "eriksson",
-         "Decompression force (Eriksson)"
+         "Eriksson Beam's single-profile analysis"
         ]
        ],
        "default": "consistent",
        "help": "",
-       "label": "Prestress in the cracked-section analysis",
+       "label": "Cracked-section analysis",
        "path": "criteria.cracked_prestress",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "pci",
+         "PCI Design Handbook power formula"
+        ],
+        [
+         "eriksson",
+         "Eps\u00b7\u03b5 to 0.9 fpu, power branch shifted to meet it (Eriksson)"
+        ]
+       ],
+       "default": "pci",
+       "help": "",
+       "label": "Strand stress-strain curve (flexure)",
+       "path": "criteria.strand_curve",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "none",
+         "Each bar or strand at its own strain (conservative)"
+        ],
+        [
+         "eriksson",
+         "Less the concrete stress at its level, also off strands (Eriksson)"
+        ]
+       ],
+       "default": "none",
+       "help": "",
+       "label": "Steel inside the flexural compression zone",
+       "path": "criteria.comp_zone_steel",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "min",
+         "Lesser of the development \u03c6 and the transition \u03c6"
+        ],
+        [
+         "interpolate",
+         "0.65 up to the development \u03c6 (Eriksson)"
+        ]
+       ],
+       "default": "min",
+       "help": "ACI 318-14 21.2.2 and 21.2.3.",
+       "label": "\u03c6 with undeveloped strands in the transition zone",
+       "path": "criteria.phi_dev_transition",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "force",
+         "By strand force"
+        ],
+        [
+         "area",
+         "By developed strand area (Eriksson)"
+        ]
+       ],
+       "default": "force",
+       "help": "ACI 318-14 21.2.3.",
+       "label": "Weighting of the strands' development \u03c6",
+       "path": "criteria.phi_dev_weight",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "fixed",
+         "(cb + Ktr)/db = 2.5, \u03c8t from the bar height"
+        ],
+        [
+         "section",
+         "Each bar's cover cb, (cb + Ktr)/db 1.0 to 2.5, \u03c8t from the concrete below it (Eriksson)"
+        ]
+       ],
+       "default": "fixed",
+       "help": "ACI 318-14 25.4.2.3.",
+       "label": "Bar development length (straight bars)",
+       "path": "criteria.bar_cover",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "aci",
+         "Keep ACI's negative Mcre: Vci = 1.7\u03bb\u221af'c bw d (conservative)"
+        ],
+        [
+         "eriksson",
+         "Mcre = |Mcr \u2212 Md| (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "aci",
+       "help": "ACI 318-14 22.5.8.3.1. Files opened from Eriksson use its rule.",
+       "label": "Vci where dead load alone cracks the bottom (Mcre < 0)",
+       "path": "criteria.vci_mcre",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "aci",
+         "Vi = 0: Vci = 0.6\u03bb\u221af'c bw d + Vd (conservative)"
+        ],
+        [
+         "eriksson",
+         "Vi = | |Vu| \u2212 |Vd| | (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "aci",
+       "help": "ACI 318-14 22.5.8.3.1. Files opened from Eriksson use its rule.",
+       "label": "Vci where |Mu| > |Md| but |Vu| < |Vd| (Vi < 0)",
+       "path": "criteria.vci_vi",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "spacing",
+         "One spacing past the end stirrups, overlaps counted once (conservative)"
+        ],
+        [
+         "eriksson",
+         "12 in past each zone end, overlapping zones summed (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "spacing",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Stirrup zones in Vs",
+       "path": "criteria.stirrup_credit",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "bottom",
+         "Tension in the precompressed tension zone (bottom; ACI 24.5.2.1)"
+        ],
+        [
+         "any",
+         "Largest tension in any fibre (Eriksson, conservative)"
+        ]
+       ],
+       "default": "bottom",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Class U / T / C from",
+       "path": "criteria.service_class_fibre",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "slab",
+         "Foot of slab width"
+        ],
+        [
+         "topping",
+         "Foot of topping width where it is wider than the slab (Eriksson)"
+        ]
+       ],
+       "default": "slab",
+       "help": "Reporting only. Files opened from Eriksson use its rule.",
+       "label": "Hollow core: per-foot results per",
+       "path": "criteria.per_foot_width",
        "type": "choice",
        "unit": ""
       },
@@ -3328,6 +3548,29 @@
        },
        "type": "number",
        "unit": "in"
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "none",
+         "Transition-region design beyond the end regions (conservative)"
+        ],
+        [
+         "eriksson",
+         "No torsion steel 3h or more from the bearings (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "none",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Slender spandrel flexure region",
+       "path": "criteria.slender_flexure_region",
+       "show_if": {
+        "eq": "Slender",
+        "path": "criteria.torsion_method"
+       },
+       "type": "choice",
+       "unit": ""
       },
       {
        "advanced": true,
@@ -3538,6 +3781,63 @@
        "help": "",
        "label": "Relaxation with mixed pulls",
        "path": "criteria.losses.relaxation_pull",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "magura",
+         "Intrinsic relaxation to the stage's age (Magura)"
+        ],
+        [
+         "eriksson",
+         "PCI relaxation x log10(t hr) / 5 (Eriksson)"
+        ]
+       ],
+       "default": "magura",
+       "help": "",
+       "label": "Relaxation before the in-place stage",
+       "path": "criteria.losses.early_relaxation",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "pci",
+         "PCI table for the strand type and grade"
+        ],
+        [
+         "eriksson",
+         "270 ksi low-relaxation for every strand (Eriksson)"
+        ]
+       ],
+       "default": "pci",
+       "help": "",
+       "label": "Relaxation constants Kre, J, C",
+       "path": "criteria.losses.relaxation_constants",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "construction",
+         "As at the construction stage"
+        ],
+        [
+         "release",
+         "Release losses with the stage's own self weight (Eriksson)"
+        ]
+       ],
+       "default": "construction",
+       "help": "",
+       "label": "Losses at transportation / erection",
+       "path": "criteria.losses.handling_losses",
        "type": "choice",
        "unit": ""
       },
@@ -3903,6 +4203,17 @@
        "label": "Bearing length",
        "min": 0,
        "path": "bearing.length_in",
+       "type": "number",
+       "unit": "in"
+      },
+      {
+       "advanced": true,
+       "blank": "same as left",
+       "help": "Blank = the same as the left. Each support's own pad sets its h/2 critical section and the slender-spandrel end region.",
+       "label": "Right bearing length",
+       "min": 0,
+       "nullable": true,
+       "path": "bearing.length_end_in",
        "type": "number",
        "unit": "in"
       }
@@ -6239,18 +6550,227 @@
        "advanced": true,
        "choices": [
         [
+         "tension_face",
+         "Clear cover to the tension face (ACI)"
+        ],
+        [
+         "nearest",
+         "Clear cover to the nearest surface (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "tension_face",
+       "help": "ACI 318-14 24.3.2.",
+       "label": "Crack-control cover cc of a bar",
+       "path": "criteria.crack_control_cover",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
          "consistent",
-         "Aps\u00b7min(fse, decompression) (conservative)"
+         "Staged, Aps\u00b7min(fse, decompression) (conservative)"
         ],
         [
          "eriksson",
-         "Decompression force (Eriksson)"
+         "Eriksson Beam's single-profile analysis"
         ]
        ],
        "default": "consistent",
        "help": "",
-       "label": "Prestress in the cracked-section analysis",
+       "label": "Cracked-section analysis",
        "path": "criteria.cracked_prestress",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "pci",
+         "PCI Design Handbook power formula"
+        ],
+        [
+         "eriksson",
+         "Eps\u00b7\u03b5 to 0.9 fpu, power branch shifted to meet it (Eriksson)"
+        ]
+       ],
+       "default": "pci",
+       "help": "",
+       "label": "Strand stress-strain curve (flexure)",
+       "path": "criteria.strand_curve",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "none",
+         "Each bar or strand at its own strain (conservative)"
+        ],
+        [
+         "eriksson",
+         "Less the concrete stress at its level, also off strands (Eriksson)"
+        ]
+       ],
+       "default": "none",
+       "help": "",
+       "label": "Steel inside the flexural compression zone",
+       "path": "criteria.comp_zone_steel",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "min",
+         "Lesser of the development \u03c6 and the transition \u03c6"
+        ],
+        [
+         "interpolate",
+         "0.65 up to the development \u03c6 (Eriksson)"
+        ]
+       ],
+       "default": "min",
+       "help": "ACI 318-14 21.2.2 and 21.2.3.",
+       "label": "\u03c6 with undeveloped strands in the transition zone",
+       "path": "criteria.phi_dev_transition",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "force",
+         "By strand force"
+        ],
+        [
+         "area",
+         "By developed strand area (Eriksson)"
+        ]
+       ],
+       "default": "force",
+       "help": "ACI 318-14 21.2.3.",
+       "label": "Weighting of the strands' development \u03c6",
+       "path": "criteria.phi_dev_weight",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "fixed",
+         "(cb + Ktr)/db = 2.5, \u03c8t from the bar height"
+        ],
+        [
+         "section",
+         "Each bar's cover cb, (cb + Ktr)/db 1.0 to 2.5, \u03c8t from the concrete below it (Eriksson)"
+        ]
+       ],
+       "default": "fixed",
+       "help": "ACI 318-14 25.4.2.3.",
+       "label": "Bar development length (straight bars)",
+       "path": "criteria.bar_cover",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "aci",
+         "Keep ACI's negative Mcre: Vci = 1.7\u03bb\u221af'c bw d (conservative)"
+        ],
+        [
+         "eriksson",
+         "Mcre = |Mcr \u2212 Md| (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "aci",
+       "help": "ACI 318-14 22.5.8.3.1. Files opened from Eriksson use its rule.",
+       "label": "Vci where dead load alone cracks the bottom (Mcre < 0)",
+       "path": "criteria.vci_mcre",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "aci",
+         "Vi = 0: Vci = 0.6\u03bb\u221af'c bw d + Vd (conservative)"
+        ],
+        [
+         "eriksson",
+         "Vi = | |Vu| \u2212 |Vd| | (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "aci",
+       "help": "ACI 318-14 22.5.8.3.1. Files opened from Eriksson use its rule.",
+       "label": "Vci where |Mu| > |Md| but |Vu| < |Vd| (Vi < 0)",
+       "path": "criteria.vci_vi",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "spacing",
+         "One spacing past the end stirrups, overlaps counted once (conservative)"
+        ],
+        [
+         "eriksson",
+         "12 in past each zone end, overlapping zones summed (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "spacing",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Stirrup zones in Vs",
+       "path": "criteria.stirrup_credit",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "bottom",
+         "Tension in the precompressed tension zone (bottom; ACI 24.5.2.1)"
+        ],
+        [
+         "any",
+         "Largest tension in any fibre (Eriksson, conservative)"
+        ]
+       ],
+       "default": "bottom",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Class U / T / C from",
+       "path": "criteria.service_class_fibre",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "slab",
+         "Foot of slab width"
+        ],
+        [
+         "topping",
+         "Foot of topping width where it is wider than the slab (Eriksson)"
+        ]
+       ],
+       "default": "slab",
+       "help": "Reporting only. Files opened from Eriksson use its rule.",
+       "label": "Hollow core: per-foot results per",
+       "path": "criteria.per_foot_width",
        "type": "choice",
        "unit": ""
       },
@@ -6324,6 +6844,29 @@
        },
        "type": "number",
        "unit": "in"
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "none",
+         "Transition-region design beyond the end regions (conservative)"
+        ],
+        [
+         "eriksson",
+         "No torsion steel 3h or more from the bearings (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "none",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Slender spandrel flexure region",
+       "path": "criteria.slender_flexure_region",
+       "show_if": {
+        "eq": "Slender",
+        "path": "criteria.torsion_method"
+       },
+       "type": "choice",
+       "unit": ""
       },
       {
        "advanced": true,
@@ -6534,6 +7077,63 @@
        "help": "",
        "label": "Relaxation with mixed pulls",
        "path": "criteria.losses.relaxation_pull",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "magura",
+         "Intrinsic relaxation to the stage's age (Magura)"
+        ],
+        [
+         "eriksson",
+         "PCI relaxation x log10(t hr) / 5 (Eriksson)"
+        ]
+       ],
+       "default": "magura",
+       "help": "",
+       "label": "Relaxation before the in-place stage",
+       "path": "criteria.losses.early_relaxation",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "pci",
+         "PCI table for the strand type and grade"
+        ],
+        [
+         "eriksson",
+         "270 ksi low-relaxation for every strand (Eriksson)"
+        ]
+       ],
+       "default": "pci",
+       "help": "",
+       "label": "Relaxation constants Kre, J, C",
+       "path": "criteria.losses.relaxation_constants",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "construction",
+         "As at the construction stage"
+        ],
+        [
+         "release",
+         "Release losses with the stage's own self weight (Eriksson)"
+        ]
+       ],
+       "default": "construction",
+       "help": "",
+       "label": "Losses at transportation / erection",
+       "path": "criteria.losses.handling_losses",
        "type": "choice",
        "unit": ""
       },
@@ -6897,6 +7497,17 @@
        "label": "Bearing length",
        "min": 0,
        "path": "bearing.length_in",
+       "type": "number",
+       "unit": "in"
+      },
+      {
+       "advanced": true,
+       "blank": "same as left",
+       "help": "Blank = the same as the left. Each support's own pad sets its h/2 critical section and the slender-spandrel end region.",
+       "label": "Right bearing length",
+       "min": 0,
+       "nullable": true,
+       "path": "bearing.length_end_in",
        "type": "number",
        "unit": "in"
       }
@@ -9852,18 +10463,227 @@
        "advanced": true,
        "choices": [
         [
+         "tension_face",
+         "Clear cover to the tension face (ACI)"
+        ],
+        [
+         "nearest",
+         "Clear cover to the nearest surface (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "tension_face",
+       "help": "ACI 318-14 24.3.2.",
+       "label": "Crack-control cover cc of a bar",
+       "path": "criteria.crack_control_cover",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
          "consistent",
-         "Aps\u00b7min(fse, decompression) (conservative)"
+         "Staged, Aps\u00b7min(fse, decompression) (conservative)"
         ],
         [
          "eriksson",
-         "Decompression force (Eriksson)"
+         "Eriksson Beam's single-profile analysis"
         ]
        ],
        "default": "consistent",
        "help": "",
-       "label": "Prestress in the cracked-section analysis",
+       "label": "Cracked-section analysis",
        "path": "criteria.cracked_prestress",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "pci",
+         "PCI Design Handbook power formula"
+        ],
+        [
+         "eriksson",
+         "Eps\u00b7\u03b5 to 0.9 fpu, power branch shifted to meet it (Eriksson)"
+        ]
+       ],
+       "default": "pci",
+       "help": "",
+       "label": "Strand stress-strain curve (flexure)",
+       "path": "criteria.strand_curve",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "none",
+         "Each bar or strand at its own strain (conservative)"
+        ],
+        [
+         "eriksson",
+         "Less the concrete stress at its level, also off strands (Eriksson)"
+        ]
+       ],
+       "default": "none",
+       "help": "",
+       "label": "Steel inside the flexural compression zone",
+       "path": "criteria.comp_zone_steel",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "min",
+         "Lesser of the development \u03c6 and the transition \u03c6"
+        ],
+        [
+         "interpolate",
+         "0.65 up to the development \u03c6 (Eriksson)"
+        ]
+       ],
+       "default": "min",
+       "help": "ACI 318-14 21.2.2 and 21.2.3.",
+       "label": "\u03c6 with undeveloped strands in the transition zone",
+       "path": "criteria.phi_dev_transition",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "force",
+         "By strand force"
+        ],
+        [
+         "area",
+         "By developed strand area (Eriksson)"
+        ]
+       ],
+       "default": "force",
+       "help": "ACI 318-14 21.2.3.",
+       "label": "Weighting of the strands' development \u03c6",
+       "path": "criteria.phi_dev_weight",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "fixed",
+         "(cb + Ktr)/db = 2.5, \u03c8t from the bar height"
+        ],
+        [
+         "section",
+         "Each bar's cover cb, (cb + Ktr)/db 1.0 to 2.5, \u03c8t from the concrete below it (Eriksson)"
+        ]
+       ],
+       "default": "fixed",
+       "help": "ACI 318-14 25.4.2.3.",
+       "label": "Bar development length (straight bars)",
+       "path": "criteria.bar_cover",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "aci",
+         "Keep ACI's negative Mcre: Vci = 1.7\u03bb\u221af'c bw d (conservative)"
+        ],
+        [
+         "eriksson",
+         "Mcre = |Mcr \u2212 Md| (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "aci",
+       "help": "ACI 318-14 22.5.8.3.1. Files opened from Eriksson use its rule.",
+       "label": "Vci where dead load alone cracks the bottom (Mcre < 0)",
+       "path": "criteria.vci_mcre",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "aci",
+         "Vi = 0: Vci = 0.6\u03bb\u221af'c bw d + Vd (conservative)"
+        ],
+        [
+         "eriksson",
+         "Vi = | |Vu| \u2212 |Vd| | (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "aci",
+       "help": "ACI 318-14 22.5.8.3.1. Files opened from Eriksson use its rule.",
+       "label": "Vci where |Mu| > |Md| but |Vu| < |Vd| (Vi < 0)",
+       "path": "criteria.vci_vi",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "spacing",
+         "One spacing past the end stirrups, overlaps counted once (conservative)"
+        ],
+        [
+         "eriksson",
+         "12 in past each zone end, overlapping zones summed (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "spacing",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Stirrup zones in Vs",
+       "path": "criteria.stirrup_credit",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "bottom",
+         "Tension in the precompressed tension zone (bottom; ACI 24.5.2.1)"
+        ],
+        [
+         "any",
+         "Largest tension in any fibre (Eriksson, conservative)"
+        ]
+       ],
+       "default": "bottom",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Class U / T / C from",
+       "path": "criteria.service_class_fibre",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "slab",
+         "Foot of slab width"
+        ],
+        [
+         "topping",
+         "Foot of topping width where it is wider than the slab (Eriksson)"
+        ]
+       ],
+       "default": "slab",
+       "help": "Reporting only. Files opened from Eriksson use its rule.",
+       "label": "Hollow core: per-foot results per",
+       "path": "criteria.per_foot_width",
        "type": "choice",
        "unit": ""
       },
@@ -9937,6 +10757,29 @@
        },
        "type": "number",
        "unit": "in"
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "none",
+         "Transition-region design beyond the end regions (conservative)"
+        ],
+        [
+         "eriksson",
+         "No torsion steel 3h or more from the bearings (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "none",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Slender spandrel flexure region",
+       "path": "criteria.slender_flexure_region",
+       "show_if": {
+        "eq": "Slender",
+        "path": "criteria.torsion_method"
+       },
+       "type": "choice",
+       "unit": ""
       },
       {
        "advanced": true,
@@ -10147,6 +10990,63 @@
        "help": "",
        "label": "Relaxation with mixed pulls",
        "path": "criteria.losses.relaxation_pull",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "magura",
+         "Intrinsic relaxation to the stage's age (Magura)"
+        ],
+        [
+         "eriksson",
+         "PCI relaxation x log10(t hr) / 5 (Eriksson)"
+        ]
+       ],
+       "default": "magura",
+       "help": "",
+       "label": "Relaxation before the in-place stage",
+       "path": "criteria.losses.early_relaxation",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "pci",
+         "PCI table for the strand type and grade"
+        ],
+        [
+         "eriksson",
+         "270 ksi low-relaxation for every strand (Eriksson)"
+        ]
+       ],
+       "default": "pci",
+       "help": "",
+       "label": "Relaxation constants Kre, J, C",
+       "path": "criteria.losses.relaxation_constants",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "construction",
+         "As at the construction stage"
+        ],
+        [
+         "release",
+         "Release losses with the stage's own self weight (Eriksson)"
+        ]
+       ],
+       "default": "construction",
+       "help": "",
+       "label": "Losses at transportation / erection",
+       "path": "criteria.losses.handling_losses",
        "type": "choice",
        "unit": ""
       },
@@ -10526,6 +11426,17 @@
        "label": "Bearing length",
        "min": 0,
        "path": "bearing.length_in",
+       "type": "number",
+       "unit": "in"
+      },
+      {
+       "advanced": true,
+       "blank": "same as left",
+       "help": "Blank = the same as the left. Each support's own pad sets its h/2 critical section and the slender-spandrel end region.",
+       "label": "Right bearing length",
+       "min": 0,
+       "nullable": true,
+       "path": "bearing.length_end_in",
        "type": "number",
        "unit": "in"
       }
@@ -13474,18 +14385,227 @@
        "advanced": true,
        "choices": [
         [
+         "tension_face",
+         "Clear cover to the tension face (ACI)"
+        ],
+        [
+         "nearest",
+         "Clear cover to the nearest surface (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "tension_face",
+       "help": "ACI 318-14 24.3.2.",
+       "label": "Crack-control cover cc of a bar",
+       "path": "criteria.crack_control_cover",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
          "consistent",
-         "Aps\u00b7min(fse, decompression) (conservative)"
+         "Staged, Aps\u00b7min(fse, decompression) (conservative)"
         ],
         [
          "eriksson",
-         "Decompression force (Eriksson)"
+         "Eriksson Beam's single-profile analysis"
         ]
        ],
        "default": "consistent",
        "help": "",
-       "label": "Prestress in the cracked-section analysis",
+       "label": "Cracked-section analysis",
        "path": "criteria.cracked_prestress",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "pci",
+         "PCI Design Handbook power formula"
+        ],
+        [
+         "eriksson",
+         "Eps\u00b7\u03b5 to 0.9 fpu, power branch shifted to meet it (Eriksson)"
+        ]
+       ],
+       "default": "pci",
+       "help": "",
+       "label": "Strand stress-strain curve (flexure)",
+       "path": "criteria.strand_curve",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "none",
+         "Each bar or strand at its own strain (conservative)"
+        ],
+        [
+         "eriksson",
+         "Less the concrete stress at its level, also off strands (Eriksson)"
+        ]
+       ],
+       "default": "none",
+       "help": "",
+       "label": "Steel inside the flexural compression zone",
+       "path": "criteria.comp_zone_steel",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "min",
+         "Lesser of the development \u03c6 and the transition \u03c6"
+        ],
+        [
+         "interpolate",
+         "0.65 up to the development \u03c6 (Eriksson)"
+        ]
+       ],
+       "default": "min",
+       "help": "ACI 318-14 21.2.2 and 21.2.3.",
+       "label": "\u03c6 with undeveloped strands in the transition zone",
+       "path": "criteria.phi_dev_transition",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "force",
+         "By strand force"
+        ],
+        [
+         "area",
+         "By developed strand area (Eriksson)"
+        ]
+       ],
+       "default": "force",
+       "help": "ACI 318-14 21.2.3.",
+       "label": "Weighting of the strands' development \u03c6",
+       "path": "criteria.phi_dev_weight",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "fixed",
+         "(cb + Ktr)/db = 2.5, \u03c8t from the bar height"
+        ],
+        [
+         "section",
+         "Each bar's cover cb, (cb + Ktr)/db 1.0 to 2.5, \u03c8t from the concrete below it (Eriksson)"
+        ]
+       ],
+       "default": "fixed",
+       "help": "ACI 318-14 25.4.2.3.",
+       "label": "Bar development length (straight bars)",
+       "path": "criteria.bar_cover",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "aci",
+         "Keep ACI's negative Mcre: Vci = 1.7\u03bb\u221af'c bw d (conservative)"
+        ],
+        [
+         "eriksson",
+         "Mcre = |Mcr \u2212 Md| (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "aci",
+       "help": "ACI 318-14 22.5.8.3.1. Files opened from Eriksson use its rule.",
+       "label": "Vci where dead load alone cracks the bottom (Mcre < 0)",
+       "path": "criteria.vci_mcre",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "aci",
+         "Vi = 0: Vci = 0.6\u03bb\u221af'c bw d + Vd (conservative)"
+        ],
+        [
+         "eriksson",
+         "Vi = | |Vu| \u2212 |Vd| | (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "aci",
+       "help": "ACI 318-14 22.5.8.3.1. Files opened from Eriksson use its rule.",
+       "label": "Vci where |Mu| > |Md| but |Vu| < |Vd| (Vi < 0)",
+       "path": "criteria.vci_vi",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "spacing",
+         "One spacing past the end stirrups, overlaps counted once (conservative)"
+        ],
+        [
+         "eriksson",
+         "12 in past each zone end, overlapping zones summed (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "spacing",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Stirrup zones in Vs",
+       "path": "criteria.stirrup_credit",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "bottom",
+         "Tension in the precompressed tension zone (bottom; ACI 24.5.2.1)"
+        ],
+        [
+         "any",
+         "Largest tension in any fibre (Eriksson, conservative)"
+        ]
+       ],
+       "default": "bottom",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Class U / T / C from",
+       "path": "criteria.service_class_fibre",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "slab",
+         "Foot of slab width"
+        ],
+        [
+         "topping",
+         "Foot of topping width where it is wider than the slab (Eriksson)"
+        ]
+       ],
+       "default": "slab",
+       "help": "Reporting only. Files opened from Eriksson use its rule.",
+       "label": "Hollow core: per-foot results per",
+       "path": "criteria.per_foot_width",
        "type": "choice",
        "unit": ""
       },
@@ -13559,6 +14679,29 @@
        },
        "type": "number",
        "unit": "in"
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "none",
+         "Transition-region design beyond the end regions (conservative)"
+        ],
+        [
+         "eriksson",
+         "No torsion steel 3h or more from the bearings (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "none",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Slender spandrel flexure region",
+       "path": "criteria.slender_flexure_region",
+       "show_if": {
+        "eq": "Slender",
+        "path": "criteria.torsion_method"
+       },
+       "type": "choice",
+       "unit": ""
       },
       {
        "advanced": true,
@@ -13769,6 +14912,63 @@
        "help": "",
        "label": "Relaxation with mixed pulls",
        "path": "criteria.losses.relaxation_pull",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "magura",
+         "Intrinsic relaxation to the stage's age (Magura)"
+        ],
+        [
+         "eriksson",
+         "PCI relaxation x log10(t hr) / 5 (Eriksson)"
+        ]
+       ],
+       "default": "magura",
+       "help": "",
+       "label": "Relaxation before the in-place stage",
+       "path": "criteria.losses.early_relaxation",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "pci",
+         "PCI table for the strand type and grade"
+        ],
+        [
+         "eriksson",
+         "270 ksi low-relaxation for every strand (Eriksson)"
+        ]
+       ],
+       "default": "pci",
+       "help": "",
+       "label": "Relaxation constants Kre, J, C",
+       "path": "criteria.losses.relaxation_constants",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "construction",
+         "As at the construction stage"
+        ],
+        [
+         "release",
+         "Release losses with the stage's own self weight (Eriksson)"
+        ]
+       ],
+       "default": "construction",
+       "help": "",
+       "label": "Losses at transportation / erection",
+       "path": "criteria.losses.handling_losses",
        "type": "choice",
        "unit": ""
       },
@@ -14143,6 +15343,17 @@
        "label": "Bearing length",
        "min": 0,
        "path": "bearing.length_in",
+       "type": "number",
+       "unit": "in"
+      },
+      {
+       "advanced": true,
+       "blank": "same as left",
+       "help": "Blank = the same as the left. Each support's own pad sets its h/2 critical section and the slender-spandrel end region.",
+       "label": "Right bearing length",
+       "min": 0,
+       "nullable": true,
+       "path": "bearing.length_end_in",
        "type": "number",
        "unit": "in"
       }
@@ -16332,18 +17543,227 @@
        "advanced": true,
        "choices": [
         [
+         "tension_face",
+         "Clear cover to the tension face (ACI)"
+        ],
+        [
+         "nearest",
+         "Clear cover to the nearest surface (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "tension_face",
+       "help": "ACI 318-14 24.3.2.",
+       "label": "Crack-control cover cc of a bar",
+       "path": "criteria.crack_control_cover",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
          "consistent",
-         "Aps\u00b7min(fse, decompression) (conservative)"
+         "Staged, Aps\u00b7min(fse, decompression) (conservative)"
         ],
         [
          "eriksson",
-         "Decompression force (Eriksson)"
+         "Eriksson Beam's single-profile analysis"
         ]
        ],
        "default": "consistent",
        "help": "",
-       "label": "Prestress in the cracked-section analysis",
+       "label": "Cracked-section analysis",
        "path": "criteria.cracked_prestress",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "pci",
+         "PCI Design Handbook power formula"
+        ],
+        [
+         "eriksson",
+         "Eps\u00b7\u03b5 to 0.9 fpu, power branch shifted to meet it (Eriksson)"
+        ]
+       ],
+       "default": "pci",
+       "help": "",
+       "label": "Strand stress-strain curve (flexure)",
+       "path": "criteria.strand_curve",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "none",
+         "Each bar or strand at its own strain (conservative)"
+        ],
+        [
+         "eriksson",
+         "Less the concrete stress at its level, also off strands (Eriksson)"
+        ]
+       ],
+       "default": "none",
+       "help": "",
+       "label": "Steel inside the flexural compression zone",
+       "path": "criteria.comp_zone_steel",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "min",
+         "Lesser of the development \u03c6 and the transition \u03c6"
+        ],
+        [
+         "interpolate",
+         "0.65 up to the development \u03c6 (Eriksson)"
+        ]
+       ],
+       "default": "min",
+       "help": "ACI 318-14 21.2.2 and 21.2.3.",
+       "label": "\u03c6 with undeveloped strands in the transition zone",
+       "path": "criteria.phi_dev_transition",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "force",
+         "By strand force"
+        ],
+        [
+         "area",
+         "By developed strand area (Eriksson)"
+        ]
+       ],
+       "default": "force",
+       "help": "ACI 318-14 21.2.3.",
+       "label": "Weighting of the strands' development \u03c6",
+       "path": "criteria.phi_dev_weight",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "fixed",
+         "(cb + Ktr)/db = 2.5, \u03c8t from the bar height"
+        ],
+        [
+         "section",
+         "Each bar's cover cb, (cb + Ktr)/db 1.0 to 2.5, \u03c8t from the concrete below it (Eriksson)"
+        ]
+       ],
+       "default": "fixed",
+       "help": "ACI 318-14 25.4.2.3.",
+       "label": "Bar development length (straight bars)",
+       "path": "criteria.bar_cover",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "aci",
+         "Keep ACI's negative Mcre: Vci = 1.7\u03bb\u221af'c bw d (conservative)"
+        ],
+        [
+         "eriksson",
+         "Mcre = |Mcr \u2212 Md| (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "aci",
+       "help": "ACI 318-14 22.5.8.3.1. Files opened from Eriksson use its rule.",
+       "label": "Vci where dead load alone cracks the bottom (Mcre < 0)",
+       "path": "criteria.vci_mcre",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "aci",
+         "Vi = 0: Vci = 0.6\u03bb\u221af'c bw d + Vd (conservative)"
+        ],
+        [
+         "eriksson",
+         "Vi = | |Vu| \u2212 |Vd| | (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "aci",
+       "help": "ACI 318-14 22.5.8.3.1. Files opened from Eriksson use its rule.",
+       "label": "Vci where |Mu| > |Md| but |Vu| < |Vd| (Vi < 0)",
+       "path": "criteria.vci_vi",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "spacing",
+         "One spacing past the end stirrups, overlaps counted once (conservative)"
+        ],
+        [
+         "eriksson",
+         "12 in past each zone end, overlapping zones summed (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "spacing",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Stirrup zones in Vs",
+       "path": "criteria.stirrup_credit",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "bottom",
+         "Tension in the precompressed tension zone (bottom; ACI 24.5.2.1)"
+        ],
+        [
+         "any",
+         "Largest tension in any fibre (Eriksson, conservative)"
+        ]
+       ],
+       "default": "bottom",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Class U / T / C from",
+       "path": "criteria.service_class_fibre",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "slab",
+         "Foot of slab width"
+        ],
+        [
+         "topping",
+         "Foot of topping width where it is wider than the slab (Eriksson)"
+        ]
+       ],
+       "default": "slab",
+       "help": "Reporting only. Files opened from Eriksson use its rule.",
+       "label": "Hollow core: per-foot results per",
+       "path": "criteria.per_foot_width",
        "type": "choice",
        "unit": ""
       },
@@ -16417,6 +17837,29 @@
        },
        "type": "number",
        "unit": "in"
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "none",
+         "Transition-region design beyond the end regions (conservative)"
+        ],
+        [
+         "eriksson",
+         "No torsion steel 3h or more from the bearings (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "none",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Slender spandrel flexure region",
+       "path": "criteria.slender_flexure_region",
+       "show_if": {
+        "eq": "Slender",
+        "path": "criteria.torsion_method"
+       },
+       "type": "choice",
+       "unit": ""
       },
       {
        "advanced": true,
@@ -16627,6 +18070,63 @@
        "help": "",
        "label": "Relaxation with mixed pulls",
        "path": "criteria.losses.relaxation_pull",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "magura",
+         "Intrinsic relaxation to the stage's age (Magura)"
+        ],
+        [
+         "eriksson",
+         "PCI relaxation x log10(t hr) / 5 (Eriksson)"
+        ]
+       ],
+       "default": "magura",
+       "help": "",
+       "label": "Relaxation before the in-place stage",
+       "path": "criteria.losses.early_relaxation",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "pci",
+         "PCI table for the strand type and grade"
+        ],
+        [
+         "eriksson",
+         "270 ksi low-relaxation for every strand (Eriksson)"
+        ]
+       ],
+       "default": "pci",
+       "help": "",
+       "label": "Relaxation constants Kre, J, C",
+       "path": "criteria.losses.relaxation_constants",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "construction",
+         "As at the construction stage"
+        ],
+        [
+         "release",
+         "Release losses with the stage's own self weight (Eriksson)"
+        ]
+       ],
+       "default": "construction",
+       "help": "",
+       "label": "Losses at transportation / erection",
+       "path": "criteria.losses.handling_losses",
        "type": "choice",
        "unit": ""
       },
@@ -16990,6 +18490,17 @@
        "label": "Bearing length",
        "min": 0,
        "path": "bearing.length_in",
+       "type": "number",
+       "unit": "in"
+      },
+      {
+       "advanced": true,
+       "blank": "same as left",
+       "help": "Blank = the same as the left. Each support's own pad sets its h/2 critical section and the slender-spandrel end region.",
+       "label": "Right bearing length",
+       "min": 0,
+       "nullable": true,
+       "path": "bearing.length_end_in",
        "type": "number",
        "unit": "in"
       }
@@ -19934,18 +21445,227 @@
        "advanced": true,
        "choices": [
         [
+         "tension_face",
+         "Clear cover to the tension face (ACI)"
+        ],
+        [
+         "nearest",
+         "Clear cover to the nearest surface (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "tension_face",
+       "help": "ACI 318-14 24.3.2.",
+       "label": "Crack-control cover cc of a bar",
+       "path": "criteria.crack_control_cover",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
          "consistent",
-         "Aps\u00b7min(fse, decompression) (conservative)"
+         "Staged, Aps\u00b7min(fse, decompression) (conservative)"
         ],
         [
          "eriksson",
-         "Decompression force (Eriksson)"
+         "Eriksson Beam's single-profile analysis"
         ]
        ],
        "default": "consistent",
        "help": "",
-       "label": "Prestress in the cracked-section analysis",
+       "label": "Cracked-section analysis",
        "path": "criteria.cracked_prestress",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "pci",
+         "PCI Design Handbook power formula"
+        ],
+        [
+         "eriksson",
+         "Eps\u00b7\u03b5 to 0.9 fpu, power branch shifted to meet it (Eriksson)"
+        ]
+       ],
+       "default": "pci",
+       "help": "",
+       "label": "Strand stress-strain curve (flexure)",
+       "path": "criteria.strand_curve",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "none",
+         "Each bar or strand at its own strain (conservative)"
+        ],
+        [
+         "eriksson",
+         "Less the concrete stress at its level, also off strands (Eriksson)"
+        ]
+       ],
+       "default": "none",
+       "help": "",
+       "label": "Steel inside the flexural compression zone",
+       "path": "criteria.comp_zone_steel",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "min",
+         "Lesser of the development \u03c6 and the transition \u03c6"
+        ],
+        [
+         "interpolate",
+         "0.65 up to the development \u03c6 (Eriksson)"
+        ]
+       ],
+       "default": "min",
+       "help": "ACI 318-14 21.2.2 and 21.2.3.",
+       "label": "\u03c6 with undeveloped strands in the transition zone",
+       "path": "criteria.phi_dev_transition",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "force",
+         "By strand force"
+        ],
+        [
+         "area",
+         "By developed strand area (Eriksson)"
+        ]
+       ],
+       "default": "force",
+       "help": "ACI 318-14 21.2.3.",
+       "label": "Weighting of the strands' development \u03c6",
+       "path": "criteria.phi_dev_weight",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "fixed",
+         "(cb + Ktr)/db = 2.5, \u03c8t from the bar height"
+        ],
+        [
+         "section",
+         "Each bar's cover cb, (cb + Ktr)/db 1.0 to 2.5, \u03c8t from the concrete below it (Eriksson)"
+        ]
+       ],
+       "default": "fixed",
+       "help": "ACI 318-14 25.4.2.3.",
+       "label": "Bar development length (straight bars)",
+       "path": "criteria.bar_cover",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "aci",
+         "Keep ACI's negative Mcre: Vci = 1.7\u03bb\u221af'c bw d (conservative)"
+        ],
+        [
+         "eriksson",
+         "Mcre = |Mcr \u2212 Md| (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "aci",
+       "help": "ACI 318-14 22.5.8.3.1. Files opened from Eriksson use its rule.",
+       "label": "Vci where dead load alone cracks the bottom (Mcre < 0)",
+       "path": "criteria.vci_mcre",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "aci",
+         "Vi = 0: Vci = 0.6\u03bb\u221af'c bw d + Vd (conservative)"
+        ],
+        [
+         "eriksson",
+         "Vi = | |Vu| \u2212 |Vd| | (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "aci",
+       "help": "ACI 318-14 22.5.8.3.1. Files opened from Eriksson use its rule.",
+       "label": "Vci where |Mu| > |Md| but |Vu| < |Vd| (Vi < 0)",
+       "path": "criteria.vci_vi",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "spacing",
+         "One spacing past the end stirrups, overlaps counted once (conservative)"
+        ],
+        [
+         "eriksson",
+         "12 in past each zone end, overlapping zones summed (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "spacing",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Stirrup zones in Vs",
+       "path": "criteria.stirrup_credit",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "bottom",
+         "Tension in the precompressed tension zone (bottom; ACI 24.5.2.1)"
+        ],
+        [
+         "any",
+         "Largest tension in any fibre (Eriksson, conservative)"
+        ]
+       ],
+       "default": "bottom",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Class U / T / C from",
+       "path": "criteria.service_class_fibre",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "slab",
+         "Foot of slab width"
+        ],
+        [
+         "topping",
+         "Foot of topping width where it is wider than the slab (Eriksson)"
+        ]
+       ],
+       "default": "slab",
+       "help": "Reporting only. Files opened from Eriksson use its rule.",
+       "label": "Hollow core: per-foot results per",
+       "path": "criteria.per_foot_width",
        "type": "choice",
        "unit": ""
       },
@@ -20019,6 +21739,29 @@
        },
        "type": "number",
        "unit": "in"
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "none",
+         "Transition-region design beyond the end regions (conservative)"
+        ],
+        [
+         "eriksson",
+         "No torsion steel 3h or more from the bearings (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "none",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Slender spandrel flexure region",
+       "path": "criteria.slender_flexure_region",
+       "show_if": {
+        "eq": "Slender",
+        "path": "criteria.torsion_method"
+       },
+       "type": "choice",
+       "unit": ""
       },
       {
        "advanced": true,
@@ -20229,6 +21972,63 @@
        "help": "",
        "label": "Relaxation with mixed pulls",
        "path": "criteria.losses.relaxation_pull",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "magura",
+         "Intrinsic relaxation to the stage's age (Magura)"
+        ],
+        [
+         "eriksson",
+         "PCI relaxation x log10(t hr) / 5 (Eriksson)"
+        ]
+       ],
+       "default": "magura",
+       "help": "",
+       "label": "Relaxation before the in-place stage",
+       "path": "criteria.losses.early_relaxation",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "pci",
+         "PCI table for the strand type and grade"
+        ],
+        [
+         "eriksson",
+         "270 ksi low-relaxation for every strand (Eriksson)"
+        ]
+       ],
+       "default": "pci",
+       "help": "",
+       "label": "Relaxation constants Kre, J, C",
+       "path": "criteria.losses.relaxation_constants",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "construction",
+         "As at the construction stage"
+        ],
+        [
+         "release",
+         "Release losses with the stage's own self weight (Eriksson)"
+        ]
+       ],
+       "default": "construction",
+       "help": "",
+       "label": "Losses at transportation / erection",
+       "path": "criteria.losses.handling_losses",
        "type": "choice",
        "unit": ""
       },
@@ -20602,6 +22402,17 @@
        "label": "Bearing length",
        "min": 0,
        "path": "bearing.length_in",
+       "type": "number",
+       "unit": "in"
+      },
+      {
+       "advanced": true,
+       "blank": "same as left",
+       "help": "Blank = the same as the left. Each support's own pad sets its h/2 critical section and the slender-spandrel end region.",
+       "label": "Right bearing length",
+       "min": 0,
+       "nullable": true,
+       "path": "bearing.length_end_in",
        "type": "number",
        "unit": "in"
       }
@@ -22865,18 +24676,227 @@
        "advanced": true,
        "choices": [
         [
+         "tension_face",
+         "Clear cover to the tension face (ACI)"
+        ],
+        [
+         "nearest",
+         "Clear cover to the nearest surface (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "tension_face",
+       "help": "ACI 318-14 24.3.2.",
+       "label": "Crack-control cover cc of a bar",
+       "path": "criteria.crack_control_cover",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
          "consistent",
-         "Aps\u00b7min(fse, decompression) (conservative)"
+         "Staged, Aps\u00b7min(fse, decompression) (conservative)"
         ],
         [
          "eriksson",
-         "Decompression force (Eriksson)"
+         "Eriksson Beam's single-profile analysis"
         ]
        ],
        "default": "consistent",
        "help": "",
-       "label": "Prestress in the cracked-section analysis",
+       "label": "Cracked-section analysis",
        "path": "criteria.cracked_prestress",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "pci",
+         "PCI Design Handbook power formula"
+        ],
+        [
+         "eriksson",
+         "Eps\u00b7\u03b5 to 0.9 fpu, power branch shifted to meet it (Eriksson)"
+        ]
+       ],
+       "default": "pci",
+       "help": "",
+       "label": "Strand stress-strain curve (flexure)",
+       "path": "criteria.strand_curve",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "none",
+         "Each bar or strand at its own strain (conservative)"
+        ],
+        [
+         "eriksson",
+         "Less the concrete stress at its level, also off strands (Eriksson)"
+        ]
+       ],
+       "default": "none",
+       "help": "",
+       "label": "Steel inside the flexural compression zone",
+       "path": "criteria.comp_zone_steel",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "min",
+         "Lesser of the development \u03c6 and the transition \u03c6"
+        ],
+        [
+         "interpolate",
+         "0.65 up to the development \u03c6 (Eriksson)"
+        ]
+       ],
+       "default": "min",
+       "help": "ACI 318-14 21.2.2 and 21.2.3.",
+       "label": "\u03c6 with undeveloped strands in the transition zone",
+       "path": "criteria.phi_dev_transition",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "force",
+         "By strand force"
+        ],
+        [
+         "area",
+         "By developed strand area (Eriksson)"
+        ]
+       ],
+       "default": "force",
+       "help": "ACI 318-14 21.2.3.",
+       "label": "Weighting of the strands' development \u03c6",
+       "path": "criteria.phi_dev_weight",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "fixed",
+         "(cb + Ktr)/db = 2.5, \u03c8t from the bar height"
+        ],
+        [
+         "section",
+         "Each bar's cover cb, (cb + Ktr)/db 1.0 to 2.5, \u03c8t from the concrete below it (Eriksson)"
+        ]
+       ],
+       "default": "fixed",
+       "help": "ACI 318-14 25.4.2.3.",
+       "label": "Bar development length (straight bars)",
+       "path": "criteria.bar_cover",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "aci",
+         "Keep ACI's negative Mcre: Vci = 1.7\u03bb\u221af'c bw d (conservative)"
+        ],
+        [
+         "eriksson",
+         "Mcre = |Mcr \u2212 Md| (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "aci",
+       "help": "ACI 318-14 22.5.8.3.1. Files opened from Eriksson use its rule.",
+       "label": "Vci where dead load alone cracks the bottom (Mcre < 0)",
+       "path": "criteria.vci_mcre",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "aci",
+         "Vi = 0: Vci = 0.6\u03bb\u221af'c bw d + Vd (conservative)"
+        ],
+        [
+         "eriksson",
+         "Vi = | |Vu| \u2212 |Vd| | (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "aci",
+       "help": "ACI 318-14 22.5.8.3.1. Files opened from Eriksson use its rule.",
+       "label": "Vci where |Mu| > |Md| but |Vu| < |Vd| (Vi < 0)",
+       "path": "criteria.vci_vi",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "spacing",
+         "One spacing past the end stirrups, overlaps counted once (conservative)"
+        ],
+        [
+         "eriksson",
+         "12 in past each zone end, overlapping zones summed (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "spacing",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Stirrup zones in Vs",
+       "path": "criteria.stirrup_credit",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "bottom",
+         "Tension in the precompressed tension zone (bottom; ACI 24.5.2.1)"
+        ],
+        [
+         "any",
+         "Largest tension in any fibre (Eriksson, conservative)"
+        ]
+       ],
+       "default": "bottom",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Class U / T / C from",
+       "path": "criteria.service_class_fibre",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "slab",
+         "Foot of slab width"
+        ],
+        [
+         "topping",
+         "Foot of topping width where it is wider than the slab (Eriksson)"
+        ]
+       ],
+       "default": "slab",
+       "help": "Reporting only. Files opened from Eriksson use its rule.",
+       "label": "Hollow core: per-foot results per",
+       "path": "criteria.per_foot_width",
        "type": "choice",
        "unit": ""
       },
@@ -22950,6 +24970,29 @@
        },
        "type": "number",
        "unit": "in"
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "none",
+         "Transition-region design beyond the end regions (conservative)"
+        ],
+        [
+         "eriksson",
+         "No torsion steel 3h or more from the bearings (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "none",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Slender spandrel flexure region",
+       "path": "criteria.slender_flexure_region",
+       "show_if": {
+        "eq": "Slender",
+        "path": "criteria.torsion_method"
+       },
+       "type": "choice",
+       "unit": ""
       },
       {
        "advanced": true,
@@ -23160,6 +25203,63 @@
        "help": "",
        "label": "Relaxation with mixed pulls",
        "path": "criteria.losses.relaxation_pull",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "magura",
+         "Intrinsic relaxation to the stage's age (Magura)"
+        ],
+        [
+         "eriksson",
+         "PCI relaxation x log10(t hr) / 5 (Eriksson)"
+        ]
+       ],
+       "default": "magura",
+       "help": "",
+       "label": "Relaxation before the in-place stage",
+       "path": "criteria.losses.early_relaxation",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "pci",
+         "PCI table for the strand type and grade"
+        ],
+        [
+         "eriksson",
+         "270 ksi low-relaxation for every strand (Eriksson)"
+        ]
+       ],
+       "default": "pci",
+       "help": "",
+       "label": "Relaxation constants Kre, J, C",
+       "path": "criteria.losses.relaxation_constants",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "construction",
+         "As at the construction stage"
+        ],
+        [
+         "release",
+         "Release losses with the stage's own self weight (Eriksson)"
+        ]
+       ],
+       "default": "construction",
+       "help": "",
+       "label": "Losses at transportation / erection",
+       "path": "criteria.losses.handling_losses",
        "type": "choice",
        "unit": ""
       },
@@ -23478,10 +25578,14 @@
     "unit_weight_pcf": 150.0
    },
    "criteria": {
+    "bar_cover": "fixed",
+    "camber_lt": "camber",
     "check_shear_within_critical": true,
     "class_t": 12.0,
     "class_u": 7.5,
+    "comp_zone_steel": "none",
     "crack_control_bars": "tension_layer",
+    "crack_control_cover": "tension_face",
     "cracked_prestress": "consistent",
     "debond_dev_multiplier": 2.0,
     "defl_live_limit": 360.0,
@@ -23496,6 +25600,7 @@
      "inplace_sw_topped": 2.4,
      "inplace_topping": 2.3
     },
+    "deflection_integration": "exact",
     "dev_area_model": true,
     "ecu": 0.003,
     "fr": 7.5,
@@ -23503,25 +25608,35 @@
     "hs_fc": "precast",
     "hs_method": "ACI",
     "hs_mue": false,
+    "lambda_rules": "conservative",
+    "live_defl_cases": "all",
     "live_defl_cracked": "pci",
     "losses": {
      "Kcir": 0.9,
      "Kcr": 2.0,
+     "Kcr_initial": null,
      "Kes": 1.0,
      "Ksh": 1.0,
+     "early_relaxation": "magura",
+     "handling_losses": "construction",
      "humidity": 70.0,
      "manual_final": 0.08,
      "manual_initial": 0.15,
      "method": "PCI",
+     "relaxation_constants": "pci",
      "relaxation_pull": "strand",
      "time_erection_hr": 720.0,
      "time_release_hr": 8.0
     },
     "mild_dev_multiplier": 1.0,
     "mixed_pull_fse": "absolute",
+    "per_foot_width": "slab",
     "phi_compression": 0.65,
+    "phi_dev_transition": "min",
+    "phi_dev_weight": "force",
     "phi_flexure": 0.9,
     "phi_shear": 0.75,
+    "service_class_fibre": "bottom",
     "service_combos": [
      {
       "factors": {
@@ -23615,6 +25730,9 @@
     "service_comp_sustained": 0.45,
     "service_comp_total": 0.6,
     "shear_d_hogging": "conservative",
+    "slender_flexure_region": "none",
+    "stirrup_credit": "spacing",
+    "strand_curve": "pci",
     "strand_dev_multiplier": 1.0,
     "strength_combos": [
      {
@@ -23695,14 +25813,18 @@
     ],
     "torsion_cover": 1.0,
     "torsion_method": "ACI",
+    "torsion_over_tnmax": "no_concrete",
     "torsion_support_location": 12.0,
     "torsion_support_spacing": 72.0,
     "torsion_xxy": null,
+    "total_defl_dead": "full",
     "transfer_compression": 0.6,
     "transfer_compression_end": 0.7,
     "transfer_supports": "lifts",
     "transfer_tension": 3.0,
-    "transfer_tension_end": 6.0
+    "transfer_tension_end": 6.0,
+    "vci_mcre": "aci",
+    "vci_vi": "aci"
    },
    "erection": {
     "include": false,
@@ -23885,10 +26007,14 @@
     "unit_weight_pcf": 150.0
    },
    "criteria": {
+    "bar_cover": "fixed",
+    "camber_lt": "camber",
     "check_shear_within_critical": true,
     "class_t": 12.0,
     "class_u": 7.5,
+    "comp_zone_steel": "none",
     "crack_control_bars": "tension_layer",
+    "crack_control_cover": "tension_face",
     "cracked_prestress": "consistent",
     "debond_dev_multiplier": 2.0,
     "defl_live_limit": 360.0,
@@ -23903,6 +26029,7 @@
      "inplace_sw_topped": 2.4,
      "inplace_topping": 2.3
     },
+    "deflection_integration": "exact",
     "dev_area_model": true,
     "ecu": 0.003,
     "fr": 7.5,
@@ -23910,25 +26037,35 @@
     "hs_fc": "precast",
     "hs_method": "ACI",
     "hs_mue": false,
+    "lambda_rules": "conservative",
+    "live_defl_cases": "all",
     "live_defl_cracked": "pci",
     "losses": {
      "Kcir": 0.9,
      "Kcr": 2.0,
+     "Kcr_initial": null,
      "Kes": 1.0,
      "Ksh": 1.0,
+     "early_relaxation": "magura",
+     "handling_losses": "construction",
      "humidity": 70.0,
      "manual_final": 0.08,
      "manual_initial": 0.15,
      "method": "PCI",
+     "relaxation_constants": "pci",
      "relaxation_pull": "strand",
      "time_erection_hr": 720.0,
      "time_release_hr": 8.0
     },
     "mild_dev_multiplier": 1.0,
     "mixed_pull_fse": "absolute",
+    "per_foot_width": "slab",
     "phi_compression": 0.65,
+    "phi_dev_transition": "min",
+    "phi_dev_weight": "force",
     "phi_flexure": 0.9,
     "phi_shear": 0.75,
+    "service_class_fibre": "bottom",
     "service_combos": [
      {
       "factors": {
@@ -24022,6 +26159,9 @@
     "service_comp_sustained": 0.45,
     "service_comp_total": 0.6,
     "shear_d_hogging": "conservative",
+    "slender_flexure_region": "none",
+    "stirrup_credit": "spacing",
+    "strand_curve": "pci",
     "strand_dev_multiplier": 1.0,
     "strength_combos": [
      {
@@ -24102,14 +26242,18 @@
     ],
     "torsion_cover": 1.0,
     "torsion_method": "ACI",
+    "torsion_over_tnmax": "no_concrete",
     "torsion_support_location": 12.0,
     "torsion_support_spacing": 72.0,
     "torsion_xxy": null,
+    "total_defl_dead": "full",
     "transfer_compression": 0.6,
     "transfer_compression_end": 0.7,
     "transfer_supports": "lifts",
     "transfer_tension": 3.0,
-    "transfer_tension_end": 6.0
+    "transfer_tension_end": 6.0,
+    "vci_mcre": "aci",
+    "vci_vi": "aci"
    },
    "erection": {
     "include": false,
@@ -24284,10 +26428,14 @@
     "unit_weight_pcf": 150.0
    },
    "criteria": {
+    "bar_cover": "fixed",
+    "camber_lt": "camber",
     "check_shear_within_critical": true,
     "class_t": 12.0,
     "class_u": 7.5,
+    "comp_zone_steel": "none",
     "crack_control_bars": "tension_layer",
+    "crack_control_cover": "tension_face",
     "cracked_prestress": "consistent",
     "debond_dev_multiplier": 2.0,
     "defl_live_limit": 360.0,
@@ -24302,6 +26450,7 @@
      "inplace_sw_topped": 2.4,
      "inplace_topping": 2.3
     },
+    "deflection_integration": "exact",
     "dev_area_model": true,
     "ecu": 0.003,
     "fr": 7.5,
@@ -24309,25 +26458,35 @@
     "hs_fc": "precast",
     "hs_method": "ACI",
     "hs_mue": false,
+    "lambda_rules": "conservative",
+    "live_defl_cases": "all",
     "live_defl_cracked": "pci",
     "losses": {
      "Kcir": 0.9,
      "Kcr": 2.0,
+     "Kcr_initial": null,
      "Kes": 1.0,
      "Ksh": 1.0,
+     "early_relaxation": "magura",
+     "handling_losses": "construction",
      "humidity": 70.0,
      "manual_final": 0.08,
      "manual_initial": 0.15,
      "method": "PCI",
+     "relaxation_constants": "pci",
      "relaxation_pull": "strand",
      "time_erection_hr": 720.0,
      "time_release_hr": 8.0
     },
     "mild_dev_multiplier": 1.0,
     "mixed_pull_fse": "absolute",
+    "per_foot_width": "slab",
     "phi_compression": 0.65,
+    "phi_dev_transition": "min",
+    "phi_dev_weight": "force",
     "phi_flexure": 0.9,
     "phi_shear": 0.75,
+    "service_class_fibre": "bottom",
     "service_combos": [
      {
       "factors": {
@@ -24448,6 +26607,9 @@
     "service_comp_sustained": 0.45,
     "service_comp_total": 0.6,
     "shear_d_hogging": "conservative",
+    "slender_flexure_region": "none",
+    "stirrup_credit": "spacing",
+    "strand_curve": "pci",
     "strand_dev_multiplier": 1.0,
     "strength_combos": [
      {
@@ -24557,14 +26719,18 @@
     ],
     "torsion_cover": 1.0,
     "torsion_method": "PCI",
+    "torsion_over_tnmax": "no_concrete",
     "torsion_support_location": 12.0,
     "torsion_support_spacing": 72.0,
     "torsion_xxy": null,
+    "total_defl_dead": "full",
     "transfer_compression": 0.6,
     "transfer_compression_end": 0.7,
     "transfer_supports": "lifts",
     "transfer_tension": 3.0,
-    "transfer_tension_end": 6.0
+    "transfer_tension_end": 6.0,
+    "vci_mcre": "aci",
+    "vci_vi": "aci"
    },
    "erection": {
     "include": false,
@@ -25007,10 +27173,14 @@
     "unit_weight_pcf": 150.0
    },
    "criteria": {
+    "bar_cover": "fixed",
+    "camber_lt": "camber",
     "check_shear_within_critical": true,
     "class_t": 12.0,
     "class_u": 7.5,
+    "comp_zone_steel": "none",
     "crack_control_bars": "tension_layer",
+    "crack_control_cover": "tension_face",
     "cracked_prestress": "consistent",
     "debond_dev_multiplier": 2.0,
     "defl_live_limit": 360.0,
@@ -25025,6 +27195,7 @@
      "inplace_sw_topped": 2.4,
      "inplace_topping": 2.3
     },
+    "deflection_integration": "exact",
     "dev_area_model": true,
     "ecu": 0.003,
     "fr": 7.5,
@@ -25032,25 +27203,35 @@
     "hs_fc": "precast",
     "hs_method": "ACI",
     "hs_mue": false,
+    "lambda_rules": "conservative",
+    "live_defl_cases": "all",
     "live_defl_cracked": "pci",
     "losses": {
      "Kcir": 0.9,
      "Kcr": 2.0,
+     "Kcr_initial": null,
      "Kes": 1.0,
      "Ksh": 1.0,
+     "early_relaxation": "magura",
+     "handling_losses": "construction",
      "humidity": 70.0,
      "manual_final": 0.08,
      "manual_initial": 0.15,
      "method": "PCI",
+     "relaxation_constants": "pci",
      "relaxation_pull": "strand",
      "time_erection_hr": 720.0,
      "time_release_hr": 8.0
     },
     "mild_dev_multiplier": 1.0,
     "mixed_pull_fse": "absolute",
+    "per_foot_width": "slab",
     "phi_compression": 0.65,
+    "phi_dev_transition": "min",
+    "phi_dev_weight": "force",
     "phi_flexure": 0.9,
     "phi_shear": 0.75,
+    "service_class_fibre": "bottom",
     "service_combos": [
      {
       "factors": {
@@ -25171,6 +27352,9 @@
     "service_comp_sustained": 0.45,
     "service_comp_total": 0.6,
     "shear_d_hogging": "conservative",
+    "slender_flexure_region": "none",
+    "stirrup_credit": "spacing",
+    "strand_curve": "pci",
     "strand_dev_multiplier": 1.0,
     "strength_combos": [
      {
@@ -25280,14 +27464,18 @@
     ],
     "torsion_cover": 1.0,
     "torsion_method": "PCI",
+    "torsion_over_tnmax": "no_concrete",
     "torsion_support_location": 12.0,
     "torsion_support_spacing": 72.0,
     "torsion_xxy": null,
+    "total_defl_dead": "full",
     "transfer_compression": 0.6,
     "transfer_compression_end": 0.7,
     "transfer_supports": "lifts",
     "transfer_tension": 3.0,
-    "transfer_tension_end": 6.0
+    "transfer_tension_end": 6.0,
+    "vci_mcre": "aci",
+    "vci_vi": "aci"
    },
    "erection": {
     "include": false,
@@ -25677,10 +27865,14 @@
     "unit_weight_pcf": 150.0
    },
    "criteria": {
+    "bar_cover": "fixed",
+    "camber_lt": "camber",
     "check_shear_within_critical": true,
     "class_t": 12.0,
     "class_u": 7.5,
+    "comp_zone_steel": "none",
     "crack_control_bars": "tension_layer",
+    "crack_control_cover": "tension_face",
     "cracked_prestress": "consistent",
     "debond_dev_multiplier": 2.0,
     "defl_live_limit": 360.0,
@@ -25695,6 +27887,7 @@
      "inplace_sw_topped": 2.4,
      "inplace_topping": 2.3
     },
+    "deflection_integration": "exact",
     "dev_area_model": true,
     "ecu": 0.003,
     "fr": 7.5,
@@ -25702,25 +27895,35 @@
     "hs_fc": "precast",
     "hs_method": "ACI",
     "hs_mue": false,
+    "lambda_rules": "conservative",
+    "live_defl_cases": "all",
     "live_defl_cracked": "pci",
     "losses": {
      "Kcir": 0.9,
      "Kcr": 2.0,
+     "Kcr_initial": null,
      "Kes": 1.0,
      "Ksh": 1.0,
+     "early_relaxation": "magura",
+     "handling_losses": "construction",
      "humidity": 70.0,
      "manual_final": 0.2,
      "manual_initial": 0.15,
      "method": "PCI",
+     "relaxation_constants": "pci",
      "relaxation_pull": "strand",
      "time_erection_hr": 720.0,
      "time_release_hr": 8.0
     },
     "mild_dev_multiplier": 1.0,
     "mixed_pull_fse": "absolute",
+    "per_foot_width": "slab",
     "phi_compression": 0.65,
+    "phi_dev_transition": "min",
+    "phi_dev_weight": "force",
     "phi_flexure": 0.9,
     "phi_shear": 0.75,
+    "service_class_fibre": "bottom",
     "service_combos": [
      {
       "factors": {
@@ -25792,6 +27995,9 @@
     "service_comp_sustained": 0.45,
     "service_comp_total": 0.6,
     "shear_d_hogging": "conservative",
+    "slender_flexure_region": "none",
+    "stirrup_credit": "spacing",
+    "strand_curve": "pci",
     "strand_dev_multiplier": 1.0,
     "strength_combos": [
      {
@@ -25858,14 +28064,18 @@
     ],
     "torsion_cover": 1.0,
     "torsion_method": "ACI",
+    "torsion_over_tnmax": "no_concrete",
     "torsion_support_location": 12.0,
     "torsion_support_spacing": 72.0,
     "torsion_xxy": null,
+    "total_defl_dead": "full",
     "transfer_compression": 0.6,
     "transfer_compression_end": 0.7,
     "transfer_supports": "lifts",
     "transfer_tension": 3.0,
-    "transfer_tension_end": 6.0
+    "transfer_tension_end": 6.0,
+    "vci_mcre": "aci",
+    "vci_vi": "aci"
    },
    "erection": {
     "include": false,
@@ -26054,10 +28264,14 @@
     "unit_weight_pcf": 150.0
    },
    "criteria": {
+    "bar_cover": "fixed",
+    "camber_lt": "camber",
     "check_shear_within_critical": true,
     "class_t": 12.0,
     "class_u": 7.5,
+    "comp_zone_steel": "none",
     "crack_control_bars": "tension_layer",
+    "crack_control_cover": "tension_face",
     "cracked_prestress": "consistent",
     "debond_dev_multiplier": 2.0,
     "defl_live_limit": 360.0,
@@ -26072,6 +28286,7 @@
      "inplace_sw_topped": 2.4,
      "inplace_topping": 2.3
     },
+    "deflection_integration": "exact",
     "dev_area_model": true,
     "ecu": 0.003,
     "fr": 7.5,
@@ -26079,25 +28294,35 @@
     "hs_fc": "precast",
     "hs_method": "ACI",
     "hs_mue": false,
+    "lambda_rules": "conservative",
+    "live_defl_cases": "all",
     "live_defl_cracked": "pci",
     "losses": {
      "Kcir": 0.9,
      "Kcr": 2.0,
+     "Kcr_initial": null,
      "Kes": 1.0,
      "Ksh": 1.0,
+     "early_relaxation": "magura",
+     "handling_losses": "construction",
      "humidity": 70.0,
      "manual_final": 0.08,
      "manual_initial": 0.15,
      "method": "PCI",
+     "relaxation_constants": "pci",
      "relaxation_pull": "strand",
      "time_erection_hr": 720.0,
      "time_release_hr": 8.0
     },
     "mild_dev_multiplier": 1.0,
     "mixed_pull_fse": "absolute",
+    "per_foot_width": "slab",
     "phi_compression": 0.65,
+    "phi_dev_transition": "min",
+    "phi_dev_weight": "force",
     "phi_flexure": 0.9,
     "phi_shear": 0.75,
+    "service_class_fibre": "bottom",
     "service_combos": [
      {
       "factors": {
@@ -26191,6 +28416,9 @@
     "service_comp_sustained": 0.45,
     "service_comp_total": 0.6,
     "shear_d_hogging": "conservative",
+    "slender_flexure_region": "none",
+    "stirrup_credit": "spacing",
+    "strand_curve": "pci",
     "strand_dev_multiplier": 1.0,
     "strength_combos": [
      {
@@ -26271,14 +28499,18 @@
     ],
     "torsion_cover": 1.0,
     "torsion_method": "ACI",
+    "torsion_over_tnmax": "no_concrete",
     "torsion_support_location": 12.0,
     "torsion_support_spacing": 72.0,
     "torsion_xxy": null,
+    "total_defl_dead": "full",
     "transfer_compression": 0.6,
     "transfer_compression_end": 0.7,
     "transfer_supports": "lifts",
     "transfer_tension": 3.0,
-    "transfer_tension_end": 6.0
+    "transfer_tension_end": 6.0,
+    "vci_mcre": "aci",
+    "vci_vi": "aci"
    },
    "erection": {
     "include": false,
@@ -26500,10 +28732,14 @@
     "unit_weight_pcf": 150.0
    },
    "criteria": {
+    "bar_cover": "fixed",
+    "camber_lt": "camber",
     "check_shear_within_critical": true,
     "class_t": 12.0,
     "class_u": 7.5,
+    "comp_zone_steel": "none",
     "crack_control_bars": "tension_layer",
+    "crack_control_cover": "tension_face",
     "cracked_prestress": "consistent",
     "debond_dev_multiplier": 2.0,
     "defl_live_limit": 360.0,
@@ -26518,6 +28754,7 @@
      "inplace_sw_topped": 2.4,
      "inplace_topping": 2.3
     },
+    "deflection_integration": "exact",
     "dev_area_model": true,
     "ecu": 0.003,
     "fr": 7.5,
@@ -26525,25 +28762,35 @@
     "hs_fc": "precast",
     "hs_method": "ACI",
     "hs_mue": false,
+    "lambda_rules": "conservative",
+    "live_defl_cases": "all",
     "live_defl_cracked": "pci",
     "losses": {
      "Kcir": 0.9,
      "Kcr": 2.0,
+     "Kcr_initial": null,
      "Kes": 1.0,
      "Ksh": 1.0,
+     "early_relaxation": "magura",
+     "handling_losses": "construction",
      "humidity": 70.0,
      "manual_final": 0.08,
      "manual_initial": 0.15,
      "method": "PCI",
+     "relaxation_constants": "pci",
      "relaxation_pull": "strand",
      "time_erection_hr": 720.0,
      "time_release_hr": 8.0
     },
     "mild_dev_multiplier": 1.0,
     "mixed_pull_fse": "absolute",
+    "per_foot_width": "slab",
     "phi_compression": 0.65,
+    "phi_dev_transition": "min",
+    "phi_dev_weight": "force",
     "phi_flexure": 0.9,
     "phi_shear": 0.75,
+    "service_class_fibre": "bottom",
     "service_combos": [
      {
       "factors": {
@@ -26637,6 +28884,9 @@
     "service_comp_sustained": 0.45,
     "service_comp_total": 0.6,
     "shear_d_hogging": "conservative",
+    "slender_flexure_region": "none",
+    "stirrup_credit": "spacing",
+    "strand_curve": "pci",
     "strand_dev_multiplier": 1.0,
     "strength_combos": [
      {
@@ -26717,14 +28967,18 @@
     ],
     "torsion_cover": 1.0,
     "torsion_method": "ACI",
+    "torsion_over_tnmax": "no_concrete",
     "torsion_support_location": 12.0,
     "torsion_support_spacing": 72.0,
     "torsion_xxy": null,
+    "total_defl_dead": "full",
     "transfer_compression": 0.6,
     "transfer_compression_end": 0.7,
     "transfer_supports": "ends",
     "transfer_tension": 3.0,
-    "transfer_tension_end": 6.0
+    "transfer_tension_end": 6.0,
+    "vci_mcre": "aci",
+    "vci_vi": "aci"
    },
    "erection": {
     "include": false,

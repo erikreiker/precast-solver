@@ -118,6 +118,10 @@ namespace PrecastSolver
             w($"  Bottom tension {Py.F(s["ft_psi"], ".0f")} psi ({Py.Str(s["ft_combo"])}, x/L {Py.F(s["ft_at_xr"], ".2f")}) -> Class {Py.Str(s["service_class"])}"
               + $"  (U <= {Py.F(s["class_u_limit_psi"], ".0f")}, T <= {Py.F(s["class_t_limit_psi"], ".0f")}); max tension any fibre {Py.F(s["ft_any_psi"], ".0f")} psi");
             w($"  Compression total {Py.F(s["fc_total_psi"], ".0f")} / {Py.F(s["fc_total_limit_psi"], ".0f")} psi, sustained {Py.F(s["fc_sust_psi"], ".0f")} / {Py.F(s["fc_sust_limit_psi"], ".0f")} psi");
+            if (s.Has("topping_fc_total_psi"))
+                w($"  Topping compression total {Py.F(s["topping_fc_total_psi"], ".0f")} / {Py.F(s["topping_fc_total_limit_psi"], ".0f")} psi, "
+                  + $"sustained {Py.F(s["topping_fc_sust_psi"], ".0f")} / {Py.F(s["topping_fc_sust_limit_psi"], ".0f")} psi"
+                  + (s.D("topping_fc_total_psi") > s.D("topping_fc_total_limit_psi") || s.D("topping_fc_sust_psi") > s.D("topping_fc_sust_limit_psi") ? "  -> EXCEEDED" : ""));
             if (Py.Truthy(s.Get("delta_fps_psi")))
                 w($"  Cracked section: delta fps {Py.F(s.D("delta_fps_psi") / 1000, ".1f")} ksi (Class C limit 36 ksi)");
             w("");

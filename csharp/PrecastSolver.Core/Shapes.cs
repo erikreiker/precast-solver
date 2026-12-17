@@ -25,7 +25,7 @@ namespace PrecastSolver
     public static class Shapes
     {
         /// <summary>Sutherland-Hodgman clip of a polygon against the horizontal line y.</summary>
-        static List<(double, double)> Clip(IList<(double, double)> pts, double y, bool keepAbove)
+        internal static List<(double, double)> Clip(IList<(double, double)> pts, double y, bool keepAbove)
         {
             var out_ = new List<(double, double)>();
             int n = pts.Count;
@@ -83,6 +83,76 @@ namespace PrecastSolver
             if (c.Count < 3) return (0.0, 0.0);
             var (a, q, _) = Section.PolygonTerms(c);
             return (a, q);
+        }
+
+        /// <summary>Point in polygon (even-odd rule). Python _inside.</summary>
+        internal static bool Inside(IList<(double, double)> pts, double x, double y)
+        {
+            bool ins = false;
+            int n = pts.Count;
+            for (int i = 0; i < n; i++)
+            {
+                var (x1, y1) = pts[i];
+                var (x2, y2) = pts[(i + 1) % n];
+                if ((y1 > y) != (y2 > y) && x1 + (y - y1) * (x2 - x1) / (y2 - y1) > x)
+                    ins = !ins;
+            }
+            return ins;
+        }
+
+        /// <summary>True if (x, y) lies inside a solid polygon and outside every void.</summary>
+        public static bool InConcrete(IList<List<(double, double)>> solids, IList<List<(double, double)>> voids, double x, double y)
+            => solids.Any(p => Inside(p, x, y)) && !voids.Any(p => Inside(p, x, y));
+
+        /// <summary>Shortest distance from (x, y) to a concrete surface: the edges of the solids and voids, leaving
+        /// out edges with concrete on both sides (where two solid polygons meet).</summary>
+        public static double SurfaceDistance(IList<List<(double, double)>> solids, IList<List<(double, double)>> voids, double x, double y)
+        {
+            double best = double.PositiveInfinity;
+            foreach (var pts in solids.Concat(voids))
+            {
+                int n = pts.Count;
+                for (int i = 0; i < n; i++)
+                {
+                    var (x1, y1) = pts[i];
+                    var (x2, y2) = pts[(i + 1) % n];
+                    double dx = x2 - x1, dy = y2 - y1;
+                    double L = Py.Hypot(dx, dy);
+                    if (L < 1e-12) continue;
+                    double mx = (x1 + x2) / 2, my = (y1 + y2) / 2, ex = -dy / L * 1e-4, ey = dx / L * 1e-4;
+                    if (InConcrete(solids, voids, mx + ex, my + ey) && InConcrete(solids, voids, mx - ex, my - ey))
+                        continue;
+                    double t = Math.Max(0.0, Math.Min(1.0, ((x - x1) * dx + (y - y1) * dy) / (L * L)));
+                    best = Math.Min(best, Py.Hypot(x - x1 - t * dx, y - y1 - t * dy));
+                }
+            }
+            return best;
+        }
+
+        /// <summary>Height of the concrete directly below (x, y), down to the first surface met.</summary>
+        public static double DepthBelow(IList<List<(double, double)>> solids, IList<List<(double, double)>> voids, double x, double y)
+        {
+            var ys = new List<double>();
+            foreach (var pts in solids.Concat(voids))
+            {
+                int n = pts.Count;
+                for (int i = 0; i < n; i++)
+                {
+                    var (x1, y1) = pts[i];
+                    var (x2, y2) = pts[(i + 1) % n];
+                    if ((x1 > x) != (x2 > x))
+                    {
+                        double yc = y1 + (x - x1) * (y2 - y1) / (x2 - x1);
+                        if (yc < y) ys.Add(yc);
+                    }
+                }
+            }
+            foreach (var yc in Py.Sorted(ys, reverse: true))
+            {
+                if (!InConcrete(solids, voids, x, yc - 1e-6))
+                    return y - yc;
+            }
+            return ys.Count > 0 ? y - Py.Min(ys) : 0.0;
         }
 
         public static List<(double, double)> Ellipse(double cx, double cy, double w, double h, int n = 180)
@@ -178,10 +248,11 @@ namespace PrecastSolver
         public double? TopCenterX { get; set; }     // where a centred topping / haunch sits
         public double? HaunchWidth { get; set; }    // default haunch width (top of the stem)
         public List<List<(double, double)>>? PerimeterRef { get; set; }  // outlines counted for V/S (default: solids)
+        public (double, double)? TopEdges { get; set; }  // x of the left / right edge of the top surface (default: extents)
 
         public Geometry(List<List<(double, double)>> solids, List<List<(double, double)>>? voids = null,
                         List<List<(double, double)>>? shear = null, double? topCenterX = null, double? haunchWidth = null,
-                        List<List<(double, double)>>? perimeterRef = null)
+                        List<List<(double, double)>>? perimeterRef = null, (double, double)? topEdges = null)
         {
             Solids = solids;
             Voids = voids ?? new List<List<(double, double)>>();
@@ -189,6 +260,7 @@ namespace PrecastSolver
             TopCenterX = topCenterX;
             HaunchWidth = haunchWidth;
             PerimeterRef = perimeterRef;
+            TopEdges = topEdges;
         }
 
         public double Ymin => Py.Min(Solids.SelectMany(poly => poly).Select(p => p.Item2));
@@ -235,6 +307,15 @@ namespace PrecastSolver
             return Py.Sum(Shear.Select(p => Shapes.Band(p, y0, ymax + 1e-9).A));
         }
 
+        /// <summary>bw*d of a hogging zone (compression face at the bottom): shear (web) area between the bottom of the
+        /// precast and depth_from_bottom above it.</summary>
+        public double ShearAreaBelow(double depthFromBottom)
+        {
+            double ymin = Ymin;
+            double y1 = ymin + depthFromBottom;
+            return Py.Sum(Shear.Select(p => Shapes.Band(p, ymin - 1e-9, y1).A));
+        }
+
         public double Perimeter()
         {
             var loops = PerimeterRef ?? Solids;
@@ -248,6 +329,7 @@ namespace PrecastSolver
             double H = Ymax;
             double h = topping.HaunchThickness;
             double cx = TopCenterX ?? (Xmin + Xmax) / 2;
+            var (t0, t1) = TopEdges ?? (Xmin, Xmax);
             var polys = new List<List<(double, double)>>();
             if (h > 0)
             {
@@ -258,19 +340,22 @@ namespace PrecastSolver
             }
             double w = topping.Width;
             double x0, x1;
+            // left / right: flush with that edge of the top of the precast (Eriksson Beam the same: on an
+            // inverted tee the slab edge is at the stem face, not at the ledge tip)
             if (topping.Alignment == "right")
             {
-                x1 = Xmax;
+                x1 = t1;
                 x0 = x1 - w;
             }
             else if (topping.Alignment == "left")
             {
-                x0 = Xmin;
+                x0 = t0;
                 x1 = x0 + w;
             }
             else
             {
-                x0 = cx - w / 2; x1 = cx + w / 2;
+                double c = cx + topping.Offset;   // getattr(topping, "offset", 0.0) or 0.0
+                x0 = c - w / 2; x1 = c + w / 2;
             }
             double y0 = H + h;
             polys.Add(new List<(double, double)> { (x0, y0), (x1, y0), (x1, y0 + topping.Thickness), (x0, y0 + topping.Thickness) });
@@ -404,7 +489,7 @@ namespace PrecastSolver
             if (s0 > 1e-9) { pts.Add((s0, tl)); pts.Add((0.0, tl)); }
             return new Geometry(new List<List<(double, double)>> { pts },
                                 shear: new List<List<(double, double)>> { new List<(double, double)> { (s0, 0.0), (s1, 0.0), (s1, H), (s0, H) } },
-                                topCenterX: (s0 + s1) / 2, haunchWidth: StemWidth);
+                                topCenterX: (s0 + s1) / 2, haunchWidth: StemWidth, topEdges: (s0, s1));
         }
 
         public override string Describe()
@@ -465,7 +550,8 @@ namespace PrecastSolver
                 wall = new List<(double, double)> { (b, 0.0), (t + b, 0.0), (t + b, H), (b, H) };
             }
             double cx = (wall[0].Item1 + wall[1].Item1) / 2;
-            return new Geometry(new List<List<(double, double)>> { pts }, shear: new List<List<(double, double)>> { wall }, topCenterX: cx, haunchWidth: t);
+            return new Geometry(new List<List<(double, double)>> { pts }, shear: new List<List<(double, double)>> { wall }, topCenterX: cx, haunchWidth: t,
+                                topEdges: (wall[0].Item1, wall[1].Item1));
         }
 
         public override string Describe()

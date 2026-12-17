@@ -76,6 +76,12 @@ namespace PrecastSolver
                 $"Class {Py.Str(s["service_class"])}"));
             output.Add(new CheckRow("compression", s.D("fc_total_psi") <= s.D("fc_total_limit_psi") && s.D("fc_sust_psi") <= s.D("fc_sust_limit_psi"),
                 $"{Py.F(s["fc_total_psi"], ".0f")} / {Py.F(s["fc_total_limit_psi"], ".0f")} psi"));
+            if (s.Has("topping_fc_total_psi"))   // composite topping: the top of the topping against its own f'c
+                output.Add(new CheckRow("topping compression",
+                    s.D("topping_fc_total_psi") <= s.D("topping_fc_total_limit_psi")
+                    && s.D("topping_fc_sust_psi") <= s.D("topping_fc_sust_limit_psi"),
+                    $"total {Py.F(s["topping_fc_total_psi"], ".0f")} / {Py.F(s["topping_fc_total_limit_psi"], ".0f")} psi, sustained "
+                    + $"{Py.F(s["topping_fc_sust_psi"], ".0f")} / {Py.F(s["topping_fc_sust_limit_psi"], ".0f")} psi"));
             output.Add(new CheckRow("live deflection", s.D("defl_live_ratio", 0.0) <= 1.0, DeflDetail(s, "live")));
             output.Add(new CheckRow("total deflection", s.D("defl_total_ratio", 0.0) <= 1.0, DeflDetail(s, "total")));
             if (s.Has("hs_check"))   // horizontal shear (ACI 16.4): ties required / beyond the shear-friction limit

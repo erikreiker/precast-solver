@@ -11,15 +11,48 @@ namespace PrecastSolver
     {
         public static readonly string[] DEAD_CASES = { "SW", "Dt", "Dnc", "Dc" };
         public static readonly string[] LIVE_CASES = { "L", "Lr", "S", "R", "W", "Ws", "E" };
+        /// <summary>the floor live load L and its patterns</summary>
+        public static readonly string[] L_CASES = { "L", "Lspan", "Lovh", "Lneg", "Lpos" };
 
         // ---------------------------------------------------------------- strand stress-strain (PCI)
 
-        /// <summary>PCI Design Handbook power-formula approximation for 250/270 ksi strand (psi).</summary>
-        public static double StrandStress(double eps, double fpu, double Eps)
+        /// <summary>Strand stress (psi) at strain eps.
+        /// "pci": PCI Design Handbook power formula for 250/270 ksi strand: Eps x eps up to 0.0086 (0.0076),
+        /// then 270 - 0.04/(eps - 0.007) (250 - 0.04/(eps - 0.0064)) ksi (with the Handbook's Eps = 28,500 ksi
+        /// exactly its curve).
+        /// "eriksson": Eriksson Beam's StrandCurve_PCI (README 19): Eps x eps up to fpy = 0.9 fpu, then
+        /// fpu - 0.04/(eps - eps0) ksi with eps0 = fpy/Eps - 0.04/(fpu - fpy), i.e. the power branch shifted to
+        /// meet the straight line at fpy (probed with Eps 25,000 - 30,000 ksi and fse 145 - 182 ksi: exact).</summary>
+        public static double StrandStress(double eps, double fpu, double Eps, string curve = "pci")
         {
+            if (curve == "eriksson")
+            {
+                double fpy = 0.9 * fpu;
+                if (Eps * eps <= fpy)
+                    return Eps * eps;
+                return fpu - 40.0 / (eps - (fpy / Eps - 40.0 / (fpu - fpy)));
+            }
             if (fpu >= 260000)
                 return eps <= 0.0086 ? Eps * eps : (270.0 - 0.04 / (eps - 0.007)) * 1000.0;
             return eps <= 0.0076 ? Eps * eps : (250.0 - 0.04 / (eps - 0.0064)) * 1000.0;
+        }
+
+        /// <summary>Concrete compressive stress (psi, &gt; 0) at compressive strain eps &gt; 0 on the Popovics curve
+        /// f = f'c n r / (n - 1 + r^n), r = eps / eps0, n = Ec / (Ec - f'c / eps0) -- Eriksson Beam's stress of
+        /// the concrete displaced by reinforcement inside the compression zone (README 19).</summary>
+        public static double ConcreteStress(double eps, double fc, double Ec, double eps0 = 0.003)
+        {
+            if (eps <= 0.0)
+                return 0.0;
+            double esec = fc / eps0;
+            if (Ec <= esec * 1.0001)
+            {
+                double a = Ec * eps;
+                return fc < a ? fc : a;   // min(Ec * eps, fc)
+            }
+            double n = Ec / (Ec - esec);
+            double r = eps / eps0;
+            return fc * n * r / (n - 1.0 + Math.Pow(r, n));
         }
 
         public static double Beta1(double fc)

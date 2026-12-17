@@ -23,7 +23,8 @@ namespace PrecastSolver
             var con = Dt.Concrete;
             bool release = stage == "transfer" || stage == "stripping";
             double fci = release ? con.Fci : con.Fc;
-            double lam = con.LightweightLambda;
+            // Eriksson analyses release and the handling stages with the initial concrete (lambda_rules)
+            double lam = LamLimit(initial: stage != "construction");
             var c = C;
             var rows = new List<PyDict>();
             int n = Math.Min(Xr.Count, ps.Count);
@@ -108,6 +109,30 @@ namespace PrecastSolver
 
         // ------------------------------------------------------------ deflections
 
+        /// <summary>Deflection at x from a curvature function: integrated along the member ("exact", default)
+        /// or, with criteria.deflection_integration = "stations" (Eriksson Beam, .ebf imports), from the
+        /// curvatures at the analysis stations by the trapezoidal rule (SimpleBeam.deflection_stations).</summary>
+        internal double Deflect(SimpleBeam beam, Func<double, double> curvature, double x)
+        {
+            if (C.DeflectionIntegration == "stations")
+            {
+                var xs = Xr.Select(r => r * L).ToList();
+                return beam.DeflectionStations(xs, xs.Select(curvature).ToList(), x);
+            }
+            return beam.Deflection(curvature, x);
+        }
+
+        /// <summary>_deflect with a list of points.</summary>
+        internal List<double> Deflect(SimpleBeam beam, Func<double, double> curvature, IList<double> x)
+        {
+            if (C.DeflectionIntegration == "stations")
+            {
+                var xs = Xr.Select(r => r * L).ToList();
+                return beam.DeflectionStations(xs, xs.Select(curvature).ToList(), x);
+            }
+            return beam.Deflection(curvature, x);
+        }
+
         internal Func<double, double> PsCurvature(List<PyDict> ps, double E)
         {
             return x =>
@@ -162,8 +187,8 @@ namespace PrecastSolver
             double mid = L / 2;
             var k_ps = PsCurvature(ps, Eci);
             var sw = CaseLoading("SW").Scaled(multiplier);
-            double d_ps = beam.Deflection(k_ps, mid);
-            double d_sw = beam.Deflection(LoadCurvature(beam, sw, Eci), mid);
+            double d_ps = Deflect(beam, k_ps, mid);
+            double d_sw = Deflect(beam, LoadCurvature(beam, sw, Eci), mid);
             return PyDict.Of("ps_in", d_ps, "sw_in", d_sw, "net_in", d_ps + d_sw);
         }
     }

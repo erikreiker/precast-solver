@@ -26,8 +26,9 @@ namespace PrecastSolver.Ebf
 
         public long StrandCount() => StrandCounts().Sum();
 
-        /// <summary>(first id, last id) of each group in Eriksson's numbering, computed from the groups (the stored group
-        /// ID text is display only and may be stale in files edited elsewhere).</summary>
+        /// <summary>(first id, last id) of each group, numbered in order through the groups. Eriksson itself numbers
+        /// a group's strands from the first number of its ID text ("21-30" -> 21, 22, ...; probed), so every
+        /// edit here rewrites the groups' ID texts to these ranges (check() warns when a file's are stale).</summary>
         public List<(long first, long last)> StrandRanges()
         {
             var out_ = new List<(long, long)>();
@@ -40,16 +41,54 @@ namespace PrecastSolver.Ebf
             return out_;
         }
 
-        static readonly Regex GroupIdRe = new Regex(@"^[0-9]+-[0-9]+\z", RegexOptions.CultureInvariant);
+        // re.fullmatch(r"\s*(\d+)\s*-\s*\d+\s*", text): \d / \s as Python's str patterns (Unicode digits / whitespace)
+        static readonly Regex GroupIdRe = new Regex(@"^\s*(\d+)\s*-\s*\d+\s*\z", RegexOptions.CultureInvariant);
 
-        /// <summary>Write the computed id range into group i's ID text (only for groups this API touched).</summary>
-        void SetGroupId(int i)
+        /// <summary>int() of a run of (Unicode) decimal digits, as Python's int(str).</summary>
+        static long DigitsValue(string s)
         {
-            var p = $"Reinforcement.StrandGroups[{i}].ID";
-            var cur = G(p, null);
-            if (cur == null || (T(cur) && !GroupIdRe.IsMatch(Str(cur)))) return;
-            var (a, b) = StrandRanges()[i];
-            S(p, $"{a}-{b}");
+            long v = 0;
+            foreach (var ch in s) v = checked(v * 10 + (long)char.GetNumericValue(ch));
+            return v;
+        }
+
+        /// <summary>Write the computed id ranges into every group's ID text ("a-b" texts and blank ones), so that
+        /// Eriksson's numbering (from the text) and this API's agree after groups change.</summary>
+        void RenumberGroupIds()
+        {
+            var ranges = StrandRanges();
+            for (int i = 0; i < ranges.Count; i++)
+            {
+                var (a, b) = ranges[i];
+                var p = $"Reinforcement.StrandGroups[{i}].ID";
+                var cur = G(p, null);
+                if (cur == null || (T(cur) && !GroupIdRe.IsMatch(Str(cur))))
+                    continue;
+                if (!Eq(cur, $"{a}-{b}"))
+                    S(p, $"{a}-{b}");
+            }
+        }
+
+        /// <summary>Groups whose ID text does not start at the computed first id (Eriksson numbers from the text).</summary>
+        List<string> StaleGroupIds()
+        {
+            var out_ = new List<string>();
+            var ranges = StrandRanges();
+            for (int i = 0; i < ranges.Count; i++)
+            {
+                var (a, b) = ranges[i];
+                var cur = G($"Reinforcement.StrandGroups[{i}].ID", null);
+                var m = cur != null ? GroupIdRe.Match(Str(cur)) : null;
+                bool ok = m != null && m.Success;
+                if (cur != null && (!ok || DigitsValue(m!.Groups[1].Value) != a))
+                {
+                    string g1 = ok ? m!.Groups[1].Value : "";
+                    out_.Add($"strand group {i}: ID text {Repr(cur)} but its strands are {a}-{b} in order; Eriksson numbers "
+                             + "them from the text (" + (!ok ? "no numbers: debonding / draping cannot reach them"
+                                                          : $"{g1}, {DigitsValue(g1) + 1}, ...") + ")");
+                }
+            }
+            return out_;
         }
 
         /// <summary>Every strand: id, x / y (in; x from the left edge of the section, y from the bottom), group index,
@@ -268,7 +307,7 @@ namespace PrecastSolver.Ebf
             foreach (var kv in vals) S($"{path}.{kv.Key}", kv.Value);
             if (G(path + ".ID", null) != null) S(path + ".ID", "1-1");
             RemapInserted(old, StrandCounts(), (int)idx);
-            SetGroupId((int)idx);
+            RenumberGroupIds();
             CheckGroupInConcrete((int)idx);
             return (int)idx;
         });
@@ -306,7 +345,7 @@ namespace PrecastSolver.Ebf
             var i = ItemIndex(path);
             RemapStrandIds(old, StrandCounts(), reshaped: (i, PyV.L(g0["RowQuantity"]), PyV.L(g0["ColumnQuantity"]),
                 PyV.L(g1["RowQuantity"]), PyV.L(g1["ColumnQuantity"]), isDt ? 2 : 1));
-            SetGroupId(i);
+            RenumberGroupIds();
             CheckGroupInConcrete(i);
         });
 
@@ -318,6 +357,7 @@ namespace PrecastSolver.Ebf
             var i = ItemIndex(path);
             Doc.Remove(path);
             RemapStrandIds(old, StrandCounts(), removed: i);
+            RenumberGroupIds();
         });
 
         /// <summary>Set the jacking stress (fraction of fpu) of every strand group.</summary>

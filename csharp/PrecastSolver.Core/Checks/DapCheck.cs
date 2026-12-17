@@ -128,6 +128,7 @@ namespace PrecastSolver.Checks
             public double Vu { get; set; } = 0.0;                    // override Vu per web, lb (0 = from the analysis)
             public double Nu { get; set; } = 0.0;                    // override Nu per web, lb (0 = Nu/Vu rule)
             public bool Eriksson { get; set; } = false;              // reproduce Eriksson Beam exactly (set for .ebf input)
+            public double? Lam { get; set; } = null;                 // lambda of the dap design; None = the member's (Eriksson: its lambda field)
 
             public Options Clone()
             {
@@ -249,13 +250,15 @@ namespace PrecastSolver.Checks
             var bars = new PyDict();
             foreach (var kv in opts.Bars)
                 bars[kv.Key] = PyDict.Of("size", kv.Value.Size, "qty", kv.Value.Qty, "legs", kv.Value.Legs);
-            return PyDict.Of("start", E(opts.Start), "end", E(opts.End),
+            var outd = PyDict.Of("start", E(opts.Start), "end", E(opts.End),
                              "design", opts.Design, "load_eccentricity_in", opts.LoadEccentricity, "nu_vu", opts.NuVu,
                              "bar_diameter_in", opts.BarDiameter, "ash_cover_in", opts.AshCover,
                              "thin_webbed", opts.ThinWebbed, "modify_concrete_extents", opts.ModifyConcreteExtents,
                              "bars", bars,
                              "plate_thickness_in", opts.PlateThickness, "mu", opts.Mu, "webs", opts.Webs,
                              "vu_kip", opts.Vu / 1000.0, "nu_kip", opts.Nu / 1000.0, "eriksson", opts.Eriksson);
+            if (opts.Lam != null) outd["lambda"] = opts.Lam.Value;
+            return outd;
         }
 
         /// <summary>Missing or null keys take the FIELDS defaults (as the GUI does); unknown values raise ValueError.</summary>
@@ -293,6 +296,7 @@ namespace PrecastSolver.Checks
                 ModifyConcreteExtents = Py.Truthy(G("modify_concrete_extents")), Design = ds, Bars = bars,
                 PlateThickness = Py.ToDouble(G("plate_thickness_in")), Mu = Py.ToDouble(G("mu")), Webs = (int)Py.ToInt(G("webs")),
                 Vu = Py.ToDouble(G("vu_kip")) * 1000.0, Nu = Py.ToDouble(G("nu_kip")) * 1000.0, Eriksson = eriksson,
+                Lam = d.Get("lambda") == null ? (double?)null : Py.ToDouble(d["lambda"]),
             };
         }
 
@@ -316,13 +320,17 @@ namespace PrecastSolver.Checks
             if ((CheckUtil.Kind(member.Shape) ?? "") == "single tee")
                 member.Warnings.Add("dapped ends: Eriksson designs a single-tee dap for half the reaction (as on a "
                                     + "double tee); set extras.dap.webs = 1 or eriksson = false for the whole reaction");
+            // Eriksson's dap takes lambda from the precast's lambda field (UserDefinedLambda / CalculatedLambda), not
+            // from the concrete type the member analysis uses (probed, README item 23)
+            var pre = CheckUtil.Sub(CheckUtil.Sub(CheckUtil.Sub(p, "DesignCriteria"), "Concrete"), "Precast");
+            double lam = EbfImport.FieldLambda(pre);
             return new Options
             {
                 Start = s, End = e2, LoadEccentricity = CheckUtil.FloatOr(CheckUtil.Get(d, "LoadEccentricity", 0.0), 0.0),
                 NuVu = Py.ToDouble(CheckUtil.Get(d, "NuVu", 0.2)), BarDiameter = CheckUtil.FloatOr(CheckUtil.Get(d, "AssumedBarDiameter", 0.0), 0.0),
                 AshCover = CheckUtil.FloatOr(CheckUtil.Get(d, "AshCover", 0.0), 0.0), ThinWebbed = Py.Truthy(CheckUtil.Get(d, "ThinWebbedMember", false)),
                 ModifyConcreteExtents = Py.Truthy(CheckUtil.Get(d, "ModifyConcreteExtents", false)), Design = "auto",
-                Eriksson = true,
+                Eriksson = true, Lam = lam == member.Concrete.LightweightLambda ? (double?)null : lam,
             };
         }
 
@@ -500,7 +508,11 @@ namespace PrecastSolver.Checks
             double hr = e.Height;
             var (h, ds) = Nib(geo, e, opts);
             double bn = bTop - (bTop - bBot) * (Hw - hr) / (2.0 * Hw);       // mean web width above the dap
-            double mu = opts.Mu > 0 ? opts.Mu : 1.4 * lam;
+            // PCI Table 5.3.6.1: mu = 1.4 lambda (monolithic); Eriksson keeps mu = 1.4 and applies lambda once,
+            // in mu_e (probed: its Mu is 1.4 and mu_e scales with lambda, not lambda^2; README item 23)
+            double mu = opts.Mu > 0 ? opts.Mu : (opts.Eriksson ? 1.4 : 1.4 * lam);
+            // development: lambda = 0.75 for lightweight concrete (ACI 318-14 25.4.2.4 / 25.4.3.2; Eriksson the same)
+            double lamDev = lam >= 1.0 - 1e-12 ? 1.0 : 0.75;
             double sq = Math.Sqrt(fc);
             double phi = Phi;
             var warnings = new List<string>();
@@ -574,8 +586,8 @@ namespace PrecastSolver.Checks
             foreach (var kv in bars)
             {
                 if (kv.Key == "As" || kv.Key == "Ah" || kv.Key == "Ash")
-                    barLd[kv.Key] = kv.Key == "As" ? StraightLd(Bars[kv.Value.Size].Db, fy, fc, lam)
-                                                   : HookLdh(Bars[kv.Value.Size].Db, fy, fc, lam);
+                    barLd[kv.Key] = kv.Key == "As" ? StraightLd(Bars[kv.Value.Size].Db, fy, fc, lamDev)
+                                                   : HookLdh(Bars[kv.Value.Size].Db, fy, fc, lamDev);
             }
             res.Update(PyDict.Of(
                 "no_demand", false, "uplift", false,
@@ -585,8 +597,8 @@ namespace PrecastSolver.Checks
                 "Acr", Acr, "phiVn_shear_friction_max", phiVnSfMax, "a_over_d", a / ds,
                 "As_crack_location", hr + opts.PlateThickness + r, "Ash_crack_location", opts.AshCover + r,
                 // Eriksson's development lengths from the assumed bar diameter; *_bar from the provided bar sizes
-                "ld_As", StraightLd(db, fy, fc, lam), "ldh_Ah", db > 0 ? HookLdh(db, fy, fc, lam) : 6.0,
-                "ldh_Ash", db > 0 ? HookLdh(db, fy, fc, lam) : 6.0,
+                "ld_As", StraightLd(db, fy, fc, lamDev), "ldh_Ah", db > 0 ? HookLdh(db, fy, fc, lamDev) : 6.0,
+                "ldh_Ash", db > 0 ? HookLdh(db, fy, fc, lamDev) : 6.0,
                 "ld_As_bar", barLd["As"], "ldh_Ah_bar", barLd["Ah"], "ldh_Ash_bar", barLd["Ash"],
                 "util_As", Util(AsReq, prov["As"]), "util_Ash", Util(Ash, prov["Ash"]),
                 "util_Av", Util(Av, prov["Av"]), "util_Ah", Util(Ah, prov["Ah"]),
@@ -652,7 +664,7 @@ namespace PrecastSolver.Checks
             int n = WebsFor(dt.Shape, opts);
             var R = Reactions(solver, opts);
             double fc = dt.Concrete.Fc, fy = dt.RebarSteel.Fy;
-            double lam = dt.Concrete.LightweightLambda != 0 ? dt.Concrete.LightweightLambda : 1.0;
+            double lam = opts.Lam != null ? opts.Lam.Value : (dt.Concrete.LightweightLambda != 0 ? dt.Concrete.LightweightLambda : 1.0);
             var warnings = new List<string>();
             var ends = new PyDict();
             var output = PyDict.Of("webs", n, "ends", ends, "warnings", warnings, "eriksson", opts.Eriksson, "design", opts.Design);

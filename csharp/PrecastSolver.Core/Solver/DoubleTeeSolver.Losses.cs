@@ -21,10 +21,13 @@ namespace PrecastSolver
             return s / A;
         }
 
+        /// <summary>Low-relaxation C, Kre and J: the strand's own type, or always (Eriksson, .ebf imports).</summary>
+        internal bool LowRelaxationConstants() => Dt.StrandSteel.LowRelaxation || C.Losses.RelaxationConstants == "eriksson";
+
         public double RelaxationC(double? r = null)
         {
             double rr = r ?? Dt.StrandSteel.Pull;
-            if (Dt.StrandSteel.LowRelaxation)
+            if (LowRelaxationConstants())
                 return rr >= 0.54 ? rr / 0.21 * (rr / 0.9 - 0.55) : rr / 4.25;
             return rr >= 0.54 ? rr / 0.19 * (rr / 0.85 - 0.55) : rr / 3.4;
         }
@@ -138,19 +141,51 @@ namespace PrecastSolver
             double Mg = stage == "transfer" ? Mg_rel : Mg_inplace;
             double fcir = Fcir(x, Mg);
             double ES = lo.Kes * Eps * fcir / Eci;
-            double Cr = RelaxationC();
             double Kre, J;
-            if (sp.LowRelaxation) { Kre = 5000.0; J = 0.04; } else { Kre = 20000.0; J = 0.15; }
-            if (sp.Fpu < 260000)
+            if (lo.RelaxationConstants == "eriksson")
             {
-                if (sp.LowRelaxation) { Kre = 4630.0; J = 0.037; } else { Kre = 18500.0; J = 0.14; }
+                // Eriksson: the 270 ksi low-relaxation constants whatever the strand type and grade
+                Kre = 5000.0; J = 0.04;
             }
+            else
+            {
+                if (sp.LowRelaxation) { Kre = 5000.0; J = 0.04; } else { Kre = 20000.0; J = 0.15; }
+                if (sp.Fpu < 260000)
+                {
+                    if (sp.LowRelaxation) { Kre = 4630.0; J = 0.037; } else { Kre = 18500.0; J = 0.14; }
+                }
+            }
+            double SH_final = 8.2e-6 * lo.Ksh * Eps * (1 - 0.06 * VsRatio) * (100 - lo.Humidity);
             List<double> re_i;
             PyDict out_;
             if (stage == "transfer" || stage == "construction")
             {
                 double t = stage == "transfer" ? lo.TimeReleaseHr : lo.TimeErectionHr;
-                if (lo.RelaxationPull == "average")
+                out_ = PyDict.Of("ES", ES, "CR", 0.0, "SH", 0.0, "fcir", fcir, "fcds", 0.0);
+                if (lo.EarlyRelaxation == "eriksson")
+                {
+                    // Eriksson: the PCI relaxation C [Kre - J (SH + CR + ES)] with the losses at the stage -
+                    // its ES, a creep term Kcr Eps fcir / E (E = Eci at release, Ec later; no superimposed dead
+                    // load) and the final shrinkage - times log10(t) / 5, t in hours (negative below 1 h, as
+                    // Eriksson). From 10^5 h on the stage takes the whole relaxation, and its CR and SH too.
+                    // Matched point by point (RE exactly linear in ES) at 0.5 h .. 1.2e5 h (README item 1)
+                    double E_t = stage == "transfer" ? Eci : Ec;
+                    // the release concrete's Kcr at release (README item 23), the member's later
+                    double kcr = stage != "transfer" || lo.KcrInitial == null ? lo.Kcr : lo.KcrInitial.Value;
+                    double CR_t = PMax(0.0, kcr * Eps / E_t * fcir);
+                    bool final_ = t >= 1e5;
+                    double frac = final_ ? 1.0 : (t > 0 ? Math.Log10(t) / 5.0 : 0.0);
+                    double bse = Kre - J * (SH_final + CR_t + ES);
+                    IList<double> rs = lo.RelaxationPull == "average"
+                        ? (IList<double>)Enumerable.Repeat(MeanPull(x), Pulls.Count).ToList() : Pulls;
+                    re_i = rs.Select(r => PMax(0.0, bse * RelaxationC(r)) * frac).ToList();
+                    if (final_)
+                    {
+                        out_["CR"] = CR_t;
+                        out_["SH"] = SH_final;
+                    }
+                }
+                else if (lo.RelaxationPull == "average")
                 {
                     // Eriksson (mixed pulls): relaxation at the transfer-weighted mean pull at x, as in place
                     double v = ReTime(MeanPull(x) * sp.Fpu - ES, t);
@@ -158,7 +193,6 @@ namespace PrecastSolver
                 }
                 else
                     re_i = FpjI.Select(f => ReTime(f - ES, t)).ToList();
-                out_ = PyDict.Of("ES", ES, "CR", 0.0, "SH", 0.0, "fcir", fcir, "fcds", 0.0);
             }
             else
             {
@@ -179,7 +213,7 @@ namespace PrecastSolver
                 }
                 double ec = Ec;
                 double CR = PMax(0.0, lo.Kcr * Eps / ec * (fcir - fcds));
-                double SH = 8.2e-6 * lo.Ksh * Eps * (1 - 0.06 * VsRatio) * (100 - lo.Humidity);
+                double SH = SH_final;
                 if (lo.RelaxationPull == "average")
                 {
                     double r_avg = MeanPull(x);
@@ -274,14 +308,21 @@ namespace PrecastSolver
                 default: kind = "final"; break;
             }
             var relBeam = BeamFor("transfer");
+            if ((stage == "transportation" || stage == "erection") && C.Losses.HandlingLosses == "release")
+            {
+                // Eriksson: the handling stages take the release losses - ES from the stage's own self-weight
+                // moment on its lift points (no dynamic multiplier) and the relaxation at the release time
+                kind = "transfer";
+                relBeam = BeamFor(stage);
+            }
 
-            PyDict Loss(double x)
+            PyDict Loss(double x, string? k = null)
             {
                 double Mg_rel = relBeam.VM(sw, x).Item2;
                 double Mg_ip = inplaceBeam.VM(sw, x).Item2;
                 double Mnc = inplaceBeam.VM(dtLoad, x).Item2;
                 double Mc = inplaceBeam.VM(dcLoad, x).Item2;
-                return LossesAt(x, kind, Mg_rel, Mg_ip, Mnc, Mc);
+                return LossesAt(x, k ?? kind, Mg_rel, Mg_ip, Mnc, Mc);
             }
 
             double A = Dt.Aps;
@@ -308,9 +349,15 @@ namespace PrecastSolver
                 return res;
             }
 
+            // in-place camber with criteria.camber_lt = "final" (Eriksson Beam, .ebf imports; matched point by
+            // point): its transfer length (and the ES / RE and mean pull it implies near the ends) is the in-place
+            // stage's, lt = fse db / 3000 with fse after all losses (ACI 318-14 25.4.8.1); the camber force itself
+            // stays fpj - ES - RE (CR and SH left out; with mixed pulls its proportional losses are kept, only the
+            // lt follows the final stage). Default "camber": lt from the camber stress (longer lt, less camber)
+            string ltKind = kind == "camber" && C.CamberLt == "final" ? "final" : kind;
             for (int it = 0; it < 4; it++)
             {
-                var lm = Loss(mid);
+                var lm = Loss(mid, ltKind);
                 LtRef = ZipLt(FseOf(lm, mid), dbs);
             }
             var lt = new List<double>(LtRef);
@@ -428,7 +475,7 @@ namespace PrecastSolver
             {
                 var b = Dt.Bars[i];
                 if (a + bx * b.X + by * b.Y > 0)
-                    prov += b.Area * BarDeveloped(b, x, fci);
+                    prov += b.Area * BarDeveloped(b, x, fci, initial: true);
             }
             return (Py.Div(TensionForce(plane), fs), prov);
         }

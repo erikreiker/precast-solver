@@ -32,9 +32,9 @@ namespace PrecastSolver.Products
             double a = dt.BearingStart, b = L - dt.BearingEnd;
             Add(a, "support (left)", "support");
             Add(b, "support (right)", "support");
-            double dcrit = dt.BearingLength / 2 + H / 2;
-            Add(a + dcrit, "h/2, critical section (left)", "critical");
-            Add(b - dcrit, "h/2, critical section (right)", "critical");
+            // h/2 from the face of each support (the bearing location is the pad centre; each end has its own pad)
+            Add(a + dt.BearingLength / 2 + H / 2, "h/2, critical section (left)", "critical");
+            Add(b - dt.BearingLengthAtEnd / 2 - H / 2, "h/2, critical section (right)", "critical");
             // Python's set holds floats (transfer points) and ("h", x) / ("p", x) tuples
             var seen = new HashSet<string>();
             string K(string tag, double v) => tag + "|" + Py.Str(v + 0.0);   // + 0.0: -0.0 == 0.0 as in a Python set
@@ -131,16 +131,17 @@ namespace PrecastSolver.Products
             // between a support and its h/2 critical section shear (and torsion) are designed for the value at h/2
             // (ACI 318-14 9.4.3.2) unless a concentrated load or a dap acts inside that zone
             double a_ = dt.BearingStart, b_ = L - dt.BearingEnd;
-            double dcrit = dt.BearingLength / 2 + solver.H / 2;
+            double dcrit_a = dt.BearingLength / 2 + solver.H / 2;
+            double dcrit_b = dt.BearingLengthAtEnd / 2 + solver.H / 2;
             var pts = dt.PointLoads.Select(p => p.X).ToList();
             var dap = (dt.Extras ?? new PyDict()).Get("dap");
 
             bool CritZone(double x)
             {
-                bool left = a_ - 1e-6 <= x && x < a_ + dcrit - 1e-6, right = b_ - dcrit + 1e-6 < x && x <= b_ + 1e-6;
+                bool left = a_ - 1e-6 <= x && x < a_ + dcrit_a - 1e-6, right = b_ - dcrit_b + 1e-6 < x && x <= b_ + 1e-6;
                 if (!(left || right))
                     return false;
-                double lo = left ? a_ : b_ - dcrit, hi = left ? a_ + dcrit : b_;
+                double lo = left ? a_ : b_ - dcrit_b, hi = left ? a_ + dcrit_a : b_;
                 if (pts.Any(px => lo - 1e-6 <= px && px <= hi + 1e-6) || dap != null)
                     return false;
                 return true;

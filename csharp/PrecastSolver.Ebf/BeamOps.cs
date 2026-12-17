@@ -135,10 +135,12 @@ namespace PrecastSolver.Ebf
                        O("haunch_thickness_in", F_), O("haunch_width_in", F_), O("alignment", S_), O("add_weight", B_, true) },
                (b, a) => { b.SetTopping(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]); return null; },
                ("thickness_in", "topping thickness"),
-               ("width_in", "topping width, user defined (default: keep; an inverted tee / L beam with Eriksson's calculated "
-                            + "width gets 16t + haunch width / 6t + haunch width recomputed)"),
+               ("width_in", "topping width, user defined (default: keep; with Eriksson's calculated width the stored width is "
+                            + "recomputed: top width + min(16t, bay, L/6) centred, min(6t, bay/2, L/12) left / right)"),
                ("fc_psi", "topping f'c"), ("unit_weight_pcf", "topping wc"), ("haunch_thickness_in", "haunch thickness"),
-               ("haunch_width_in", "haunch width"), ("alignment", "left / center / right"),
+               ("haunch_width_in", "haunch width (Eriksson uses the stem / wall width whatever is stored; no haunch on tees "
+                                   + "and hollow core)"),
+               ("alignment", "left / center / right (left / right: slab edge flush with the stem face)"),
                ("add_weight", "add the topping weight to the dead load"));
             Op("remove_topping", "Remove the topping (as Eriksson saves an untopped member).",
                new OpParam[0], (b, a) => { b.RemoveTopping(); return null; });
@@ -332,7 +334,8 @@ namespace PrecastSolver.Ebf
                        O("end_in", F_), O("eccentricity_in", F_, 0.0), O("label", S_) },
                (b, a) => (long)b.AddLineLoad(loadsPlf: a[0], endLoadsPlf: a[1], startFt: a[2], startIn: a[3], endFt: a[4],
                                              endIn: a[5], eccentricityIn: a[6], label: a[7]),
-               ("loads_plf", "case -> plf at the start (Ws = wind suction: positive number, acts upward)"),
+               ("loads_plf", "case -> plf at the start (Ws = wind suction: positive acts downward, as Eriksson applies it; "
+                             + "uplift is negative)"),
                ("end_loads_plf", "case -> plf at the end (default = start)"),
                ("start_ft", "start, from the member start"), ("end_ft", "end, from the member start (default: member end)"),
                ("eccentricity_in", "eccentricity (torsion)"), ("label", "ID shown in Eriksson (default: a unique L<n>)"));
@@ -352,7 +355,7 @@ namespace PrecastSolver.Ebf
                        O("label", S_, "") },
                (b, a) => (long)b.AddPointLoad(loadsKips: a[0], xFt: a[1], xIn: a[2], eccentricityIn: a[3], fromEnd: a[4], label: a[5]),
                ("x_ft", "location, from the start (or the end with from_end)"),
-               ("loads_kips", "case -> kips, e.g. {'D': 2, 'L': 4} (Ws: positive, acts upward)"),
+               ("loads_kips", "case -> kips, e.g. {'D': 2, 'L': 4} (Ws: positive acts downward; uplift is negative)"),
                ("eccentricity_in", "eccentricity (torsion)"), ("from_end", "measure x from the member end"));
             Op("edit_point_load",
                "Change a point load (only what is given changes; cases given replace those cases, replace_loads=true "
@@ -536,7 +539,8 @@ namespace PrecastSolver.Ebf
                          + "moments kip_ft",
                 "load_cases", PyDict.Of("D", "DeadComposite (superimposed dead)", "Dnc", "DeadNonComposite", "L", "Live",
                                         "Lr", "Roof", "E", "Seismic", "W", "Pressure (wind, downward)",
-                                        "Ws", "Suction (wind uplift; enter a positive number, it acts upward)",
+                                        "Ws", "Suction (wind; Eriksson applies it with the sign entered, positive downward like "
+                                              + "pressure: enter uplift as a negative number)",
                                         "Topping", "Topping"),
                 "load_case_alternates", alternates,
                 "enums", enums,

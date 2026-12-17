@@ -144,7 +144,10 @@ namespace PrecastSolver
             return Eq(d, 0) ? v : length - v;
         }
 
-        /// <summary>wind pressure (W) and suction (Ws, acting upward) are alternative cases, never added together</summary>
+        /// <summary>wind pressure (W) and suction (Ws) are alternative cases, never added together. Eriksson applies the
+        /// suction load with the sign it is entered with, downward positive like every other load (probed: a
+        /// positive suction raises the midspan moment, stresses and deflection of its combinations in proportion
+        /// to pressure; negating it put the in-place stresses and Mu of those combinations far off)</summary>
         public static readonly PyDict CaseMap = PyDict.Of("DeadComposite", "D", "DeadNonComposite", "Dnc", "Live", "L", "Roof", "Lr",
                                                           "Seismic", "E", "Pressure", "W", "Suction", "Ws");
 
@@ -155,12 +158,13 @@ namespace PrecastSolver
             {
                 string src = kv.Key, dst = (string)kv.Value!;
                 double v = NumOr(d, src, 0.0, 0.0);
-                if (src == "Suction") v = -v;
                 if (src == "Roof")
                 {
-                    // Eriksson: roof loads are live load when "treat roof loads as live" is on; otherwise
-                    // load case R, factored as R but treated as sustained (losses, long-term deflection)
-                    dst = roofAsLive ? "L" : "R";
+                    // Eriksson: roof loads are load case R, factored with the combinations' R factor; "treat roof
+                    // loads as live" on = a transient load, off = sustained (losses, long-term deflection). Probed:
+                    // with it on, Eriksson's 1.0D + 1.0L leaves the roof load out and 1.0D + 1.0R carries it
+                    // (Mu, Vu, Vs and vuh exact; merged into L they were 8-25 % off)
+                    dst = "R";
                 }
                 out_[dst] = out_.D(dst, 0.0) + v;
             }
@@ -254,7 +258,25 @@ namespace PrecastSolver
             throw NotImplemented($"Eriksson section type {t} is not supported yet");
         }
 
-        /// <summary>Strand groups -> strands, numbered as Eriksson numbers them (row by row, group by group).</summary>
+        static readonly System.Text.RegularExpressions.Regex GroupIdRe =
+            new System.Text.RegularExpressions.Regex(@"\A\s*(\d+)\s*-.*\z", System.Text.RegularExpressions.RegexOptions.Singleline);
+
+        /// <summary>The number Eriksson gives a group's first strand: the leading number of its ID text "a-b" (probed:
+        /// "21-30" -> 21, 22, ... whatever the earlier groups hold; "22-22" -> 22, ...). A text without a dash
+        /// ("", "21", "21 30") gives the group no numbers, so debonding / draping ids never reach it (None).</summary>
+        public static int? GroupFirstId(PyDict g)
+        {
+            object? idv = g.Get("ID");
+            string text = Py.Truthy(idv) ? (idv as string ?? Py.Str(idv)) : "";
+            var m = GroupIdRe.Match(text);
+            if (!m.Success) return null;
+            long v = 0;   // int(): any Unicode decimal digits
+            foreach (char ch in m.Groups[1].Value) v = v * 10 + (long)char.GetNumericValue(ch);
+            return (int)v;
+        }
+
+        /// <summary>Strand groups -> strands, in order (row by row, column by column, group by group). Strand.id is
+        /// Eriksson's number, counted from the group's ID text (group_first_id); 0 when the group has none.</summary>
         public static List<Strand> StrandsFrom(IList<object?> groups, Shape shape)
         {
             var strands = new List<Strand>();
@@ -302,15 +324,126 @@ namespace PrecastSolver
                     var rc = Dct(g, "RightColumnLocation");
                     double xl = GetEq(lc, "Datum", 0, 0) ? xLeft + Req(lc, "Location") : xRight - Req(lc, "Location");
                     double xr = GetEq(rc, "Datum", 1, 1) ? xRight - Req(rc, "Location") : xLeft + Req(rc, "Location");
-                    xs = cols == 1 ? new List<double> { xl } : Py.Range(cols).Select(k => xl + (xr - xl) * k / (cols - 1)).ToList();
+                    // a one-column group sits midway between its left and right column locations, as a one-column
+                    // rebar group does (probed: Eriksson's strand list; L 2 from the left and R 2 from the right of a
+                    // 16 in spandrel put its transformed Cx / Iyy at a column x = 8, not 2; README 24)
+                    xs = cols == 1 ? new List<double> { (xl + xr) / 2.0 } : Py.Range(cols).Select(k => xl + (xr - xl) * k / (cols - 1)).ToList();
                 }
+                int? first = GroupFirstId(g);
+                int kk = 0;
                 for (int r = 0; r < rows; r++)
                 {
                     foreach (var x in xs)
-                        strands.Add(new Strand(x: x, y: y0 + r * Req(g, "RowSpacing"), area: area, diameter: dia, id: strands.Count + 1, pull: pull));
+                    {
+                        strands.Add(new Strand(x: x, y: y0 + r * Req(g, "RowSpacing"), area: area, diameter: dia,
+                                               id: first != null ? first.Value + kk : 0, pull: pull));
+                        kk += 1;
+                    }
                 }
             }
             return strands;
+        }
+
+        /// <summary>int(d.get(key, dflt) if d.get(key) is not None else dflt)</summary>
+        static long IntOrDefault(PyDict d, string key, long dflt)
+        {
+            var v = d.Get(key);
+            return v == null ? dflt : Py.ToInt(v);
+        }
+
+        /// <summary>ConcreteExtents.Topping -> Topping as Eriksson Beam v5.3 analyses it (README item 25):
+        /// - width: CalculateWidthMethod = Calculated (0) recomputes it, whatever Width holds (often stale):
+        ///   top width of the precast (girder / L beam stem, spandrel wall, double tee flange, slab) plus the
+        ///   overhang min(16 t, MinimumBayWidth, L/6) when centred, min(6 t, bay/2, L/12) when aligned left / right
+        ///   or offset (t = mid thickness, L = member length); UserDefined (1) keeps Width;
+        /// - alignment Left / Right: slab edge flush with that edge of the precast top (stem face); Offset (3):
+        ///   centred on the top, shifted by Eccentricity (+ right);
+        /// - haunch: as wide as the top of the precast (girder / L beam stem, spandrel wall) whatever HaunchWidth
+        ///   says; none on double / single tees and hollow core (Eriksson ignores HaunchThickness there).</summary>
+        public static Topping ToppingFrom(PyDict tp, Shape shape, double L, List<string> warn)
+        {
+            double t = NumOr(tp, "MidThickness", 0.0, 0.0);
+            long al = IntOrDefault(tp, "ToppingAlignment", 1);
+            string align = al == 0 ? "left" : al == 1 ? "center" : al == 2 ? "right" : "center";
+            double offset = al == 3 ? NumOr(tp, "Eccentricity", 0.0, 0.0) : 0.0;
+            double width = NumOr(tp, "Width", 0.0, 0.0);
+            var g = shape.Geometry();
+            var (t0, t1) = g.TopEdges ?? (g.Xmin, g.Xmax);
+            if (IntOrDefault(tp, "CalculateWidthMethod", 1) == 0)
+            {
+                double bay = NumOr(tp, "MinimumBayWidth", 0.0, 0.0);
+                double over;
+                if (al == 1)
+                    over = Py.Min(16.0 * t, bay, L / 6.0);
+                else
+                    over = Py.Min(6.0 * t, bay / 2.0, L / 12.0);
+                double calc = (t1 - t0) + Py.Max(over, 0.0);
+                if (Math.Abs(calc - width) > 1e-6)
+                    warn.Add($"topping width {Py.F(calc, "g")} in as Eriksson calculates it (top {Py.F(t1 - t0, "g")} in + overhang " +
+                             $"{Py.F(Py.Max(over, 0.0), "g")} in); the file's stored width {Py.F(width, "g")} in is not used");
+                width = calc;
+            }
+            double ht = NumOr(tp, "HaunchThickness", 0.0, 0.0);
+            double hw = NumOr(tp, "HaunchWidth", 0.0, 0.0);
+            if (ht > 0 && g.HaunchWidth == null)
+            {
+                // double / single tee and hollow core probed: no haunch area and the slab not raised
+                warn.Add($"haunch {Py.F(ht, "g")} in ignored on a {shape.Kind} (as Eriksson Beam: the slab sits on the precast)");
+                ht = 0.0;
+            }
+            if (ht > 0 && hw != 0 && g.HaunchWidth != null && g.HaunchWidth.Value != 0 && Math.Abs(hw - g.HaunchWidth.Value) > 1e-6)
+                warn.Add($"haunch width {Py.F(hw, "g")} in in the file; Eriksson Beam uses the top width {Py.F(g.HaunchWidth.Value, "g")} in");
+            bool NotIn(object? v) => !(v == null || Eq(v, t));   // v not in (None, t)
+            if (NotIn(tp.Get("StartThickness")) || NotIn(tp.Get("EndThickness")))
+                warn.Add($"topping thickness varies along the member in the file ({Py.Str(tp.Get("StartThickness"))}/{Py.F(t, "g")}/" +
+                         $"{Py.Str(tp.Get("EndThickness"))} in): Eriksson Beam takes the local thickness at each point (probed), " +
+                         $"dt_solver the mid thickness {Py.F(t, "g")} in throughout - results differ away from midspan");
+            return new Topping
+            {
+                Thickness = t, Width = width, Composite = true, HaunchThickness = ht,
+                HaunchWidth = 0.0, Alignment = align, Offset = offset,
+            };
+        }
+
+        static bool OnEdge(IList<(double, double)> poly, double x, double y)
+        {
+            int n = poly.Count;
+            for (int i = 0; i < n; i++)
+            {
+                var (x0, y0) = poly[i];
+                var (x1, y1) = poly[(i + 1) % n];
+                if (Math.Min(x0, x1) - 1e-9 <= x && x <= Math.Max(x0, x1) + 1e-9 && Math.Min(y0, y1) - 1e-9 <= y && y <= Math.Max(y0, y1) + 1e-9
+                    && Math.Abs((x1 - x0) * (y - y0) - (y1 - y0) * (x - x0)) < 1e-6 * Math.Max(1.0, Py.Hypot(x1 - x0, y1 - y0)))
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>Eriksson Beam's strand inclusion (README item 24): a strand counts when the four points
+        /// d / (2 sqrt 2) to the left, right, below and above its centre all lie in the concrete -- the precast plus
+        /// haunch and topping, edges included, core (void) interiors excluded; at release (precast only) a strand
+        /// whose centre is above the precast is out as well. dt_solver has one strand set for every stage, so a
+        /// strand failing either test is dropped. Returns (kept, dropped).</summary>
+        public static (List<Strand> Kept, List<Strand> Dropped) StrandsInConcrete(IList<Strand> strands, Shape shape, Topping? topping)
+        {
+            var g = shape.Geometry();
+            var solids = new List<List<(double, double)>>(g.Solids);
+            if (topping != null && topping.Present) solids.AddRange(g.ToppingPolys(topping));
+
+            bool Concrete(double x, double y) =>
+                solids.Any(p => Validation.Inside(p, x, y))
+                && !g.Voids.Any(v => Validation.Inside(v, x, y) && !OnEdge(v, x, y));
+
+            var kept = new List<Strand>();
+            var dropped = new List<Strand>();
+            foreach (var s in strands)
+            {
+                double r = s.Diameter / (2.0 * Math.Sqrt(2.0));
+                bool ok = s.Y <= g.Ymax + 1e-9 && new[] { (s.X - r, s.Y), (s.X + r, s.Y), (s.X, s.Y - r), (s.X, s.Y + r) }
+                                                     .All(pt => Concrete(pt.Item1, pt.Item2));
+                (ok ? kept : dropped).Add(s);
+            }
+            return (kept, dropped);
         }
 
         static readonly Dictionary<long, string> Anchor = new Dictionary<long, string>
@@ -470,6 +603,39 @@ namespace PrecastSolver
 
         static MildSteel Steel(PyDict d) => new MildSteel(fy: Num(d, "Yield", 60000.0), Es: Num(d, "ElasticModulus", 29.0e6));
 
+        /// <summary>Eriksson ConcreteTypes: 0 AllLightweight, 1 SandLightweight, 2 Normalweight</summary>
+        public static readonly Dictionary<long, double> TypeLambda = new Dictionary<long, double> { [0] = 0.75, [1] = 0.85, [2] = 1.0 };
+
+        /// <summary>The precast's lambda field (Eriksson's ConcreteProperties.GetLambda): UserDefinedLambda when
+        /// LambdaCalculationMethod = UserDefined (1), else CalculatedLambda (1.0 when absent).</summary>
+        public static double FieldLambda(PyDict c)
+        {
+            object? m = c.Get("LambdaCalculationMethod", 0L);
+            object? v = Py.ToInt(Py.Truthy(m) ? m : 0L) == 1 ? c.Get("UserDefinedLambda") : c.Get("CalculatedLambda");
+            return v == null ? 1.0 : Py.ToDouble(v);
+        }
+
+        /// <summary>(in-place lambda, release lambda, PCI Kcr, release Kcr) as Eriksson Beam v5.3 uses them (README 23).
+        ///
+        /// In place (shear, torsion, horizontal shear, cracking moment, development) Eriksson takes lambda from
+        /// the precast ConcreteType alone: 1.0 / 0.85 / 0.75, whatever the stored CalculatedLambda and whatever
+        /// LambdaCalculationMethod / UserDefinedLambda say. Its release and handling stages (the f'ci concrete) go
+        /// by the lambda field instead (UserDefinedLambda when LambdaCalculationMethod = UserDefined, else
+        /// CalculatedLambda): exactly 1.0 -> 1.0, exactly 0.75 -> 0.75, any other value -> 0.85. Probed on 27
+        /// combinations of type, method and stored values (Service.AllStresses[0].Lambda per stage, transfer
+        /// tension limit, development of release bars, Vcw, horizontal-shear and torsion lambda). Creep: PCI's
+        /// Kcr = 1.6 for sand-lightweight, 2.0 otherwise (all-lightweight included; CR x 0.8 exactly) - in place
+        /// from the type; in the creep term of the release-stage relaxation from the release lambda (1.6 when it is
+        /// 0.85; probed with type / field normalweight / 0.6, sand / 1.0, sand / 0.7, all-lightweight / 1.0).</summary>
+        static (double Lam, double LamI, double Kcr, double KcrI) Lambdas(PyDict c)
+        {
+            long ct = IntOrDefault(c, "ConcreteType", 2);
+            double lam = TypeLambda.TryGetValue(ct, out var tl) ? tl : 1.0;
+            double fieldLam = FieldLambda(c);
+            double lamI = fieldLam == 1.0 ? 1.0 : (fieldLam == 0.75 ? 0.75 : 0.85);
+            return (lam, lamI, ct == 1 ? 1.6 : 2.0, lamI == 0.85 ? 1.6 : 2.0);
+        }
+
         /// <summary>load_ebf(path)</summary>
         public static DoubleTee LoadEbf(string path) => LoadEbfObject(EbfCodec.Load(path), path);
 
@@ -523,24 +689,20 @@ namespace PrecastSolver
             }
             var pre = Dct(Dct(dc, "Concrete"), "Precast");
             var shape = ShapeFrom(ts);
+            var (lam, lamI, kcr, kcrI) = Lambdas(pre);
             var concrete = new Concrete(fc: Req(pre, "Fc"), fci: Req(pre, "Fci"), unitWeight: Req(pre, "Wc"), Ec: NumOrNone(pre, "Ec"),
-                                        Eci: NumOrNone(pre, "Eci"), lightweightLambda: NumOr(pre, "CalculatedLambda", 1.0, 1.0));
+                                        Eci: NumOrNone(pre, "Eci"), lightweightLambda: lam,
+                                        lambdaInitial: lamI != lam ? lamI : (double?)null);
             var tp = DctOr(ce, "Topping");
             var conc = Dct(dc, "Concrete");
             var tpc = conc.Has("Topping") ? AsDict(conc["Topping"]) : new PyDict();
             var topping = new Topping();
+            var topWarn = new List<string>();
             if (Py.Truthy(tp.Get("IsIncluded")))
             {
-                object? ta = tp.Get("ToppingAlignment", 1L);
-                string align = Eq(ta, 0) ? "left" : Eq(ta, 1) ? "center" : Eq(ta, 2) ? "right" : "center";
-                topping = new Topping
-                {
-                    Thickness = Num(tp, "MidThickness", 0.0), Width = Num(tp, "Width", 0.0),
-                    Concrete = new Concrete(fc: Num(tpc, "Fc", 4000.0), fci: 0.0, unitWeight: Num(tpc, "Wc", 150.0), Ec: NumOrNone(tpc, "Ec")),
-                    Composite = true, AddWeight = Bool(Dct(p, "StructuralModel"), "AutoAddToppingWeight", true),
-                    HaunchThickness = NumOr(tp, "HaunchThickness", 0.0, 0.0),
-                    HaunchWidth = NumOr(tp, "HaunchWidth", 0.0, 0.0), Alignment = align,
-                };
+                topping = ToppingFrom(tp, shape, L, topWarn);
+                topping.Concrete = new Concrete(fc: Num(tpc, "Fc", 4000.0), fci: 0.0, unitWeight: Num(tpc, "Wc", 150.0), Ec: NumOrNone(tpc, "Ec"));
+                topping.AddWeight = Bool(Dct(p, "StructuralModel"), "AutoAddToppingWeight", true);
             }
 
             var ss = Dct(dc, "StrandSteel");
@@ -548,15 +710,43 @@ namespace PrecastSolver
             var groups = LstGet(reinf, "StrandGroups");
             var strands = StrandsFrom(groups, shape);
             double pull = groups.Count > 0 ? Num(AsDict(groups[0]), "PercentPull", 0.75) : 0.75;
+            // debonding / draping name strands by Eriksson's numbers, which count from each group's ID text (README
+            // item 24): a stale text after a group was resized moves them to other strands, or to strands of two groups
+            var byId = new Dictionary<int, List<Strand>>();
+            foreach (var s in strands)
+            {
+                if (s.Id != 0)
+                {
+                    if (!byId.TryGetValue(s.Id, out var lst)) byId[s.Id] = lst = new List<Strand>();
+                    lst.Add(s);
+                }
+            }
+            List<Strand> ById(object? sid)
+            {
+                // by_id.get(sid, []): a number equal to an int key (3.0 == 3; True == 1) finds it
+                if ((Py.IsNumber(sid) || sid is bool) && !(sid is string))
+                {
+                    double v = Py.ToDouble(sid);
+                    if (v == Math.Floor(v) && v >= int.MinValue && v <= int.MaxValue && byId.TryGetValue((int)v, out var l))
+                        return l;
+                }
+                return new List<Strand>();
+            }
+            bool sequential = true;
+            for (int k = 0; k < strands.Count; k++) if (strands[k].Id != k + 1) { sequential = false; break; }
+            if (!sequential)
+                legacyWarn.Add("strand group ID texts (" + string.Join(", ", groups.Select(go =>
+                                   { var idv = AsDict(go).Get("ID"); return Py.Repr(Py.Truthy(idv) ? (idv as string ?? Py.Str(idv)) : ""); }))
+                               + ") do not number the strands 1.." + strands.Count.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                               + " in order; Eriksson numbers "
+                               + "each group from its text, so debonding / draping follow those numbers (README item 24)");
             foreach (var dbo in LstGet(reinf, "Debonding"))
             {
                 var db = AsDict(dbo);
                 foreach (var sido in LstGet(db, "StrandIDs"))
                 {
-                    double sid = Py.ToDouble(sido);
-                    if (1 <= sid && sid <= strands.Count)
+                    foreach (var st in ById(sido))
                     {
-                        var st = strands[(int)sid - 1];
                         st.DebondStart = Num(db, "StartDebondingLength", 0.0);
                         st.DebondEnd = Num(db, "EndDebondingLength", 0.0);
                     }
@@ -572,10 +762,8 @@ namespace PrecastSolver
                 pts = pts.Select((v, i) => (v, i)).OrderBy(t => t.v.Item1).ThenBy(t => t.v.Item2).ThenBy(t => t.i).Select(t => t.v).ToList();
                 foreach (var sido in LstGet(dr, "StrandIDs"))
                 {
-                    double sid = Py.ToDouble(sido);
-                    if (1 <= sid && sid <= strands.Count)
+                    foreach (var s in ById(sido))
                     {
-                        var s = strands[(int)sid - 1];
                         var prof = new List<(double, double)> { (0.0, s.Y) };
                         prof.AddRange(pts);
                         prof.Add((L, s.Y));
@@ -583,6 +771,14 @@ namespace PrecastSolver
                     }
                 }
             }
+            // strands on or too near a face are not in Eriksson's analysis (after debonding / draping: those refer to
+            // the strand numbers of every placed strand)
+            var (keptStrands, outStrands) = StrandsInConcrete(strands, shape, topping);
+            strands = keptStrands;
+            if (outStrands.Count > 0)
+                topWarn.Add("strand(s) " + string.Join(", ", outStrands.Select(s => $"{Py.Str(s.Id)} at ({Py.F(s.X, "g")}, {Py.F(s.Y, "g")})"))
+                            + " left out: Eriksson Beam drops a strand unless the concrete reaches d/(2 sqrt 2) beyond "
+                            + "its centre on all four sides (README item 24)");
 
             var sm = Dct(p, "StructuralModel");
             bool roofAsLive = Bool(sm, "TreatRoofLoadsAsLiveLoads", true);
@@ -621,27 +817,35 @@ namespace PrecastSolver
             // Eriksson analyses every wind / seismic combination when the model carries wind or seismic
             // load (and the option is on), whatever the combination's own include flag
             // (PY-NOTE: Python computes has_lateral here and never uses it)
-            bool hasWind = lineLoads.Any(ll => new[] { ll.WStart, ll.WEnd ?? new PyDict() }.Any(w => Math.Abs(w.D("W", 0.0)) > 0))
-                           || pointLoads.Any(pl => Math.Abs(pl.P.D("W", 0.0)) > 0);
-            bool hasSuction = lineLoads.Any(ll => new[] { ll.WStart, ll.WEnd ?? new PyDict() }.Any(w => Math.Abs(w.D("Ws", 0.0)) > 0))
-                              || pointLoads.Any(pl => Math.Abs(pl.P.D("Ws", 0.0)) > 0);
 
             List<LoadCombination> Combos(string key)
             {
                 // the combinations' own include flags decide (a case with wind load whose wind combinations are
                 // switched off is analysed without them, as Eriksson does)
                 var out_ = LstGet(dc, key).Select(c => Combo(AsDict(c))).ToList();
-                if (hasSuction || hasWind)   // Eriksson runs the suction variant whenever there is wind load  # evaluate every wind combination once with pressure and once with suction
+                // every wind combination is evaluated once with pressure and once with suction - by Eriksson also
+                // without any wind load in the model (r2 discovery probes "T-Inverted T P2 30ft unloaded fc5000" and
+                // "P3 pattern live one side": 9 combinations and 9 bearing results, 6 combinations + 3 suction twins)
+                foreach (var c in out_.ToList())
                 {
-                    foreach (var c in out_.ToList())
+                    if (Py.Truthy(c.Factors.Get("W")))
                     {
-                        if (Py.Truthy(c.Factors.Get("W")))
-                        {
-                            var f = c.Factors.Copy();
-                            var wv = f.Pop("W");
-                            f["Ws"] = wv;
-                            out_.Add(new LoadCombination(c.Label + " (suction)", f, c.Include));
-                        }
+                        var f = c.Factors.Copy();
+                        var wv = f.Pop("W");
+                        f["Ws"] = wv;
+                        out_.Add(new LoadCombination(c.Label + " (suction)", f, c.Include));
+                    }
+                }
+                // Eriksson runs every seismic combination with the seismic load both ways (+E and -E): probed,
+                // each E combination gives two result sets with equal and opposite E deflections, and with the
+                // reversed variant every in-place stress, Mu, vuh and Av of those combinations matches
+                foreach (var c in out_.ToList())
+                {
+                    if (Py.Truthy(c.Factors.Get("E")))
+                    {
+                        var f = c.Factors.Copy();
+                        f["E"] = -Py.ToDouble(f["E"]);
+                        out_.Add(new LoadCombination(c.Label + " (-E)", f, c.Include));
                     }
                 }
                 return out_;
@@ -680,15 +884,49 @@ namespace PrecastSolver
                 // Eriksson's hogging-zone shear d (h + tension depth) and bottom-fibre Mcre: unconservative,
                 // used for .ebf imports only (JSON / GUI default "conservative")
                 ShearDHogging = "eriksson",
-                // Eriksson's cracked analysis (delta fps, Icr): prestress Aps fdc on the precast (not
-                // conservative where creep is large; .ebf imports only)
+                // Eriksson's Zia-Hsu torsion past phi Tn,max: the reduced Tc and Vc are kept (JSON / GUI default
+                // "no_concrete": Tc = Vc = 0)
+                TorsionOverTnmax = "eriksson",
+                // Eriksson's Vci where the dead load alone cracks the bottom fibre: Mcre = |Mcr - Md| instead of
+                // ACI's negative value (not conservative; .ebf imports only, JSON / GUI default "aci")
+                VciMcre = "eriksson",
+                // Eriksson's Vi = |Vu - Vd| where |Mu| > |Md| but |Vu| < |Vd| (0.9D combinations; ACI's Vi = 0
+                // there is lower; .ebf imports only, JSON / GUI default "aci")
+                VciVi = "eriksson",
+                // Eriksson's cracked analysis (delta fps, crack control, Icr; README item 17): one strain profile
+                // from decompression, fictitious topping force, its neutral-axis bisection (.ebf imports only)
                 CrackedPrestress = "eriksson",
                 // Eriksson's live deflection: PCI bilinear with Icr(x) along the member
                 LiveDeflCracked = "bilinear",
                 // Eriksson's crack-control 5/6 factor: any bonded bar or mesh wire in tension
                 CrackControlBars = "any",
+                // ... and a bar's cc to the nearest precast surface (README item 30)
+                CrackControlCover = "nearest",
+                // Eriksson's deflections: in-place camber with the in-place (final) transfer length; curvature at
+                // its analysis stations, trapezoidal rule between them
+                CamberLt = "final",
+                DeflectionIntegration = "stations",
+                // Eriksson's live-load deflection: the live load L alone (wind, seismic, roof in the total only)
+                LiveDeflCases = "L",
+                // Eriksson's total deflection: each combination's own dead-load factor (0.6D) and roof factor
+                TotalDeflDead = "combination",
+                // Eriksson's stirrup zones: 12 in past each end (to the middle of a narrower gap), overlaps summed
+                StirrupCredit = "eriksson",
+                // Eriksson's Class U / T / C: from the largest tension in any fibre of the precast
+                ServiceClassFibre = "any",
+                // Eriksson's slender spandrel flexure region (3h or more from the bearings): no torsion steel there
+                SlenderFlexureRegion = "eriksson",
                 // Eriksson's per-strand stress with mixed pulls: fpj_i (1 - TL / mean fpj)
                 MixedPullFse = "proportional",
+                // Eriksson's flexure: concrete stress (Popovics) taken off bars and strands above the neutral
+                // axis (not conservative for strands), and phi interpolated from 0.65 to the development phi
+                CompZoneSteel = "eriksson",
+                PhiDevTransition = "interpolate",
+                PhiDevWeight = "area",
+                // bar development: each bar's own cover cb and psi_t from the concrete below it (Eriksson)
+                BarCover = "section",
+                // Eriksson's strand curve (StrandCurve_PCI): Eps eps to 0.9 fpu, power branch shifted to meet it
+                StrandCurve = "eriksson",
                 TorsionXxy = GetEq(ao, "XXYCalculationMethod", 1, 0) ? NumOr(ao, "TorsionXXY", 0.0, 0.0) : (double?)null,
                 TorsionSupportLocation = Num(ao, "TorsionSupportLocation", 12.0),
                 TorsionSupportSpacing = Num(ao, "TorsionSupportSpacing", 72.0),
@@ -701,15 +939,26 @@ namespace PrecastSolver
             };
             crit.ServiceCombos = Combos("ServiceCombinations");
             crit.StrengthCombos = Combos("StrengthCombinations");
+            // Eriksson's lambda: in-place from the concrete type, release from the lambda field; none on the
+            // Class U / T limits or in the cracked deflection's fr; on all of Table 16.4.4.2 (README item 23)
+            crit.LambdaRules = "eriksson";
+            // hollow core: Eriksson's per-foot results per foot of the topping's width where wider (README item 25)
+            crit.PerFootWidth = "topping";
             crit.Losses = new LossOptions
             {
-                Method = GetEq(lp, "LossMethod", 0, 2) ? "MANUAL" : "PCI",
+                Method = GetEq(lp, "LossMethod", 0, 2) ? "MANUAL" : "PCI", Kcr = kcr,
+                KcrInitial = kcrI != kcr ? kcrI : (double?)null,
                 Humidity = Req(lp, "Humidity"), TimeReleaseHr = Num(lp, "TimeAtStripping", 1.0 / 3) * 24,
                 TimeErectionHr = Num(lp, "TimeAtLoading", 30.0) * 24,
                 ManualInitial = Num(lp, "ManualInitialLosses", 0.15),
                 ManualFinal = Num(lp, "ManualFinalLosses", 0.08),
                 // Eriksson: relaxation of mixed pulls at the mean pull (lower total loss)
                 RelaxationPull = "average",
+                // Eriksson: relaxation before the in-place stage = PCI relaxation x log10(t) / 5,
+                // the low-relaxation 270 ksi constants for every strand, and the release losses
+                // at transportation / erection (README item 1)
+                EarlyRelaxation = "eriksson", RelaxationConstants = "eriksson",
+                HandlingLosses = "release",
             };
             crit.Deflection = new DeflectionMultipliers
             {
@@ -739,6 +988,8 @@ namespace PrecastSolver
                 Topping = topping,
                 BearingStart = Loc(Dct(sb, "Location"), L), BearingEnd = L - Loc(Dct(eb, "Location"), L),
                 BearingLength = Num(sb, "Length", 6.0),
+                BearingLengthEnd = eb.Get("Length") != null && Math.Abs(Py.ToDouble(eb["Length"]) - Num(sb, "Length", 6.0)) > 1e-9
+                    ? Py.ToDouble(eb["Length"]) : (double?)null,
                 LineLoads = lineLoads, PointLoads = pointLoads, PointMoments = pointMoments,
                 PatternLive = Bool(sm, "PatternLiveLoads", false),
                 SelfWeightMultiplier = Num(sm, "SelfWeightMultiplier", 1.0),
@@ -747,7 +998,7 @@ namespace PrecastSolver
                 Criteria = crit, RoofAsLive = roofAsLive,
                 // Eriksson bends stadium risers about their inclined axis (no lateral restraint)
                 UnsymmetricBending = shape.Kind == "stadium riser",
-                Warnings = legacyWarn.Concat(warnings).ToList(), Source = "ebf",
+                Warnings = legacyWarn.Concat(topWarn).Concat(warnings).ToList(), Source = "ebf",
                 ExtraPointsIn = AnalysisPoints(p, L),
             };
             if (slenderDropped && (dt.LineLoads.Any(ll => ll.EccStart != 0 || (ll.EccEnd.HasValue && ll.EccEnd.Value != 0))
@@ -815,13 +1066,87 @@ namespace PrecastSolver
                 warn.Add("stem mesh marked 'use for Av' is ignored: Eriksson's transverse mode is 'Av required'");
             if (Py.Truthy(sm.Get("IncludeLateralLoads")))
                 warn.Add("lateral (horizontal) loads are not modelled; only vertical loads and torsion are analysed");
-            if (Py.Truthy(tp.Get("IsIncluded")) && (Math.Abs(Num(tp, "StartThickness", 0) - Num(tp, "MidThickness", 0)) > 1e-6
-                                                    || Math.Abs(Num(tp, "EndThickness", 0) - Num(tp, "MidThickness", 0)) > 1e-6))
-                warn.Add($"varying topping thickness in the file: Eriksson Beam v5.3 (constant-thickness topping) and " +
-                         $"dt_solver use the mid thickness {Py.Str(tp.Get("MidThickness"))} in throughout");
+            // (varying topping thickness: warned by topping_from)
             if (Py.Truthy(sm.Get("ContainsTorsion")))
                 warn.Add("torsion from eccentric loads is checked; ledge (hanger / punching) design is not modelled");
+            warn.AddRange(UnreadOptions(p));
             return warn;
+        }
+
+        /// <summary>Eriksson inputs dt_solver does not read (README "Input checks"): (path, value every sample and verification
+        /// file holds, what dt_solver does instead). A file with another value gets a warning: the effect is not modelled
+        /// and was not probed.</summary>
+        public static readonly List<(string Path, object Default, string Ours)> Unread = BuildUnread();
+
+        static List<(string, object, string)> BuildUnread()
+        {
+            var u = new List<(string, object, string)>
+            {
+                ("DesignCriteria.ServiceabilityRequirements.Service.PercentTransientLoadSustrained", 0.0,
+                 "no part of the transient load is taken as sustained"),
+                ("DesignCriteria.LossParameters.IncludeLiveLoadRegain", false, "no live-load regain of prestress"),
+                ("DesignCriteria.AnalysisOptions.DeflectionStiffnessMultiplier", 1.0, "deflections with the full stiffness"),
+                ("DesignCriteria.AnalysisOptions.UseMildReinInDeflections", false, "mild steel left out of the deflections"),
+                ("DesignCriteria.Concrete.Precast.ElasticityMultiplier", 1.0, "Ec of the precast as given"),
+                ("DesignCriteria.Concrete.Topping.ElasticityMultiplier", 1.0, "Ec of the topping as given"),
+                ("DesignCriteria.AnalysisOptions.FlexureCapacityIgnoreDistance", 0.0, "flexural capacity checked to the ends"),
+                ("DesignCriteria.AnalysisOptions.ShearCover", 0.0, "shear d from the steel depths"),
+                ("DesignCriteria.AnalysisOptions.ReduceShearNearSupports", false, "no shear reduction near the supports"),
+                ("DesignCriteria.AnalysisOptions.ReduceTorsionNearSupports", false, "no torsion reduction near the supports"),
+                ("DesignCriteria.AnalysisOptions.UseFlangeInShear", false, "the web alone resists shear"),
+                ("DesignCriteria.AnalysisOptions.UseFlangeInTorsion", false, "the web (and ledges) alone resist torsion"),
+                ("DesignCriteria.AnalysisOptions.TreatAsSlab", false, "checked as a beam"),
+                ("DesignCriteria.AnalysisOptions.CompositeNonComposite", 0L, "composite topping"),
+                ("StructuralModel.SelfWeightEccentricity", 0.0, "self weight through the shear centre (no torsion)"),
+                ("StructuralModel.IgnoreLeftCantileverLoading", false, "loads on the start overhang applied"),
+                ("StructuralModel.IgnoreRightCantileverLoading", false, "loads on the end overhang applied"),
+            };
+            foreach (var k in new[] { "Stripping", "Handling", "Erection" })
+                u.Add(($"StructuralModel.SHOptions.{k}Configuration.PickPoints", 0L, $"{k.ToLowerInvariant()} on one pair of lift points"));
+            return u;
+        }
+
+        /// <summary>Python ==: numbers (and bools) by value, anything else never equal to a number / bool default.</summary>
+        static bool PyEqDefault(object? v, object dflt)
+        {
+            if ((Py.IsNumber(v) || v is bool) && (Py.IsNumber(dflt) || dflt is bool))
+                return Py.ToDouble(v) == Py.ToDouble(dflt);
+            return false;
+        }
+
+        public static List<string> UnreadOptions(PyDict p)
+        {
+            var out_ = new List<string>();
+            foreach (var (path, dflt, ours) in Unread)
+            {
+                object? v = p;
+                foreach (var k in path.Split('.'))
+                    v = v is PyDict vd ? vd.Get(k) : null;
+                if (v == null || PyEqDefault(v, dflt) || (dflt is double dd && (Py.IsNumber(v) || v is bool)
+                                                          && Math.Abs(Py.ToDouble(v) - dd) < 1e-12))
+                    continue;
+                out_.Add($"{path} = {Py.Repr(v)} is not read by dt_solver ({ours}); Eriksson's result may differ");
+            }
+            var dcd = DctOr(p, "DesignCriteria");
+            var lp = DctOr(dcd, "LossParameters");
+            if (GetEq(lp, "LossMethod", 0, 1))
+                out_.Add("time-dependent losses (LossMethod 1) are not modelled: PCI Design Handbook losses are used");
+            var rf = DctOr(dcd, "ResistanceFactors");
+            if (rf.Get("Torsion") != null && Math.Abs(Py.ToDouble(rf["Torsion"]) - Py.ToDouble(rf.Get("Shear", rf["Torsion"]))) > 1e-12)
+                out_.Add($"torsion phi {Py.Str(rf["Torsion"])} differs from the shear phi {Py.Str(rf.Get("Shear"))}; dt_solver uses the " +
+                         "shear phi for torsion");
+            int i = 0;
+            foreach (var dlo in LstOr(DctOr(p, "StructuralModel"), "DistributedLoads"))
+            {
+                var dl = AsDict(dlo);
+                object? lt = dl.Get("LoadType", 0L);
+                bool ltIn = lt == null || Eq(lt, 0);   // in (0, None)
+                if (!ltIn || Py.Truthy(Or(dl.Get("TributaryWidth"), 0.0)))
+                    out_.Add($"line load {i}: LoadType {Py.Str(dl.Get("LoadType"))} / tributary width {Py.Str(dl.Get("TributaryWidth"))} " +
+                             "not read; its values are applied as plf");
+                i++;
+            }
+            return out_;
         }
     }
 }

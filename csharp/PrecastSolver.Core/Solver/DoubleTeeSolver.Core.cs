@@ -27,6 +27,10 @@ namespace PrecastSolver
         public bool Pattern { get; private set; }
         public string[] LiveCases { get; private set; }
         public bool TorsionPattern { get; private set; }
+        /// <summary>Torsion pattern cases: Lpos removes the -e side's live load, Lneg the +e side's.</summary>
+        public string[] TorsionCases { get; private set; } = Array.Empty<string>();
+        /// <summary>self._curve: strand stress-strain law (strand_stress).</summary>
+        internal string Curve = "pci";
         /// <summary>(x0, x1) ranges where design-check modules take the member's shear capacity away.</summary>
         public List<(double, double)> NoShearZones { get; set; } = new List<(double, double)>();
 
@@ -80,6 +84,12 @@ namespace PrecastSolver
         internal (double, double) LastDfps;
         /// <summary>self._last_cracked_fraction (null = never set)</summary>
         internal double? LastCrackedFraction;
+        /// <summary>self._last_cracked_props: (A, cy, I, c) of Eriksson's cracked analysis at the last point.</summary>
+        internal (double, double, double, double)? LastCrackedProps;
+        /// <summary>self._last_icr_points: the last combination's cracked I per point (null where uncracked).</summary>
+        internal List<double?>? LastIcrPoints;
+        /// <summary>self._eri_section / self._eri_nc_section (hasattr: null = absent).</summary>
+        TransformedCrackedSection? _eriSection, _eriNcSection;
 
         // ------------------------------------------------------------ construction
 
@@ -90,6 +100,7 @@ namespace PrecastSolver
                 CheckModules.Prepare(dt);
             Dt = dt;
             C = dt.Criteria;
+            Curve = C.StrandCurve;   // strand stress-strain law (strand_stress)
             L = dt.Length;
             int n = 100;
             var baseXr = new List<double>();
@@ -120,11 +131,28 @@ namespace PrecastSolver
             LiveCases = Pattern ? Solver.LIVE_CASES.Concat(new[] { "Lspan", "Lovh" }).ToArray() : Solver.LIVE_CASES.ToArray();
             // pattern live load on ledges (Eriksson PatternLiveLoads "torsion" patterns): each live combination
             // is repeated with the eccentric live load on one side removed (live on the -e side only, and on
-            // the +e side only); centric live load stays in both. Only when some live load is eccentric.
-            TorsionPattern = dt.PatternLive && (
-                dt.LineLoads.Where(ll => Math.Abs(ll.EccStart) > 1e-9 || Math.Abs(ll.EccEnd ?? 0.0) > 1e-9)
-                    .Any(ll => DGet(ll.WStart, "L") != 0 || DGet(ll.WEnd, "L") != 0)
-                || dt.PointLoads.Any(pl => DGet(pl.P, "L") != 0 && pl.Ecc != 0));
+            // the +e side only); centric live load stays in both. As Eriksson, a variant only when the side it
+            // removes carries eccentric live load and some live load is left (on the other side or centric): with
+            // eccentric live load on one side only there is one variant (the centric live load alone), or none
+            // without centric live load (README item 29)
+            var sides = new HashSet<int>();
+            if (dt.PatternLive)
+            {
+                foreach (var ll in dt.LineLoads)
+                {
+                    if (DGet(ll.WStart, "L") != 0 || DGet(ll.WEnd, "L") != 0)
+                        foreach (var p in LineParts(ll, "L", 0))
+                            if (p.Item3 != 0 || p.Item4 != 0)
+                                sides.Add(EccSign(p.Item5, p.Item6));
+                }
+                foreach (var pl in dt.PointLoads)
+                    if (DGet(pl.P, "L") != 0)
+                        sides.Add(EccSign(pl.Ecc));
+            }
+            // torsion pattern cases: Lpos removes the -e side's live load, Lneg the +e side's
+            TorsionCases = new[] { ("Lpos", -1), ("Lneg", 1) }
+                .Where(cr => sides.Contains(cr.Item2) && sides.Any(sd => sd != cr.Item2)).Select(cr => cr.Item1).ToArray();
+            TorsionPattern = TorsionCases.Length > 0;
             if (TorsionPattern)
                 LiveCases = LiveCases.Concat(new[] { "Lneg", "Lpos" }).ToArray();
             BuildSections();
@@ -152,7 +180,11 @@ namespace PrecastSolver
                 if (TorsionPattern && DGet(cb.Factors, "L") != 0)
                 {
                     foreach (var (case_, tag) in new[] { ("Lpos", "eccentric live on +e side only"), ("Lneg", "eccentric live on -e side only") })
+                    {
+                        if (Array.IndexOf(TorsionCases, case_) < 0)
+                            continue;
                         out_.Add(new LoadCombination($"{cb.Label} ({tag})", RenameFactor(cb.Factors, "L", case_)));
+                    }
                 }
             }
             return out_;
@@ -228,8 +260,12 @@ namespace PrecastSolver
             // V/S for shrinkage: solid outline (voids ignored, as Eriksson) over the outer perimeter
             double solidArea = Py.Sum(Geom.Solids.Select(p => Section.PolygonTerms(p).A));
             VsRatio = Py.Div(solidArea, Geom.Perimeter());
-            // Eriksson reports hollow-core forces and capacities per foot of slab width
-            PerFoot = dt.Shape.Kind == "hollow core" ? Py.Div(12.0, Geom.Xmax - Geom.Xmin) : 1.0;
+            // Eriksson reports hollow-core forces and capacities per foot of slab width - of the composite topping's
+            // width where that is wider (criteria.per_foot_width = "topping", .ebf imports; README item 25)
+            double wPf = Geom.Xmax - Geom.Xmin;
+            if (C.PerFootWidth == "topping" && HasTopping && TopPolys.Count > 0)
+                wPf = PMax(wPf, Py.Max(TopPolys.SelectMany(p => p).Select(q => q.Item1)) - Py.Min(TopPolys.SelectMany(p => p).Select(q => q.Item1)));
+            PerFoot = dt.Shape.Kind == "hollow core" ? Py.Div(12.0, wPf) : 1.0;
             WSw = NcGross.A * dt.Concrete.UnitWeight / 1728.0 * dt.SelfWeightMultiplier;
             double topArea = Py.Sum(TopPolys.Select(p => Section.PolygonTerms(p).A));
             WTop = dt.Topping.Present && dt.Topping.AddWeight
@@ -257,17 +293,7 @@ namespace PrecastSolver
             string ckey = sb.ToString();
             if (_secCache.TryGetValue(ckey, out var hitv))
                 return hitv;
-            var nct = Geom.Section();
-            foreach (var i in key)
-            {
-                var s = dt.Strands[i];
-                nct.AddPoint(s.YAt(x), s.Area, Eps / Ec - 1.0, s.X);
-            }
-            foreach (var i in bars)   // bonded mild steel is transformed too (Eriksson's reinforcement transformation)
-            {
-                var b = dt.Bars[i];
-                nct.AddPoint(b.Y, b.Area, BarSteel(b).Es / Ec - 1.0, b.X);
-            }
+            var nct = NcSection(key, x);
             Func<Section, Props> props = dt.UnsymmetricBending ? (Func<Section, Props>)(sec_ => sec_.PropsUnsymmetric()) : (sec_ => sec_.Props());
             var nc = props(nct);
             Props cp;
@@ -283,6 +309,130 @@ namespace PrecastSolver
             return (nc, cp);
         }
 
+        /// <summary>Transformed precast section at x: the strands in `key` and the bonded bars at (n - 1) A.</summary>
+        internal Section NcSection(IList<int> key, double x)
+        {
+            var dt = Dt;
+            var nct = Geom.Section();
+            foreach (var i in key)
+            {
+                var s = dt.Strands[i];
+                nct.AddPoint(s.YAt(x), s.Area, Eps / Ec - 1.0, s.X);
+            }
+            foreach (var i in BarsAt(x))   // bonded mild steel is transformed too (Eriksson's reinforcement transformation)
+            {
+                var b = dt.Bars[i];
+                nct.AddPoint(b.Y, b.Area, BarSteel(b).Es / Ec - 1.0, b.X);
+            }
+            return nct;
+        }
+
+        internal List<int> BondedKey(double x)
+        {
+            var key = new List<int>();
+            for (int i = 0; i < Dt.Strands.Count; i++)
+            {
+                var s = Dt.Strands[i];
+                if (PMin(x - s.DebondStart, L - x - s.DebondEnd) > -1e-9)
+                    key.Add(i);
+            }
+            if (key.Count == 0)
+                key = Enumerable.Range(0, Dt.Strands.Count).ToList();
+            return key;
+        }
+
+        /// <summary>Lateral position of the prestress force at x: the strands' x weighted by their force (area x
+        /// effective stress x transferred fraction), as strand_force weights their heights. Differs from the
+        /// area-weighted strand_xcg only with mixed pulls (the spandrels' 0.11 dummy strands).</summary>
+        public double StrandForceXcg(double x, IList<double> fs, IList<double> lt)
+        {
+            double P = 0.0, Px = 0.0;
+            int n = Math.Min(Dt.Strands.Count, Math.Min(fs.Count, lt.Count));   // zip
+            for (int i = 0; i < n; i++)
+            {
+                var s = Dt.Strands[i];
+                double f_s = fs[i], l_s = lt[i];
+                double f = BondFraction(s, x, l_s);
+                if (f > 0)
+                {
+                    P += s.Area * f_s * f;
+                    Px += s.Area * f_s * f * s.X;
+                }
+            }
+            return P != 0 ? Px / P : 0.0;
+        }
+
+        /// <summary>Bottom-fibre tension (psi) from the lateral eccentricity of the prestress on a section bent
+        /// about its horizontal axis (strands off the vertical centroidal axis of the transformed precast
+        /// section): P (xc - xp)(xv - xc) / Iyy at the worst bottom vertex xv (lateral bending about the
+        /// vertical axis alone, Izy not coupled), xp the lateral position of the prestress force
+        /// (strand_force_xcg: force-weighted, as the force's height ycg). Eriksson Beam adds it to the
+        /// bottom-fibre stress of its cracked fraction (percentCracked, README item 18) at points the
+        /// service stress alone already cracks (fb > fr), but not to its service stresses or cracking
+        /// moment - on inverted tees, L beams and spandrels only, where it is matched (README 18): a hollow
+        /// core slab with its strands off centre has none in Eriksson (holdout "HO5 HC asym"), and the term
+        /// is 0 here for every other section type, for strand patterns centred on the section and for
+        /// unsymmetric-bending sections (stadium riser).</summary>
+        public double LateralPsTension(double x, PyDict st)
+        {
+            var lat = LateralPsTerm(x, st);
+            if (lat == null)
+                return 0.0;
+            double ymin = Geom.Ymin;
+            return Py.Max(Geom.Solids.SelectMany(poly => poly).Where(v => v.Item2 <= ymin + 1e-9).Select(v => lat(v.Item1)));
+        }
+
+        readonly Dictionary<string, Unsym> _latCache = new Dictionary<string, Unsym>();
+
+        /// <summary>lateral_ps_tension's stress as a function of the fibre's horizontal position, P (xc - xp)
+        /// (xv - xc) / Iyy; None where there is none (see lateral_ps_tension).</summary>
+        internal Func<double, double>? LateralPsTerm(double x, PyDict st)
+        {
+            double P = st.D("P");
+            if (P <= 0 || !(Dt.Shape is LedgerShape || Dt.Shape is SpandrelShape))
+                return null;
+            var nc = SectionAt(x).Item1;
+            if (nc.U != null)
+                return null;
+            var key = BondedKey(x);
+            string ck = string.Join(",", key) + "|" + Py.Repr(Py.Round(x, 9));
+            if (!_latCache.TryGetValue(ck, out var u))
+            {
+                u = NcSection(key, x).PropsUnsymmetric().U!;
+                _latCache[ck] = u;
+            }
+            double dx = StrandForceXcg(x, SolverB.Dl(st["fse_i"]), SolverB.Dl(st["lt"])) - u.Xc;
+            if (Math.Abs(dx) < 1e-9 || u.Iyy <= 0)
+                return null;
+            return xv => -P * dx * (xv - u.Xc) / u.Iyy;
+        }
+
+        /// <summary>Total moment at which the first vertex of an unsymmetric (laterally unrestrained, untopped)
+        /// section reaches fr under biaxial bending with the prestress (its service stresses' rule); +inf
+        /// if no vertex gains tension with the moment.</summary>
+        internal double BiaxialMcr(double x, PyDict st, double fr)
+        {
+            var u = SectionAt(x).Item1.U!;
+            double P = st.D("P");
+            double xcg = P != 0 ? StrandXcg(x, SolverB.Dl(st["lt"])) : u.Xc;
+            double ycg = P != 0 ? st.D("ycg") : u.Yc;
+            var s0 = u.Sigma(P, xcg, ycg, 0.0);
+            var s1 = u.Sigma(P, xcg, ycg, 1.0);
+            double best = double.PositiveInfinity;
+            bool any = false;
+            int n = Math.Min(s0.Count, s1.Count);
+            for (int i = 0; i < n; i++)
+            {
+                double a = s0[i], b = s1[i];
+                if (b - a > 1e-15)
+                {
+                    double v = (fr - a) / (b - a);
+                    if (!any || v < best) { best = v; any = true; }
+                }
+            }
+            return any ? best : double.PositiveInfinity;
+        }
+
         /// <summary>Contact width between the precast and the topping (bv for horizontal shear).</summary>
         public double InterfaceWidth()
         {
@@ -294,19 +444,7 @@ namespace PrecastSolver
             return wTop > 0 ? PMin(wPre, wTop) : wPre;
         }
 
-        public (Props, Props) SectionAt(double x)
-        {
-            var key = new List<int>();
-            for (int i = 0; i < Dt.Strands.Count; i++)
-            {
-                var s = Dt.Strands[i];
-                if (PMin(x - s.DebondStart, L - x - s.DebondEnd) > -1e-9)
-                    key.Add(i);
-            }
-            if (key.Count == 0)
-                key = Enumerable.Range(0, Dt.Strands.Count).ToList();
-            return Transformed(key, x);
-        }
+        public (Props, Props) SectionAt(double x) => Transformed(BondedKey(x), x);
 
         // ------------------------------------------------------------ loads
 
@@ -551,9 +689,30 @@ namespace PrecastSolver
         /// <summary>Development length (in): ACI 25.4.2.3 with (cb + Ktr)/db = 2.5, psi_t = 1.3 for bars with
         /// more than 12 in of concrete cast below them, psi_s = 0.8 for No. 6 and smaller -- as Eriksson;
         /// hooked (25.4.3) and headed (25.4.4) ends develop over ldh / ldt.</summary>
-        public double BarLd(MildBar b, double fc, string anchor = "straight")
+        /// <summary>lambda on a tension stress limit: the concrete's lambda (criteria.lambda_rules "conservative");
+        /// Eriksson ("eriksson"): none on the in-place / construction limits, the initial concrete's at release
+        /// and handling (README item 23).</summary>
+        public double LamLimit(bool initial = false)
         {
-            double lam = Dt.Concrete.LightweightLambda;
+            var con = Dt.Concrete;
+            if (C.LambdaRules == "eriksson")
+                return initial ? con.LamInitial() : 1.0;
+            return con.LightweightLambda;
+        }
+
+        /// <summary>lambda in a bar's development length: 0.75 for lightweight concrete, 1.0 for normalweight
+        /// (ACI 318-14 Tables 25.4.2.4 / 25.4.3.2; Eriksson the same: 0.75 for sand-lightweight too). At release
+        /// (initial) the concrete at release decides (Concrete.lambda_initial).</summary>
+        public double DevLambda(bool initial = false)
+        {
+            var con = Dt.Concrete;
+            double lam = initial ? con.LamInitial() : con.LightweightLambda;
+            return lam >= 1.0 - 1e-12 ? 1.0 : 0.75;
+        }
+
+        public double BarLd(MildBar b, double fc, string anchor = "straight", bool initial = false)
+        {
+            double lam = DevLambda(initial);
             double fy = BarSteel(b).Fy;
             double sq = PMin(Math.Sqrt(fc), 100.0);          // ACI 25.4.1.4
             double db = b.Diameter;
@@ -563,7 +722,18 @@ namespace PrecastSolver
                 return PMax(PMax(0.016 * fy / sq * db, 8 * db), 6.0);
             double psi_t = b.Y - Geom.Ymin > 12.0 ? 1.3 : 1.0;
             double psi_s = db <= 0.75 + 1e-6 ? 0.8 : 1.0;
-            double ld = 0.075 * fy * psi_t * psi_s / (lam * sq * 2.5) * db * C.MildDevMultiplier;
+            double K = 2.5;
+            var cover = BarCoverOf(b);
+            if (cover != null)
+            {
+                // criteria.bar_cover = "section" (Eriksson, README 20): this bar's own cb (distance to the nearest
+                // precast surface) with (cb + Ktr)/db kept within 1.0 .. 2.5, psi_t = 1.3 only with more than
+                // 12 in of concrete directly below it
+                var (cb, below) = cover.Value;
+                psi_t = below > 12.0 ? 1.3 : 1.0;
+                K = PMin(2.5, PMax(1.0, cb / db));
+            }
+            double ld = 0.075 * fy * psi_t * psi_s / (lam * sq * K) * db * C.MildDevMultiplier;
             // mesh wires with known cross-wire spacing s develop over two cross wires: ld = max(ACI, 2 s, 8 in)
             // (Eriksson, matched on stem mesh with s = 4, 5, 6, 8 in: 8, 10, 12, 16 in; ACI 25.4.6.2 minimum
             // 8 in for deformed WWR); otherwise the bar minimum of 12 in (25.4.2.1)
@@ -572,8 +742,29 @@ namespace PrecastSolver
             return PMax(ld, 12.0);
         }
 
+        readonly Dictionary<(double, double), (double, double)?> _barCoverCache = new Dictionary<(double, double), (double, double)?>();
+
+        /// <summary>(cb, concrete height below the bar) of a bar inside the precast section, when
+        /// criteria.bar_cover = "section"; None otherwise (or for a bar outside the precast).</summary>
+        internal (double Cb, double Below)? BarCoverOf(MildBar b)
+        {
+            if (C.BarCover != "section")
+                return null;
+            var key = (b.X, b.Y);
+            if (!_barCoverCache.TryGetValue(key, out var v))
+            {
+                var g = Geom;
+                if (Shapes.InConcrete(g.Solids, g.Voids, b.X, b.Y))
+                    v = (Shapes.SurfaceDistance(g.Solids, g.Voids, b.X, b.Y), Shapes.DepthBelow(g.Solids, g.Voids, b.X, b.Y));
+                else
+                    v = null;
+                _barCoverCache[key] = v;
+            }
+            return v;
+        }
+
         /// <summary>Fraction of the bar's yield force that can develop at x (linear over ld from each bar end).</summary>
-        public double BarDeveloped(MildBar b, double x, double fc)
+        public double BarDeveloped(MildBar b, double x, double fc, bool initial = false)
         {
             double out_ = 1.0;
             for (int k = 0; k < 2; k++)
@@ -582,15 +773,73 @@ namespace PrecastSolver
                 string anchor = k == 0 ? b.StartAnchor : b.EndAnchor;
                 if (d < -1e-9)
                     return 0.0;
-                out_ = PMin(out_, d / BarLd(b, fc, anchor));
+                out_ = PMin(out_, d / BarLd(b, fc, anchor, initial));
             }
             return PMax(0.0, PMin(1.0, out_));
+        }
+
+        List<(double Lo, double Hi, bool HiOpen, double Rate)>? _stSpans;
+
+        /// <summary>(lo, hi, hi_open, Av/s) of every stirrup zone with criteria.stirrup_credit = "eriksson" (Eriksson
+        /// Beam; README item 27), lo and hi in ft: a symmetric zone's mirror is a zone of its own; each reaches
+        /// 12 in past both ends of its length; where the clear gap to a neighbouring zone is under 24 in both stop
+        /// at its middle (the middle itself goes to the later zone); zones that touch or overlap keep their full
+        /// 12 in. A point exactly on a reach or gap-middle boundary falls either side by float noise in Eriksson;
+        /// this form (in ft: lo = (start - 12)/12, hi = end/12 + 1, x/12 compared exactly) reproduces all 15 such
+        /// points of the probes "T-Inverted T P1 40ft stirrup zones" and "P5 40ft stirrup gaps".</summary>
+        internal List<(double Lo, double Hi, bool HiOpen, double Rate)> EriksonStirrupSpans()
+        {
+            if (_stSpans == null)
+            {
+                var inst = new List<(double, double, double)>();
+                foreach (var z in Dt.StirrupZones)
+                {
+                    if (z.Spacing <= 0)
+                        continue;
+                    inst.Add((z.Start, z.Start + z.Length, z.Av / z.Spacing));
+                    if (z.Symmetric)
+                        inst.Add((L - z.Start - z.Length, L - z.Start, z.Av / z.Spacing));
+                }
+                var spans = new List<(double, double, bool, double)>();
+                for (int i = 0; i < inst.Count; i++)
+                {
+                    var (a, b, rate) = inst[i];
+                    double lo = (a - 12.0) / 12.0, hi = b / 12.0 + 1.0;
+                    bool hiOpen = false;
+                    for (int j = 0; j < inst.Count; j++)
+                    {
+                        if (j == i)
+                            continue;
+                        var (a2, b2, _) = inst[j];
+                        if (1e-9 < a2 - b && a2 - b < 24.0 - 1e-9 && (b + (a2 - b) / 2) / 12.0 <= hi)
+                        {
+                            hi = (b + (a2 - b) / 2) / 12.0;
+                            hiOpen = true;
+                        }
+                        if (1e-9 < a - b2 && a - b2 < 24.0 - 1e-9)
+                            lo = PMax(lo, (a - (a - b2) / 2) / 12.0);
+                    }
+                    spans.Add((lo, hi, hiOpen, rate));
+                }
+                _stSpans = spans;
+            }
+            return _stSpans;
         }
 
         /// <summary>Provided stirrup area per unit length at x (in2/in).</summary>
         public double AvPerIn(double x)
         {
             double av = Dt.StirrupAvPerIn;
+            if (C.StirrupCredit == "eriksson")
+            {
+                double xf = x / 12.0;
+                foreach (var (lo, hi, hiOpen, rate) in EriksonStirrupSpans())
+                {
+                    if (xf >= lo && (hiOpen ? xf < hi : xf <= hi))
+                        av += rate;
+                }
+                return av;
+            }
             foreach (var z in Dt.StirrupZones)
             {
                 if (z.Spacing <= 0)

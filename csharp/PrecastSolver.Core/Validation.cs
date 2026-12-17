@@ -189,7 +189,6 @@ namespace PrecastSolver
                 if (cb.Include)
                     foreach (var kv in cb.Factors) if (Py.Truthy(kv.Value)) comboCases.Add(kv.Key);
             if (comboCases.Contains("D")) comboCases.Add("Dnc");
-            if (dt.RoofAsLive) comboCases.Remove("R");
             var missing = used.Where(k => !comboCases.Contains(k) && k != "D" && k != "Dnc").OrderBy(k => k, StringComparer.Ordinal).ToList();
             if (missing.Count > 0)
             {
