@@ -1895,9 +1895,15 @@ class DoubleTeeSolver:
         (crack_control_cover = "nearest"), and the value as computed, also
         when negative (crack_spacing_negative = "eriksson"). Its analysis (cracked_prestress = "eriksson")
         cracks a hogging point from the top (README item 17): there the tension face is the top - Class C
-        from the top-fibre tension, the bars at or above the strand centroid, cc to the top face."""
+        from the precast's top-fibre tension or a composite topping's top tension against its own f'c, the
+        bars at or above the strand centroid, cc to the top face."""
         con = self.dt.concrete
         lim_t = self.c.class_t * self.lam_limit() * math.sqrt(con.fc)
+        top_lim_t = None   # a composite topping's Class T limit (its own f'c; as _summary's, README 33)
+        if self.has_topping:
+            tcon = self.dt.topping.concrete
+            lam_tp = 1.0 if getattr(self.c, "lambda_rules", "conservative") == "eriksson" else tcon.lightweight_lambda
+            top_lim_t = self.c.class_t * lam_tp * math.sqrt(tcon.fc)
         unsym = getattr(self.nc, "u", None) is not None
         # Eriksson's analysis (cracked_prestress = "eriksson") runs at every point and decides cracking
         # itself on the face its total moment puts in tension: delta fps is reported wherever its
@@ -1932,7 +1938,16 @@ class DoubleTeeSolver:
                 top = cracked and self._last_crack_face == "top"   # Eriksson's top-cracked hogging point
                 row["delta_fps"] = dfps
                 row["Icr"] = self._last_Icr if cracked else None   # transformed I of the cracked section
-                if (row["f_top"] if top else row["f_bot"]) <= lim_t or dfps <= 20000.0:
+                # Class C on the cracked face: the bottom fibre; at a top-cracked point the precast's top fibre
+                # or, on a composite topping, the top of the topping against its own concrete's limit (Eriksson's
+                # point ServiceClass, as its summary class, README 33 / 15; "T-Inverted T top strands overhang
+                # hogging 96")
+                if top:
+                    class_c = row["f_top"] > lim_t or (
+                        top_lim_t is not None and row.get("f_top_topping", 0.0) > top_lim_t)
+                else:
+                    class_c = row["f_bot"] > lim_t
+                if not class_c or dfps <= 20000.0:
                     continue   # Class U / T, or delta fps <= 20 ksi (ACI 24.3.2.2): no spacing limit
                 row["crack_control"] = True
                 x = st["x"]
@@ -2678,10 +2693,11 @@ class DoubleTeeSolver:
         face is that of the point's total moment Mnc + Mc - at a hogging point (< 0) the top. The point
         is then cracked when that section has tension at the top, and analysed as the mirror image - the
         concrete below the axis in compression, the same steel, floor and delta fps (n x the concrete
-        stress at the strand force centroid), its Height c the bisection variable over [0, h - T] with
-        the axis at c - T above the bottom (T the topping depth, 0 untopped) - without the topping
-        force; a hogging point with tension at the bottom only is not cracked. Only the crack-control
-        rows use it (_crack_control); the deflections keep the bottom-face analysis.
+        stress at the strand force centroid), its Height c the bisection variable over [T, h] with
+        the axis at c - T above the bottom (T the topping depth, 0 untopped: the axis within the precast)
+        - without the topping force; a hogging point with tension at the bottom only is not cracked, nor
+        a topped one whose precast has no tension with the axis at its top (the topping alone in tension).
+        Only the crack-control rows use it (_crack_control); the deflections keep the bottom-face analysis.
         Returns (curvature of Mc_total, delta fps, cracked)."""
         Ec = self.Ec
         n = self.Eps / Ec
@@ -2701,8 +2717,9 @@ class DoubleTeeSolver:
             sig1 = -P / nc.A + k * (ym - nc.yb)
             R = self.n_top * A_top * sig1
             N, M = R, M - (R * ym + self.n_top * k * A_top * T * T / 12.0)
-        # top-cracked on a topped member: Eriksson's bisection runs over h - T (the precast's height), the
-        # trial axis the topping depth T below its trial Height (README item 17)
+        # top-cracked on a topped member: Eriksson's bisection runs its Height over [T, h], the trial axis the
+        # topping depth T below it - anywhere in the precast, never in the topping; uncracked where an axis at
+        # the precast's top has no tension there (README item 17)
         tcs = self._eriksson_section()
         cracked, c, A, cy, I, sig = tcs.analyse(steel, N, M, top=top,
                                                 top_offset=self.Hc - self.H if top and self.has_topping else 0.0)

@@ -145,7 +145,7 @@ class TransformedCrackedSection:
     top=True (analyse; Eriksson's analysis at a hogging point): the mirror image - cracked where the
     top is in tension, the concrete below the axis in compression, the steel displacing it there, c
     (Eriksson's CompositeCracked Height there) the axis's height above the bottom plus the topping
-    depth of a topped member (README item 17)."""
+    depth of a topped member, the axis within the precast (README item 17)."""
 
     def __init__(self, regions, ybot, ytop):
         self.regions, self.ybot, self.ytop = regions, ybot, ytop
@@ -188,8 +188,10 @@ class TransformedCrackedSection:
         """Returns (cracked, depth c, A, cy, I, sigma(y)); not cracked when the tension face is in
         compression in the uncracked transformed section (props of that section, c above the height).
         The tension face is the bottom; with top=True (a hogging point) the top: the mirror image,
-        the axis then by bisection on c over [0, h - top_offset] at the height c - top_offset above the
-        bottom (Eriksson's Height c; top_offset = the topping depth of a topped member, README item 17).
+        the axis then by bisection on c over [top_offset, h] at the height c - top_offset above the
+        bottom (Eriksson's Height c; top_offset = the topping depth T of a topped member: the axis anywhere
+        in the precast, never in the topping), uncracked where an axis at the precast's top still has no
+        tension there (README item 17).
         self.face: the cracked face ("bottom" / "top"), None when uncracked."""
         h = self.ytop - self.ybot
         A, cy, I, sig = self.state(self.ybot - 1e-6, steel, N, M)
@@ -197,14 +199,20 @@ class TransformedCrackedSection:
         if top:
             if sig(self.ytop) <= 0:
                 return False, h + 1e-6, A, cy, I, sig
+            # the axis stays in the precast (c over [T, h]: yna from its bottom to its top); with no tension at
+            # an axis at the precast's top (the hogging tension in the topping alone) Eriksson's bisection runs
+            # to that end and the point is uncracked
+            yh = self.ytop - top_offset
+            if top_offset > 0 and self.state(yh, steel, N, M, below=True)[3](yh) <= 0:
+                return False, h + 1e-6, A, cy, I, sig
             self.face = "top"
-            lo, hi = 0.0, h - top_offset
+            lo, hi = top_offset, h
             for _ in range(levels):
                 c = 0.5 * (lo + hi)
                 yna = self.ybot + c - top_offset
                 A, cy, I, sig = self.state(yna, steel, N, M, below=True)
                 if I <= 1e-9 * h ** 4:
-                    lo = c    # a trial axis below the concrete (topped: c < top_offset) and the steel: higher
+                    lo = c    # a trial axis at the bottom, below the steel (no section yet): higher
                     continue
                 f = sig(yna)
                 if abs(f) < tol:
