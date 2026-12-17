@@ -432,7 +432,7 @@ class BeamFile:
         "from the right edge; center_stem=true makes an inverted tee); a constant-width topping that matched the "
         "old flange width follows it; flange mesh of a tee stays the same distance below the top and stem mesh "
         "moves with its stem; the stored end sections are synced. Returns check() warnings about steel now "
-        "outside the concrete.",
+        "outside the concrete or above the precast (in the topping).",
         dims="dimension name -> value, e.g. {'stem_height_in': 26, 'flange_width_in': 120}")
     def set_section(self, dims: dict):
         t = self.section_class
@@ -495,7 +495,8 @@ class BeamFile:
                             self._s(p + ".Elevation", new_stems[j])
                             break
         self._sync_end_sections()
-        return [w for w in self.check() if "outside the concrete" in w or "outside the section" in w]
+        return [w for w in self.check() if "outside the concrete" in w or "outside the section" in w
+                or "above the precast" in w]
 
     def _stem_centres(self):
         if self.section_class != "TBeamSection":
@@ -1176,7 +1177,9 @@ class BeamFile:
         for k, v in vals.items():
             self._s(f"{p}.{k}", v)
         self._update_contains_mild()
-        bad = [m for m in self._outside_concrete() if m.startswith(f"{kind} {i}:")]
+        # a bar or mesh wire in the composite topping is allowed (Eriksson analyses it from the in-place stage on,
+        # dt_solver README item 30); check() still reports it
+        bad = [m for m in self._outside_concrete() if m.startswith(f"{kind} {i}:") and "above the precast" not in m]
         if bad:
             raise EbfError(bad[0])
 
@@ -2058,14 +2061,20 @@ class BeamFile:
         # width datums as Eriksson takes them (dt_solver README item 31: moved right where a stem stands out on
         # the left)
         H, x0, x1 = geom.ymax, geom.xmin + shift, geom.xmax + shift
+        top = None
         try:
-            # Eriksson's own rule (dt_solver README item 24): a strand is analysed only if the concrete reaches
-            # d / (2 sqrt 2) beyond its centre on all four sides
-            from dt_solver.ebf_import import strands_from, strands_in_concrete, topping_from
-            st = strands_from(self._g("Reinforcement.StrandGroups"), shape, shift)
+            from dt_solver.ebf_import import topping_from
             tp = self._g("ConcreteExtents.Topping", None) or {}
             top = (topping_from(tp, shape, float(self._g("ConcreteExtents.Length")), [])
                    if tp.get("IsIncluded") else None)
+        except Exception:
+            top = None
+        try:
+            # Eriksson's own rule (dt_solver README item 24): a strand is analysed only if the concrete reaches
+            # d / (2 sqrt 2) beyond its centre on all four sides (the topping's concrete too: a strand in the
+            # topping counts in place)
+            from dt_solver.ebf_import import strands_from, strands_in_concrete
+            st = strands_from(self._g("Reinforcement.StrandGroups"), shape, shift)
             _, dropped = strands_in_concrete(st, shape, top)
             drop = {id(s) for s in dropped}
             flags = [id(s) in drop for s in st]
@@ -2083,7 +2092,22 @@ class BeamFile:
                 x, y = pos[bad[0] - 1] if bad[0] - 1 < len(pos) else (float("nan"), float("nan"))
                 out.append(f"strand group {gi}: strand(s) {bad} outside the concrete or within d/(2 sqrt 2) of a "
                            f"face, which Eriksson leaves out of its analysis (e.g. x={x:.2f}, y={y:.2f} in)")
+            # kept but above the precast (in the haunch or topping): Eriksson analyses them in place only
+            up = [k + 1 for k in range(sid, sid + n) if k < len(flags) and not flags[k] and k < len(pos)
+                  and pos[k][1] > H + 1e-9]
+            if up:
+                x, y = pos[up[0] - 1]
+                out.append(f"strand group {gi}: strand(s) {up} above the precast, in the topping, which Eriksson "
+                           f"analyses in place only, not at release (e.g. x={x:.2f}, y={y:.2f} in)")
             sid += n
+        # bars and mesh wires in a composite topping (or haunch) count from the in-place stage on, as Eriksson
+        # keeps them (dt_solver README item 30): reported, not as outside the concrete
+        try:
+            from dt_solver.validate import _inside
+            tops = geom.topping_polys(top) if top is not None and top.present else []
+        except Exception:
+            tops = []
+        in_top = lambda x, y: not inside(x, y) and any(_inside(p, x, y) for p in tops)   # noqa: E731
         for i, g in enumerate(self._g("Reinforcement.Rebar")):
             rows, cols = int(g.get("RowQuantity", 1)), int(g.get("ColumnQuantity", 1))
             yb, yt = _height(g["BottomRowLocation"], H), _height(g["TopRowLocation"], H)
@@ -2092,10 +2116,15 @@ class BeamFile:
             xl = x0 + lc["Location"] if lc.get("Datum", 0) == 0 else x1 - lc["Location"]
             xr = x1 - rc["Location"] if rc.get("Datum", 1) == 1 else x0 + rc["Location"]
             xs = [(xl + xr) / 2] if cols == 1 else _spread(xl, xr, cols)
-            bad = [(x, y) for y in ys for x in xs if not inside(x, y)]
+            bad = [(x, y) for y in ys for x in xs if not inside(x, y) and not in_top(x, y)]
+            up = [(x, y) for y in ys for x in xs if in_top(x, y)]
             if bad:
                 out.append(f"rebar {i}: {len(bad)} of {len(xs) * len(ys)} bars outside the concrete "
                            f"(e.g. x={bad[0][0]:.2f}, y={bad[0][1]:.2f} in)")
+            if up:
+                out.append(f"rebar {i}: {len(up)} of {len(xs) * len(ys)} bars above the precast, in the topping, "
+                           f"which Eriksson analyses from the in-place stage on (e.g. x={up[0][0]:.2f}, "
+                           f"y={up[0][1]:.2f} in)")
         for i, m in enumerate(self._g("Reinforcement.Mesh")):
             w = m.get("LineWire") or {}
             a0, a1 = m.get("StartPositionInCrossSection", 0.0), m.get("EndPositionInCrossSection", 0.0)
@@ -2103,12 +2132,17 @@ class BeamFile:
                 pts = [(x, m.get("Elevation", 0.0)) for x in _wires(x0 + a0, x1 - a1, w.get("Spacing", 0.0))]
             else:
                 pts = [(m.get("Elevation", 0.0) + shift, y) for y in _wires(a0, H - a1, w.get("Spacing", 0.0))]
-            bad = [(x, y) for x, y in pts if not inside(x, y)]
+            bad = [(x, y) for x, y in pts if not inside(x, y) and not in_top(x, y)]
+            up = [(x, y) for x, y in pts if in_top(x, y)]
             if not pts:
                 out.append(f"mesh {i}: no line wires fit between its extents")
             elif bad:
                 out.append(f"mesh {i}: {len(bad)} of {len(pts)} line wires outside the concrete "
                            f"(e.g. x={bad[0][0]:.2f}, y={bad[0][1]:.2f} in)")
+            if up:
+                out.append(f"mesh {i}: {len(up)} of {len(pts)} line wires above the precast, in the topping, "
+                           f"which Eriksson analyses from the in-place stage on (e.g. x={up[0][0]:.2f}, "
+                           f"y={up[0][1]:.2f} in)")
         return out
 
     def summary(self):

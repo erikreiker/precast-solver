@@ -1053,6 +1053,32 @@ CASES = {
     "T-L Beam top bars mechanical ends": ("T-L Beam.ebf", combine(
         untopped, concrete(4000.0, 3500.0), lb_top_bars_mechanical,
         analysis_points(12.0, 13.0, 15.0, 18.0, 22.0, 26.0, 286.0, 290.0, 294.0, 297.0, 299.0, 299.5, 300.0))),
+    # strands in the topping (README 24): the corpus case "HX IT ledges10-16 nodnc live25" - unequal ledges
+    # 10 / 16 in make the member 34 in deep, so the base's two top strands (2 in below its 40 in top) sit at
+    # 38 in, in the 3 in topping over the 2 in haunch. Eriksson analyses them in place (prestress, losses of
+    # every strand, composite section, flexure, cracked analysis) but not at release, handling or construction,
+    # whose transfer length is still the one iterated with every strand
+    "T-Inverted T ledges 10-16 topping strands": ("T-Inverted T 60ft nodnc live25.ebf",
+                                                  typical_section(FlangeLeftThickness=10.0,
+                                                                  FlangeRightThickness=16.0, StemHeight=24.0)),
+    # bars in compression develop over ldc (ACI 25.4.9.2), a bar in the topping in the topping's concrete
+    # (README 30): two #6 in the haunch (1 in above the precast at x = 12 / 28 in, from 360 in: ldc = 0.02 fy
+    # db / sqrt(4000) = 14.23 in) and two #6 in the stem (1 in below the precast top at x = 16.5 / 23.5 in, from
+    # 400 in: ldc = 0.0003 fy db = 13.5 in, f'c 7000), both in the flexural compression zone (c = 13.5 in); near
+    # the far end, where the strands are still developing, both are in tension (ld with cb = 1 in to the
+    # precast top). The stem bars stand clear of the haunch bars: right below them (2 in apart) Eriksson
+    # develops both groups with (cb + Ktr)/db = 1.0, not 1.33 - bar spacing in cb, open (README 20)
+    "T-Inverted T haunch bars compression": ("T-Inverted T ledges 10-16 nodnc live25.ebf", combine(
+        lambda p: bars(p, "US_Rebar_6", 1, 2, 35.0, 35.0, 12.0, 12.0, 360.0, 2.0, top_datum="Bottom"),
+        lambda p: bars(p, "US_Rebar_6", 1, 2, 33.0, 33.0, 16.5, 16.5, 400.0, 2.0, top_datum="Bottom"))),
+    # bars in the topping's slab where it overhangs the ledges (README 30; holdout of round 4): two #5 at
+    # x = 2 / 38 in, 1 in above the slab's bottom (43 in, the slab 42..45 over the 40 in precast), from 430 in
+    # over the 126 in overhang, topping f'c 3000. The slab's bottom is a surface there (no haunch below):
+    # cb = 1.0 in, K = 1.6, ld = 25.67 in in hogging (the slab's bottom edge left out as a whole gave cb = 2.0,
+    # ld 16.43 in: phiMn 6.8 % high); in sagging, just past 430 in, ldc = 0.02 fy db / sqrt(3000) = 13.69 in
+    "T-Inverted T overhang topping bars ledge fc3000": ("T-Inverted T overhang hogging.ebf", combine(
+        topping_concrete(fc=3000),
+        lambda p: bars(p, "US_Rebar_5", 1, 2, 43.0, 43.0, 2.0, 2.0, 430.0, 2.0, top_datum="Bottom"))),
 }
 
 

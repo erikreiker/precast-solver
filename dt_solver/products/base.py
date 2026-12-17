@@ -444,6 +444,12 @@ def criteria_section():
                 ("aci", "Compression development length ldc (ACI 25.4.9), hooks and heads not counted"),
                 ("eriksson", "ldc, a hooked start fully developed from 0.8 ldh (Eriksson, not conservative)")],
                "ACI 318-14 25.4.9.", default="tension", advanced=True),
+        choice("criteria.topping_strands", "Strands in the composite topping",
+               [("none", "An input error: a pretensioned strand is cast in the precast"),
+                ("inplace", "Counted in place only, not at release (Eriksson, not conservative)")],
+               "Bars in the topping always count, from the in-place stage on. Files opened from Eriksson use its "
+               "rule.",
+               default="none", advanced=True),
         choice("criteria.vci_mcre", "Vci where dead load alone cracks the bottom (Mcre < 0)",
                [("aci", "Keep ACI's negative Mcre: Vci = 1.7λ√f'c bw d (conservative)"),
                 ("eriksson", "Mcre = |Mcr − Md| (Eriksson, not conservative)")],

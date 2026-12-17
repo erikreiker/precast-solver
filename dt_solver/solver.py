@@ -221,6 +221,11 @@ class DoubleTeeSolver:
         self.nc_gross = self.geom.section().props()
         self._sec_cache = {}
         self.draped = any(s.profile for s in dt.strands)
+        self.H = self.geom.ymax  # top of the precast (y = 0 at its bottom)
+        self.Hc = max([self.H] + [q[1] for p in self.top_polys for q in p])
+        # strands in the composite topping (criteria.topping_strands = "inplace", .ebf imports; README 24): in
+        # the composite section and the in-place stage only, not in the precast's
+        self.top_strand = [self.in_topping(max([s.y] + [q[1] for q in (s.profile or [])])) for s in dt.strands]
         self.nc, self.comp = self._transformed(tuple(range(len(dt.strands))), dt.length / 2)
         if self.has_topping:
             ct = self.geom.section()
@@ -229,8 +234,6 @@ class DoubleTeeSolver:
             self.comp_gross = ct.props()
         else:
             self.comp_gross = self.nc_gross
-        self.H = self.geom.ymax  # top of the precast (y = 0 at its bottom)
-        self.Hc = max([self.H] + [q[1] for p in self.top_polys for q in p])
         # V/S for shrinkage: solid outline (voids ignored, as Eriksson) over the outer perimeter
         solid_area = sum(sec.polygon_terms(p)[0] for p in self.geom.solids)
         self.vs_ratio = solid_area / self.geom.perimeter()
@@ -263,22 +266,42 @@ class DoubleTeeSolver:
         if self.has_topping:
             for p in self.top_polys:
                 nct.add_polygon(p, self.n_top)
+            # steel in the topping (above the precast): in the composite section only, displacing topping
+            # concrete, (E / Ec - n_top) A (Eriksson's CompositeTransformed; README 24, 30)
+            for y, a, E, xs in self._topping_steel(key, x):
+                nct.add_point(y, a, E / self.Ec - self.n_top, xs)
             cp = props(nct)
         else:
             cp = nc
         self._sec_cache[ckey] = (nc, cp)
         return nc, cp
 
+    def in_topping(self, y):
+        """Height y lies above the precast, in a composite topping (or its haunch)."""
+        return self.has_topping and y > self.H + 1e-9
+
+    def _topping_steel(self, key, x):
+        """(y, area, E, x) of the strands in `key` and the bonded bars at x that lie in the topping."""
+        dt = self.dt
+        out = [(dt.strands[i].y_at(x), dt.strands[i].area, self.Eps, dt.strands[i].x) for i in key
+               if self.top_strand[i]]
+        out += [(dt.bars[i].y, dt.bars[i].area, self.bar_steel(dt.bars[i]).Es, dt.bars[i].x) for i in self.bars_at(x)
+                if self.in_topping(dt.bars[i].y)]
+        return out
+
     def _nc_section(self, key, x):
-        """Transformed precast section at x: the strands in `key` and the bonded bars at (n - 1) A."""
+        """Transformed precast section at x: the strands in `key` and the bonded bars at (n - 1) A (steel in the
+        topping is not part of the precast: _transformed adds it to the composite section)."""
         dt = self.dt
         nct = self.geom.section()
         for i in key:
             s = dt.strands[i]
-            nct.add_point(s.y_at(x), s.area, self.Eps / self.Ec - 1.0, s.x)
+            if not self.top_strand[i]:
+                nct.add_point(s.y_at(x), s.area, self.Eps / self.Ec - 1.0, s.x)
         for i in self.bars_at(x):   # bonded mild steel is transformed too (Eriksson's reinforcement transformation)
             b = dt.bars[i]
-            nct.add_point(b.y, b.area, self.bar_steel(b).Es / self.Ec - 1.0, b.x)
+            if not self.in_topping(b.y):
+                nct.add_point(b.y, b.area, self.bar_steel(b).Es / self.Ec - 1.0, b.x)
         return nct
 
     def _bonded_key(self, x):
@@ -579,8 +602,10 @@ class DoubleTeeSolver:
         """Development length (in): ACI 25.4.2.3 with (cb + Ktr)/db = 2.5, psi_t = 1.3 for bars with
         more than 12 in of concrete cast below them, psi_s = 0.8 for No. 6 and smaller -- as Eriksson;
         hooked (25.4.3) and headed (25.4.4) ends develop over ldh / ldt (a mechanical end needs no length:
-        bar_developed)."""
-        lam = self.dev_lambda(initial)
+        bar_developed). A bar in the composite topping is developed in the topping's concrete: its f'c (and
+        lambda), psi_t from the topping concrete cast below it (README 30)."""
+        top = self.in_topping(b.y)
+        fc, lam = self._dev_concrete(b, fc, initial)
         fy = self.bar_steel(b).fy
         sq = min(math.sqrt(fc), 100.0)          # ACI 25.4.1.4
         db = b.diameter
@@ -588,7 +613,10 @@ class DoubleTeeSolver:
             return max(fy / (50.0 * lam * sq) * db, 8 * db, 6.0)
         if anchor == "headed":
             return max(0.016 * fy / sq * db, 8 * db, 6.0)
-        psi_t = 1.3 if b.y - self.geom.ymin > 12.0 else 1.0
+        if top:
+            psi_t = 1.3 if shp.depth_below(self.top_polys, (), b.x, b.y) > 12.0 else 1.0
+        else:
+            psi_t = 1.3 if b.y - self.geom.ymin > 12.0 else 1.0
         psi_s = 0.8 if db <= 0.75 + 1e-6 else 1.0
         K = 2.5
         cover = self._bar_cover(b)
@@ -609,26 +637,41 @@ class DoubleTeeSolver:
 
     def _bar_cover(self, b):
         """(cb, concrete height below the bar) of a bar inside the precast section, when
-        criteria.bar_cover = "section"; None otherwise (or for a bar outside the precast)."""
+        criteria.bar_cover = "section"; None otherwise (or for a bar outside the concrete). A bar in the
+        composite topping: both within the topping (and haunch) alone - its interface with the precast is a
+        surface (Eriksson: probes "PR DT bars topping6 y33 / y37", README 30)."""
         if getattr(self.c, "bar_cover", "fixed") != "section":
             return None
         cache = self.__dict__.setdefault("_bar_cover_cache", {})
         key = (b.x, b.y)
         if key not in cache:
             g = self.geom
-            if shp.in_concrete(g.solids, g.voids, b.x, b.y):
+            if self.in_topping(b.y) and shp.in_concrete(self.top_polys, (), b.x, b.y):
+                cache[key] = (shp.surface_distance(self.top_polys, (), b.x, b.y),
+                              shp.depth_below(self.top_polys, (), b.x, b.y))
+            elif shp.in_concrete(g.solids, g.voids, b.x, b.y):
                 cache[key] = (shp.surface_distance(g.solids, g.voids, b.x, b.y),
                               shp.depth_below(g.solids, g.voids, b.x, b.y))
             else:
                 cache[key] = None
         return cache[key]
 
+    def _dev_concrete(self, b, fc, initial=False):
+        """(f'c, lambda) a bar develops in: the given f'c with dev_lambda, or - a bar in the composite topping
+        (README 30) - the topping concrete's f'c and lambda (0.75 for any lightweight topping)."""
+        if self.in_topping(b.y):
+            tc = self.dt.topping.concrete
+            return tc.fc, (1.0 if tc.lightweight_lambda >= 1.0 - 1e-12 else 0.75)
+        return fc, self.dev_lambda(initial)
+
     def bar_ldc(self, b, fc):
         """Compression development length (in) of a deformed bar or wire, ACI 318-14 25.4.9.2:
         max(0.02 fy / (lam sqrt(f'c)), 0.0003 fy) db x mild_dev_multiplier, at least 8 in (25.4.9.1), with
         psi_r = 1.0 and lam = 0.75 for any lightweight concrete (as 25.4.2.4). Eriksson's AsCompression of
-        partly developed top bars is exactly this (README item 37)."""
-        lam = self.dev_lambda()
+        partly developed top bars is exactly this (README item 37). A bar in the composite topping develops
+        in the topping's concrete, the multiplier included (holdout "HO LB SLW mult1.3 bars": 0.37 % high in
+        phiMn without it; README 30)."""
+        fc, lam = self._dev_concrete(b, fc)
         fy = self.bar_steel(b).fy
         sq = min(math.sqrt(fc), 100.0)          # ACI 25.4.1.4
         ld = max(0.02 * fy / (lam * sq), 0.0003 * fy) * b.diameter * self.c.mild_dev_multiplier
@@ -663,8 +706,9 @@ class DoubleTeeSolver:
         compression - max(0.8 x 0.02 fy/(lam sqrt(f'c)) db x mild_dev_multiplier, 8 db, 6 in): ACI 318-14
         25.4.3.1's ldh with a 0.8 factor (Table 25.4.3.2's psi_r) and its minimums (8 db governs only where
         fy < 500 lam sqrt(f'c), not probed; probed: #3 / #5 / #8, f'c 3000 / 6000, sand-lightweight,
-        multiplier 1.5; README item 37)."""
-        lam = self.dev_lambda()
+        multiplier 1.5; README item 37). A bar in the composite topping: the topping's concrete (README 30;
+        not probed with a hook)."""
+        fc, lam = self._dev_concrete(b, fc)
         fy = self.bar_steel(b).fy
         sq = min(math.sqrt(fc), 100.0)
         return max(0.8 * 0.02 * fy / (lam * sq) * b.diameter * self.c.mild_dev_multiplier, 8.0 * b.diameter, 6.0)
@@ -933,9 +977,17 @@ class DoubleTeeSolver:
             out.append((V, M))
         return out
 
-    def prestress_state(self, stage, beam):
+    def stage_lt(self, stage):
+        """Per-strand transfer length of a stage (prestress_state's iteration on the midspan effective
+        stress), cached."""
+        cache = self.__dict__.setdefault("_stage_lt_cache", {})
+        if stage not in cache:
+            cache[stage] = self.prestress_state(stage, self.beam_for(stage), lt_only=True)
+        return cache[stage]
+
+    def prestress_state(self, stage, beam, lt_only=False):
         """Per-point losses and effective force for a stage. Iterates the transfer length on the
-        midspan effective stress, as Eriksson does."""
+        midspan effective stress, as Eriksson does (lt_only: return that transfer length alone)."""
         inplace_beam = self.beam_for("inplace")
         sw = self.case_loading("SW")
         dt_load = self.case_loading("Dt") + self.case_loading("Dnc")
@@ -997,7 +1049,17 @@ class DoubleTeeSolver:
         # length - midspan, unless its debonding differs at the two ends - with every debonded strand counted
         # there at its peak fraction (bond_fraction, _lt_peak): for equal debonding at both ends these are
         # midspan and the strand's own midspan fraction
-        if getattr(self.c, "lt_iteration", "fixed_point") == "eriksson":
+        src = getattr(self, "_lt_source", None)
+        if src is not None and not lt_only:
+            # a stage before the composite topping of a member with strands in the topping (precast_solver):
+            # Eriksson's transfer length is the one the same stage iterates with every strand, the topping's
+            # included (README 24: the release P near the ends was 1.0 % high with the precast strands' own);
+            # the fse each lt came from, 3000 lt / db, for the development ramp (README 34)
+            full, keep = src
+            lt_all = full.stage_lt(stage)
+            self._lt_ref = [lt_all[i] for i in keep]
+            fse_lt = [3000.0 * l / d for l, d in zip(self._lt_ref, dbs)]
+        elif getattr(self.c, "lt_iteration", "fixed_point") == "eriksson":
             stations = [r * self.L for r in self.xr]
             xm = []
             for s in self.dt.strands:
@@ -1026,6 +1088,8 @@ class DoubleTeeSolver:
                 lm = loss(mid, lt_kind)
                 fse_lt = fse_of(lm, mid)   # the midspan fse this pass's lt comes from
                 self._lt_ref = [f / 3000.0 * d for f, d in zip(fse_lt, dbs)]
+        if lt_only:
+            return list(self._lt_ref)
         lt = list(self._lt_ref)
         out = []
         for r in self.xr:
@@ -1263,7 +1327,9 @@ class DoubleTeeSolver:
             return 0.0, {"fps": 0.0, "c": 0.0, "phi": self.c.phi_flexure, "dp": 0.0, "Mn": 0.0}
         phi_t = self.c.phi_flexure
         # bonded bars and mesh wires: elastic-plastic, force limited by development (area x fraction)
-        # (bar, depth, developed fraction in tension, in compression: criteria.bar_dev_compression, README 37)
+        # (bar, depth, developed fraction in tension, in compression: criteria.bar_dev_compression, README 37;
+        # topping bars too, in the topping's concrete: probes "T-Inverted T topping bars haunch" and "PR IT stem
+        # bars y33 compression", README 30)
         bars = [(b, Htot - b.y, self.bar_developed(b, x, fc_pre), self.bar_developed(b, x, fc_pre, compression=True))
                 for i in self.bars_at(x) for b in (dt.bars[i],) if b.use_for_flexure]
 
@@ -2075,12 +2141,18 @@ class DoubleTeeSolver:
 
         def surface_cover(x0, y0, d):
             """Clear cover of a bar or strand at (x0, y0) to the nearest surface of the precast's outline - its
-            solids only: a hollow core's voids are no surface for cc (README 30) - (to the bottom face outside
-            the precast, e.g. a bar in the topping)."""
+            solids only: a hollow core's voids are no surface for cc (README 30). Steel in the composite topping:
+            to the nearest surface of the topping (and haunch) alone, its interface with the precast included
+            (Eriksson: probes "PR DT bars topping6 y33 / y37", README 30); else to the bottom face."""
             key = (round(x0, 6), round(y0, 6), d)
             if key not in cover_cache:
-                cover_cache[key] = (shp.surface_distance(g.solids, (), x0, y0)
-                                    if shp.in_concrete(g.solids, g.voids, x0, y0) else y0 - ymin) - d / 2
+                if shp.in_concrete(g.solids, g.voids, x0, y0):
+                    c0 = shp.surface_distance(g.solids, (), x0, y0)
+                elif self.in_topping(y0) and shp.in_concrete(self.top_polys, (), x0, y0):
+                    c0 = shp.surface_distance(self.top_polys, (), x0, y0)
+                else:
+                    c0 = y0 - ymin
+                cover_cache[key] = c0 - d / 2
             return cover_cache[key]
         worst = None
         for label, rows in res.combos.items():
@@ -2356,6 +2428,8 @@ class DoubleTeeSolver:
                                     and self.dt.concrete.lightweight_lambda < 1.0),
                                    ("stirrup_credit = eriksson", getattr(c, "stirrup_credit", "") == "eriksson"),
                                    ("crack_control_cover = nearest", getattr(c, "crack_control_cover", "") == "nearest"),
+                                   ("topping_strands = inplace",
+                                    getattr(c, "topping_strands", "") == "inplace" and any(self.top_strand)),
                                    ("slender_flexure_region = eriksson",
                                     getattr(c, "slender_flexure_region", "") == "eriksson"
                                     and c.torsion_method == "Slender"),
@@ -2945,9 +3019,12 @@ class DoubleTeeSolver:
             bar_list = [b for b in bar_list if b.y <= self.H]
         for b in bar_list:
             Es_b = self.bar_steel(b).Es
+            # a bar in the topping: developed in the topping concrete (bar_ld); it displaces concrete at the
+            # precast's modulus like every other steel here, not the topping's (Eriksson, probes "PR DT bars
+            # topping6 y33 / y37" and "DT bars topping": Icr and delta fps exact with 1.0, up to 0.7 % off with
+            # n_top; README 30)
             dv = self.bar_developed(b, x, self.dt.concrete.fc)
-            wd = self.n_top if self.has_topping and b.y > self.H else 1.0
-            steel.append((b.y, b.area, Es_b / Ec, -long_term * Es_b / Eps * dv, wd))
+            steel.append((b.y, b.area, Es_b / Ec, -long_term * Es_b / Eps * dv, 1.0))
         return steel, bar_list
 
     def _staged_cracking(self):
@@ -3460,19 +3537,48 @@ class DoubleTeeSolver:
             b.x, b.y = b.y, b.x - x0
         d.topping = type(d.topping)()
         d.unsymmetric_bending = False
-        return DoubleTeeSolver(d, locations=self.xr)
+        cast = DoubleTeeSolver(d, locations=self.xr)
+        if getattr(self, "_lt_source", None) is not None:
+            cast._lt_source = self._lt_source   # same strands in the same order (precast_solver)
+        return cast
+
+    def precast_solver(self):
+        """Solver for the stages before the composite topping exists (release, stripping, transportation,
+        erection, construction): the member without the strands and bars that lie in the topping (README 24,
+        30); this solver itself when there are none. Its transfer length at each stage is the one this solver
+        iterates for that stage with every strand (Eriksson: probe "HX IT ledges10-16 nodnc live25", two strands
+        in the topping - release P near the ends 1.0 % high with the precast strands' own lt, exact with it)."""
+        if "_precast" not in self.__dict__:
+            dt = self.dt
+            keep = [i for i, t in enumerate(self.top_strand) if not t]
+            bars = [b for b in dt.bars if not self.in_topping(b.y)]
+            if len(keep) == len(dt.strands) and len(bars) == len(dt.bars):
+                self._precast = self
+            else:
+                import copy
+                d = copy.copy(dt)
+                d.strands = [copy.deepcopy(dt.strands[i]) for i in keep]
+                d.bars = [copy.deepcopy(b) for b in bars]
+                d.warnings = list(dt.warnings)
+                pre = DoubleTeeSolver(d, locations=self.xr)
+                pre.inplace_xr = self.inplace_xr
+                if len(keep) < len(dt.strands):
+                    pre._lt_source = (self, keep)
+                self._precast = pre
+        return self._precast
 
     def run(self):
         dt = self.dt
-        cast = self.cast_solver()
+        pre = self.precast_solver()
+        cast = pre.cast_solver()
         out = {"transfer": cast.handling_stage("transfer", 1.0)}
         if dt.stripping.include:
             out["stripping"] = cast.handling_stage("stripping", dt.stripping.multiplier)
         if dt.transportation.include:
-            out["transportation"] = self.handling_stage("transportation", dt.transportation.multiplier)
+            out["transportation"] = pre.handling_stage("transportation", dt.transportation.multiplier)
         if dt.erection.include:
-            out["erection"] = self.handling_stage("erection", dt.erection.multiplier)
-        out["construction"] = self.handling_stage("construction", 1.0)
+            out["erection"] = pre.handling_stage("erection", dt.erection.multiplier)
+        out["construction"] = pre.handling_stage("construction", 1.0)
         out["inplace"] = self.inplace()
         self._flag_user_points(out)
         if dt.extras:

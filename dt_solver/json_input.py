@@ -214,6 +214,7 @@ CRITERIA_ENUMS = {
     "hs_demand": ("total", "composite"),
     "hs_method": ("ACI", "PCI"),
     "hs_fc": ("precast", "weakest"),
+    "topping_strands": ("none", "inplace"),
 }
 LOSS_ENUMS = {"method": ("PCI", "MANUAL"), "relaxation_pull": ("strand", "average"),
               "early_relaxation": ("magura", "eriksson"), "relaxation_constants": ("pci", "eriksson"),

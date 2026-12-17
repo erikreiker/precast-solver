@@ -336,9 +336,9 @@ def _on_edge(poly, x, y):
 def strands_in_concrete(strands, shape, topping):
     """Eriksson Beam's strand inclusion (README item 24): a strand counts when the four points
     d / (2 sqrt 2) to the left, right, below and above its centre all lie in the concrete -- the precast plus
-    haunch and topping, edges included, core (void) interiors excluded; at release (precast only) a strand
-    whose centre is above the precast is out as well. dt_solver has one strand set for every stage, so a
-    strand failing either test is dropped. Returns (kept, dropped)."""
+    haunch and topping, edges included, core (void) interiors excluded. A strand whose centre is above the
+    precast (in the haunch or topping) is analysed in place but not at release (criteria.topping_strands =
+    "inplace", which load_ebf sets). Returns (kept, dropped)."""
     from .validate import _inside
     g = shape.geometry()
     solids = list(g.solids) + (g.topping_polys(topping) if topping is not None and topping.present else [])
@@ -350,8 +350,7 @@ def strands_in_concrete(strands, shape, topping):
     kept, dropped = [], []
     for s in strands:
         r = s.diameter / (2.0 * math.sqrt(2.0))
-        ok = s.y <= g.ymax + 1e-9 and all(concrete(px, py) for px, py in
-                                           ((s.x - r, s.y), (s.x + r, s.y), (s.x, s.y - r), (s.x, s.y + r)))
+        ok = all(concrete(px, py) for px, py in ((s.x - r, s.y), (s.x + r, s.y), (s.x, s.y - r), (s.x, s.y + r)))
         (kept if ok else dropped).append(s)
     return kept, dropped
 
@@ -379,14 +378,18 @@ def _wires(a, b, spacing):
     return [a + off + k * spacing for k in range(n + 1)]
 
 
-def bars_from(reinf, shape, L, shift=0.0):
+def bars_from(reinf, shape, L, shift=0.0, topping=None):
     """Rebar groups and mesh -> MildBar list. Rows (columns) are spaced evenly between the bottom and
-    top row (left and right column) locations, one row sits midway; bars outside the concrete are dropped.
-    Width datums (and a vertical mesh's x) are moved `shift` to the right, as the strands' (datum_shift)."""
+    top row (left and right column) locations, one row sits midway (heights from the top measured from the
+    top of the precast, also for a bar in the topping); bars outside the concrete are dropped - a bar in the
+    composite topping (or haunch) is kept, as Eriksson keeps it (README item 30). Width datums (and a
+    vertical mesh's x) are moved `shift` to the right, as the strands' (datum_shift)."""
     from .validate import _inside
     geom = shape.geometry()
     H, x0, x1 = geom.ymax, geom.xmin + shift, geom.xmax + shift
-    inside = lambda x, y: any(_inside(p, x, y) for p in geom.solids) and not any(_inside(v, x, y) for v in geom.voids)
+    tops = geom.topping_polys(topping) if topping is not None and topping.present else []
+    inside = lambda x, y: ((any(_inside(p, x, y) for p in geom.solids) and not any(_inside(v, x, y) for v in geom.voids))
+                           or any(_inside(p, x, y) for p in tops))
     out = []
     for g in reinf.get("Rebar", []) or []:
         rows, cols = int(g.get("RowQuantity", 1)), int(g.get("ColumnQuantity", 1))
@@ -598,6 +601,12 @@ def load_ebf(path):
         top_warn.append("strand(s) " + ", ".join(f"{s.id} at ({s.x:g}, {s.y:g})" for s in out)
                         + " left out: Eriksson Beam drops a strand unless the concrete reaches d/(2 sqrt 2) beyond "
                         "its centre on all four sides (README item 24)")
+    h_pre = shape.geometry().ymax
+    in_top = [s for s in strands if max([s.y] + [q[1] for q in (s.profile or [])]) > h_pre + 1e-9]
+    if in_top:
+        top_warn.append("strand(s) " + ", ".join(f"{s.id} at ({s.x:g}, {s.y:g})" for s in in_top)
+                        + f" lie in the topping, above the {h_pre:g} in precast: analysed in place only, not at "
+                        "release, handling or construction, as Eriksson Beam does (README item 24)")
 
     sm = p["StructuralModel"]
     roof_as_live = bool(sm.get("TreatRoofLoadsAsLiveLoads", True))
@@ -745,6 +754,8 @@ def load_ebf(path):
         bar_dev_compression="eriksson",
         # Eriksson's strand curve (StrandCurve_PCI): Eps eps to 0.9 fpu, power branch shifted to meet it
         strand_curve="eriksson",
+        # strands in the composite topping: in place only, not at release (README 24; not physical)
+        topping_strands="inplace",
         torsion_xxy=(ao.get("TorsionXXY", 0.0) or 0.0) if ao.get("XXYCalculationMethod", 1) == 0 else None,
         torsion_support_location=ao.get("TorsionSupportLocation", 12.0),
         torsion_support_spacing=ao.get("TorsionSupportSpacing", 72.0),
@@ -791,7 +802,7 @@ def load_ebf(path):
         strand_steel=StrandSteel(fpu=ss["Ultimate"], Eps=ss["ElasticModulus"], pull=pull,
                                  low_relaxation=lp.get("StrandType", 0) == 0),
         mild=MildSteel(fy=dc["TransverseSteel"]["Yield"], Es=dc["TransverseSteel"]["ElasticModulus"]),
-        bars=bars_from(reinf, shape, L, shift),
+        bars=bars_from(reinf, shape, L, shift, topping),
         stirrup_zones=zones,
         rebar_steel=_steel(dc.get("RebarSteel") or dc["TransverseSteel"]),
         mesh_steel=_steel(dc.get("MeshSteel") or dc["TransverseSteel"]),

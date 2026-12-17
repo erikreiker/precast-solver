@@ -73,6 +73,12 @@ def validate(dt):
 
     if not dt.strands:
         raise ValueError("no strands: add prestressing strands")
+    # a composite topping (and its haunch) holds bars - they act from the in-place stage on - and, with
+    # criteria.topping_strands = "inplace" (Eriksson Beam, .ebf imports; README 24), strands
+    tops = g.topping_polys(t) if t.present and t.composite else []
+    in_precast = lambda x, y: any(_inside(p, x, y) for p in g.solids) and not any(_inside(v, x, y) for v in g.voids)
+    in_topping = lambda x, y: y > g.ymax + 1e-9 and any(_inside(p, x, y) for p in tops)
+    top_strands = getattr(dt.criteria, "topping_strands", "none") == "inplace"
     for i, s in enumerate(dt.strands, 1):
         _num(f"strand {i} x", s.x)
         _num(f"strand {i} y", s.y)
@@ -81,12 +87,12 @@ def validate(dt):
         _num(f"strand {i} pull", s.pull if s.pull is not None else sp.pull, 0.0, 0.85)
         _num(f"strand {i} debond", s.debond_start, 0.0)
         _num(f"strand {i} debond", s.debond_end, 0.0)
-        if not any(_inside(p, s.x, s.y) for p in g.solids) or any(_inside(v, s.x, s.y) for v in g.voids):
+        if not (in_precast(s.x, s.y) or (top_strands and in_topping(s.x, s.y))):
             raise ValueError(f"strand {i} at ({s.x:g}, {s.y:g}) in is outside the concrete")
         for xp, yp in s.profile or []:
             _num(f"strand {i} drape point x", xp, -1e-6, L + 1e-6)
             _num(f"strand {i} drape point height", yp)
-            if not any(_inside(p, s.x, yp) for p in g.solids) or any(_inside(v, s.x, yp) for v in g.voids):
+            if not (in_precast(s.x, yp) or (top_strands and in_topping(s.x, yp))):
                 raise ValueError(f"strand {i}: drape point ({xp / 12:g} ft, height {yp:g} in) is outside the concrete")
         if s.profile and any(b[0] < a[0] - 1e-9 for a, b in zip(s.profile, s.profile[1:])):
             raise ValueError(f"strand {i}: drape points must be in order along the member")
@@ -97,7 +103,7 @@ def validate(dt):
             _num(f"bar {i} {nm}", v)
         if b.area <= 0 or b.diameter <= 0:
             raise ValueError(f"bar {i}: area and diameter must be positive")
-        if not any(_inside(p, b.x, b.y) for p in g.solids) or any(_inside(v, b.x, b.y) for v in g.voids):
+        if not (in_precast(b.x, b.y) or in_topping(b.x, b.y)):
             raise ValueError(f"bar {i} at ({b.x:g}, {b.y:g}) in is outside the concrete")
         if not (-1e-6 <= b.start < b.end <= L + 1e-6):
             raise ValueError(f"bar {i}: extent {b.start / 12:g}-{b.end / 12:g} ft is outside the member")

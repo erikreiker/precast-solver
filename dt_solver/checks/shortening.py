@@ -140,6 +140,8 @@ def _grid(solver):
 
 
 def run(solver, res, o):
+    # the construction stage is the member without the steel in its topping (README 24, 30)
+    solver = solver.precast_solver() if hasattr(solver, "precast_solver") else solver
     dt = solver.dt
     lo = solver.c.losses
     t = o.time_days if o.time_days is not None else lo.time_erection_hr / 24.0
