@@ -9,7 +9,7 @@ to build and check verification cases.
 Branch `csharp-port` builds on `feature-parity`. It adds `csharp/`, a C# port of the solver, checks, products, GUI API and `ebf_api`, plus a Revit add-in that shows the same GUI pages in WebView2. Read `csharp/README.md` and `csharp/PORTING.md`.
 
 **Status.** Done and pushed:
-- 764/764 tests pass on net8.0 and on net48. That includes the golden replay of the Python API over 132 designs.
+- 870/870 tests pass on net8.0 and on net48. That includes the golden replay of the Python API over 153 designs.
 - The add-in builds for Revit 2025 (net8.0-windows) and Revit 2021–2024 (net48) with 0 warnings.
 
 **On the work computer:**
@@ -49,8 +49,11 @@ python csharp\golden\checks\make_checks_golden.py
 python csharp\golden\foundation\make_foundation_golden.py
 python csharp\golden\ebf\make_ebf_golden.py
 ```
-The port is in step with the Python of `wf/integrate-2` (d4eeee2), including its new Eriksson-matching
-options (`dt_solver\README.md`) and the `ebf_api` strand-id / topping-width / suction changes.
+The port is in step with the Python of `wf/integrate-3` (178746b), including its new Eriksson-matching
+options (`dt_solver\README.md`: `crack_spacing_negative`, `torsion_xxy_split`, the composite topping's
+tension in the service class, the developed strand area in hogging, the Icr floor and staged-cracking gate
+of the deflections, the ledger-beam StemHeight of `.ebf` imports) and the `ebf_api` section-height and
+outside-concrete fallback changes.
 `TemplatesRebuildIdentically` compares `ebf_api/templates/*.json` byte for byte, so it fails in a checkout
 that turned them into CRLF (`core.autocrlf=true`); the repository files are LF.
 

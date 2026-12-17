@@ -190,7 +190,16 @@ namespace PrecastSolver.Products
                     {
                         util = Ratio(Math.Max(s.D("ft_psi"), 0.0), s["class_t_limit_psi"]); label = "ft / Class T limit";
                     }
-                    detail += $" (ft {Py.F(s.D("ft_psi"), ".0f")} psi; U ≤ {Py.F(s.D("class_u_limit_psi"), ".0f")}, T ≤ {Py.F(s.D("class_t_limit_psi"), ".0f")})";
+                    if (s.Has("service_class_from") && Py.Str(s["service_class_from"]) == "topping")
+                    {
+                        // the class comes from the composite topping's tension, against its own limits (README 33)
+                        if (Py.Str(s["service_class"]) != "C")
+                            util = Ratio(Math.Max(s.D("service_class_ft_psi"), 0.0), s["service_class_t_limit_psi"]);
+                        detail += $" (ft {Py.F(s.D("service_class_ft_psi"), ".0f")} psi in the topping; "
+                                  + $"U ≤ {Py.F(s.D("service_class_u_limit_psi"), ".0f")}, T ≤ {Py.F(s.D("service_class_t_limit_psi"), ".0f")})";
+                    }
+                    else
+                        detail += $" (ft {Py.F(s.D("ft_psi"), ".0f")} psi; U ≤ {Py.F(s.D("class_u_limit_psi"), ".0f")}, T ≤ {Py.F(s.D("class_t_limit_psi"), ".0f")})";
                 }
                 else if (name == "compression")
                 {
@@ -351,10 +360,15 @@ namespace PrecastSolver.Products
             if (key == "service")
             {
                 var cls = Py.Str(s["service_class"]);
+                // the composite topping's tension when the class comes from it (README 33), else the bottom's
+                bool top = s.Has("service_class_from") && Py.Str(s["service_class_from"]) == "topping";
+                double f_ = top ? s.D("service_class_ft_psi") : s.D("ft_psi");
+                object? lu = top ? s["service_class_u_limit_psi"] : s["class_u_limit_psi"];
+                object? lt = top ? s["service_class_t_limit_psi"] : s["class_t_limit_psi"];
                 return Hl(key, "Service tension", $"Class {cls}",
-                          $"bottom {Py.F(s.D("ft_psi"), ".0f")} psi (U ≤ {Py.F(s.D("class_u_limit_psi"), ".0f")}, T ≤ {Py.F(s.D("class_t_limit_psi"), ".0f")})",
+                          $"{(top ? "topping" : "bottom")} {Py.F(f_, ".0f")} psi (U ≤ {Py.F(lu, ".0f")}, T ≤ {Py.F(lt, ".0f")})",
                           cls == "U" || cls == "T" ? "pass" : (s.D("delta_fps_psi", 0) > 36000 ? "fail" : "warn"),
-                          Ratio(Math.Max(s.D("ft_psi"), 0.0), s["class_t_limit_psi"]));
+                          Ratio(Math.Max(f_, 0.0), lt));
             }
             if (key == "camber")
                 return Hl(key, "Camber at release", Defl(s.D("release_camber_in")),

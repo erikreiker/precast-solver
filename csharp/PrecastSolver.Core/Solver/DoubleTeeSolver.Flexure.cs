@@ -91,12 +91,9 @@ namespace PrecastSolver
                 return (F, Fm);
             }
 
-            // Eriksson's development model (fitted on the inverted tee and double tees): the ACI 25.4.8.3
-            // stress ramp f_dev (fse x/lt, then +1000/db psi per in) is taken up to fpu, and a partly
-            // developed strand acts as the area A f_dev/fpu at its strain-compatible stress
-            double? fps_ref = C.DevAreaModel ? sp.Fpu : (double?)null;
-            bool hasRef = fps_ref.HasValue && fps_ref.Value != 0;   // Python truthiness of fps_ref
-            bool area_w = C.PhiDevWeight == "area";
+            // Eriksson's development model (fitted on the inverted tee and double tees, dev_area_model): the
+            // ACI 25.4.8.3 stress ramp f_dev (fse x/lt, then +1000/db psi per in) is taken up to fpu, and a partly
+            // developed strand acts as the area A f_dev/fpu at its strain-compatible stress (_strand_developed)
 
             // Strand force T and moment Tm (each strand at its developed strain-compatible stress: Eriksson's
             // Ap fps and prestress depth), the same in equilibrium (Te, Tme: with the displaced-concrete
@@ -109,50 +106,24 @@ namespace PrecastSolver
                 LastStrandF = new List<double>();
                 foreach (var (i, s, dp, d_end) in strands)
                 {
-                    double fl = fse_x[i], fd = fse_dev[i];
-                    double eps = fl / sp.Eps + C.Ecu * (dp - c) / c;
-                    double fps = PMin(Solver.StrandStress(eps, sp.Fpu, sp.Eps, Curve), sp.Fpu);
-                    bool debonded = s.DebondStart > 0 || s.DebondEnd > 0;
-                    double mult = debonded ? C.DebondDevMultiplier : C.StrandDevMultiplier;
-                    double lt_s = lt[i] * (debonded ? C.DebondDevMultiplier : 1.0);
-                    double fref = hasRef ? fps_ref!.Value : fps;
-                    double ld = mult * (fd / 3000.0 + PMax(fref - fd, 0.0) / 1000.0) * s.Diameter;
-                    // strand stress along the development length (ACI 25.4.8.3)
-                    double f;
-                    if (d_end < lt_s)
-                        f = fd * d_end / lt_s;
-                    else if (d_end < ld)
-                        f = fd + (fref - fd) * (d_end - lt_s) / PMax(ld - lt_s, 1e-9);
-                    else
-                        f = fref;
-                    double f_dev = f;
-                    if (hasRef)
-                    {
-                        // Eriksson: a partly developed strand acts as a reduced area A f_dev/fpu at its
-                        // strain-compatible stress
-                        f = fps * PMin(1.0, f / fps_ref!.Value);
-                    }
-                    f = PMin(f, fps);
-                    // phi (ACI 21.2.3): 0.75 up to fse, rising to the tension-controlled value as the
-                    // strand stress develops (interpolated on stress, as Eriksson does)
-                    double t;
-                    if (hasRef)
-                        t = fps_ref!.Value > fl ? (f_dev - fl) / (fps_ref.Value - fl) : 1.0;
-                    else
-                        t = fps > fl ? (f - fl) / (fps - fl) : 1.0;
-                    double ph = 0.75 + (phi_t - 0.75) * PMin(1.0, PMax(0.0, t));
+                    double eps = fse_x[i] / sp.Eps + C.Ecu * (dp - c) / c;
+                    // developed stress, phi (ACI 21.2.3: 0.75 up to fse, rising to the tension-controlled value
+                    // as the strand stress develops), its weight (phi_dev_weight) and the developed fraction of
+                    // the area (also for a strand at no stress on Eriksson's strand curve, README 19)
+                    var (f, ph, fps, wv, frac) = StrandDeveloped(s, fse_x[i], fse_dev[i], lt[i], d_end, eps);
                     LastStrandF.Add(f);
                     T += s.Area * f;
                     Tm += s.Area * f * dp;
-                    double w = s.Area * (hasRef && area_w ? f_dev : f);   // phi weight (phi_dev_weight)
+                    double w = s.Area * wv;
                     Tphi += w * ph;
                     Wphi += w;
                     double fe = f;
-                    if (displaced && dp < c && fps > 0)
+                    if (displaced && dp < c && frac > 0)
                     {
                         // Eriksson: a strand inside the compression zone loses the stress of the concrete at
-                        // its level (as displaced concrete), over its developed area
-                        fe = f - f / fps * DisplacedStress(Htot - dp, C.Ecu * (c - dp) / c);
+                        // its level (as displaced concrete), over its developed area -- a strand at no stress
+                        // too
+                        fe = f - frac * DisplacedStress(Htot - dp, C.Ecu * (c - dp) / c);
                     }
                     Te += s.Area * fe;
                     Tme += s.Area * fe * dp;
@@ -215,12 +186,16 @@ namespace PrecastSolver
             double dt_ext = Py.Max(dExt);
             double eps_t = C.Ecu * (dt_ext - cN) / cN;
             phi_ = PhiTransition(phi_, eps_t);
-            // fps reported as T / Aps of the strands present (as Eriksson); fps_max = most-strained strand
+            // fps reported as T / Aps of the strands present; fps_max = most-strained strand; fps_dev = T over
+            // the developed area (Eriksson's Strength.Flexure.Fps and Ap)
             double aps = Py.Sum(strands.Select(t => t.s.Area));
+            double ap_dev = DevelopedArea(strands, fse_dev, lt);
             double As_t = Py.Sum(bars.Where(t => t.d > cN).Select(t => t.b.Area * t.k));
             double As_c = Py.Sum(bars.Where(t => t.d <= cN).Select(t => t.b.Area * t.k));
             return (phi_ * Mn, PyDict.Of("Mn", Mn, "fps", Py.Div(T_, aps), "fps_max", fpsMax_, "c", cN, "a", aBlk, "phi", phi_,
-                                         "dp", dp_, "T", T_, "As", As_t, "As_comp", As_c, "Fs", F_, "d_tension", d_t,
+                                         "dp", dp_, "T", T_,
+                                         "Ap_dev", ap_dev, "fps_dev", ap_dev > 0 ? T_ / ap_dev : 0.0,
+                                         "As", As_t, "As_comp", As_c, "Fs", F_, "d_tension", d_t,
                                          "fps_tension", fps_t));
         }
 
@@ -248,6 +223,42 @@ namespace PrecastSolver
             if (C.PhiDevTransition == "interpolate")
                 return pc + (phi_dev - pc) * t;
             return PMin(phi_dev, pc + (C.PhiFlexure - pc) * t);
+        }
+
+        /// <summary>Developed strand area at a section, strands: (index, strand, d, d_end). With the area model
+        /// (criteria.dev_area_model) sum A min(1, f_dev/fpu), f_dev the ACI 25.4.8.3 ramp to fpu that the flexure
+        /// analyses use (_dev_stress: fse_dev d/lt up to the transfer length, then rising to fpu at ld; debonded strands: both
+        /// lengths x debond_dev_multiplier), over every bonded strand whatever its strain; else the strands' whole
+        /// area. Eriksson's Strength.Flexure.Ap in sagging and in hogging alike (README 19): its Fps is the strand
+        /// force over this area.</summary>
+        internal double DevelopedArea(IList<(int i, Strand s, double d, double d_end)> strands, IList<double> fse_dev, IList<double> lt)
+        {
+            if (!C.DevAreaModel)
+                return Py.Sum(strands.Select(t => t.s.Area));
+            double fpu = Dt.StrandSteel.Fpu;
+            double a = 0.0;
+            foreach (var (i, s, _, d_end) in strands)
+                a += s.Area * PMin(1.0, DevStress(s, fse_dev[i], lt[i], d_end, fpu) / fpu);
+            return a;
+        }
+
+        /// <summary>Strand stress f_dev available from development d_end from the strand's bonded end (ACI
+        /// 25.4.8.3): fd d_end / lt up to the transfer length lt, then rising linearly to fref at the
+        /// development length ld = (fd / 3000 + (fref - fd) / 1000) db x strand_dev_multiplier, fref beyond (a
+        /// debonded strand: lt x debond_dev_multiplier and ld x debond_dev_multiplier instead, ACI 25.4.8.1(b)). fref = fpu with the area
+        /// model (Eriksson), else the strand's strain-compatible fps. The one development ramp of the flexure
+        /// analyses (_strand_developed) and of the developed area (_developed_area).</summary>
+        internal double DevStress(Strand s, double fd, double lt_i, double d_end, double fref)
+        {
+            bool debonded = s.DebondStart > 0 || s.DebondEnd > 0;
+            double mult = debonded ? C.DebondDevMultiplier : C.StrandDevMultiplier;
+            double lt_s = lt_i * (debonded ? C.DebondDevMultiplier : 1.0);
+            double ld = mult * (fd / 3000.0 + PMax(fref - fd, 0.0) / 1000.0) * s.Diameter;
+            if (d_end < lt_s)
+                return fd * d_end / lt_s;
+            if (d_end < ld)
+                return fd + (fref - fd) * (d_end - lt_s) / PMax(ld - lt_s, 1e-9);
+            return fref;
         }
 
         /// <summary>Hogging phi*Mn (returned negative, lb-in): 0.85 f'c block from the bottom of the precast,
@@ -289,14 +300,14 @@ namespace PrecastSolver
                 foreach (var (i, s, d, d_end) in strands)
                 {
                     double eps = fse_x[i] / sp.Eps + C.Ecu * (d - c) / c;
-                    var (f, ph, fps, wv) = StrandDeveloped(s, fse_x[i], fse_dev[i], lt[i], d_end, eps);
+                    var (f, ph, fps, wv, frac) = StrandDeveloped(s, fse_x[i], fse_dev[i], lt[i], d_end, eps);
                     T += s.Area * f;
                     Tm += s.Area * f * d;
                     Tphi += s.Area * wv * ph;
                     Wphi += s.Area * wv;
                     double fe = f;   // README 19: concrete stress at a strand inside the compression zone (Eriksson)
-                    if (displaced && d < c && fps > 0)
-                        fe = f - f / fps * DisplacedStress(y0 + d, C.Ecu * (c - d) / c, hogging: true);
+                    if (displaced && d < c && frac > 0)
+                        fe = f - frac * DisplacedStress(y0 + d, C.Ecu * (c - d) / c, hogging: true);
                     Te += s.Area * fe;
                     Tme += s.Area * fe * d;
                 }
@@ -338,36 +349,37 @@ namespace PrecastSolver
             var ds = strands.Select(t => t.d).Concat(bars.Select(t => t.d)).ToList();
             double eps_t = C.Ecu * (Py.Max(ds) - cN) / cN;
             phi = PhiTransition(phi, eps_t);
-            return (-phi * Mn, PyDict.Of("Mn", -Mn, "c", cN, "phi", phi, "dp", T_ != 0 ? Tm_ / T_ : 0.0, "d_tension", d_t,
+            // strand stress at the hogging capacity (README 19): T / Aps of the strands present, and T over the
+            // developed area (Eriksson's Fps and Ap in hogging)
+            double aps = Py.Sum(strands.Select(t => t.s.Area));
+            double ap_dev = DevelopedArea(strands, fse_dev, lt);
+            return (-phi * Mn, PyDict.Of("Mn", -Mn, "c", cN, "phi", phi, "dp", T_ != 0 ? Tm_ / T_ : 0.0, "d_tension", d_t, "T", T_,
+                                         "fps", aps != 0 ? T_ / aps : 0.0, "Ap_dev", ap_dev, "fps_dev", ap_dev > 0 ? T_ / ap_dev : 0.0,
                                          "As", Py.Sum(bars.Where(t => t.d > cN).Select(t => t.b.Area * t.k))));
         }
 
-        /// <summary>(developed stress, phi, fps, phi weight per unit area) of one strand at strain eps (ACI 25.4.8.3,
-        /// 21.2.3). The phi weight is the developed stress (force weighting) or, with phi_dev_weight = "area"
-        /// and the area model, the development stress f_dev (weighting by the developed area A f_dev/fpu).</summary>
-        internal (double, double, double, double) StrandDeveloped(Strand s, double fl, double fd, double lt_i, double d_end, double eps)
+        /// <summary>(developed stress, phi, fps, phi weight per unit area, developed fraction of the area) of one
+        /// strand at strain eps (ACI 25.4.8.3, 21.2.3). The phi weight is the developed stress (force
+        /// weighting) or, with phi_dev_weight = "area" and the area model, the development stress f_dev
+        /// (weighting by the developed area A f_dev/fpu). The developed fraction (f / fps; with the area model
+        /// f_dev/fpu also for a strand at no stress, Eriksson's curve under a net compressive strain) is the
+        /// share of the strand's area that displaces concrete in the compression zone (comp_zone_steel).</summary>
+        internal (double, double, double, double, double) StrandDeveloped(Strand s, double fl, double fd, double lt_i, double d_end, double eps)
         {
             var sp = Dt.StrandSteel;
             double fps = PMin(Solver.StrandStress(eps, sp.Fpu, sp.Eps, Curve), sp.Fpu);
-            bool debonded = s.DebondStart > 0 || s.DebondEnd > 0;
-            double mult = debonded ? C.DebondDevMultiplier : C.StrandDevMultiplier;
-            double lt_s = lt_i * (debonded ? C.DebondDevMultiplier : 1.0);
             double fref = C.DevAreaModel ? sp.Fpu : fps;
-            double ld = mult * (fd / 3000.0 + PMax(fref - fd, 0.0) / 1000.0) * s.Diameter;
-            double f;
-            if (d_end < lt_s)
-                f = fd * d_end / lt_s;
-            else if (d_end < ld)
-                f = fd + (fref - fd) * (d_end - lt_s) / PMax(ld - lt_s, 1e-9);
-            else
-                f = fref;
+            double f = DevStress(s, fd, lt_i, d_end, fref);
             double t;
             double? w = null;
+            double frac = 0.0;
             if (C.DevAreaModel)   // Eriksson: area A f_dev/fpu at the strain-compatible stress
             {
                 t = fref > fl ? (f - fl) / (fref - fl) : 1.0;
                 if (C.PhiDevWeight == "area")
                     w = f;
+                if (fps == 0)
+                    frac = PMin(1.0, f / fref);
                 f = PMin(fps * PMin(1.0, f / fref), fps);
             }
             else
@@ -375,8 +387,12 @@ namespace PrecastSolver
                 f = PMin(f, fps);
                 t = fps > fl ? (f - fl) / (fps - fl) : 1.0;
             }
+            // PY-NOTE: without the area model a strand at no stress (fps == 0) keeps frac 0 and displaces no concrete,
+            // while the area model gives it f_dev/fpu; ported as it is
+            if (fps > 0)
+                frac = f / fps;
             double phi_t = C.PhiFlexure;
-            return (f, 0.75 + (phi_t - 0.75) * PMin(1.0, PMax(0.0, t)), fps, w ?? f);
+            return (f, 0.75 + (phi_t - 0.75) * PMin(1.0, PMax(0.0, t)), fps, w ?? f, frac);
         }
 
         /// <summary>Nominal strength of a laterally unrestrained unsymmetric section under vertical load:
@@ -427,10 +443,10 @@ namespace PrecastSolver
                         double sy = s.YAt(x);
                         double d = smax - (nx * s.X + ny * sy);
                         double eps = fse_x[i] / dt.StrandSteel.Eps + C.Ecu * (d - c) / c;
-                        var (f, ph, fps, wv) = StrandDeveloped(s, fse_x[i], fse_dev[i], lt[i], d_end, eps);
+                        var (f, ph, fps, wv, frac) = StrandDeveloped(s, fse_x[i], fse_dev[i], lt[i], d_end, eps);
                         Tu += s.Area * f;                      // strand force as reported (fps)
-                        if (displaced && d < c && fps > 0)    // README 19: equilibrium force of the strand
-                            f -= f / fps * DisplacedStress(sy, C.Ecu * (c - d) / c);
+                        if (displaced && d < c && frac > 0)   // README 19: equilibrium force of the strand
+                            f -= frac * DisplacedStress(sy, C.Ecu * (c - d) / c);
                         T += s.Area * f;
                         Tx += s.Area * f * s.X;
                         Ty += s.Area * f * sy;
@@ -487,8 +503,11 @@ namespace PrecastSolver
                                 Py.Sum(strands.Select(t => dt.Strands[t.i].Area)));
             double dp = Py.Max(s_all) - (nxm * xTs + nym * yTB);
             double aps = Py.Sum(strands.Select(t => dt.Strands[t.i].Area));
+            double ap_dev = DevelopedArea(strands.Select(t => (t.i, t.s, 0.0, t.d_end)).ToList(), fse_dev, lt);
             return (phiB * Mn, PyDict.Of("Mn", Mn, "fps", Py.Div(TuB, aps), "fps_max", fpsMaxB, "c", cB, "a", Solver.Beta1(fc) * cB,
-                                         "phi", phiB, "dp", dp, "T", TuB, "h", Py.Max(s_all) - Py.Min(s_all), "theta", m));
+                                         "phi", phiB, "dp", dp, "T", TuB,
+                                         "Ap_dev", ap_dev, "fps_dev", ap_dev > 0 ? TuB / ap_dev : 0.0,
+                                         "h", Py.Max(s_all) - Py.Min(s_all), "theta", m));
         }
     }
 }

@@ -21,6 +21,8 @@ namespace PrecastSolver
         public List<double> Xr { get; private set; }
         /// <summary>Stations that are user analysis points (dt.extra_points_in).</summary>
         public HashSet<double> UserXr { get; private set; }
+        /// <summary>self.inplace_xr: the in-place stage's own stations (rounded to 9 places) when given; null = every station.</summary>
+        public HashSet<double>? InplaceXr { get; private set; }
         /// <summary>Superimposed loads treated as permanent ("Dc", and "R" unless roof load is live).</summary>
         public string[] Sustained { get; private set; }
         public string[] DeadCases { get; private set; }
@@ -93,7 +95,7 @@ namespace PrecastSolver
 
         // ------------------------------------------------------------ construction
 
-        public DoubleTeeSolver(DoubleTee dt, IList<double>? locations = null)
+        public DoubleTeeSolver(DoubleTee dt, IList<double>? locations = null, IList<double>? inplaceLocations = null)
         {
             Validation.Validate(dt);
             if (Py.Truthy(dt.Extras))   // check modules that adjust the member first (must be idempotent)
@@ -123,6 +125,16 @@ namespace PrecastSolver
             }
             Xr = Py.Sorted(new HashSet<double>(xr));
             UserXr = new HashSet<double>(user);
+            // the in-place stage's own stations when they are a subset of the stations (verify_all passes the union of
+            // Eriksson's transfer and in-place analysis points and its in-place points here): the in-place cracked
+            // fractions take their max over the member at these alone (README 17); None: every station
+            if (inplaceLocations == null)
+                InplaceXr = null;
+            else
+            {
+                InplaceXr = new HashSet<double>(inplaceLocations.Select(q => Py.Round(q, 9)));
+                InplaceXr.UnionWith(user.Select(q => Py.Round(q, 9)));
+            }
             // superimposed loads treated as permanent (losses, sustained stress, long-term deflection)
             Sustained = dt.RoofAsLive ? new[] { "Dc" } : new[] { "Dc", "R" };
             DeadCases = dt.RoofAsLive ? Solver.DEAD_CASES.ToArray() : Solver.DEAD_CASES.Concat(new[] { "R" }).ToArray();
@@ -534,12 +546,20 @@ namespace PrecastSolver
             return ld;
         }
 
-        /// <summary>Zia-Hsu sum(x^2 y) and the tie core of the shear (web) rectangles, inside the tie cover.</summary>
+        /// <summary>Zia-Hsu sum(x^2 y) and the tie core of the shear (web) rectangles, inside the tie cover.
+        ///
+        /// A ledger beam (inverted tee, L beam) or spandrel - a stem on a wider bottom flange - is divided into
+        /// rectangles the two ways and the larger sum taken (PCI / Zia-Hsu: the component rectangles that
+        /// maximise sum(x^2 y); Eriksson's "Calculated" XXY, README item 32): the full-height stem plus each
+        /// ledge's protrusion by its thickness, or the bottom flange over the full width plus the stem above.</summary>
         public (double, List<(double, double)>) TorsionSection()
         {
             double c = C.TorsionCover;
             double xxy = 0.0;
             var cores = new List<(double, double)>();
+
+            double Rect(double b, double h) => b > 1e-9 && h > 1e-9 ? Math.Pow(PMin(b, h), 2) * PMax(b, h) : 0.0;
+
             foreach (var p in Geom.Shear)
             {
                 double w = Py.Max(p.Select(q => q.Item1)) - Py.Min(p.Select(q => q.Item1));
@@ -548,18 +568,42 @@ namespace PrecastSolver
                 if (x > 0 && y > 0)
                     cores.Add((x, y));
                 // sum(x^2 y) of the gross rectangles (as Eriksson's "Calculated" XXY)
-                xxy += Math.Pow(PMin(w, h), 2) * PMax(w, h);
+                xxy += Rect(w, h);
             }
-            if (Dt.Shape != null && Dt.Shape.GetType().Name == "LedgerShape" && Dt.Shape is LedgerShape shp)
+            var shape = Dt.Shape;
+            string kind = shape == null ? "" : shape.GetType().Name;
+            double W, Hs, bw;
+            List<(double a, double t)> ledges;
+            if (kind == "LedgerShape" && shape is LedgerShape shp)
             {
-                // ledges: protrusion beyond the stem by their thickness
-                double ledge = PMax(shp.FlangeWidth - shp.StemWidth, 0.0);
-                var parts = shp.Kind == "inverted tee"
-                    ? new List<(double, double)> { (ledge / 2, shp.FlangeLeftThickness), (ledge / 2, shp.FlangeRightThickness) }
-                    : new List<(double, double)> { (ledge, shp.FlangeLeftThickness) };
-                foreach (var (a, b) in parts)
-                    if (a > 0 && b > 0)
-                        xxy += Math.Pow(PMin(a, b), 2) * PMax(a, b);
+                // ledges: (protrusion beyond the stem face, thickness), each side that has one
+                var (s0, s1) = shp.StemX();
+                W = shp.FlangeWidth; Hs = shp.Height; bw = shp.StemWidth;
+                var sides = new List<(double a, double t)> { (s0, shp.FlangeLeftThickness), (W - s1, shp.FlangeRightThickness) };
+                ledges = sides.Where(at => at.a > 1e-9 && at.t > 1e-9).ToList();
+                // a protrusion without thickness is no ledge: not in the bottom flange of split (2) either
+                W -= Py.Sum(sides.Where(at => at.a > 1e-9 && at.t <= 1e-9).Select(at => at.a));
+            }
+            else if (kind == "SpandrelShape" && shape is SpandrelShape sps)
+            {
+                W = sps.StemThickness + sps.FlangeWidth; Hs = sps.Height; bw = sps.StemThickness;
+                ledges = sps.FlangeWidth > 1e-9
+                    ? new List<(double a, double t)> { (sps.FlangeWidth, sps.FlangeThickness) }
+                    : new List<(double a, double t)>();
+            }
+            else
+                return (xxy, cores);
+            if (ledges.Count > 0)
+            {
+                // (1) the full-height stem (above) and each ledge's protrusion
+                double split_stem = xxy + Py.Sum(ledges.Select(at => Rect(at.a, at.t)));
+                // (2) the bottom flange over the full width up to the (thinner) ledge's top and the stem above it;
+                // with unequal ledges the rest of the taller one is a rectangle of its own - left out by Eriksson
+                double t0 = Py.Min(ledges.Select(at => at.t));
+                double split_flange = Rect(W, t0) + Rect(bw, Hs - t0);
+                if (C.TorsionXxySplit != "eriksson")
+                    split_flange += Py.Sum(ledges.Select(at => Rect(at.a, at.t - t0)));
+                xxy = PMax(split_stem, split_flange);
             }
             return (xxy, cores);
         }
@@ -781,16 +825,22 @@ namespace PrecastSolver
         List<(double Lo, double Hi, bool HiOpen, double Rate)>? _stSpans;
 
         /// <summary>(lo, hi, hi_open, Av/s) of every stirrup zone with criteria.stirrup_credit = "eriksson" (Eriksson
-        /// Beam; README item 27), lo and hi in ft: a symmetric zone's mirror is a zone of its own; each reaches
-        /// 12 in past both ends of its length; where the clear gap to a neighbouring zone is under 24 in both stop
-        /// at its middle (the middle itself goes to the later zone); zones that touch or overlap keep their full
-        /// 12 in. A point exactly on a reach or gap-middle boundary falls either side by float noise in Eriksson;
-        /// this form (in ft: lo = (start - 12)/12, hi = end/12 + 1, x/12 compared exactly) reproduces all 15 such
-        /// points of the probes "T-Inverted T P1 40ft stirrup zones" and "P5 40ft stirrup gaps".</summary>
+        /// Beam; README item 27), lo and hi as fractions of the member length: a symmetric zone's mirror is a zone
+        /// of its own; each reaches 12 in past both ends of its length; where the clear gap to a neighbouring zone
+        /// is under 24 in both stop at its middle; zones that touch or overlap keep their full 12 in.
+        /// Points exactly on a reach or gap-middle boundary: Eriksson compares the point's fraction x/L with the
+        /// zone ends and the 12 in reach taken as fractions (lo = a/L - 12/L, hi = b/L + 12/L, both inclusive; the
+        /// gap test a2/L - b/L &lt; 24/L). At a gap middle the earlier zone stops before (b + a2)/2 / L and the later
+        /// one starts at (b/L + a2/L)/2 - two float forms of the middle, so the middle point goes to the later zone
+        /// or, when the second form rounds up, to neither (Eriksson's Av provided is 0 there). Found on the r3
+        /// holdout probe "T-Inverted T H12 60ft stirrup boundary float" (boundaries on points whose fraction does
+        /// not round-trip), predicted exactly on "H13 50ft stirrup boundary float" (13 of 13 boundary points; the
+        /// earlier form in feet missed 5), and every boundary point of P1, P5, H1 and H2 (README item 27).</summary>
         internal List<(double Lo, double Hi, bool HiOpen, double Rate)> EriksonStirrupSpans()
         {
             if (_stSpans == null)
             {
+                double L_ = L;
                 var inst = new List<(double, double, double)>();
                 foreach (var z in Dt.StirrupZones)
                 {
@@ -798,26 +848,27 @@ namespace PrecastSolver
                         continue;
                     inst.Add((z.Start, z.Start + z.Length, z.Av / z.Spacing));
                     if (z.Symmetric)
-                        inst.Add((L - z.Start - z.Length, L - z.Start, z.Av / z.Spacing));
+                        inst.Add((L_ - z.Start - z.Length, L_ - z.Start, z.Av / z.Spacing));
                 }
+                bool Gap(double b_, double a2_) => a2_ / L_ > b_ / L_ && a2_ / L_ - b_ / L_ < 24.0 / L_;
                 var spans = new List<(double, double, bool, double)>();
                 for (int i = 0; i < inst.Count; i++)
                 {
                     var (a, b, rate) = inst[i];
-                    double lo = (a - 12.0) / 12.0, hi = b / 12.0 + 1.0;
+                    double lo = a / L_ - 12.0 / L_, hi = b / L_ + 12.0 / L_;
                     bool hiOpen = false;
                     for (int j = 0; j < inst.Count; j++)
                     {
                         if (j == i)
                             continue;
                         var (a2, b2, _) = inst[j];
-                        if (1e-9 < a2 - b && a2 - b < 24.0 - 1e-9 && (b + (a2 - b) / 2) / 12.0 <= hi)
+                        if (Gap(b, a2) && (b + a2) / 2 / L_ <= hi)
                         {
-                            hi = (b + (a2 - b) / 2) / 12.0;
+                            hi = (b + a2) / 2 / L_;
                             hiOpen = true;
                         }
-                        if (1e-9 < a - b2 && a - b2 < 24.0 - 1e-9)
-                            lo = PMax(lo, (a - (a - b2) / 2) / 12.0);
+                        if (Gap(b2, a))
+                            lo = PMax(lo, (b2 / L_ + a / L_) / 2);
                     }
                     spans.Add((lo, hi, hiOpen, rate));
                 }
@@ -826,13 +877,13 @@ namespace PrecastSolver
             return _stSpans;
         }
 
-        /// <summary>Provided stirrup area per unit length at x (in2/in).</summary>
-        public double AvPerIn(double x)
+        /// <summary>Provided stirrup area per unit length at x (in2/in); xr = x / L as the station's own fraction.</summary>
+        public double AvPerIn(double x, double? xr = null)
         {
             double av = Dt.StirrupAvPerIn;
             if (C.StirrupCredit == "eriksson")
             {
-                double xf = x / 12.0;
+                double xf = xr == null ? x / L : xr.Value;
                 foreach (var (lo, hi, hiOpen, rate) in EriksonStirrupSpans())
                 {
                     if (xf >= lo && (hiOpen ? xf < hi : xf <= hi))

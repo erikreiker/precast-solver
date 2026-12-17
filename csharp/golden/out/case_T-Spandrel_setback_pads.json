@@ -1584,20 +1584,20 @@
     -202.52802110421553,
     -267.248092421336,
     -330.9747244169729,
-    -394.01642089418766,
-    -456.33388873653536,
-    -469.99882012738715,
-    -517.6038252197375,
-    -537.9322021578554,
-    -556.579873582785,
-    -584.8988527113141,
-    -613.6366823682986,
-    -633.0275465755834,
-    -641.1490309965275,
-    -642.7772817410971,
-    -649.3032240381926,
-    -657.4899167944905,
-    -672.3081184123135,
+    -394.0072332419447,
+    -456.23715882272387,
+    -469.87128994755903,
+    -517.3983265782784,
+    -537.6925302373658,
+    -556.3106567966134,
+    -584.5849251696424,
+    -613.2761763861938,
+    -632.6349795759875,
+    -640.7429035934814,
+    -642.3684259064313,
+    -648.8834005548683,
+    -657.0562625363095,
+    -671.8492305874753,
     1501.800110947838,
     1571.1162652797943,
     1641.3100792321827,
@@ -1706,20 +1706,20 @@
     -202.52802110421553,
     -267.248092421336,
     -330.9747244169729,
-    -394.01642089418766,
-    -456.33388873653536,
-    -469.99882012738715,
-    -517.6038252197375,
-    -537.9322021578554,
-    -556.579873582785,
-    -584.8988527113141,
-    -613.6366823682986,
-    -633.0275465755834,
-    -641.1490309965275,
-    -642.7772817410971,
-    -649.3032240381926,
-    -657.4899167944905,
-    -672.3081184123135,
+    -394.0072332419447,
+    -456.23715882272387,
+    -469.87128994755903,
+    -517.3983265782784,
+    -537.6925302373658,
+    -556.3106567966134,
+    -584.5849251696424,
+    -613.2761763861938,
+    -632.6349795759875,
+    -640.7429035934814,
+    -642.3684259064313,
+    -648.8834005548683,
+    -657.0562625363095,
+    -671.8492305874753,
     null,
     null,
     null,
@@ -2509,9 +2509,9 @@
     "flexure": {
      "Mu": -2.441111096088889,
      "Mu_min": -2.847962945437037,
-     "phiMn": -469.99882012738715,
-     "phiMn_neg": -469.99882012738715,
-     "util": 0.006059510840187073
+     "phiMn": -469.87128994755903,
+     "phiMn_neg": -469.87128994755903,
+     "util": 0.0060611554831428195
     },
     "hs": null,
     "kinds": [
@@ -2575,9 +2575,9 @@
     "flexure": {
      "Mu": -3.2499999739999996,
      "Mu_min": -3.791666636333333,
-     "phiMn": -537.9322021578554,
-     "phiMn_neg": -537.9322021578554,
-     "util": 0.007048595754490032
+     "phiMn": -537.6925302373658,
+     "phiMn_neg": -537.6925302373658,
+     "util": 0.007051737606731289
     },
     "hs": null,
     "kinds": [
@@ -2641,9 +2641,9 @@
     "flexure": {
      "Mu": -28.431666020414873,
      "Mu_min": -68.96999841117666,
-     "phiMn": -633.0275465755834,
-     "phiMn_neg": -633.0275465755834,
-     "util": 0.10895260211704177
+     "phiMn": -632.6349795759875,
+     "phiMn_neg": -632.6349795759875,
+     "util": 0.10902021013350005
     },
     "hs": null,
     "kinds": [
@@ -2707,9 +2707,9 @@
     "flexure": {
      "Mu": -23.050470283432038,
      "Mu_min": -55.733471456198345,
-     "phiMn": -641.1490309965275,
-     "phiMn_neg": -641.1490309965275,
-     "util": 0.08692748294350958
+     "phiMn": -640.7429035934814,
+     "phiMn_neg": -640.7429035934814,
+     "util": 0.08698258091291851
     },
     "hs": null,
     "kinds": [
@@ -2773,9 +2773,9 @@
     "flexure": {
      "Mu": -17.677634689508285,
      "Mu_min": -42.50400477902096,
-     "phiMn": -649.3032240381926,
-     "phiMn_neg": -649.3032240381926,
-     "util": 0.06546094829881953
+     "phiMn": -648.8834005548683,
+     "phiMn_neg": -648.8834005548683,
+     "util": 0.06550330112108778
     },
     "hs": null,
     "kinds": [
@@ -2839,9 +2839,9 @@
     "flexure": {
      "Mu": -12.313288834951454,
      "Mu_min": -29.281917475728154,
-     "phiMn": -657.4899167944905,
-     "phiMn_neg": -657.4899167944905,
-     "util": 0.04453591869285002
+     "phiMn": -657.0562625363095,
+     "phiMn_neg": -657.0562625363095,
+     "util": 0.04456531220431067
     },
     "hs": null,
     "kinds": [
@@ -3896,7 +3896,7 @@
   ],
   "pass": true,
   "product": "spandrel",
-  "report": "SPANDREL: T-Spandrel setback pads\n  Length 30.00 ft, span 25.75 ft, 12 strands (0.52 in, Aps 2.004 in2), pull 0.11, 0.70 fpu\n  Spandrel: wall 8 in x 90 in, ledge 8 x 14 in (right)\n  f'c 6000 psi, f'ci 3500 psi, Ec 4,695,980, Eci 3,586,620 psi\n  WARNING: release limits away from the member ends (0.7 f'ci, 6 sqrt(f'ci)) exceed ACI 318-14 Table 24.5.3 (0.60 f'ci, 3 sqrt(f'ci))\n  Strength combinations: 1.4D; 1.2D + 1.6L + 0.5R; 1.2D + 1.0L + 1.6R\n\nRESULT: PASS - reinforcement required  - governing: 1.2 Mcr, utilization 0.78 (1.2 Mcr 1779.4 / phiMn 2292.9 kip-ft (midspan))\n  required: shear (concrete): Av/s (in2/ft) 0.170\n  required: torsion reinforcement: Asv/s inside-face web steel (in2/ft) 0.264, Al longitudinal (in2) 1.983\n  required: bearing end: As 1.464, Ash 0.431\nKEY RESULTS (Spandrel)\n  Torsion Tu                 124.9 kip-ft   slender spandrel (PCI): inside-face web steel Asv/s 0.264 in2/ft, longitudinal Al 1.98 in2\n  Flexure Mu / phiMn                   0.49   Mu 1114 / phiMn 2293 kip-ft\n  Shear Vu / phiVc                     1.34   stirrups required: Av/s 0.170 in2/ft\n  Release (cast flat)                0.24   tension 61 / 355, compression 583 / 2450 psi\n  Bearing                            0.68   bearing start: Vu 225.1 kip vs plain-concrete phiBn 332.5 kip (1.2D + 1.6L + 0.5R); no end reinforcement required\n  Service tension                 Class U   bottom 54 psi (U <= 581, T <= 930)\n  Live deflection            0.02 in down   L/17381, allow 0.86 in\n  Dapped ends                 not checked   turn on 'Dapped ends' in the inputs\n\nSECTION PROPERTIES            A (in2)   yb (in)     I (in4)    Sb (in3)    St (in3)\n  Precast gross                832.0    39.885      627786     15740.1     12526.8\n  Precast transformed          842.4    39.728      639908     16107.2     12728.9\n  Composite gross              832.0    39.885      627786     15740.1     12526.8\n  Composite transformed        842.4    39.728      639908     16107.2     12728.9\n  V/S 3.925 in, self weight 867 plf, topping 0 plf\n\nPRESTRESS LOSSES AT MIDSPAN (PCI Design Handbook)\n  ES 3035  CR 4131  SH 5454  RE 1526 psi  ->  total 14146 psi (8.7%), fse 148304 psi, Pe 297.2 kip\n\nTRANSFER       max tension     61 /   355 psi at x/L 0.200;  max compression    583 /  2450 psi at x/L 0.200\nSTRIPPING      max tension    136 /   355 psi at x/L 0.200;  max compression    618 /  2450 psi at x/L 0.200\nCONSTRUCTION   max tension      0 /   581 psi at x/L 0.000;  max compression    564 /  3600 psi at x/L 0.117\n\nIN-PLACE SERVICE\n  Bottom tension 54 psi (1.0D + 1.0L, x/L 0.58) -> Class U  (U <= 581, T <= 930); max tension any fibre 54 psi\n  Compression total 868 / 3600 psi, sustained 536 / 2700 psi\n\nIN-PLACE STRENGTH\n  Flexure  Mu 1114.5 kip-ft, phiMn 2292.9 kip-ft (midspan), Mu/phiMn 0.486 at x/L 0.58 (1.2D + 1.6L + 0.5R); fps (T/Aps) 236.8 ksi\n           1.2 Mcr = 1779.4 kip-ft <= phiMn\n  Hogging  Mu,min -69.0 kip-ft; phiMn- -69.8 to -672.3 kip-ft (compression block at the bottom, strands and bars in tension)\n  Shear    Vu,max 180.7 kip; governing Vu/phiVn 1.340 at x/L 0.970 (Vu 180.7, phiVn 134.9 kip); Vs req'd max 61.2 kip\n  Torsion (Slender) Tu,max 124.9 kip-ft; At/s req'd 0.264 in2/ft per leg, Al 1.98 in2\n  Stirrups: Av/s required 0.170 in2/ft, minimum 0.056 in2/ft (spacing <= 0.75h <= 24 in)\n\nDEFLECTION (in, + up)\n  Release camber 0.01, at erection 0.02, long-term dead -0.00\n  Live -0.02 (allow 0.86, L/17381), total -0.02 (allow 1.29)\n\nTENTH POINTS (in-place, governing combinations)\n   x/L    Mu k-ft  phiMn k-ft   Vu k  phiVn k   Vci k   Vcw k  f_bot psi  f_top psi    fse ksi\n   0.00       0.0        0.0     0.0    117.1     nan   156.2          0         -0      162.4\n   0.10     -16.0     -584.9    65.7    162.6  2612.6   216.8       -530       -125      147.5\n   0.20     325.0     1930.6   156.3    162.7   665.5   216.9       -353       -349      147.8\n   0.30     695.3     2207.3    90.6    149.0   198.7   217.0       -162       -593      148.0\n   0.40     962.3     2292.9    87.4    110.9   147.9   217.1        -25       -768      148.2\n   0.50    1063.4     2292.9    21.7     56.9    75.8   217.1         28       -835      148.3\n   0.60    1092.6     2292.9    44.0     60.4    80.5   217.1         43       -853      148.3\n   0.70     955.9     2207.2    47.1     68.9    91.8   217.1        -28       -764      148.2\n   0.80     716.0     1930.4   112.8    162.8   236.3   217.0       -152       -606      148.1\n   0.90     372.8     1232.7   116.0    162.7   433.5   216.9       -329       -380      147.8\n   1.00       0.0        0.0     0.0    117.1     nan   156.2          0         -0      162.4\n\n\nBearing at the supports (PCI bearing on concrete, end-region reinforcement)\n---------------------------------------------------------------------------\nper bearing point (1 per end); crack planes: b = 16.00 in, h = 90.00 in\n\nstart bearing\n  combination                           Vu k   Nu k    Cr  phiBn k Vu/phiBn  mu_e   Avf    An    As   Ash\n  1.4D                                 89.87  17.97 0.538    221.1    0.407  3.40  0.59  0.40  0.99  0.29\n  1.2D + 1.6L + 0.5R                  225.12  15.41 0.809    332.5    0.677  3.40  1.47  0.34  1.81  0.53\n  1.2D + 1.0L + 1.6R                  169.59  15.41 0.754    310.1    0.547  3.40  1.11  0.34  1.45  0.43\n\nend bearing\n  combination                           Vu k   Nu k    Cr  phiBn k Vu/phiBn  mu_e   Avf    An    As   Ash\n  1.4D                                 72.53  14.51 0.525    108.0    0.672  3.40  0.47  0.32  0.80  0.23\n  1.2D + 1.6L + 0.5R                  181.68  12.43 0.802    164.9    1.102  3.40  1.19  0.28  1.46  0.43  reinforcement required\n  1.2D + 1.0L + 1.6R                  136.86  12.43 0.746    153.4    0.892  3.40  0.89  0.28  1.17  0.34\n\nMESSAGES\n  - Shear reinforcement required: Vs = 61.2 kip at x/L = 0.970\n\nCHECKS\n  ok   transfer tension                0.17  61 / 355 psi\n  ok   transfer compression            0.24  583 / 2450 psi\n  ok   stripping tension               0.38  136 / 355 psi\n  ok   stripping compression           0.25  618 / 2450 psi\n  ok   construction tension            0.00  0 / 581 psi\n  ok   construction compression        0.16  564 / 3600 psi\n  ok   flexure                         0.49  Mu 1114.5 / phiMn 2292.9 kip-ft\n  ok   1.2 Mcr                         0.78  1.2 Mcr 1779.4 / phiMn 2292.9 kip-ft (midspan)\n  ok   shear section                   0.17  Vs req 61.2 / max 356.9 kip (ACI 22.5.1.2) at x/L 0.970\n  ok   shear + torsion section (slender spandrel Tu <= Tu,max)  0.40  ratio 0.40 at x/L 0.970\n  ok   service class                   0.06  Class U (ft 54 psi; U <= 581, T <= 930)\n  ok   compression                     0.24  868 / 3600 psi\n  ok   live deflection                 0.02  0.02 in down (allow 0.86 in)\n  ok   total deflection                0.01  0.02 in down (allow 1.29 in)\n  REQ  shear (concrete)                1.34  Vu/phiVc 1.340 - stirrups required: Av/s 0.170 in2/ft, Vs 61.2 kip\n  REQ  torsion reinforcement                 Tu 124.9 kip-ft: Asv/s inside-face web steel (in2/ft) 0.264, Al longitudinal (in2) 1.983 (slender spandrel, PCI); not modelled as provided: detail them\n  ok   bearing start                   0.68  Vu 225.1 kip vs plain-concrete phiBn 332.5 kip (1.2D + 1.6L + 0.5R); no end reinforcement required\n  ok   bearing start: confinement      0.27  not required (Vu <= 2 phi 0.85 f'c A1)\n  REQ  bearing end                     1.10  Vu 181.7 kip vs plain-concrete phiBn 164.9 kip (1.2D + 1.6L + 0.5R); end reinforcement REQUIRED: As = Avf + An = 1.46 in2, Ash = 0.43 in2\n  ok   bearing end: confinement        0.44  not required (Vu <= 2 phi 0.85 f'c A1)\n\nRESULT: PASS - shear reinforcement required\n",
+  "report": "SPANDREL: T-Spandrel setback pads\n  Length 30.00 ft, span 25.75 ft, 12 strands (0.52 in, Aps 2.004 in2), pull 0.11, 0.70 fpu\n  Spandrel: wall 8 in x 90 in, ledge 8 x 14 in (right)\n  f'c 6000 psi, f'ci 3500 psi, Ec 4,695,980, Eci 3,586,620 psi\n  WARNING: release limits away from the member ends (0.7 f'ci, 6 sqrt(f'ci)) exceed ACI 318-14 Table 24.5.3 (0.60 f'ci, 3 sqrt(f'ci))\n  Strength combinations: 1.4D; 1.2D + 1.6L + 0.5R; 1.2D + 1.0L + 1.6R\n\nRESULT: PASS - reinforcement required  - governing: 1.2 Mcr, utilization 0.78 (1.2 Mcr 1779.4 / phiMn 2292.9 kip-ft (midspan))\n  required: shear (concrete): Av/s (in2/ft) 0.170\n  required: torsion reinforcement: Asv/s inside-face web steel (in2/ft) 0.264, Al longitudinal (in2) 1.983\n  required: bearing end: As 1.464, Ash 0.431\nKEY RESULTS (Spandrel)\n  Torsion Tu                 124.9 kip-ft   slender spandrel (PCI): inside-face web steel Asv/s 0.264 in2/ft, longitudinal Al 1.98 in2\n  Flexure Mu / phiMn                   0.49   Mu 1114 / phiMn 2293 kip-ft\n  Shear Vu / phiVc                     1.34   stirrups required: Av/s 0.170 in2/ft\n  Release (cast flat)                0.24   tension 61 / 355, compression 583 / 2450 psi\n  Bearing                            0.68   bearing start: Vu 225.1 kip vs plain-concrete phiBn 332.5 kip (1.2D + 1.6L + 0.5R); no end reinforcement required\n  Service tension                 Class U   bottom 54 psi (U <= 581, T <= 930)\n  Live deflection            0.02 in down   L/17381, allow 0.86 in\n  Dapped ends                 not checked   turn on 'Dapped ends' in the inputs\n\nSECTION PROPERTIES            A (in2)   yb (in)     I (in4)    Sb (in3)    St (in3)\n  Precast gross                832.0    39.885      627786     15740.1     12526.8\n  Precast transformed          842.4    39.728      639908     16107.2     12728.9\n  Composite gross              832.0    39.885      627786     15740.1     12526.8\n  Composite transformed        842.4    39.728      639908     16107.2     12728.9\n  V/S 3.925 in, self weight 867 plf, topping 0 plf\n\nPRESTRESS LOSSES AT MIDSPAN (PCI Design Handbook)\n  ES 3035  CR 4131  SH 5454  RE 1526 psi  ->  total 14146 psi (8.7%), fse 148304 psi, Pe 297.2 kip\n\nTRANSFER       max tension     61 /   355 psi at x/L 0.200;  max compression    583 /  2450 psi at x/L 0.200\nSTRIPPING      max tension    136 /   355 psi at x/L 0.200;  max compression    618 /  2450 psi at x/L 0.200\nCONSTRUCTION   max tension      0 /   581 psi at x/L 0.000;  max compression    564 /  3600 psi at x/L 0.117\n\nIN-PLACE SERVICE\n  Bottom tension 54 psi (1.0D + 1.0L, x/L 0.58) -> Class U  (U <= 581, T <= 930); max tension any fibre 54 psi\n  Class U from the precast, any fibre tension 54 psi (U <= 581, T <= 930)\n  Compression total 868 / 3600 psi, sustained 536 / 2700 psi\n\nIN-PLACE STRENGTH\n  Flexure  Mu 1114.5 kip-ft, phiMn 2292.9 kip-ft (midspan), Mu/phiMn 0.486 at x/L 0.58 (1.2D + 1.6L + 0.5R); fps (T/Aps) 236.8 ksi\n           1.2 Mcr = 1779.4 kip-ft <= phiMn\n  Hogging  Mu,min -69.0 kip-ft; phiMn- -69.8 to -671.8 kip-ft (compression block at the bottom, strands and bars in tension)\n  Shear    Vu,max 180.7 kip; governing Vu/phiVn 1.340 at x/L 0.970 (Vu 180.7, phiVn 134.9 kip); Vs req'd max 61.2 kip\n  Torsion (Slender) Tu,max 124.9 kip-ft; At/s req'd 0.264 in2/ft per leg, Al 1.98 in2\n  Stirrups: Av/s required 0.170 in2/ft, minimum 0.056 in2/ft (spacing <= 0.75h <= 24 in)\n\nDEFLECTION (in, + up)\n  Release camber 0.01, at erection 0.02, long-term dead -0.00\n  Live -0.02 (allow 0.86, L/17381), total -0.02 (allow 1.29)\n\nTENTH POINTS (in-place, governing combinations)\n   x/L    Mu k-ft  phiMn k-ft   Vu k  phiVn k   Vci k   Vcw k  f_bot psi  f_top psi    fse ksi\n   0.00       0.0        0.0     0.0    117.1     nan   156.2          0         -0      162.4\n   0.10     -16.0     -584.6    65.7    162.6  2612.6   216.8       -530       -125      147.5\n   0.20     325.0     1930.6   156.3    162.7   665.5   216.9       -353       -349      147.8\n   0.30     695.3     2207.3    90.6    149.0   198.7   217.0       -162       -593      148.0\n   0.40     962.3     2292.9    87.4    110.9   147.9   217.1        -25       -768      148.2\n   0.50    1063.4     2292.9    21.7     56.9    75.8   217.1         28       -835      148.3\n   0.60    1092.6     2292.9    44.0     60.4    80.5   217.1         43       -853      148.3\n   0.70     955.9     2207.2    47.1     68.9    91.8   217.1        -28       -764      148.2\n   0.80     716.0     1930.4   112.8    162.8   236.3   217.0       -152       -606      148.1\n   0.90     372.8     1232.7   116.0    162.7   433.5   216.9       -329       -380      147.8\n   1.00       0.0        0.0     0.0    117.1     nan   156.2          0         -0      162.4\n\n\nBearing at the supports (PCI bearing on concrete, end-region reinforcement)\n---------------------------------------------------------------------------\nper bearing point (1 per end); crack planes: b = 16.00 in, h = 90.00 in\n\nstart bearing\n  combination                           Vu k   Nu k    Cr  phiBn k Vu/phiBn  mu_e   Avf    An    As   Ash\n  1.4D                                 89.87  17.97 0.538    221.1    0.407  3.40  0.59  0.40  0.99  0.29\n  1.2D + 1.6L + 0.5R                  225.12  15.41 0.809    332.5    0.677  3.40  1.47  0.34  1.81  0.53\n  1.2D + 1.0L + 1.6R                  169.59  15.41 0.754    310.1    0.547  3.40  1.11  0.34  1.45  0.43\n\nend bearing\n  combination                           Vu k   Nu k    Cr  phiBn k Vu/phiBn  mu_e   Avf    An    As   Ash\n  1.4D                                 72.53  14.51 0.525    108.0    0.672  3.40  0.47  0.32  0.80  0.23\n  1.2D + 1.6L + 0.5R                  181.68  12.43 0.802    164.9    1.102  3.40  1.19  0.28  1.46  0.43  reinforcement required\n  1.2D + 1.0L + 1.6R                  136.86  12.43 0.746    153.4    0.892  3.40  0.89  0.28  1.17  0.34\n\nMESSAGES\n  - Shear reinforcement required: Vs = 61.2 kip at x/L = 0.970\n\nCHECKS\n  ok   transfer tension                0.17  61 / 355 psi\n  ok   transfer compression            0.24  583 / 2450 psi\n  ok   stripping tension               0.38  136 / 355 psi\n  ok   stripping compression           0.25  618 / 2450 psi\n  ok   construction tension            0.00  0 / 581 psi\n  ok   construction compression        0.16  564 / 3600 psi\n  ok   flexure                         0.49  Mu 1114.5 / phiMn 2292.9 kip-ft\n  ok   1.2 Mcr                         0.78  1.2 Mcr 1779.4 / phiMn 2292.9 kip-ft (midspan)\n  ok   shear section                   0.17  Vs req 61.2 / max 356.9 kip (ACI 22.5.1.2) at x/L 0.970\n  ok   shear + torsion section (slender spandrel Tu <= Tu,max)  0.40  ratio 0.40 at x/L 0.970\n  ok   service class                   0.06  Class U (ft 54 psi; U <= 581, T <= 930)\n  ok   compression                     0.24  868 / 3600 psi\n  ok   live deflection                 0.02  0.02 in down (allow 0.86 in)\n  ok   total deflection                0.01  0.02 in down (allow 1.29 in)\n  REQ  shear (concrete)                1.34  Vu/phiVc 1.340 - stirrups required: Av/s 0.170 in2/ft, Vs 61.2 kip\n  REQ  torsion reinforcement                 Tu 124.9 kip-ft: Asv/s inside-face web steel (in2/ft) 0.264, Al longitudinal (in2) 1.983 (slender spandrel, PCI); not modelled as provided: detail them\n  ok   bearing start                   0.68  Vu 225.1 kip vs plain-concrete phiBn 332.5 kip (1.2D + 1.6L + 0.5R); no end reinforcement required\n  ok   bearing start: confinement      0.27  not required (Vu <= 2 phi 0.85 f'c A1)\n  REQ  bearing end                     1.10  Vu 181.7 kip vs plain-concrete phiBn 164.9 kip (1.2D + 1.6L + 0.5R); end reinforcement REQUIRED: As = Avf + An = 1.46 in2, Ash = 0.43 in2\n  ok   bearing end: confinement        0.44  not required (Vu <= 2 phi 0.85 f'c A1)\n\nRESULT: PASS - shear reinforcement required\n",
   "required": [
    {
     "check": "shear (concrete)",
@@ -5809,6 +5809,7 @@
    }
   },
   "summary": {
+   "Ap_dev_at_util": 2.004,
    "Mcr_mid": 17794010.94345463,
    "Mu_max": 13373551.454016002,
    "Vs_req_at_av_max": 61156.945136203576,
@@ -5849,12 +5850,20 @@
    "fc_total_psi": 867.6373991060042,
    "flexure_at_xr": 0.583333333,
    "flexure_combo": "1.2D + 1.6L + 0.5R",
+   "flexure_hogging": false,
    "flexure_util": 0.48604557118220987,
    "fps_at_util": 236822.90531867062,
+   "fps_dev_at_util": 236822.90531867062,
    "fps_mid": 236817.01110936303,
    "ft_any_psi": 53.90985755427971,
    "ft_at_xr": 0.583333333,
    "ft_combo": "1.0D + 1.0L",
+   "ft_ctrl_at_xr": 0.583333333,
+   "ft_ctrl_combo": "1.0D + 1.0L",
+   "ft_ctrl_in": "precast",
+   "ft_ctrl_psi": 53.90985755427971,
+   "ft_ctrl_t_limit_psi": 929.51600308978,
+   "ft_ctrl_u_limit_psi": 580.9475019311126,
    "ft_psi": 53.90985755427971,
    "mcr_ok": true,
    "per_foot": 1.0,
@@ -5863,6 +5872,10 @@
    "phiVn_at_vs_max": 134873.96105084658,
    "release_camber_in": 0.01164392123049475,
    "service_class": "U",
+   "service_class_from": "precast, any fibre",
+   "service_class_ft_psi": 53.90985755427971,
+   "service_class_t_limit_psi": 929.51600308978,
+   "service_class_u_limit_psi": 580.9475019311126,
    "shear_Vs_req": 61156.945136203576,
    "shear_Vu": 180741.66990299927,
    "shear_at_xr": 0.97,
@@ -5934,6 +5947,7 @@
     "comp_zone_steel": "eriksson",
     "crack_control_bars": "any",
     "crack_control_cover": "nearest",
+    "crack_spacing_negative": "eriksson",
     "cracked_prestress": "eriksson",
     "debond_dev_multiplier": 2.0,
     "defl_live_limit": 360.0,
@@ -6267,6 +6281,7 @@
     "torsion_support_location": 12.0,
     "torsion_support_spacing": 72.0,
     "torsion_xxy": 0.0,
+    "torsion_xxy_split": "eriksson",
     "total_defl_dead": "combination",
     "transfer_compression": 0.7,
     "transfer_compression_end": 0.7,

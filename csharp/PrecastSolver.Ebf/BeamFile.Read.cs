@@ -156,7 +156,7 @@ namespace PrecastSolver.Ebf
             if (geom == null || inside == null) return new List<string>();
             var out_ = new List<string>();
             double H = geom.Ymax, x0 = geom.Xmin, x1 = geom.Xmax;
-            List<bool> flags;
+            List<bool>? flags;
             try
             {
                 // Eriksson's own rule (dt_solver README item 24): a strand is analysed only if the concrete reaches
@@ -167,9 +167,13 @@ namespace PrecastSolver.Ebf
             }
             catch (Exception)
             {
-                flags = new List<bool>();
+                flags = null;
             }
             var pos = StrandPositions() ?? new List<(double, double)>();
+            if (flags == null)
+                // the d / (2 sqrt 2) rule could not be evaluated (e.g. a topping it cannot read): fall back to the
+                // centre-in-concrete test, so a strand outside the concrete is still reported
+                flags = pos.Select(p => !inside(p.Item1, p.Item2)).ToList();
             int sid = 0;
             var counts = StrandCounts();
             for (int gi = 0; gi < counts.Count; gi++)

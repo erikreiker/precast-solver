@@ -123,7 +123,9 @@ namespace PrecastSolver.Ebf
         {
             var t = SectionClass;
             if (t == "TBeamSection") return D(Sec("FlangeThickness")) + D(Sec("StemHeight"));
-            if (t == "InvertedTSection") return D(Sec("StemHeight")) + Math.Max(D(Sec("FlangeLeftThickness")), D(Sec("FlangeRightThickness")));
+            // Eriksson measures StemHeight from the top of the thinner ledge (also an L beam's right ledge, which
+            // has no width), the deeper ledge standing up beside the stem (dt_solver README item 31)
+            if (t == "InvertedTSection") return D(Sec("StemHeight")) + Math.Min(D(Sec("FlangeLeftThickness")), D(Sec("FlangeRightThickness")));
             if (t == "SpandrelSection") return D(Sec("StemHeight")) + D(Sec("FlangeThickness"));
             if (t == "HollowCoreSection") return D(Sec("SlabThickness"));
             if (t == "StadiumRiserSection")

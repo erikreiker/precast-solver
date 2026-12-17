@@ -1,4 +1,4 @@
-// Port of ebf_api/tests/test_api.py (46 unittests) to xunit. The solver's reader (dt_solver.ebf_import.load_ebf)
+// Port of ebf_api/tests/test_api.py (47 unittests) to xunit. The solver's reader (dt_solver.ebf_import.load_ebf)
 // is Core's EbfImport.LoadEbf. Not ported: the Cli tests (they run `python -m ebf_api` in a subprocess; the C#
 // `ebf` exe is compared with the Python CLI separately), the document.py-is-ASCII check of test_bom_and_escapes,
 // and the dt_solver.checks.dap part of test_dap_and_ledge.
@@ -664,6 +664,25 @@ namespace PrecastSolver.Tests.Ebf
             Assert.Contains("start bearing", w);
             Assert.Contains("strand group 0", w);
             Assert.Contains("outside the concrete", w);
+        }
+
+        [Fact]
+        public void OutsideConcreteWithoutTheInclusionRule()
+        {
+            // when dt_solver's d / (2 sqrt 2) rule cannot be evaluated, a strand outside the concrete is still reported
+            // (centre test) - not silently dropped
+            var b = BeamFile.Open(Case("DT 50ft 750"));
+            b.Apply(L(PyDict.Of("op", "set", "path", "Reinforcement.StrandGroups[0].BottomRowLocation.Location", "value", 40.0)));
+            string w;
+            DtLayout.StrandsInConcreteFault = () => new InvalidOperationException("unreadable");
+            try { w = string.Join(" | ", b.Check()); }
+            finally { DtLayout.StrandsInConcreteFault = null; }
+            Assert.Contains("strand group 0", w);
+            Assert.Contains("outside the concrete", w);
+            var b2 = BeamFile.Open(Case("DT 50ft 750"));
+            DtLayout.StrandsInConcreteFault = () => new InvalidOperationException("unreadable");
+            try { Assert.DoesNotContain(b2.Check(), m => m.Contains("outside the concrete")); }
+            finally { DtLayout.StrandsInConcreteFault = null; }
         }
 
         [Fact]

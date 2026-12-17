@@ -117,6 +117,12 @@ namespace PrecastSolver
             w("IN-PLACE SERVICE");
             w($"  Bottom tension {Py.F(s["ft_psi"], ".0f")} psi ({Py.Str(s["ft_combo"])}, x/L {Py.F(s["ft_at_xr"], ".2f")}) -> Class {Py.Str(s["service_class"])}"
               + $"  (U <= {Py.F(s["class_u_limit_psi"], ".0f")}, T <= {Py.F(s["class_t_limit_psi"], ".0f")}); max tension any fibre {Py.F(s["ft_any_psi"], ".0f")} psi");
+            if (s.Has("topping_ft_psi"))
+                w($"  Topping tension {Py.F(s["topping_ft_psi"], ".0f")} psi ({Py.Str(s["topping_ft_combo"])}, x/L {Py.F(s["topping_ft_at_xr"], ".2f")}; "
+                  + $"U <= {Py.F(s["topping_class_u_limit_psi"], ".0f")}, T <= {Py.F(s["topping_class_t_limit_psi"], ".0f")})");
+            if ((s.Has("service_class_from") ? Py.Str(s["service_class_from"]) : "precast, bottom") != "precast, bottom")
+                w($"  Class {Py.Str(s["service_class"])} from the {Py.Str(s["service_class_from"])} tension {Py.F(s["service_class_ft_psi"], ".0f")} psi "
+                  + $"(U <= {Py.F(s["service_class_u_limit_psi"], ".0f")}, T <= {Py.F(s["service_class_t_limit_psi"], ".0f")})");
             w($"  Compression total {Py.F(s["fc_total_psi"], ".0f")} / {Py.F(s["fc_total_limit_psi"], ".0f")} psi, sustained {Py.F(s["fc_sust_psi"], ".0f")} / {Py.F(s["fc_sust_limit_psi"], ".0f")} psi");
             if (s.Has("topping_fc_total_psi"))
                 w($"  Topping compression total {Py.F(s["topping_fc_total_psi"], ".0f")} / {Py.F(s["topping_fc_total_limit_psi"], ".0f")} psi, "

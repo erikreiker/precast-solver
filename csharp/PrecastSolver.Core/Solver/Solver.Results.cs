@@ -13,6 +13,9 @@ namespace PrecastSolver
         public static readonly string[] LIVE_CASES = { "L", "Lr", "S", "R", "W", "Ws", "E" };
         /// <summary>the floor live load L and its patterns</summary>
         public static readonly string[] L_CASES = { "L", "Lspan", "Lovh", "Lneg", "Lpos" };
+        /// <summary>Eriksson Beam's least cracked I (CompositeCracked / NonCompositeCracked Izz): this share of the uncracked
+        /// transformed I (criteria.cracked_prestress = "eriksson"; README item 17)</summary>
+        public const double ERIKSSON_ICR_FLOOR = 0.05;
 
         // ---------------------------------------------------------------- strand stress-strain (PCI)
 
@@ -22,11 +25,16 @@ namespace PrecastSolver
         /// exactly its curve).
         /// "eriksson": Eriksson Beam's StrandCurve_PCI (README 19): Eps x eps up to fpy = 0.9 fpu, then
         /// fpu - 0.04/(eps - eps0) ksi with eps0 = fpy/Eps - 0.04/(fpu - fpy), i.e. the power branch shifted to
-        /// meet the straight line at fpy (probed with Eps 25,000 - 30,000 ksi and fse 145 - 182 ksi: exact).</summary>
+        /// meet the straight line at fpy (probed with Eps 25,000 - 30,000 ksi and fse 145 - 182 ksi: exact).
+        /// It gives no stress at a net compressive strain: a strand whose prestrain the flexural compression
+        /// zone overcomes (a low-pull strand near the compression face) carries no compression, where the
+        /// "pci" curve gives it Eps x eps (README 19).</summary>
         public static double StrandStress(double eps, double fpu, double Eps, string curve = "pci")
         {
             if (curve == "eriksson")
             {
+                if (eps <= 0.0)
+                    return 0.0;
                 double fpy = 0.9 * fpu;
                 if (Eps * eps <= fpy)
                     return Eps * eps;

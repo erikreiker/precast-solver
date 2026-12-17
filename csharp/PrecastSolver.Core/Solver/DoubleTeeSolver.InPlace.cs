@@ -61,6 +61,8 @@ namespace PrecastSolver
                     row["comp_total"] = Py.Max(0.0, -ft, -fb);
                     row["comp_sustained"] = Py.Max(0.0, -fts, -fbs);
                     row["topping_comp_total"] = Py.Max(0.0, -ftt); row["topping_comp_sustained"] = Py.Max(0.0, -ftts);
+                    // tension at the top of the topping (a hogging composite moment; README 33)
+                    row["topping_tension"] = Py.Max(0.0, ftt);
                     rows.Add(row);
                 }
                 res.Combos[combo.Label] = rows;
@@ -342,9 +344,13 @@ namespace PrecastSolver
                             L_t = h; k_t = 2.76; region = "transition";
                         }
                         // criteria.slender_flexure_region = "eriksson" (.ebf imports): Eriksson's flexure region, 3h
-                        // or more from both bearing centrelines, designs no torsion steel (TorsionDesignRequired
-                        // False, Ati = Al = 0; README item 10)
-                        bool flex = c.SlenderFlexureRegion == "eriksson" && d_start >= 3 * h - 1e-9 && d_end >= 3 * h - 1e-9;
+                        // or more from the inner edges of both bearing pads, designs no torsion steel
+                        // (TorsionDesignRequired False, Ati = Al = 0; README item 10). A point exactly 3h away falls
+                        // either side by float noise: the start as fractions, x/L >= (location + Lb/2 + 3h)/L, and
+                        // the end distance d_end above against 3h exactly reproduce all 12 such points of the r3
+                        // holdout probes (H5, H6, H14 to H18; 6 of them predicted before Eriksson was run)
+                        bool flex = c.SlenderFlexureRegion == "eriksson"
+                                    && row.D("xr") >= (dt.BearingStart + lb2 + 3 * h) / L && d_end >= 3 * h;
                         if (flex)
                             region = "flexure";
                         at_s = flex ? 0.0 : Tu / (c.PhiShear * dt.Mild.Fy * Dw * k_t * L_t);
@@ -476,7 +482,7 @@ namespace PrecastSolver
                         // torsion design required but the web is too thin for closed ties inside the cover
                         row["torsion_no_core"] = true;
                     double Vs_max = 8 * sqfc * bwd;
-                    double av = AvPerIn(x);
+                    double av = AvPerIn(x, row.Has("xr") ? Py.ToDouble(row["xr"]) : (double?)null);
                     double Vs = Py.Min(av * dt.Mild.Fy * d, Vs_max);
                     bool inZone = NoShearZones.Count > 0 && NoShearZones.Any(z => z.Item1 - 1e-6 <= x && x <= z.Item2 + 1e-6);
                     double Vs_zone = Vs;
@@ -538,7 +544,30 @@ namespace PrecastSolver
             // Eriksson's analysis (cracked_prestress = "eriksson") runs at every point and decides cracking
             // itself: delta fps is reported wherever its cracked section has tension at the bottom
             bool own = (C.CrackedPrestress ?? "consistent") == "eriksson";
+            bool any_bar = C.CrackControlBars == "any";
+            bool near = C.CrackControlCover == "nearest";
+            bool signed = C.CrackSpacingNegative == "eriksson";
             double ymin = Geom.Ymin;
+            var g = Geom;
+            var coverCache = new Dictionary<(double, double, double), double>();
+            var noVoids = new List<List<(double, double)>>();
+
+            // Clear cover of a bar or strand at (x0, y0) to the nearest surface of the precast's outline - its
+            // solids only: a hollow core's voids are no surface for cc (README 30) - (to the bottom face outside
+            // the precast, e.g. a bar in the topping).
+            double SurfaceCover(double x0, double y0, double d)
+            {
+                // PY-NOTE: the cache key rounds x0, y0 to 6 decimals, so two positions closer than that share one
+                // cover (harmless in practice); ported as it is
+                var key = (Py.Round(x0, 6), Py.Round(y0, 6), d);
+                if (!coverCache.TryGetValue(key, out var v))
+                {
+                    v = (Shapes.InConcrete(g.Solids, g.Voids, x0, y0) ? Shapes.SurfaceDistance(g.Solids, noVoids, x0, y0) : y0 - ymin) - d / 2;
+                    coverCache[key] = v;
+                }
+                return v;
+            }
+
             (double spacing, string label, double xr)? worst = null;
             foreach (var kvC in res.Combos)
             {
@@ -560,29 +589,48 @@ namespace PrecastSolver
                     double x = st.D("x");
                     // deformed bars (not mesh) in tension, developed at x and in the tension-face layer (at or
                     // below the strand centroid) combine with the strands (Table 24.3.2, 5/6); Eriksson
-                    // (crack_control_bars = "any", .ebf imports) takes any bonded bar or mesh wire in tension
-                    var bars = (LastBarStress ?? new List<(MildBar, double)>()).Where(t => t.Item2 > 0).ToList();
-                    if (C.CrackControlBars != "any")
-                        bars = bars.Where(t => t.Item1.Kind == "rebar" && t.Item1.Y <= st.D("ycg") + 1e-6
-                                               && BarDeveloped(t.Item1, x, con.Fc) > 0).ToList();
+                    // (crack_control_bars = "any", .ebf imports; README item 8) takes every bar and mesh wire in
+                    // the section at x, in tension or compression, developed or not (top bars of a cantilever
+                    // over a sagging span: "PR DT 60ft cantilever x3")
+                    List<MildBar> bars;
+                    if (any_bar)
+                        bars = BarsAt(x).Select(j => Dt.Bars[j]).ToList();
+                    else
+                        bars = (LastBarStress ?? new List<(MildBar, double)>())
+                            .Where(t => t.Item2 > 0 && t.Item1.Kind == "rebar" && t.Item1.Y <= st.D("ycg") + 1e-6
+                                        && BarDeveloped(t.Item1, x, con.Fc) > 0)
+                            .Select(t => t.Item1).ToList();
                     var lts = Dl(st["lt"]);
+                    // the strands present at x (not debonded there), at their debond point too (README 30); the
+                    // tension-face cover keeps the bonded ones
                     var on = new List<Strand>();
-                    for (int j = 0; j < Dt.Strands.Count && j < lts.Count; j++)
-                        if (BondFraction(Dt.Strands[j], x, lts[j]) > 0) on.Add(Dt.Strands[j]);
-                    Strand? low = on.Count > 0 ? Py.MinBy(on, s => s.YAt(x)) : null;
+                    if (near)
+                    {
+                        foreach (var s in Dt.Strands)
+                            if (Present(s, x)) on.Add(s);
+                    }
+                    else
+                    {
+                        for (int j = 0; j < Dt.Strands.Count && j < lts.Count; j++)
+                            if (BondFraction(Dt.Strands[j], x, lts[j]) > 0) on.Add(Dt.Strands[j]);
+                    }
                     double fs = dfps;
-                    // a bar's cc: its clear cover to the tension face (ACI 24.3.2); criteria.crack_control_cover =
-                    // "nearest" (Eriksson Beam, .ebf imports; README item 30): to the nearest precast surface, so a
-                    // bar near a side face gives the smaller cc
-                    bool near = C.CrackControlCover == "nearest";
-                    var g = Geom;
+                    // cc: the clear cover to the tension face of the lowest bonded strand and of each bar
+                    // (ACI 24.3.2); criteria.crack_control_cover = "nearest" (Eriksson Beam, .ebf imports; README
+                    // item 30): of every bonded strand and bar to its nearest precast surface, so a bar near a side
+                    // face or a ledge strand near the ledge top gives the smaller cc
                     var covers = new List<double>();
-                    if (low != null) covers.Add(low.YAt(x) - low.Diameter / 2 - ymin);
-                    foreach (var t in bars)
-                        covers.Add((near && Shapes.InConcrete(g.Solids, g.Voids, t.Item1.X, t.Item1.Y)
-                                        ? Shapes.SurfaceDistance(g.Solids, g.Voids, t.Item1.X, t.Item1.Y)
-                                        : t.Item1.Y - ymin)
-                                   - t.Item1.Diameter / 2);
+                    if (near)
+                    {
+                        foreach (var s in on) covers.Add(SurfaceCover(s.X, s.YAt(x), s.Diameter));
+                        foreach (var b in bars) covers.Add(SurfaceCover(b.X, b.Y, b.Diameter));
+                    }
+                    else
+                    {
+                        Strand? low = on.Count > 0 ? Py.MinBy(on, s => s.YAt(x)) : null;
+                        if (low != null) covers.Add(low.YAt(x) - low.Diameter / 2 - ymin);
+                        foreach (var b in bars) covers.Add(b.Y - ymin - b.Diameter / 2);
+                    }
                     double cc = covers.Count > 0 ? Py.Min(covers) : 0.0;
                     // Table 24.3.2: strands alone 2/3, bars combined with strands 5/6 (fs = delta fps,
                     // 24.3.2.2; cc to the steel nearest the tension face) - as Eriksson
@@ -590,7 +638,10 @@ namespace PrecastSolver
                     if (fs > 0)
                     {
                         double r = 40000.0 / fs;
-                        row["crack_spacing_max"] = Py.Max(0.0, k * Py.Min(15 * r - 2.5 * cc, 12 * r));
+                        double s_max = k * Py.Min(15 * r - 2.5 * cc, 12 * r);
+                        // a negative limit (2.5 cc > 15(40000/fs)): no spacing satisfies it, 0 by default;
+                        // Eriksson reports the negative value (crack_spacing_negative = "eriksson", README item 30)
+                        row["crack_spacing_max"] = signed ? s_max : Py.Max(0.0, s_max);
                         row["crack_fs"] = fs;
                         row["crack_cc"] = cc;
                     }
@@ -706,15 +757,61 @@ namespace PrecastSolver
                     worst = t;
             if (worst == null) throw new PyTypeError("'NoneType' object is not subscriptable");
             double ft = worst.Value.r.D("tension_bottom");  // precompressed tensile zone
-            double ft_any = Py.Max(all.Select(t => t.r.D("tension")));
+            var any_ = Py.MaxBy(all, t => t.r.D("tension"));
+            double ft_any = any_.r.D("tension");
             double lim_u = c.ClassU * LamLimit() * sq;
             double lim_t = c.ClassT * LamLimit() * sq;
-            // criteria.service_class_fibre = "any" (Eriksson Beam, .ebf imports): the class from the largest tension
-            // in any fibre (found on "T-Inverted T D4 50ft overhang bars pattern": top 941 psi over the overhang's
-            // bearing; "T-Inverted T P2 30ft unloaded fc5000": top 603 psi under the prestress alone - both Class T
-            // in Eriksson with the bottom in Class U)
-            double f_cls = c.ServiceClassFibre == "any" ? ft_any : ft;
-            string cls = f_cls <= lim_u ? "U" : (f_cls <= lim_t ? "T" : "C");
+            // the controlling tension (Eriksson Beam's summary tension; README 33): the precast's largest tension in
+            // any fibre or, on a composite topping, the largest tension at the top of the topping (a hogging composite
+            // moment), whichever is the larger fraction of its own concrete's Class U limit; reported with that
+            // concrete's limits
+            var ctrl = new PyDict
+            {
+                ["ft_ctrl_psi"] = ft_any, ["ft_ctrl_in"] = "precast", ["ft_ctrl_at_xr"] = any_.r["xr"],
+                ["ft_ctrl_combo"] = any_.l, ["ft_ctrl_u_limit_psi"] = lim_u, ["ft_ctrl_t_limit_psi"] = lim_t,
+            };
+            if (HasTopping)
+            {
+                var tcon = Dt.Topping.Concrete;
+                // PY-NOTE: with lambda_rules "eriksson" (every .ebf import) the topping's limits use lambda 1, and the
+                // import never reads a topping lambda, so a lightweight topping is compared with the precast against
+                // normal-weight limits; ported as it is
+                double lam_t = c.LambdaRules == "eriksson" ? 1.0 : tcon.LightweightLambda;
+                double tlu = c.ClassU * lam_t * Math.Sqrt(tcon.Fc), tlt = c.ClassT * lam_t * Math.Sqrt(tcon.Fc);
+                var tt = Py.MaxBy(all, t => t.r.D("topping_tension", 0.0));
+                double ttv = tt.r.D("topping_tension", 0.0);
+                res.Summary["topping_ft_psi"] = ttv;
+                res.Summary["topping_ft_at_xr"] = tt.r["xr"];
+                res.Summary["topping_ft_combo"] = tt.l;
+                res.Summary["topping_class_u_limit_psi"] = tlu;
+                res.Summary["topping_class_t_limit_psi"] = tlt;
+                if (tlu > 0 && ttv > 0 && (lim_u <= 0 || ttv / tlu > ft_any / lim_u))
+                    ctrl = new PyDict
+                    {
+                        ["ft_ctrl_psi"] = ttv, ["ft_ctrl_in"] = "topping", ["ft_ctrl_at_xr"] = tt.r["xr"],
+                        ["ft_ctrl_combo"] = tt.l, ["ft_ctrl_u_limit_psi"] = tlu, ["ft_ctrl_t_limit_psi"] = tlt,
+                    };
+            }
+            foreach (var kv in ctrl) res.Summary[kv.Key] = kv.Value;
+            // criteria.service_class_fibre = "any" (Eriksson Beam, .ebf imports): the class from the controlling
+            // tension above, against its own concrete's limits - the largest tension in any fibre of the precast (found
+            // on "T-Inverted T D4 50ft overhang bars pattern": top 941 psi over the overhang's bearing; "T-Inverted T
+            // P2 30ft unloaded fc5000": top 603 psi under the prestress alone - both Class T in Eriksson with the
+            // bottom in Class U; README 28) or the composite topping's (README 33: "DT 60ft cantilever topping5 fc3000
+            // tip80" is Class T from its topping, 471 psi > 7.5 sqrt(3000), with its precast at 516 psi < 7.5
+            // sqrt(5000)). Default "bottom": the precompressed tensile zone (ACI 24.5.2.1), the precast's limits
+            double f_cls, cu, ct;
+            string cfrom;
+            if (c.ServiceClassFibre == "any")
+            {
+                f_cls = ctrl.D("ft_ctrl_psi"); cu = ctrl.D("ft_ctrl_u_limit_psi"); ct = ctrl.D("ft_ctrl_t_limit_psi");
+                cfrom = (string)ctrl["ft_ctrl_in"]! == "topping" ? "topping" : "precast, any fibre";
+            }
+            else
+            {
+                f_cls = ft; cu = lim_u; ct = lim_t; cfrom = "precast, bottom";
+            }
+            string cls = f_cls <= cu ? "U" : (f_cls <= ct ? "T" : "C");
             var comp = Solver.NearMax(all, t => t.r.D("comp_total"));   // solver.near_max (first of a plateau)
             var sust = Solver.NearMax(all, t => t.r.D("comp_sustained"));
             res.Summary["ft_any_psi"] = ft_any;
@@ -724,6 +821,11 @@ namespace PrecastSolver
             res.Summary["ft_combo"] = worst.Value.l;
             res.Summary["class_u_limit_psi"] = lim_u;
             res.Summary["class_t_limit_psi"] = lim_t;
+            // the tension the class comes from, and its limits
+            res.Summary["service_class_ft_psi"] = f_cls;
+            res.Summary["service_class_from"] = cfrom;
+            res.Summary["service_class_u_limit_psi"] = cu;
+            res.Summary["service_class_t_limit_psi"] = ct;
             res.Summary["fc_total_psi"] = comp.r.D("comp_total");
             res.Summary["fc_total_limit_psi"] = c.ServiceCompTotal * fc;
             res.Summary["fc_total_at_xr"] = comp.r["xr"];
@@ -805,7 +907,9 @@ namespace PrecastSolver
                     res.Messages.Add("Eriksson-matching option(s) active, less conservative than the defaults: "
                                      + string.Join(", ", on));
             }
-            double fr = c.Fr * con.LightweightLambda * sq;
+            // the cracked deflection's fr (no lambda with lambda_rules = "eriksson", as its stage fractions), so the
+            // messages below fire where the deflection analysis itself sees the crack
+            double fr = DeflFr();
             // hogging zones (cantilevers, interior supports): the top cracks, which neither crack control
             // (bottom face only, as Eriksson) nor the cracked live deflection accounts for
             var hog = all.Where(t => t.r.D("M") < 0 && t.r.D("f_top") > fr)
@@ -911,6 +1015,10 @@ namespace PrecastSolver
             res.Summary["Vs_req_at_av_max"] = Rows(res.Strength[av.l])[av.j]["Vs_req"];
             res.Summary["Vs_req_av_max_at_xr"] = Xr[av.j];
             int mid = Py.MinBy(Enumerable.Range(0, Xr.Count), j => Math.Abs(Xr[j] - 0.5));
+            // strand stress at the controlling flexure point (Eriksson's summary Fps is taken there), from the
+            // analysis that governs it: the hogging one where the controlling Mu is negative (README 19)
+            var ciU = res.Capacity[i];
+            string fx = rows[i].D("Mu") < -1e-6 && ciU.Has("phiMn_neg") ? "neg_" : "flex_";
             res.Summary["flexure_util"] = u;
             res.Summary["flexure_combo"] = label;
             res.Summary["flexure_at_xr"] = Xr[i];
@@ -919,8 +1027,11 @@ namespace PrecastSolver
             res.Summary["phiMn_at_util"] = rows[i]["phiMn"];
             res.Summary["fps_mid"] = res.Capacity[mid]["flex_fps"];
             res.Summary["c_mid"] = res.Capacity[mid]["flex_c"];
-            // strand stress at the controlling flexure point (Eriksson's summary Fps is taken there)
-            res.Summary["fps_at_util"] = res.Capacity[i].Get("flex_fps", 0.0);
+            // T / Aps of the strands present, and T over the developed area Ap_dev (Eriksson's Fps and Ap)
+            res.Summary["fps_at_util"] = ciU.Get(fx + "fps", 0.0);
+            res.Summary["Ap_dev_at_util"] = ciU.Get(fx + "Ap_dev", 0.0);
+            res.Summary["fps_dev_at_util"] = ciU.Get(fx + "fps_dev", 0.0);
+            res.Summary["flexure_hogging"] = fx == "neg_";
             res.Summary["Vu_max"] = vu_max;
             // Eriksson's summary shear: the largest positive value (its "controlling" ShearY)
             res.Summary["Vu_max_pos"] = Py.Max(all.Select(t => t.r.D("Vu")));

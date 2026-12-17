@@ -3240,7 +3240,7 @@
         ],
         [
          "any",
-         "5/6 when any bonded bar or mesh is in tension (Eriksson)"
+         "5/6 with any bar or mesh in the section, in tension or not (Eriksson)"
         ]
        ],
        "default": "tension_layer",
@@ -3259,13 +3259,32 @@
         ],
         [
          "nearest",
-         "Clear cover to the nearest surface (Eriksson, not conservative)"
+         "Each strand's and bar's cover to its nearest surface (Eriksson, not conservative)"
         ]
        ],
        "default": "tension_face",
        "help": "ACI 318-14 24.3.2.",
-       "label": "Crack-control cover cc of a bar",
+       "label": "Crack-control cover cc",
        "path": "criteria.crack_control_cover",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "zero",
+         "Reported as 0: no spacing satisfies the limit"
+        ],
+        [
+         "eriksson",
+         "The negative value as computed (Eriksson)"
+        ]
+       ],
+       "default": "zero",
+       "help": "ACI 318-14 Table 24.3.2.",
+       "label": "Negative crack-control spacing",
+       "path": "criteria.crack_spacing_negative",
        "type": "choice",
        "unit": ""
       },
@@ -3297,7 +3316,7 @@
         ],
         [
          "eriksson",
-         "Eps\u00b7\u03b5 to 0.9 fpu, power branch shifted to meet it (Eriksson)"
+         "Eps\u00b7\u03b5 to 0.9 fpu, power branch shifted to meet it, no compression (Eriksson)"
         ]
        ],
        "default": "pci",
@@ -3449,7 +3468,7 @@
         ],
         [
          "any",
-         "Largest tension in any fibre (Eriksson, conservative)"
+         "Largest tension in any fibre, or in a composite topping against its own f'c (Eriksson, conservative)"
         ]
        ],
        "default": "bottom",
@@ -3520,6 +3539,29 @@
        "path": "criteria.torsion_xxy",
        "type": "number",
        "unit": "in\u2074"
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "max",
+         "Every rectangle of the larger partition"
+        ],
+        [
+         "eriksson",
+         "Rest of the taller ledge left out (Eriksson, conservative)"
+        ]
+       ],
+       "default": "max",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Calculated \u03a3x\u00b2y with unequal ledges",
+       "path": "criteria.torsion_xxy_split",
+       "show_if": {
+        "eq": "PCI",
+        "path": "criteria.torsion_method"
+       },
+       "type": "choice",
+       "unit": ""
       },
       {
        "advanced": true,
@@ -6536,7 +6578,7 @@
         ],
         [
          "any",
-         "5/6 when any bonded bar or mesh is in tension (Eriksson)"
+         "5/6 with any bar or mesh in the section, in tension or not (Eriksson)"
         ]
        ],
        "default": "tension_layer",
@@ -6555,13 +6597,32 @@
         ],
         [
          "nearest",
-         "Clear cover to the nearest surface (Eriksson, not conservative)"
+         "Each strand's and bar's cover to its nearest surface (Eriksson, not conservative)"
         ]
        ],
        "default": "tension_face",
        "help": "ACI 318-14 24.3.2.",
-       "label": "Crack-control cover cc of a bar",
+       "label": "Crack-control cover cc",
        "path": "criteria.crack_control_cover",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "zero",
+         "Reported as 0: no spacing satisfies the limit"
+        ],
+        [
+         "eriksson",
+         "The negative value as computed (Eriksson)"
+        ]
+       ],
+       "default": "zero",
+       "help": "ACI 318-14 Table 24.3.2.",
+       "label": "Negative crack-control spacing",
+       "path": "criteria.crack_spacing_negative",
        "type": "choice",
        "unit": ""
       },
@@ -6593,7 +6654,7 @@
         ],
         [
          "eriksson",
-         "Eps\u00b7\u03b5 to 0.9 fpu, power branch shifted to meet it (Eriksson)"
+         "Eps\u00b7\u03b5 to 0.9 fpu, power branch shifted to meet it, no compression (Eriksson)"
         ]
        ],
        "default": "pci",
@@ -6745,7 +6806,7 @@
         ],
         [
          "any",
-         "Largest tension in any fibre (Eriksson, conservative)"
+         "Largest tension in any fibre, or in a composite topping against its own f'c (Eriksson, conservative)"
         ]
        ],
        "default": "bottom",
@@ -6816,6 +6877,29 @@
        "path": "criteria.torsion_xxy",
        "type": "number",
        "unit": "in\u2074"
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "max",
+         "Every rectangle of the larger partition"
+        ],
+        [
+         "eriksson",
+         "Rest of the taller ledge left out (Eriksson, conservative)"
+        ]
+       ],
+       "default": "max",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Calculated \u03a3x\u00b2y with unequal ledges",
+       "path": "criteria.torsion_xxy_split",
+       "show_if": {
+        "eq": "PCI",
+        "path": "criteria.torsion_method"
+       },
+       "type": "choice",
+       "unit": ""
       },
       {
        "advanced": true,
@@ -10449,7 +10533,7 @@
         ],
         [
          "any",
-         "5/6 when any bonded bar or mesh is in tension (Eriksson)"
+         "5/6 with any bar or mesh in the section, in tension or not (Eriksson)"
         ]
        ],
        "default": "tension_layer",
@@ -10468,13 +10552,32 @@
         ],
         [
          "nearest",
-         "Clear cover to the nearest surface (Eriksson, not conservative)"
+         "Each strand's and bar's cover to its nearest surface (Eriksson, not conservative)"
         ]
        ],
        "default": "tension_face",
        "help": "ACI 318-14 24.3.2.",
-       "label": "Crack-control cover cc of a bar",
+       "label": "Crack-control cover cc",
        "path": "criteria.crack_control_cover",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "zero",
+         "Reported as 0: no spacing satisfies the limit"
+        ],
+        [
+         "eriksson",
+         "The negative value as computed (Eriksson)"
+        ]
+       ],
+       "default": "zero",
+       "help": "ACI 318-14 Table 24.3.2.",
+       "label": "Negative crack-control spacing",
+       "path": "criteria.crack_spacing_negative",
        "type": "choice",
        "unit": ""
       },
@@ -10506,7 +10609,7 @@
         ],
         [
          "eriksson",
-         "Eps\u00b7\u03b5 to 0.9 fpu, power branch shifted to meet it (Eriksson)"
+         "Eps\u00b7\u03b5 to 0.9 fpu, power branch shifted to meet it, no compression (Eriksson)"
         ]
        ],
        "default": "pci",
@@ -10658,7 +10761,7 @@
         ],
         [
          "any",
-         "Largest tension in any fibre (Eriksson, conservative)"
+         "Largest tension in any fibre, or in a composite topping against its own f'c (Eriksson, conservative)"
         ]
        ],
        "default": "bottom",
@@ -10729,6 +10832,29 @@
        "path": "criteria.torsion_xxy",
        "type": "number",
        "unit": "in\u2074"
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "max",
+         "Every rectangle of the larger partition"
+        ],
+        [
+         "eriksson",
+         "Rest of the taller ledge left out (Eriksson, conservative)"
+        ]
+       ],
+       "default": "max",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Calculated \u03a3x\u00b2y with unequal ledges",
+       "path": "criteria.torsion_xxy_split",
+       "show_if": {
+        "eq": "PCI",
+        "path": "criteria.torsion_method"
+       },
+       "type": "choice",
+       "unit": ""
       },
       {
        "advanced": true,
@@ -14371,7 +14497,7 @@
         ],
         [
          "any",
-         "5/6 when any bonded bar or mesh is in tension (Eriksson)"
+         "5/6 with any bar or mesh in the section, in tension or not (Eriksson)"
         ]
        ],
        "default": "tension_layer",
@@ -14390,13 +14516,32 @@
         ],
         [
          "nearest",
-         "Clear cover to the nearest surface (Eriksson, not conservative)"
+         "Each strand's and bar's cover to its nearest surface (Eriksson, not conservative)"
         ]
        ],
        "default": "tension_face",
        "help": "ACI 318-14 24.3.2.",
-       "label": "Crack-control cover cc of a bar",
+       "label": "Crack-control cover cc",
        "path": "criteria.crack_control_cover",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "zero",
+         "Reported as 0: no spacing satisfies the limit"
+        ],
+        [
+         "eriksson",
+         "The negative value as computed (Eriksson)"
+        ]
+       ],
+       "default": "zero",
+       "help": "ACI 318-14 Table 24.3.2.",
+       "label": "Negative crack-control spacing",
+       "path": "criteria.crack_spacing_negative",
        "type": "choice",
        "unit": ""
       },
@@ -14428,7 +14573,7 @@
         ],
         [
          "eriksson",
-         "Eps\u00b7\u03b5 to 0.9 fpu, power branch shifted to meet it (Eriksson)"
+         "Eps\u00b7\u03b5 to 0.9 fpu, power branch shifted to meet it, no compression (Eriksson)"
         ]
        ],
        "default": "pci",
@@ -14580,7 +14725,7 @@
         ],
         [
          "any",
-         "Largest tension in any fibre (Eriksson, conservative)"
+         "Largest tension in any fibre, or in a composite topping against its own f'c (Eriksson, conservative)"
         ]
        ],
        "default": "bottom",
@@ -14651,6 +14796,29 @@
        "path": "criteria.torsion_xxy",
        "type": "number",
        "unit": "in\u2074"
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "max",
+         "Every rectangle of the larger partition"
+        ],
+        [
+         "eriksson",
+         "Rest of the taller ledge left out (Eriksson, conservative)"
+        ]
+       ],
+       "default": "max",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Calculated \u03a3x\u00b2y with unequal ledges",
+       "path": "criteria.torsion_xxy_split",
+       "show_if": {
+        "eq": "PCI",
+        "path": "criteria.torsion_method"
+       },
+       "type": "choice",
+       "unit": ""
       },
       {
        "advanced": true,
@@ -17529,7 +17697,7 @@
         ],
         [
          "any",
-         "5/6 when any bonded bar or mesh is in tension (Eriksson)"
+         "5/6 with any bar or mesh in the section, in tension or not (Eriksson)"
         ]
        ],
        "default": "tension_layer",
@@ -17548,13 +17716,32 @@
         ],
         [
          "nearest",
-         "Clear cover to the nearest surface (Eriksson, not conservative)"
+         "Each strand's and bar's cover to its nearest surface (Eriksson, not conservative)"
         ]
        ],
        "default": "tension_face",
        "help": "ACI 318-14 24.3.2.",
-       "label": "Crack-control cover cc of a bar",
+       "label": "Crack-control cover cc",
        "path": "criteria.crack_control_cover",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "zero",
+         "Reported as 0: no spacing satisfies the limit"
+        ],
+        [
+         "eriksson",
+         "The negative value as computed (Eriksson)"
+        ]
+       ],
+       "default": "zero",
+       "help": "ACI 318-14 Table 24.3.2.",
+       "label": "Negative crack-control spacing",
+       "path": "criteria.crack_spacing_negative",
        "type": "choice",
        "unit": ""
       },
@@ -17586,7 +17773,7 @@
         ],
         [
          "eriksson",
-         "Eps\u00b7\u03b5 to 0.9 fpu, power branch shifted to meet it (Eriksson)"
+         "Eps\u00b7\u03b5 to 0.9 fpu, power branch shifted to meet it, no compression (Eriksson)"
         ]
        ],
        "default": "pci",
@@ -17738,7 +17925,7 @@
         ],
         [
          "any",
-         "Largest tension in any fibre (Eriksson, conservative)"
+         "Largest tension in any fibre, or in a composite topping against its own f'c (Eriksson, conservative)"
         ]
        ],
        "default": "bottom",
@@ -17809,6 +17996,29 @@
        "path": "criteria.torsion_xxy",
        "type": "number",
        "unit": "in\u2074"
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "max",
+         "Every rectangle of the larger partition"
+        ],
+        [
+         "eriksson",
+         "Rest of the taller ledge left out (Eriksson, conservative)"
+        ]
+       ],
+       "default": "max",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Calculated \u03a3x\u00b2y with unequal ledges",
+       "path": "criteria.torsion_xxy_split",
+       "show_if": {
+        "eq": "PCI",
+        "path": "criteria.torsion_method"
+       },
+       "type": "choice",
+       "unit": ""
       },
       {
        "advanced": true,
@@ -21431,7 +21641,7 @@
         ],
         [
          "any",
-         "5/6 when any bonded bar or mesh is in tension (Eriksson)"
+         "5/6 with any bar or mesh in the section, in tension or not (Eriksson)"
         ]
        ],
        "default": "tension_layer",
@@ -21450,13 +21660,32 @@
         ],
         [
          "nearest",
-         "Clear cover to the nearest surface (Eriksson, not conservative)"
+         "Each strand's and bar's cover to its nearest surface (Eriksson, not conservative)"
         ]
        ],
        "default": "tension_face",
        "help": "ACI 318-14 24.3.2.",
-       "label": "Crack-control cover cc of a bar",
+       "label": "Crack-control cover cc",
        "path": "criteria.crack_control_cover",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "zero",
+         "Reported as 0: no spacing satisfies the limit"
+        ],
+        [
+         "eriksson",
+         "The negative value as computed (Eriksson)"
+        ]
+       ],
+       "default": "zero",
+       "help": "ACI 318-14 Table 24.3.2.",
+       "label": "Negative crack-control spacing",
+       "path": "criteria.crack_spacing_negative",
        "type": "choice",
        "unit": ""
       },
@@ -21488,7 +21717,7 @@
         ],
         [
          "eriksson",
-         "Eps\u00b7\u03b5 to 0.9 fpu, power branch shifted to meet it (Eriksson)"
+         "Eps\u00b7\u03b5 to 0.9 fpu, power branch shifted to meet it, no compression (Eriksson)"
         ]
        ],
        "default": "pci",
@@ -21640,7 +21869,7 @@
         ],
         [
          "any",
-         "Largest tension in any fibre (Eriksson, conservative)"
+         "Largest tension in any fibre, or in a composite topping against its own f'c (Eriksson, conservative)"
         ]
        ],
        "default": "bottom",
@@ -21711,6 +21940,29 @@
        "path": "criteria.torsion_xxy",
        "type": "number",
        "unit": "in\u2074"
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "max",
+         "Every rectangle of the larger partition"
+        ],
+        [
+         "eriksson",
+         "Rest of the taller ledge left out (Eriksson, conservative)"
+        ]
+       ],
+       "default": "max",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Calculated \u03a3x\u00b2y with unequal ledges",
+       "path": "criteria.torsion_xxy_split",
+       "show_if": {
+        "eq": "PCI",
+        "path": "criteria.torsion_method"
+       },
+       "type": "choice",
+       "unit": ""
       },
       {
        "advanced": true,
@@ -24662,7 +24914,7 @@
         ],
         [
          "any",
-         "5/6 when any bonded bar or mesh is in tension (Eriksson)"
+         "5/6 with any bar or mesh in the section, in tension or not (Eriksson)"
         ]
        ],
        "default": "tension_layer",
@@ -24681,13 +24933,32 @@
         ],
         [
          "nearest",
-         "Clear cover to the nearest surface (Eriksson, not conservative)"
+         "Each strand's and bar's cover to its nearest surface (Eriksson, not conservative)"
         ]
        ],
        "default": "tension_face",
        "help": "ACI 318-14 24.3.2.",
-       "label": "Crack-control cover cc of a bar",
+       "label": "Crack-control cover cc",
        "path": "criteria.crack_control_cover",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "zero",
+         "Reported as 0: no spacing satisfies the limit"
+        ],
+        [
+         "eriksson",
+         "The negative value as computed (Eriksson)"
+        ]
+       ],
+       "default": "zero",
+       "help": "ACI 318-14 Table 24.3.2.",
+       "label": "Negative crack-control spacing",
+       "path": "criteria.crack_spacing_negative",
        "type": "choice",
        "unit": ""
       },
@@ -24719,7 +24990,7 @@
         ],
         [
          "eriksson",
-         "Eps\u00b7\u03b5 to 0.9 fpu, power branch shifted to meet it (Eriksson)"
+         "Eps\u00b7\u03b5 to 0.9 fpu, power branch shifted to meet it, no compression (Eriksson)"
         ]
        ],
        "default": "pci",
@@ -24871,7 +25142,7 @@
         ],
         [
          "any",
-         "Largest tension in any fibre (Eriksson, conservative)"
+         "Largest tension in any fibre, or in a composite topping against its own f'c (Eriksson, conservative)"
         ]
        ],
        "default": "bottom",
@@ -24942,6 +25213,29 @@
        "path": "criteria.torsion_xxy",
        "type": "number",
        "unit": "in\u2074"
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "max",
+         "Every rectangle of the larger partition"
+        ],
+        [
+         "eriksson",
+         "Rest of the taller ledge left out (Eriksson, conservative)"
+        ]
+       ],
+       "default": "max",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Calculated \u03a3x\u00b2y with unequal ledges",
+       "path": "criteria.torsion_xxy_split",
+       "show_if": {
+        "eq": "PCI",
+        "path": "criteria.torsion_method"
+       },
+       "type": "choice",
+       "unit": ""
       },
       {
        "advanced": true,
@@ -25586,6 +25880,7 @@
     "comp_zone_steel": "none",
     "crack_control_bars": "tension_layer",
     "crack_control_cover": "tension_face",
+    "crack_spacing_negative": "zero",
     "cracked_prestress": "consistent",
     "debond_dev_multiplier": 2.0,
     "defl_live_limit": 360.0,
@@ -25817,6 +26112,7 @@
     "torsion_support_location": 12.0,
     "torsion_support_spacing": 72.0,
     "torsion_xxy": null,
+    "torsion_xxy_split": "max",
     "total_defl_dead": "full",
     "transfer_compression": 0.6,
     "transfer_compression_end": 0.7,
@@ -26015,6 +26311,7 @@
     "comp_zone_steel": "none",
     "crack_control_bars": "tension_layer",
     "crack_control_cover": "tension_face",
+    "crack_spacing_negative": "zero",
     "cracked_prestress": "consistent",
     "debond_dev_multiplier": 2.0,
     "defl_live_limit": 360.0,
@@ -26246,6 +26543,7 @@
     "torsion_support_location": 12.0,
     "torsion_support_spacing": 72.0,
     "torsion_xxy": null,
+    "torsion_xxy_split": "max",
     "total_defl_dead": "full",
     "transfer_compression": 0.6,
     "transfer_compression_end": 0.7,
@@ -26436,6 +26734,7 @@
     "comp_zone_steel": "none",
     "crack_control_bars": "tension_layer",
     "crack_control_cover": "tension_face",
+    "crack_spacing_negative": "zero",
     "cracked_prestress": "consistent",
     "debond_dev_multiplier": 2.0,
     "defl_live_limit": 360.0,
@@ -26723,6 +27022,7 @@
     "torsion_support_location": 12.0,
     "torsion_support_spacing": 72.0,
     "torsion_xxy": null,
+    "torsion_xxy_split": "max",
     "total_defl_dead": "full",
     "transfer_compression": 0.6,
     "transfer_compression_end": 0.7,
@@ -27181,6 +27481,7 @@
     "comp_zone_steel": "none",
     "crack_control_bars": "tension_layer",
     "crack_control_cover": "tension_face",
+    "crack_spacing_negative": "zero",
     "cracked_prestress": "consistent",
     "debond_dev_multiplier": 2.0,
     "defl_live_limit": 360.0,
@@ -27468,6 +27769,7 @@
     "torsion_support_location": 12.0,
     "torsion_support_spacing": 72.0,
     "torsion_xxy": null,
+    "torsion_xxy_split": "max",
     "total_defl_dead": "full",
     "transfer_compression": 0.6,
     "transfer_compression_end": 0.7,
@@ -27873,6 +28175,7 @@
     "comp_zone_steel": "none",
     "crack_control_bars": "tension_layer",
     "crack_control_cover": "tension_face",
+    "crack_spacing_negative": "zero",
     "cracked_prestress": "consistent",
     "debond_dev_multiplier": 2.0,
     "defl_live_limit": 360.0,
@@ -28068,6 +28371,7 @@
     "torsion_support_location": 12.0,
     "torsion_support_spacing": 72.0,
     "torsion_xxy": null,
+    "torsion_xxy_split": "max",
     "total_defl_dead": "full",
     "transfer_compression": 0.6,
     "transfer_compression_end": 0.7,
@@ -28272,6 +28576,7 @@
     "comp_zone_steel": "none",
     "crack_control_bars": "tension_layer",
     "crack_control_cover": "tension_face",
+    "crack_spacing_negative": "zero",
     "cracked_prestress": "consistent",
     "debond_dev_multiplier": 2.0,
     "defl_live_limit": 360.0,
@@ -28503,6 +28808,7 @@
     "torsion_support_location": 12.0,
     "torsion_support_spacing": 72.0,
     "torsion_xxy": null,
+    "torsion_xxy_split": "max",
     "total_defl_dead": "full",
     "transfer_compression": 0.6,
     "transfer_compression_end": 0.7,
@@ -28740,6 +29046,7 @@
     "comp_zone_steel": "none",
     "crack_control_bars": "tension_layer",
     "crack_control_cover": "tension_face",
+    "crack_spacing_negative": "zero",
     "cracked_prestress": "consistent",
     "debond_dev_multiplier": 2.0,
     "defl_live_limit": 360.0,
@@ -28971,6 +29278,7 @@
     "torsion_support_location": 12.0,
     "torsion_support_spacing": 72.0,
     "torsion_xxy": null,
+    "torsion_xxy_split": "max",
     "total_defl_dead": "full",
     "transfer_compression": 0.6,
     "transfer_compression_end": 0.7,

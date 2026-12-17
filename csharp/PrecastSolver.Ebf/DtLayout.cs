@@ -50,6 +50,7 @@ namespace PrecastSolver.Ebf
         /// strands_in_concrete(st, shape, topping_from(tp, shape, L, []) if tp.get("IsIncluded") else None).</summary>
         public static List<bool> StrandsDropped(List<object?> groups, Shape shape, PyDict topping, double L)
         {
+            if (StrandsInConcreteFault != null) throw StrandsInConcreteFault();
             var st = EbfImport.StrandsFrom((List<object?>)Plain(groups)!, shape);
             var tp = (PyDict)Plain(topping)!;
             var top = PyV.Truthy(tp.Get("IsIncluded")) ?EbfImport.ToppingFrom(tp, shape, L, new List<string>()) : null;
@@ -57,6 +58,10 @@ namespace PrecastSolver.Ebf
             var drop = new HashSet<Strand>(dropped, ReferenceEqualityComparer<Strand>.Instance);
             return st.Select(s => drop.Contains(s)).ToList();
         }
+
+        /// <summary>Tests only (the Python tests' mock.patch.object(ebf_import, "strands_in_concrete", side_effect=...)):
+        /// when set, StrandsDropped throws what it returns. Per thread, so parallel tests do not see it.</summary>
+        [ThreadStatic] internal static Func<Exception>? StrandsInConcreteFault;
 
         /// <summary>Python's id(s) identity.</summary>
         sealed class ReferenceEqualityComparer<T> : IEqualityComparer<T> where T : class

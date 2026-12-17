@@ -174,6 +174,18 @@
   "verdict": "required"
  },
  {
+  "name": "case_DT_60ft_cantilever_topping_fc8000_tip62",
+  "input": "DT 60ft cantilever topping fc8000 tip62.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_DT_60ft_cantilever_topping5_fc3000_tip80",
+  "input": "DT 60ft cantilever topping5 fc3000 tip80.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
   "name": "case_DT_60ft_cantilever",
   "input": "DT 60ft cantilever.ebf",
   "ok": true,
@@ -300,6 +312,12 @@
   "verdict": "fail"
  },
  {
+  "name": "case_T-Hollow_Core_strands_near_cores_x3",
+  "input": "T-Hollow Core strands near cores x3.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
   "name": "case_T-Inverted_T_36ft_heavy",
   "input": "T-Inverted T 36ft heavy.ebf",
   "ok": true,
@@ -348,6 +366,12 @@
   "verdict": "fail"
  },
  {
+  "name": "case_T-Inverted_T_eccentric_strands_dead_x1.125",
+  "input": "T-Inverted T eccentric strands dead x1.125.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
   "name": "case_T-Inverted_T_eccentric_strands",
   "input": "T-Inverted T eccentric strands.ebf",
   "ok": true,
@@ -378,6 +402,18 @@
   "verdict": "fail"
  },
  {
+  "name": "case_T-Inverted_T_ledges_10-16_nodnc_live25",
+  "input": "T-Inverted T ledges 10-16 nodnc live25.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_overhang_hogging",
+  "input": "T-Inverted T overhang hogging.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
   "name": "case_T-Inverted_T_point_loads",
   "input": "T-Inverted T point loads.ebf",
   "ok": true,
@@ -392,6 +428,24 @@
  {
   "name": "case_T-Inverted_T_setback_20_7",
   "input": "T-Inverted T setback 20 7.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_side_strands_crack_control",
+  "input": "T-Inverted T side strands crack control.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_side_strands_debonded",
+  "input": "T-Inverted T side strands debonded.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_strands_top",
+  "input": "T-Inverted T strands top.ebf",
   "ok": true,
   "verdict": "fail"
  },
@@ -462,6 +516,12 @@
   "verdict": "fail"
  },
  {
+  "name": "case_T-L_Beam_60ft_untopped_dead17",
+  "input": "T-L Beam 60ft untopped dead17.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
   "name": "case_T-L_Beam_D8_48ft_untopped_pattern_handling",
   "input": "T-L Beam D8 48ft untopped pattern handling.ebf",
   "ok": true,
@@ -486,6 +546,12 @@
   "verdict": "fail"
  },
  {
+  "name": "case_T-L_Beam_ledge16_dnc15",
+  "input": "T-L Beam ledge16 dnc15.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
   "name": "case_T-L_Beam_overhang",
   "input": "T-L Beam overhang.ebf",
   "ok": true,
@@ -500,6 +566,12 @@
  {
   "name": "case_T-L_Beam_strands_near_faces",
   "input": "T-L Beam strands near faces.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-L_Beam_tall_ledge_xxy",
+  "input": "T-L Beam tall ledge xxy.ebf",
   "ok": true,
   "verdict": "fail"
  },
@@ -546,10 +618,40 @@
   "verdict": "fail"
  },
  {
+  "name": "case_T-Spandrel_40ft_dead_x2.4_live_x0.35",
+  "input": "T-Spandrel 40ft dead x2.4 live x0.35.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_T-Spandrel_40ft_dead_x3.08_live_x-0.5",
+  "input": "T-Spandrel 40ft dead x3.08 live x-0.5.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_T-Spandrel_40ft_strands_top_dnc",
+  "input": "T-Spandrel 40ft strands top dnc.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Spandrel_40ft_strands_top",
+  "input": "T-Spandrel 40ft strands top.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
   "name": "case_T-Spandrel_40ft",
   "input": "T-Spandrel 40ft.ebf",
   "ok": true,
   "verdict": "required"
+ },
+ {
+  "name": "case_T-Spandrel_ZiaHsu_xxy",
+  "input": "T-Spandrel ZiaHsu xxy.ebf",
+  "ok": true,
+  "verdict": "fail"
  },
  {
   "name": "case_T-Spandrel_bearing",
@@ -578,6 +680,12 @@
  {
   "name": "case_T-Spandrel_humid50",
   "input": "T-Spandrel humid50.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_T-Spandrel_setback_40_ledge_pull_0.05",
+  "input": "T-Spandrel setback 40 ledge pull 0.05.ebf",
   "ok": true,
   "verdict": "required"
  },
@@ -624,6 +732,18 @@
   "verdict": "required"
  },
  {
+  "name": "case_T-Spandrel_stem_rows_pull_0.11",
+  "input": "T-Spandrel stem rows pull 0.11.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_T-Spandrel_top_bars_negative_crack_spacing",
+  "input": "T-Spandrel top bars negative crack spacing.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
   "name": "case_T-Spandrel_torsion_ACI",
   "input": "T-Spandrel torsion ACI.ebf",
   "ok": true,
@@ -632,6 +752,12 @@
  {
   "name": "case_T-Spandrel_torsion_ZiaHsu",
   "input": "T-Spandrel torsion ZiaHsu.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Spandrel_untopped_Dnc_cracked",
+  "input": "T-Spandrel untopped Dnc cracked.ebf",
   "ok": true,
   "verdict": "fail"
  },

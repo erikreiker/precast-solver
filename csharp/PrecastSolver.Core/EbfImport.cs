@@ -214,14 +214,29 @@ namespace PrecastSolver
             if (t == "InvertedTSection")
             {
                 bool centred = Py.Truthy(G(ts, true, "centerStem", "CenterStem"));
-                return new LedgerShape
+                double tl = Req(ts, "FlangeLeftThickness"), tr = Req(ts, "FlangeRightThickness");
+                // Eriksson measures StemHeight from the top of the THINNER ledge, H = StemHeight + min(tl, tr), the
+                // deeper ledge standing up beside the stem from the bottom - also when the thinner one is an L beam's
+                // right ledge, which has no width (probed: ledges 10 / 16 and 16 / 10 under a 24 in stem both give
+                // H = 34 in, A = 1024 in2, Izz = 99,537 in4; the L beam's 16 in ledge with its hidden 11.5 in right
+                // ledge 40 in, its 10 in ledge 38.5 in). LedgerShape's stem height is above the deeper of the two.
+                double hs = Req(ts, "StemHeight") + Py.Min(tl, tr) - Py.Max(tl, tr);
+                var shape = new LedgerShape
                 {
-                    FlangeWidth = Req(ts, "FlangeWidth"), FlangeLeftThickness = Req(ts, "FlangeLeftThickness"),
-                    FlangeRightThickness = Req(ts, "FlangeRightThickness"), StemHeight = Req(ts, "StemHeight"),
+                    FlangeWidth = Req(ts, "FlangeWidth"), FlangeLeftThickness = tl,
+                    FlangeRightThickness = tr, StemHeight = hs,
                     StemWidth = Req(ts, "StemWidth"),
                     StemFromRight = centred ? (double?)null : Py.ToDouble(G(ts, 0.0, "stemLocation", "StemLocation")),
                     Kind = centred ? "inverted tee" : "L beam",
                 };
+                var (s0, s1) = shape.StemX();
+                if ((s0 > 1e-9 && tl > shape.Height + 1e-9) || (s1 < shape.FlangeWidth - 1e-9 && tr > shape.Height + 1e-9))
+                    // (Eriksson's bounding Height is then the ledge's: probe "HO IT ledges8-30 hs20 guard", stem top 28 in,
+                    // Height 30 in)
+                    throw NotImplemented($"a ledge ({Py.F(Py.Max(tl, tr), "g")} in) standing above the top of the stem ({Py.F(shape.Height, "g")} in"
+                                         + $" = StemHeight {Py.F(Req(ts, "StemHeight"), "g")} + the thinner ledge {Py.F(Py.Min(tl, tr), "g")} in) is not"
+                                         + " modelled");
+                return shape;
             }
             if (t == "SpandrelSection")
             {
@@ -887,6 +902,9 @@ namespace PrecastSolver
                 // Eriksson's Zia-Hsu torsion past phi Tn,max: the reduced Tc and Vc are kept (JSON / GUI default
                 // "no_concrete": Tc = Vc = 0)
                 TorsionOverTnmax = "eriksson",
+                // Eriksson's calculated sum(x^2 y) with unequal ledges: the bottom-flange partition leaves the rest
+                // of the taller ledge out (README item 32; JSON / GUI default "max")
+                TorsionXxySplit = "eriksson",
                 // Eriksson's Vci where the dead load alone cracks the bottom fibre: Mcre = |Mcr - Md| instead of
                 // ACI's negative value (not conservative; .ebf imports only, JSON / GUI default "aci")
                 VciMcre = "eriksson",
@@ -898,10 +916,12 @@ namespace PrecastSolver
                 CrackedPrestress = "eriksson",
                 // Eriksson's live deflection: PCI bilinear with Icr(x) along the member
                 LiveDeflCracked = "bilinear",
-                // Eriksson's crack-control 5/6 factor: any bonded bar or mesh wire in tension
+                // Eriksson's crack-control 5/6 factor: any bar or mesh wire in the section, in tension or not
                 CrackControlBars = "any",
-                // ... and a bar's cc to the nearest precast surface (README item 30)
+                // ... cc of every bonded strand and bar to its nearest precast surface (README item 30)
                 CrackControlCover = "nearest",
+                // ... and a negative spacing limit reported as computed (README item 30)
+                CrackSpacingNegative = "eriksson",
                 // Eriksson's deflections: in-place camber with the in-place (final) transfer length; curvature at
                 // its analysis stations, trapezoidal rule between them
                 CamberLt = "final",

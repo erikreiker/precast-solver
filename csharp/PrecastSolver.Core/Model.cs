@@ -467,12 +467,17 @@ namespace PrecastSolver
         public string CrackedPrestress { get; set; } = "consistent";
         // crack-control spacing (Table 24.3.2) with bars: the 5/6 factor applies when "tension_layer" =
         // developed deformed bars (not mesh) in tension at or below the strand centroid, else 2/3; "any" =
-        // any bonded bar or mesh wire in tension (Eriksson Beam; .ebf imports)
+        // any bar or mesh wire in the section, in tension or compression; its cover counts in cc (Eriksson
+        // Beam; .ebf imports)
         public string CrackControlBars { get; set; } = "tension_layer";
-        // cc of a bar in the crack-control spacing (Table 24.3.2): "tension_face" = its clear cover to the tension
-        // face (ACI 24.3.2); "nearest" = Eriksson Beam: its clear cover to the nearest precast surface - a bar near
-        // a side face gives a smaller cc and a larger spacing (not conservative; .ebf imports)
+        // cc in the crack-control spacing (Table 24.3.2): "tension_face" = the clear cover to the tension face of
+        // the lowest bonded strand and of each bar (ACI 24.3.2); "nearest" = Eriksson Beam: the clear cover of
+        // every bonded strand and bar to its nearest precast surface - a bar near a side face or a ledge strand
+        // near the ledge top gives a smaller cc and a larger spacing (not conservative; .ebf imports)
         public string CrackControlCover { get; set; } = "tension_face";
+        // a negative crack-control spacing (2.5 cc > 15 (40000/fs)): "zero" = reported as 0 (no spacing satisfies
+        // the limit); "eriksson" = Eriksson Beam: the negative value as computed (.ebf imports)
+        public string CrackSpacingNegative { get; set; } = "zero";
         // reinforcement inside the flexural compression zone (above the neutral axis): "none" = each bar or
         // strand at its own strain-compatible stress (the default); "eriksson" = Eriksson Beam: the stress of
         // the concrete at its level (Popovics curve, eps0 = 0.003) is taken off its stress magnitude - the
@@ -481,7 +486,8 @@ namespace PrecastSolver
         public string CompZoneSteel { get; set; } = "none";
         // strand stress-strain curve in flexure: "pci" = PCI Design Handbook power formula (Eps x eps to
         // 0.0086, then 270 - 0.04/(eps - 0.007) ksi); "eriksson" = Eriksson Beam's StrandCurve_PCI: Eps x eps
-        // up to 0.9 fpu, then the power branch shifted to meet it there (.ebf imports)
+        // up to 0.9 fpu, then the power branch shifted to meet it there, and no stress at a net compressive
+        // strain (a low-pull strand in the compression zone carries no compression; .ebf imports)
         public string StrandCurve { get; set; } = "pci";
         // phi where the strands are not fully developed (ACI 21.2.3) and the section is in the transition
         // zone (21.2.2): "min" = the lesser of the two; "interpolate" = Eriksson Beam: 0.65 up to the
@@ -533,13 +539,19 @@ namespace PrecastSolver
         public string StirrupCredit { get; set; } = "spacing";
         // Class U / T / C (ACI 24.5.2.1): "bottom" = from the tension in the precompressed tension zone (the
         // bottom); "any" = Eriksson Beam: from the largest tension in any fibre of the precast - also the top over
-        // an overhang's bearing or under the prestress alone (conservative; .ebf imports)
+        // an overhang's bearing or under the prestress alone - or at the top of a composite topping, whichever is the
+        // larger fraction of its own concrete's limit (conservative; .ebf imports; README 28, 33)
         public string ServiceClassFibre { get; set; } = "bottom";
         // slender spandrels (torsion_method "Slender"): "none" = the transition-region design wherever the end
-        // regions end; "eriksson" = Eriksson Beam's flexure region, 3h or more from both bearing centrelines, with
-        // no torsion reinforcement designed there (At/s = Al = 0; not conservative; .ebf imports)
+        // regions end; "eriksson" = Eriksson Beam's flexure region, 3h or more from the inner edges of both bearing
+        // pads, with no torsion reinforcement designed there (At/s = Al = 0; not conservative; .ebf imports)
         public string SlenderFlexureRegion { get; set; } = "none";
         public double? TorsionXxy { get; set; }                  // user-defined sum(x^2 y), in^4 (None: from the section)
+        // calculated sum(x^2 y) of a ledger beam with unequal ledges (the larger of the two rectangle partitions
+        // is taken either way, README item 32): "max" = the bottom-flange partition has every rectangle - the
+        // flange up to the thinner ledge's top, the stem above it and the rest of the taller ledge; "eriksson" =
+        // Eriksson Beam leaves the rest of the taller ledge out (a smaller sum, conservative; .ebf imports)
+        public string TorsionXxySplit { get; set; } = "max";
         public double TorsionSupportLocation { get; set; } = 12.0;   // slender spandrel: bottom tieback height above the bottom, in
         public double TorsionSupportSpacing { get; set; } = 72.0;    // slender spandrel: bottom to top tieback, in
         public double StrandDevMultiplier { get; set; } = 1.0;
@@ -575,10 +587,11 @@ namespace PrecastSolver
             "transfer_tension", "transfer_tension_end", "transfer_supports", "service_comp_total", "service_comp_sustained",
             "class_u", "class_t", "fr", "defl_total_limit", "defl_live_limit", "check_shear_within_critical", "torsion_cover",
             "torsion_method", "dev_area_model", "mixed_pull_fse", "shear_d_hogging", "torsion_over_tnmax", "vci_mcre", "vci_vi",
-            "live_defl_cracked", "camber_lt", "cracked_prestress", "crack_control_bars", "crack_control_cover", "comp_zone_steel",
+            "live_defl_cracked", "camber_lt", "cracked_prestress", "crack_control_bars", "crack_control_cover",
+            "crack_spacing_negative", "comp_zone_steel",
             "strand_curve", "phi_dev_transition", "phi_dev_weight", "bar_cover", "deflection_integration", "live_defl_cases",
             "total_defl_dead", "lambda_rules", "per_foot_width", "stirrup_credit", "service_class_fibre", "slender_flexure_region",
-            "torsion_xxy", "torsion_support_location", "torsion_support_spacing", "strand_dev_multiplier",
+            "torsion_xxy", "torsion_xxy_split", "torsion_support_location", "torsion_support_spacing", "strand_dev_multiplier",
             "debond_dev_multiplier", "mild_dev_multiplier", "hs_demand", "hs_method", "hs_mue", "hs_fc",
         };
 
@@ -621,6 +634,7 @@ namespace PrecastSolver
                 case "cracked_prestress": return CrackedPrestress;
                 case "crack_control_bars": return CrackControlBars;
                 case "crack_control_cover": return CrackControlCover;
+                case "crack_spacing_negative": return CrackSpacingNegative;
                 case "comp_zone_steel": return CompZoneSteel;
                 case "strand_curve": return StrandCurve;
                 case "phi_dev_transition": return PhiDevTransition;
@@ -635,6 +649,7 @@ namespace PrecastSolver
                 case "service_class_fibre": return ServiceClassFibre;
                 case "slender_flexure_region": return SlenderFlexureRegion;
                 case "torsion_xxy": return TorsionXxy;
+                case "torsion_xxy_split": return TorsionXxySplit;
                 case "torsion_support_location": return TorsionSupportLocation;
                 case "torsion_support_spacing": return TorsionSupportSpacing;
                 case "strand_dev_multiplier": return StrandDevMultiplier;
@@ -686,6 +701,7 @@ namespace PrecastSolver
                 case "cracked_prestress": CrackedPrestress = S(); break;
                 case "crack_control_bars": CrackControlBars = S(); break;
                 case "crack_control_cover": CrackControlCover = S(); break;
+                case "crack_spacing_negative": CrackSpacingNegative = S(); break;
                 case "comp_zone_steel": CompZoneSteel = S(); break;
                 case "strand_curve": StrandCurve = S(); break;
                 case "phi_dev_transition": PhiDevTransition = S(); break;
@@ -700,6 +716,7 @@ namespace PrecastSolver
                 case "service_class_fibre": ServiceClassFibre = S(); break;
                 case "slender_flexure_region": SlenderFlexureRegion = S(); break;
                 case "torsion_xxy": TorsionXxy = v == null ? (double?)null : D(); break;
+                case "torsion_xxy_split": TorsionXxySplit = S(); break;
                 case "torsion_support_location": TorsionSupportLocation = D(); break;
                 case "torsion_support_spacing": TorsionSupportSpacing = D(); break;
                 case "strand_dev_multiplier": StrandDevMultiplier = D(); break;
