@@ -891,9 +891,18 @@ class DoubleTeeSolver:
         # stays fpj - ES - RE (CR and SH left out; with mixed pulls its proportional losses are kept, only the
         # lt follows the final stage). Default "camber": lt from the camber stress (longer lt, less camber)
         lt_kind = "final" if kind == "camber" and getattr(self.c, "camber_lt", "camber") == "final" else kind
-        for _ in range(4):
+        # the losses at midspan depend on lt where midspan lies inside a debonded strand's (doubled) transfer
+        # length. criteria.lt_iteration "fixed_point" (default): 4 passes from fpj db / 3000 toward lt =
+        # fse(lt) db / 3000; "eriksson" (.ebf imports; README item 34): Eriksson Beam's two passes, the first
+        # with every strand present at midspan fully effective (lt = 0), the stage then analysed with the
+        # second pass's lt (short of the fixed point; matched on every stage to 1e-12)
+        passes = 4
+        if getattr(self.c, "lt_iteration", "fixed_point") == "eriksson":
+            self._lt_ref, passes = [0.0] * len(dbs), 2
+        for _ in range(passes):
             lm = loss(mid, lt_kind)
-            self._lt_ref = [f / 3000.0 * d for f, d in zip(fse_of(lm, mid), dbs)]
+            fse_lt = fse_of(lm, mid)   # the midspan fse this pass's lt comes from
+            self._lt_ref = [f / 3000.0 * d for f, d in zip(fse_lt, dbs)]
         lt = list(self._lt_ref)
         out = []
         for r in self.xr:
@@ -903,7 +912,7 @@ class DoubleTeeSolver:
             fse = sum(s.area * f for s, f in zip(self.dt.strands, fse_i)) / A
             P, ycg = self.strand_force(x, fse_i, lt)
             out.append({"x": x, "losses": lo, "fse": fse, "fse_i": fse_i, "P": P, "ycg": ycg, "lt": lt,
-                        "lt_mean": sum(lt) / len(lt)})
+                        "lt_mean": sum(lt) / len(lt), "fse_lt": fse_lt})
         return out
 
     # ------------------------------------------------------------ stresses
@@ -1540,6 +1549,12 @@ class DoubleTeeSolver:
         # ---- capacities per point (flexure, shear, horizontal shear, cracking)
         cap = []
         fse_mid = ps[min(range(len(self.xr)), key=lambda j: abs(self.xr[j] - 0.5))]["fse_i"]
+        # the development ramp (ACI 25.4.8.3: fse d / lt, then to fpu at ld) runs on the midspan fse with the
+        # stage's lt. With lt_iteration = "eriksson" it is the midspan fse that lt was computed from (Eriksson's
+        # second pass, fse_lt = 3000 lt / db), not the stage's final midspan fse, which the second lt moves
+        # (README item 34); at the fixed point the two are the same
+        if getattr(c, "lt_iteration", "fixed_point") == "eriksson":
+            fse_mid = ps[0]["fse_lt"]
         for i, r in enumerate(self.xr):
             st = ps[i]
             x = st["x"]
@@ -2157,6 +2172,7 @@ class DoubleTeeSolver:
                                    ("vci_vi = eriksson", getattr(c, "vci_vi", "") == "eriksson"),
                                    ("live_defl_cracked = bilinear", getattr(c, "live_defl_cracked", "") == "bilinear"),
                                    ("camber_lt = final", getattr(c, "camber_lt", "") == "final"),
+                                   ("lt_iteration = eriksson", getattr(c, "lt_iteration", "") == "eriksson"),
                                    ("crack_control_bars = any", getattr(c, "crack_control_bars", "") == "any"),
                                    ("comp_zone_steel = eriksson", getattr(c, "comp_zone_steel", "") == "eriksson"),
                                    ("strand_curve = eriksson", getattr(c, "strand_curve", "") == "eriksson"),

@@ -400,6 +400,16 @@ def debond(ids, start, end):
     return f
 
 
+def debond_lengths(start, end=None):
+    """The base file's own debonding entries to (start, end) in from the member's ends."""
+    def f(p):
+        for d in p.Reinforcement.Debonding:
+            d.StartDebondingLength = float(start)
+            d.EndDebondingLength = float(start if end is None else end)
+            print("   debond", list(d.StrandIDs), d.StartDebondingLength, d.EndDebondingLength)
+    return f
+
+
 def point_load(x_frac, dead=0.0, live=0.0, dead_nc=0.0):
     """One concentrated load at x_frac of the length (composite dead, live, non-composite dead; lb)."""
     def f(p):
@@ -787,6 +797,25 @@ CASES = {
     "T-Inverted T side strands debonded": ("T-Inverted T.ebf", combine(
         length(720), scale_loads(1.3), strand_group(0, left=1.0, right=1.0, spacing=3.5),
         debond([1, 2, 3, 4], 216.0, 216.0))),
+    # transfer length with midspan inside debonded strands' doubled transfer length (README 34): Eriksson's two
+    # passes on the midspan fse (the first with every strand fully effective), and the flexural development
+    # ramp on the fse of that second pass. The r2-discovery "T-L Beam D7" (24 ft, f'c 6000 / 4500, humidity
+    # 60, three 20 + 30 kip ledge point loads at 18 in, #4 stirrups at 6 in) with 15 of its 27 strands (the
+    # bottom row 5-15 and the template's 17, 19, 22, 24) debonded 120 in: midspan 24 in into their 65.8 in
+    # zone, in-place lt 32.8848 in after two passes (fixed point 33.0560; was At/s 10.3 %, summary phiMn
+    # 24.2 % off)
+    "T-L Beam LT2 24ft debond 120 x15": ("T-L Beam.ebf", combine(
+        length(288), concrete(6000, 4500), humidity(60),
+        ecc_point_loads((72.0, 20000.0, 30000.0, 18.0), (144.0, 20000.0, 30000.0, 18.0),
+                        (216.0, 20000.0, 30000.0, 18.0)),
+        lambda p: stirrups(p, "US_Rebar_4", 2, 6.0, 24, 2.0), debond_lengths(120.0),
+        debond(list(range(5, 16)), 120.0, 120.0),
+        analysis_points(8.0, 20.0, 36.0, 71.0, 73.0, 121.0, 130.0, 144.0, 250.0))),
+    # ... and an inverted tee, 24 ft, f'c 7000 / 5000, loads x1.2, its 4 debonded strands at 110 in (midspan
+    # 34 in past them; was 0.025 % off in the prestress force along the transfer zones)
+    "T-Inverted T LT3 24ft debond 110": ("T-Inverted T.ebf", combine(
+        length(288), concrete(7000, 5000), debond_lengths(110.0), scale_loads(1.2),
+        analysis_points(8.0, 15.0, 36.0, 111.0, 130.0, 144.0, 250.0))),
 }
 
 
