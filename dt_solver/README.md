@@ -314,6 +314,20 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    off (5.5 % with the actual load split, −10.7 % with all dead load composite, −2 % untopped, top strands
    ruled out), so the staged decompression of item 8 (matched on double tees only) does not yet carry over.
    A point near 20 ksi can flip "crack control required"; the total deflection of the 60 ft girder is 13 % low.
+   Probed further (base inverted tee with the composite dead, non-composite dead and live loads varied one at a
+   time in Eriksson, its CompositeCracked / NonCompositeCracked properties read at every point):
+   - untopped members are exact: a total-strain model (strain counted from decompression, no-tension concrete,
+     strands at fdc = fse + n |fc,cg| under the prestress and all dead loads) gives Eriksson's Δfps and cracked
+     A, ȳ, I within 0.1 %;
+   - topped members: the cracked topping modulus is the same (n_top back-solved from Eriksson's cracked area),
+     service stresses agree exactly, and the gap is not the composite dead load (still +7.8 % with none); it is
+     equivalent to ~1.4 % of the non-composite moment taken off the composite stage, growing once dead load
+     cracks the precast (+13 % at 1.4 × Dnc);
+   - ruled out: topping strain origin at decompression or a fraction of it, topping modulus scaled, gross
+     instead of transformed precast, Mast's one-stage decompression method, a no-tension stage 1 (worse:
+     +28 % on the dead-load-cracked girders), fdc with or without the composite dead load, on the precast or the
+     composite section, doubled or taken as Pdc / Aps, the composite moment scaled.
+   Probe and fitting scripts: the session scratchpad (not kept in the repo).
 18. Unsymmetric sections (L beams) stay elastic in the cracked analysis (no fibre model; Δfps and Icr not
    computed): the Class T live deflection of "T-L Beam 60ft fc7000" is 15 % below Eriksson's.
 
