@@ -567,6 +567,13 @@ CASES = {
     "T-Spandrel 40ft dead x2.4 live x0.35": ("T-Spandrel.ebf", combine(length(480), scale_dead_live(2.4, 2.4, 0.35))),
     "T-Inverted T eccentric strands dead x1.125": ("T-Inverted T.ebf", combine(
         strand_group(1, left=8.0), scale_dead_live(1.125, 1.125), analysis_points(*GIRDER_58))),
+    # the stem strands at the top (80 to 88 in, above the centroid: the prestress tensions the bottom), loads
+    # x 1.2: Eriksson's least cracked I (5 % of the uncracked I) and its live-load stage measured from zero
+    # stress where the prestress and self weight alone crack (0.75L), from the stage start near the ends
+    # where they do not (D + L: f = 1); README 17
+    "T-Spandrel 40ft strands top": ("T-Spandrel.ebf", combine(
+        length(480), strand_group(0, bottom=80.0), strand_group(1, rows=3, bottom=84.0, spacing=2.0),
+        scale_loads(1.2), analysis_points(*SPANDREL_40))),
     # user-defined analysis points (Eriksson Settings.AnalysisPoints)
     "T-Inverted T user points": ("T-Inverted T.ebf", analysis_points(37.3, 123.7, 301.1, 555.55)),
     "DT 50ft user points": ("DT 50ft 750.ebf", analysis_points(17.0, 88.8, 250.25)),

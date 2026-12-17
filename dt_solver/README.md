@@ -245,11 +245,13 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    `percentCracked`; Ma the combination's total moment, Mcr the total moment cracking the bottom fibre at
    7.5√f'c - with the prestress's lateral bending at the bottom corner where its force is off the section's
    vertical centroidal axis, L beams, eccentric inverted tees and spandrels, item 18; on an inverted tee / L
-   beam whose dead-load state is hogging, from the ledge top: item 17's stage rule), both
+   beam whose dead-load state is hogging, from the ledge top, and from zero stress where the prestress and
+   self weight alone crack - strands above the centroid: item 17's stage rule), both
    deflections integrated along the member. Icr(x) (`CompositeCracked.Izz`) is the transformed
    I (about its own centroid) of the concrete in compression plus the steel (n·A; (n − 1)·A where the
    concrete around it is in compression) of the cracked section under the combination's total moment,
-   wherever that section has tension at the bottom; the uncracked transformed I elsewhere. For .ebf imports
+   wherever that section has tension at the bottom (Eriksson's: never below 5 % of the uncracked transformed
+   I, item 17); the uncracked transformed I elsewhere. For .ebf imports
    the cracked section is Eriksson's own analysis (item 17: exact up to its bisection stop), otherwise item 8's
    staged no-tension state. With Eriksson's own Icr(x) the rule reproduces all 30 cracked combinations checked
    to 4 digits (DT, 3-stem tee, hollow core, inverted tee topped / untopped, bars); with dt_solver's (item 17)
@@ -532,7 +534,20 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    - Δfps = n × the concrete stress at the strand force centroid; the point is cracked when the uncracked
      transformed section has tension at the bottom. Eriksson runs the analysis at every point, also where the
      service bottom stress is compressive, and reports a negative Δfps where the strand level stays below
-     decompression.
+     decompression;
+   - the cracked I is never below 5 % of the uncracked transformed I (`ERIKSSON_ICR_FLOOR`): CompositeCracked
+     against the composite transformed I, NonCompositeCracked (below) against the transformed precast I; Δfps
+     and the profile are the analysis's own. It binds where the compression zone and the strands give almost
+     no I: strands at the top of a spandrel ("PR SP strands top", r2 probe: 10 stem strands at 80–88 in of
+     the 90 in spandrel, 2 ledge strands - CompositeCracked.Izz 32323.192216 = 0.05 × 646463.844325, the
+     uncracked transformed I, at every cracked point where the analysis gives less, 41497 unfloored where it
+     gives more; A, ȳ and the bisection height as the analysis) and a lightly prestressed topped girder ("T-Inverted
+     T 60ft fc7000" with 6 of its 32 strands: CompositeCracked 13620.9 = 0.05000 × 272418.0, NonCompositeCracked
+     8143.4 = 0.05000 × 162867.9 at every cracked point, analysis 0.026 / 0.031; live and total deflection
+     then within 1e-6, were 91 % / 61 % off; a probe only: such a member's Δfps is far beyond fpu and
+     Eriksson's crack-spacing limit negative, −1.0 in, where dt_solver reports 0). At the member ends (zero
+     moment) Eriksson reports other values there (0.35 × the transformed I, or the gross I), which no
+     deflection uses.
    Result over the 79 cases with Δfps: Δfps within 0.05 % at every point with Eriksson Δfps > 0 but the
    bisection-stop points below (was up to 27 % on girders, 54 % on spandrels, 28 % on double tees), the
    crack-control flags and spacing exact (4 and 6 points differing on "T-Inverted T 60ft fc7000" / "point
@@ -656,6 +671,30 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
      in dt_solver (their total deflection 0.8–9.5 % off in those combinations; not verification cases). A stage
      without load is reported as 1 once the member is cracked, with one exception on an L beam (item 18; no
      deflection depends on it; not compared).
+   - (Resolved for .ebf imports) Strands above the centroid, the prestress tensioning the bottom ("PR SP
+     strands top", r2 probe: live deflection 332–360 % and total 171 % off, f 0.50 off). Two rules: the
+     cracked-I floor above, and the start of the live-load stage. At a point where the prestress and self
+     weight alone (the stage-0 state; item 18's lateral term where the stage's end cracks the bottom; the
+     combination's dead-load factor on the self weight) already exceed fr at one of the vertices below the
+     composite centroid, Eriksson measures the live stage from zero stress, f_4 = (σe − fr)/σe; elsewhere by
+     the stage rule above. The dead-load stages keep the stage rule (f_3 = 1 on these members, where zero
+     stress would give 0.32–0.55). Found on the probe and 12 Eriksson variants of it (Dc × 0, 0.25, 2, 3;
+     live × 1.6, 1.8, 1.9, 2; Dc × 0 with live × 2 and × 2.8; stem strands at 46–54 in, where they precompress
+     the bottom, with Dc × 2.5 and × 4): f_4 to 1e-6 in all 26 loaded combinations - zero start in the span
+     (0.394077–0.649014, the stage rule gives 1), the stage rule 0.94·L from the start, where the prestress
+     and self weight stay 5–34 psi below fr (1 in the D + L of live × 2 and Dc × 3, 0.861662 with Dc × 0 and
+     live × 2.8), the stage rule throughout with the strands at mid-height. Ruled out: the prestress alone as
+     the gate (Dc × 0, live × 2.8: 577 psi < fr = 581 psi at 0.93·L, yet zero start there), the stage's start
+     stress σs (live × 2: σs = 603 psi > fr at 0.94·L, yet the stage rule there), a negative eccentricity
+     alone (the mid-height strands), and the live factor. With the floor and this rule the live and total
+     deflection of every probe are within 0.08 % at every point, but those of Dc × 0.25 and of the mid-height
+     strands with Dc × 2.5, whose composite-dead stage Eriksson reports cracked (1 / 0.192642) where its stage
+     rule gives 0 (total 14 % / 18 % off; with Eriksson's f_3 within 0.08 % too: another rule). The empty
+     live stage of the 1.0D combinations also comes out from zero stress on these members (0.322496) where
+     dt_solver reports 1 (not compared, item 18). Verification case "T-Spandrel 40ft strands top" (the 40 ft
+     spandrel with its stem strands at 80–88 in, loads × 1.2: f_4 = 1 for D + L from the stage rule near the
+     ends, 0.645989 for 0.75L from zero at midspan, CompositeCracked at the floor at 114–120 of 122 points;
+     was 149 % / 126 % off in live / total deflection and f 0.35 off, now within 0.005 % at every point).
    Probe and fitting scripts: the session scratchpad (not kept in the repo).
 18. (Resolved) L beams, and the cracked fraction's lateral prestress term (L beams, inverted tees,
    spandrels). Eriksson bends the L beam about its horizontal
