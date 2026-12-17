@@ -122,11 +122,21 @@ class DoubleTeeSolver:
         self.live_cases = LIVE_CASES + (("Lspan", "Lovh") if self.pattern else ())
         # pattern live load on ledges (Eriksson PatternLiveLoads "torsion" patterns): each live combination
         # is repeated with the eccentric live load on one side removed (live on the -e side only, and on
-        # the +e side only); centric live load stays in both. Only when some live load is eccentric.
-        self.torsion_pattern = dt.pattern_live and (
-            any(ll.w_start.get("L", 0.0) or (ll.w_end or {}).get("L", 0.0) for ll in dt.line_loads
-                if abs(ll.ecc_start) > 1e-9 or abs(ll.ecc_end or 0.0) > 1e-9)
-            or any(pl.P.get("L", 0.0) and pl.ecc for pl in dt.point_loads))
+        # the +e side only); centric live load stays in both. As Eriksson, a variant only when the side it
+        # removes carries eccentric live load and some live load is left (on the other side or centric): with
+        # eccentric live load on one side only there is one variant (the centric live load alone), or none
+        # without centric live load (README item 25)
+        sides = set()
+        if dt.pattern_live:
+            for ll in dt.line_loads:
+                if ll.w_start.get("L", 0.0) or (ll.w_end or {}).get("L", 0.0):
+                    sides |= {self._ecc_sign(p[4], p[5]) for p in self._line_parts(ll, "L", 0)
+                              if p[2] or p[3]}
+            sides |= {self._ecc_sign(pl.ecc) for pl in dt.point_loads if pl.P.get("L", 0.0)}
+        # torsion pattern cases: Lpos removes the -e side's live load, Lneg the +e side's
+        self.torsion_cases = tuple(case for case, removed in (("Lpos", -1), ("Lneg", 1))
+                                   if removed in sides and sides - {removed})
+        self.torsion_pattern = bool(self.torsion_cases)
         if self.torsion_pattern:
             self.live_cases += ("Lneg", "Lpos")
         self._build_sections()
@@ -152,6 +162,8 @@ class DoubleTeeSolver:
                     out.append(LoadCombination(f"{cb.label} ({tag})", f))
             if self.torsion_pattern and cb.factors.get("L"):
                 for case, tag in (("Lpos", "eccentric live on +e side only"), ("Lneg", "eccentric live on -e side only")):
+                    if case not in self.torsion_cases:
+                        continue
                     f = dict(cb.factors)
                     f[case] = f.pop("L")
                     out.append(LoadCombination(f"{cb.label} ({tag})", f))
@@ -502,9 +514,45 @@ class DoubleTeeSolver:
             out = min(out, d / self.bar_ld(b, fc, anchor))
         return max(0.0, min(1.0, out))
 
+    def _eriksson_stirrup_spans(self):
+        """(lo, hi, hi_open, Av/s) of every stirrup zone with criteria.stirrup_credit = "eriksson" (Eriksson
+        Beam; README item 23), lo and hi in ft: a symmetric zone's mirror is a zone of its own; each reaches
+        12 in past both ends of its length; where the clear gap to a neighbouring zone is under 24 in both stop
+        at its middle (the middle itself goes to the later zone); zones that touch or overlap keep their full
+        12 in. A point exactly on a reach or gap-middle boundary falls either side by float noise in Eriksson;
+        this form (in ft: lo = (start - 12)/12, hi = end/12 + 1, x/12 compared exactly) reproduces all 15 such
+        points of the probes "T-Inverted T P1 40ft stirrup zones" and "P5 40ft stirrup gaps"."""
+        if getattr(self, "_st_spans", None) is None:
+            inst = []
+            for z in self.dt.stirrup_zones:
+                if z.spacing <= 0:
+                    continue
+                inst.append((z.start, z.start + z.length, z.av / z.spacing))
+                if z.symmetric:
+                    inst.append((self.L - z.start - z.length, self.L - z.start, z.av / z.spacing))
+            spans = []
+            for i, (a, b, rate) in enumerate(inst):
+                lo, hi, hi_open = (a - 12.0) / 12.0, b / 12.0 + 1.0, False
+                for j, (a2, b2, _) in enumerate(inst):
+                    if j == i:
+                        continue
+                    if 1e-9 < a2 - b < 24.0 - 1e-9 and (b + (a2 - b) / 2) / 12.0 <= hi:
+                        hi, hi_open = (b + (a2 - b) / 2) / 12.0, True
+                    if 1e-9 < a - b2 < 24.0 - 1e-9:
+                        lo = max(lo, (a - (a - b2) / 2) / 12.0)
+                spans.append((lo, hi, hi_open, rate))
+            self._st_spans = spans
+        return self._st_spans
+
     def av_per_in(self, x):
         """Provided stirrup area per unit length at x (in2/in)."""
         av = self.dt.stirrup_av_per_in
+        if getattr(self.c, "stirrup_credit", "spacing") == "eriksson":
+            xf = x / 12.0
+            for lo, hi, hi_open, rate in self._eriksson_stirrup_spans():
+                if xf >= lo and (xf < hi if hi_open else xf <= hi):
+                    av += rate
+            return av
         for z in self.dt.stirrup_zones:
             if z.spacing <= 0:
                 continue
@@ -1533,12 +1581,20 @@ class DoubleTeeSolver:
                     lb2 = dt.bearing_length / 2
                     lb_e = getattr(dt, "bearing_length_end", None)
                     d_end = (1 - row["xr"]) * self.L - dt.bearing_end - (lb2 if lb_e is None else lb_e / 2)
-                    if x - (dt.bearing_start + lb2) < h or d_end < h:
+                    d_start = x - (dt.bearing_start + lb2)
+                    if d_start < h or d_end < h:
                         L_t = h if loc + s_t > 2 * h / 3 + 1e-9 else h - loc
                         k_t, region = 2.4, "end"
                     else:
                         L_t, k_t, region = h, 2.76, "transition"
-                    at_s = Tu / (c.phi_shear * dt.mild.fy * Dw * k_t * L_t)
+                    # criteria.slender_flexure_region = "eriksson" (.ebf imports): Eriksson's flexure region, 3h
+                    # or more from both bearing centrelines, designs no torsion steel (TorsionDesignRequired
+                    # False, Ati = Al = 0; README item 10)
+                    flex = (getattr(c, "slender_flexure_region", "none") == "eriksson"
+                            and d_start >= 3 * h - 1e-9 and d_end >= 3 * h - 1e-9)
+                    if flex:
+                        region = "flexure"
+                    at_s = 0.0 if flex else Tu / (c.phi_shear * dt.mild.fy * Dw * k_t * L_t)
                     al = at_s * L_t
                     # maximum torque (Eriksson TuMax, exact on 7 probes): phi 1.13 lam sqrt(f'c) Dw Lc^2,
                     # Lc = h - bottom tieback height when the top tieback is at or below 2h/3 (CheckLine22),
@@ -1713,8 +1769,15 @@ class DoubleTeeSolver:
                 on = [s for s, lt_s in zip(self.dt.strands, lts) if self.bond_fraction(s, x, lt_s) > 0]
                 low = min(on, key=lambda s: s.y_at(x)) if on else None
                 fs = dfps
+                # a bar's cc: its clear cover to the tension face (ACI 24.3.2); criteria.crack_control_cover =
+                # "nearest" (Eriksson Beam, .ebf imports; README item 26): to the nearest precast surface, so a
+                # bar near a side face gives the smaller cc
+                near = getattr(self.c, "crack_control_cover", "tension_face") == "nearest"
+                g = self.geom
                 covers = ([low.y_at(x) - low.diameter / 2 - ymin] if low else []) + \
-                         [b.y - b.diameter / 2 - ymin for b, _ in bars]
+                         [(shp.surface_distance(g.solids, g.voids, b.x, b.y)
+                           if near and shp.in_concrete(g.solids, g.voids, b.x, b.y) else b.y - ymin)
+                          - b.diameter / 2 for b, _ in bars]
                 cc = min(covers) if covers else 0.0
                 # Table 24.3.2: strands alone 2/3, bars combined with strands 5/6 (fs = delta fps,
                 # 24.3.2.2; cc to the steel nearest the tension face) - as Eriksson
@@ -1815,13 +1878,19 @@ class DoubleTeeSolver:
                 if worst is None or r["tension_bottom"] > worst[1]["tension_bottom"]:
                     worst = (label, r)
         ft = worst[1]["tension_bottom"]  # precompressed tensile zone
+        ft_any = max(r["tension"] for rows in res.combos.values() for r in rows)
         lim_u = c.class_u * con.lightweight_lambda * sq
         lim_t = c.class_t * con.lightweight_lambda * sq
-        cls = "U" if ft <= lim_u else ("T" if ft <= lim_t else "C")
+        # criteria.service_class_fibre = "any" (Eriksson Beam, .ebf imports): the class from the largest tension
+        # in any fibre (found on "T-Inverted T D4 50ft overhang bars pattern": top 941 psi over the overhang's
+        # bearing; "T-Inverted T P2 30ft unloaded fc5000": top 603 psi under the prestress alone - both Class T
+        # in Eriksson with the bottom in Class U)
+        f_cls = ft_any if getattr(c, "service_class_fibre", "bottom") == "any" else ft
+        cls = "U" if f_cls <= lim_u else ("T" if f_cls <= lim_t else "C")
         comp = near_max(((r["comp_total"], l, r) for l, rows in res.combos.items() for r in rows), key=lambda t: t[0])
         sust = near_max(((r["comp_sustained"], l, r) for l, rows in res.combos.items() for r in rows), key=lambda t: t[0])
         res.summary.update({
-            "ft_any_psi": max(r["tension"] for rows in res.combos.values() for r in rows),
+            "ft_any_psi": ft_any,
             "service_class": cls, "ft_psi": ft, "ft_at_xr": worst[1]["xr"], "ft_combo": worst[0],
             "class_u_limit_psi": lim_u, "class_t_limit_psi": lim_t,
             "fc_total_psi": comp[0], "fc_total_limit_psi": c.service_comp_total * fc, "fc_total_at_xr": comp[2]["xr"],
@@ -1850,7 +1919,12 @@ class DoubleTeeSolver:
                                    ("phi_dev_weight = area", getattr(c, "phi_dev_weight", "") == "area"),
                                    ("bar_cover = section", getattr(c, "bar_cover", "") == "section"),
                                    ("live_defl_cases = L", getattr(c, "live_defl_cases", "") == "L"),
-                                   ("total_defl_dead = combination", getattr(c, "total_defl_dead", "") == "combination"))
+                                   ("total_defl_dead = combination", getattr(c, "total_defl_dead", "") == "combination"),
+                                   ("stirrup_credit = eriksson", getattr(c, "stirrup_credit", "") == "eriksson"),
+                                   ("crack_control_cover = nearest", getattr(c, "crack_control_cover", "") == "nearest"),
+                                   ("slender_flexure_region = eriksson",
+                                    getattr(c, "slender_flexure_region", "") == "eriksson"
+                                    and c.torsion_method == "Slender"))
                   if act]
             if on:
                 res.messages.append("Eriksson-matching option(s) active, less conservative than the defaults: "
@@ -2293,7 +2367,9 @@ class DoubleTeeSolver:
         steel = []
         for s, fse, lt_s in zip(self.dt.strands, st["fse_i"], self._each(st["lt"])):
             f = self.bond_fraction(s, x, lt_s)
-            if f > 0:
+            # a strand at its debond point (f = 0) is in the section as steel without prestress, as in
+            # the uncracked section (_bonded_key; README item 17)
+            if f > 0 or min(x - s.debond_start, self.L - x - s.debond_end) > -1e-9:
                 steel.append((s.y_at(x), s.area, n, f * (fse + n * sl), 1.0))
         ns = len(steel)
         long_term = L.get("SH", 0.0) + L.get("CR", 0.0)

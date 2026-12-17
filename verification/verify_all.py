@@ -82,10 +82,14 @@ def run_case(ebf, ref):
             if key == "fps_ksi":
                 # Eriksson's summary Fps is at its controlling flexure point (the same point as ours: Mu/phiMn
                 # matches); it leaves strands short of full development out of Ap and reports the developed
-                # strands' fps, while dt_solver averages over all of Aps. Compare the same force Ap fps there.
+                # strands' fps, while dt_solver averages over every strand past its debond point there.
+                # Compare the same force Ap fps.
                 xu = sm["flexure_at_xr"]
                 rpm = min(ref["stages"]["InPlace"]["StrengthResults"][0]["points"], key=lambda p: abs(p["x"] - xu))
-                theirs *= rpm.get("Strength.Flexure.Ap", dt.aps) / dt.aps
+                xin = xu * dt.length
+                aps_x = sum(st.area for st in dt.strands if s.present(st, xin)
+                            and min(xin - st.debond_start, dt.length - xin - st.debond_end) > 0) or dt.aps
+                theirs *= rpm.get("Strength.Flexure.Ap", aps_x) / aps_x
         rows.append((label, ours, theirs, dec))
     rows.append(("service class", sm["service_class"], rs["service_class"], None))
 

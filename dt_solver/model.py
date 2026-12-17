@@ -114,8 +114,9 @@ class MildBar:
 @dataclass
 class StirrupZone:
     """Stirrups at `spacing` from `start` over `length` (in, from the member start); av = area of one
-    stirrup set across all webs (in2). Eriksson credits a zone from one spacing before its first
-    stirrup to one spacing past its last; symmetric zones are mirrored about midspan."""
+    stirrup set across all webs (in2). A zone is credited from one spacing before its first stirrup to one
+    spacing past its last (criteria.stirrup_credit = "eriksson": 12 in past both ends of its length, overlaps
+    summed; README item 23); symmetric zones are mirrored about midspan."""
     start: float
     length: float
     spacing: float
@@ -271,6 +272,10 @@ class Criteria:
     # developed deformed bars (not mesh) in tension at or below the strand centroid, else 2/3; "any" =
     # any bonded bar or mesh wire in tension (Eriksson Beam; .ebf imports)
     crack_control_bars: str = "tension_layer"
+    # cc of a bar in the crack-control spacing (Table 24.3.2): "tension_face" = its clear cover to the tension
+    # face (ACI 24.3.2); "nearest" = Eriksson Beam: its clear cover to the nearest precast surface - a bar near
+    # a side face gives a smaller cc and a larger spacing (not conservative; .ebf imports)
+    crack_control_cover: str = "tension_face"
     # reinforcement inside the flexural compression zone (above the neutral axis): "none" = each bar or
     # strand at its own strain-compatible stress (the default); "eriksson" = Eriksson Beam: the stress of
     # the concrete at its level (Popovics curve, eps0 = 0.003) is taken off its stress magnitude - the
@@ -312,6 +317,20 @@ class Criteria:
     # same factors on the sustained moment in Ma of the cracked live / total deflection; Eriksson Beam, .ebf
     # imports)
     total_defl_dead: str = "full"
+    # stirrup zones in Vs (ACI 22.5.10.5): "spacing" = a zone gives Av/s from one spacing before its first
+    # stirrup to one spacing past its last, a symmetric zone and its mirror counted once where they overlap;
+    # "eriksson" = Eriksson Beam: each zone (a symmetric zone's mirror as a zone of its own) reaches 12 in past
+    # both ends of its length (to the middle of a narrower gap to the next zone) and adds its Av/s wherever it
+    # reaches - overlapping zones, and a zone and its own mirror, are summed (not conservative; .ebf imports)
+    stirrup_credit: str = "spacing"
+    # Class U / T / C (ACI 24.5.2.1): "bottom" = from the tension in the precompressed tension zone (the
+    # bottom); "any" = Eriksson Beam: from the largest tension in any fibre of the precast - also the top over
+    # an overhang's bearing or under the prestress alone (conservative; .ebf imports)
+    service_class_fibre: str = "bottom"
+    # slender spandrels (torsion_method "Slender"): "none" = the transition-region design wherever the end
+    # regions end; "eriksson" = Eriksson Beam's flexure region, 3h or more from both bearing centrelines, with
+    # no torsion reinforcement designed there (At/s = Al = 0; not conservative; .ebf imports)
+    slender_flexure_region: str = "none"
     torsion_xxy: Optional[float] = None       # user-defined sum(x^2 y), in^4 (None: from the section)
     torsion_support_location: float = 12.0    # slender spandrel: bottom tieback height above the bottom, in
     torsion_support_spacing: float = 72.0      # slender spandrel: bottom to top tieback, in

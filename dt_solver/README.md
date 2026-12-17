@@ -168,7 +168,7 @@ code class is `PciDesignHandbook_7th.BearingChecks`), as Eriksson Beam v5.3 repo
 
 ## Verification against Eriksson Beam
 
-`verification\` holds the cases (`cases\*.ebf`, 37 of them), Eriksson's own results extracted from its engine at
+`verification\` holds the cases (`cases\*.ebf`, 97 of them), Eriksson's own results extracted from its engine at
 every analysis point (`reference\*.json`, `reference\*.geometry.json`) and the tools:
 - `make_cases.py` (JSON edits of the demo file) and `make_api_cases.py` (edits through Eriksson's own object
   model with the 32-bit `.venv32`, saved by Eriksson: draping, rebar, mesh, stirrups, point moments, cantilevers,
@@ -180,7 +180,11 @@ Cases: 9 straight-strand double tees; Eriksson's 5 built-in templates (inverted 
 core, stadium riser); harped 1- and 2-point drapes; rebar (two spans) and mesh; inverted tee / L beam with top
 release steel and untopped; stirrup zones; point loads; applied moments; an 8 ft cantilever with and without
 pattern live load; wind pressure + suction; transportation and erection stages; 0.6 in strands; lightweight
-concrete; 0.75 pull; manual losses; 3-stem and single tee; 2 ft hollow core.
+concrete; 0.75 pull; manual losses; 3-stem and single tee; 2 ft hollow core. From the round-2 discovery
+(items 23–25): "T-Inverted T D4 50ft overhang bars pattern" (72 in overhang with top bars, pattern live load,
+Class T from the top fibre), "T-Inverted T D5 40ft dapped bars cracked" (dapped, bottom bars, stirrup zones
+reaching 12 in past their ends and doubled where a symmetric zone meets its mirror) and "T-L Beam D8 48ft
+untopped pattern handling" (eccentric live load on one side with centric live load: one pattern variant).
 
 - Section properties, composite properties, shear sections and strand positions: exact for every case checked.
 - Harped strands: stresses, losses, camber, φMn, Vcw with Vp and φVn exact.
@@ -330,6 +334,17 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    Maximum torque (Eriksson TuMax, exact on 7 probes incl. f'c 8000): φ·1.13·λ√f'c·Dw·Lc², Lc = h − bottom
    tieback when the top tieback is at or below 2h/3 (Eriksson's CheckLine22), else h; it is the slender
    spandrel's φTn and drives the shear + torsion section check row.
+   Flexure region (`criteria.slender_flexure_region = "eriksson"`, .ebf imports; default "none"): 3h or more
+   from both bearing centrelines Eriksson reports `TorsionRegion` "Flexure", `TorsionDesignRequired` False and
+   Ati = Aℓ = 0 (its shear `AllowableSpacing` goes from 12 to 24 in there). Found on the r2 discovery case
+   "T-Spandrel D12 48ft debond line handling" (h 90 in, bearings at the ends: Flexure from 0.48 to 0.52, the
+   transition boundary between 270.7 and 276.5 in, 3h + 3 = 273 in; At/s was 30 % off, Aℓ 23 %) and confirmed
+   on the probe "T-Spandrel P4 60ft flexure region" (start bearing set back 30 in, pad 6 in: Flexure from
+   between 302.4 / 304.0 in (33 + 270 = 303) to between 446.4 / 448.0 in (717 − 270 = 447), the end regions
+   ending at 33 + h and 717 − h). The other spandrels (24 to 40 ft) are shorter than 6h plus their bearing
+   offsets and have no flexure region. Eriksson's EndRegionLength equals h on every case, so 3h and
+   EndRegionLength + 2h are not told apart. Not conservative (no torsion steel where the transition design
+   asks for some), so off by default.
 11. Deflection allowables: Eriksson checks every point against span/n (overhang tips included). dt_solver does the
    same for bearing stubs shorter than the member depth, but checks a real cantilever tip against 2 × overhang/n
    (stricter), and only downward movement counts. The check row reports value and allowable at the same point.
@@ -350,8 +365,12 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    `phi_dev_weight` ("area" on import, "force" default; item 19: can raise φ where strands are not fully
    developed), `bar_cover` ("section" on import, "fixed" default; item 20), `camber_lt` ("final" on import,
    "camber" default; item 22: a shorter lt, slightly more camber), `live_defl_cases` ("L" on import, "all"
-   default; item 22), `total_defl_dead` ("combination" on import, "full" default; item 22). A JSON / GUI design
-   with any of these set to the Eriksson value gets a result message naming them. `losses.early_relaxation`
+   default; item 22), `total_defl_dead` ("combination" on import, "full" default; item 22), `stirrup_credit`
+   ("eriksson" on import, "spacing" default; item 23), `slender_flexure_region` ("eriksson" on import, "none"
+   default; item 10), `crack_control_cover` ("nearest" on import, "tension_face" default; item 26). A JSON / GUI
+   design
+   with any of these set to the Eriksson value gets a result message naming them. `service_class_fibre` ("any"
+   on import, "bottom" default; item 24) is Eriksson's but conservative and not flagged. `losses.early_relaxation`
    ("eriksson" / "magura") and `losses.handling_losses` ("release" / "construction") are also set on import
    only (item 1); they lower the losses before the in-place stage (more prestress at release and handling: the
    conservative side for the stress checks there), so they are not flagged; nor are `phi_dev_transition`
@@ -404,6 +423,12 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
      negative). With manual losses Eriksson reports the stresses its manual ES and CR imply, fcir =
      ES·Eci/(Kes·Eps) and fcir − |fcds| = CR·Ec/(Kcr·Eps) (both exact on "DT 50ft manual losses"), so there
      n·(fcir + fcds) = CR/Kcr;
+   - a strand exactly at its debond point (transferred fraction 0) stays in the section as steel without
+     prestress, as in the uncracked transformed section (`_bonded_key`). Found on "T-Inverted T D3 64ft harped
+     h80" (r2 discovery case, 120 in debonding, an analysis point at 120 in): Icr there 6.7 % below Eriksson's
+     and Δfps 5.5 % off before, both exact after; confirmed on "T-Inverted T 60ft fc7000" (x = 0.13333: Icr
+     247342 / 255102 → 248350 / 256430 = Eriksson, Δfps −1029.7 → −1024.9 = Eriksson) and "T-Inverted T point
+     loads" (x = 0.16: Icr 272978 → 273678 = Eriksson);
    - bonded bars prestressed by the concrete's shrinkage and creep, −(SH + CR)·Es/Eps × their developed fraction
      (a bar starting inside the cracked zone matches only with the development ramp);
    - topped members carry a fictitious axial force R = n_top·A_top·σ1(ym) and moment R·ym + n_top·k·A_top·T²/12,
@@ -513,7 +538,10 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
      force weighting 0.0004 low).
    Result: φMn along the member within 0.006 % on every girder, L beam and spandrel (0.0003 % on the DT
    cantilever's hogging zone, was 0.55 %, with item 20), summary φMn and fps within 0.0001 % (fps compared at
-   the controlling flexure point, where Eriksson reports it), Mu/φMn within 0.0007 %, discrete-point φMn
+   the controlling flexure point, where Eriksson reports it, as the force Ap·fps: Eriksson's Ap counts the
+   developed strands, dt_solver's fps averages over every strand past its debond point there - with debonded
+   strands at that point verify_all used to divide by the whole Aps, 17 % off on the r2 discovery case "T-L
+   Beam D7 24ft heavy ledge stirrups" with the forces equal), Mu/φMn within 0.0007 %, discrete-point φMn
    within 0.0007 %. The stadium riser (biaxial bending, inclined neutral axis) stays within 0.042 %.
    Seen but not pursued (probe-only): with pull 0.60 a debonded strand's developed fraction at midspan is
    0.981 in Eriksson vs 0.987 here, and two strand groups stacked on one row (strands on the section edge)
@@ -593,11 +621,62 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    total-deflection gap was the cracked live-load gap of item 2 to 1e-5 in (dead-load profile within
    0.002 %), closed by item 17's cracked analysis; the live and total deflection of every Class T / C member
    whose dead load does not crack it now match too (item 17 lists the one that does).
+23. (Resolved for .ebf imports) Provided stirrup zones (Av provided mode). Eriksson reports
+   `Strength.Shear.AvProvided` per foot (Av/s × 12) and its `VsProvided` = Av/s·fy·d. Found on the r2 discovery
+   cases "T-Inverted T D5 40ft dapped bars cracked", "T-L Beam D7 24ft heavy ledge stirrups" and "T-Spandrel
+   D15 28ft dapped stirrups" (φVn 26 %, 36 % and 37 % low: a symmetric zone longer than half the member, or
+   reaching to within 12 in of its mirror, is counted twice by Eriksson) and pinned on two probes with
+   non-symmetric zones, gaps and abutting zones ("T-Inverted T P1 40ft stirrup zones", "P5 40ft stirrup gaps",
+   2 in point spacing at every zone end):
+   - every zone covers its length (start .. start + length) and 12 in past each end, whatever its spacing
+     (s = 4, 6, 8, 10 and 12 in: Z2 of P1, start 80 / end 130, credited from 68 to 142 inclusive; 12 in also
+     on D5 (81.6 credited, 86.4 not, after a zone ending at 74 in) and D7);
+   - a symmetric zone's mirror is a zone of its own, and where zones overlap (a zone and its mirror included)
+     their Av/s add up: P1's symmetric zone 200..296 in doubled from 188 to 292 in exactly;
+   - where the clear gap between two zones is under 24 in both stop at its middle and the middle point goes to
+     the later zone (gaps of 10, 14 and 16 in: P5 45 / 168 in, P1 177 in; a symmetric zone 16 in short of its
+     mirror is not doubled); gaps of 24 in or more keep the full 12 in (30 and 42 in seen), and zones that touch
+     keep them too (P1 130 in: both zones credited from 118 to 142).
+   `criteria.stirrup_credit = "eriksson"` (.ebf imports); default "spacing" (one spacing past the end stirrups,
+   overlaps counted once: the stirrups a symmetric zone puts on both sides of midspan are the same bars, and a
+   gap without stirrups gets no credit beyond a spacing). Result: φVn of D5, D7 and D15 within 0.1 % (were 26 %,
+   36 % and 37 % off) and both probes exact. Points exactly on a boundary go either way in Eriksson by float
+   noise (P1 leaves out x = 50.0 in, 12 in past the first zone 2 .. 38 in, but credits the same exact distance at
+   142, 292 and 308 in): the boundaries are compared in feet, from = (start − 12)/12, to = end/12 + 1, middle of
+   a gap = its value/12, against x/12 - this reproduces all 15 boundary points of P1 and P5 (50.0/12 =
+   4.166666666666667 > 38/12 + 1 = 4.166666666666666; was φVn 32 % at that point).
+24. (Resolved for .ebf imports) Class U / T / C. Eriksson classifies by its summary tension, the largest tension
+   at any fibre of the precast, not the bottom (precompressed tension zone, ACI 24.5.2.1): "T-Inverted T D4 50ft
+   overhang bars pattern" (top 941 psi over the bearing of a 72 in overhang, bottom Class U) and the probe
+   "T-Inverted T P2 30ft unloaded fc5000" (no superimposed load: top 603 psi > 7.5√f'c = 530 psi from the
+   prestress alone, bottom in compression) are Class T in Eriksson. `criteria.service_class_fibre = "any"` (.ebf
+   imports; conservative); default "bottom". The class does not change Eriksson's crack control (bottom face
+   only, item 15) or its cracked analysis (item 17).
+25. (Resolved) Pattern live load on ledges with the eccentric live load on one side only: Eriksson repeats a
+   live combination only with a pattern that differs from it and keeps some live load - the eccentric live load
+   on one side removed when centric live load or live load on the other side remains. Live load on one side
+   with centric live load: one variant (the centric live alone; "T-L Beam D8 48ft untopped pattern handling",
+   +e side, and the probe "T-Inverted T P7 pattern live one side centric", −e side: 13 combinations = 9 + 4);
+   on one side alone: none (probes "P3 pattern live one side", −e, and "P6 pattern live plus side", +e: 9
+   combinations); both sides: both variants (as before). dt_solver repeated every live combination twice
+   (17 instead of 13 on D8; the duplicate and the dead-only variant changed no envelope, only the bearing
+   check's count). In the same probes (no wind load in the model, wind combinations included) Eriksson still
+   runs every wind combination a second time with suction; the .ebf import now adds the suction twins whatever
+   the wind load (P2: 9 combinations and 9 bearing results; was 6).
+26. (Resolved for .ebf imports) Crack-control cover of a bar (ACI 24.3.2, Table 24.3.2): Eriksson's cc for a
+   bonded bar is its clear cover to the nearest precast surface, not to the tension face. Found on the r2
+   discovery case "T-Spandrel D13 36ft cracked bars" (#6 bars 1.5 in from the spandrel's face at 7 in: Eriksson's
+   spacing is the 12(40000/fs) branch, i.e. cc ≤ 1.13 in = the side cover 1.125 in, not the strands' 1.74 in;
+   the spacing limit was 16.8 % low) and confirmed on two probes with #5 bars 1.25 in from the side faces
+   ("T-Inverted T P8 60ft side bars crack control" 15.5 % → 0.0000 %, "T-Spandrel P9 36ft side bars crack
+   control" 23.7 % → 0.0003 %); every suite case unchanged (bars there have their least cover at the bottom).
+   The strands keep their cover to the bottom face (matched on every Class C case). `criteria.crack_control_cover
+   = "nearest"` (.ebf imports; not conservative: a smaller cc allows a larger spacing); default "tension_face".
 
 Other Eriksson options reproduced: user analysis points (`Settings.AnalysisPoints` → `extra_points_in`, rows
 flagged `user_point`; values at the points match Eriksson), pattern live load on ledges
 (`StructuralModel.PatternLiveLoads`: each live combination repeated with the eccentric live load on one side
-removed — Tu = 1.6·w·e·L/2 exactly as Eriksson), the torsion cross-section limit as a check row (Eriksson's
+removed — Tu = 1.6·w·e·L/2 exactly as Eriksson; which variants, item 25), the torsion cross-section limit as a check row (Eriksson's
 "Section exceeds geometry limit for torsion" / "Tu > Tu,max", evaluated from the support when
 CheckShearTorsionWithinCriticalDistance is on, else from the critical section), legacy Eriksson 4.x files
 (the shipped templates: ConcreteFinal/ConcreteTopper blocks).
