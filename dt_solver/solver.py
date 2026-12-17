@@ -2470,7 +2470,7 @@ class DoubleTeeSolver:
             loaded = any(abs(beam.VM(ld, st["x"])[1]) > 1e-6 for st in ps)
             sfrac[combo.label] = [None, None, None, cfrac[combo.label] if loaded else None]
             if staged:
-                fk, d_cr = self._dead_stage_cracking(beam, ps, loads, combo, self._last_icr_points)
+                fk, d_cr = self._dead_stage_cracking(beam, ps, loads, combo, self._last_icr_points, ld)
                 sfrac[combo.label][:3] = fk
                 dead_c[combo.label] = [a + b for a, b in zip(dead_c[combo.label], d_cr)]
             # the floor live load's share, in the cracked state of the combination's whole transient load
@@ -2695,7 +2695,7 @@ class DoubleTeeSolver:
         cracked, _c, _A, _cy, I, _sig = self._eri_nc_section.analyse(steel, 0.0, Mnc)
         return I if cracked and I > 0 else nc.I
 
-    def _stage_crack_ratio(self, st, start, end, fr):
+    def _stage_crack_ratio(self, st, start, end, fr, gate=None):
         """Eriksson Beam's cracked fraction of one loading stage at st["x"] before its max over the
         member and the 0..1 clamp (percentCracked, README 17):
 
@@ -2707,10 +2707,14 @@ class DoubleTeeSolver:
         ledge top where the stage starts hogging (the
         prestress bending the precast up). Stresses staged: the non-composite moment on the transformed
         precast, the composite moment on the composite section, the prestress P at its eccentricity.
-        On a section whose bottom fibre the stage's end stress cracks, the prestress's lateral bending
+        Where the combination's service stress cracks the bottom fibre, the prestress's lateral bending
         (lateral_ps_tension, README 18) is added at every vertex (se at the worst bottom corner). With
         the start at the bottom this is (Ma - Mcr) / M_stage.
-        start, end: (non-composite, composite) moments. None where the stage does not raise the stress
+        start, end: (non-composite, composite) moments. gate: the (non-composite, composite) moments of
+        the combination's whole service load - dead and transient - whose bottom stress (without the
+        term) above fr adds the term (README 17, 18: a dead-load stage of a combination its transient
+        load cracks takes it, also where the dead load alone stays below fr); the stage's end by
+        default (the transient stage, the last). None where the stage does not raise the stress
         (se <= ss) or there is no prestress."""
         P = st["P"]
         if P <= 0:
@@ -2728,7 +2732,7 @@ class DoubleTeeSolver:
             # the precast's vertices below the composite transformed centroid (the precast's untopped)
             verts = [(vx, vy) for poly in self.geom.solids for vx, vy in poly if vy - y0 < cp.yb - 1e-9]
         se = sv(y0, end)
-        lat = self._lateral_ps_term(x, st) if se > fr else None
+        lat = self._lateral_ps_term(x, st) if sv(y0, end if gate is None else gate) > fr else None
         if lat is not None:
             se += max(lat(vx) for vx, vy in verts if vy <= y0 + 1e-9)
             ss = max(sv(vy, start) + lat(vx) for vx, vy in verts)
@@ -2752,12 +2756,14 @@ class DoubleTeeSolver:
             return ks[-1]
         return self._deflect(beam, curv, at)
 
-    def _dead_stage_cracking(self, beam, ps, loads, combo, icr_c):
+    def _dead_stage_cracking(self, beam, ps, loads, combo, icr_c, ld=None):
         """Eriksson Beam's cracked share of the dead-load deflection of one service combination
         (criteria: _staged_cracking; README 17). Its loading stages after the prestress and self weight
         - 1 the non-composite dead load Dnc, 2 the topping weight, 3 the sustained composite loads (Dc;
         R where sustained) - each crack by their own fraction f_k (_stage_crack_ratio, max over the
-        member, 0..1; the combination's dead-load factor on every moment, 0.6D: 0.6), and add
+        member, 0..1; the combination's dead-load factor on every moment, 0.6D: 0.6; the lateral
+        prestress term wherever the combination's whole service load - these stages plus its transient
+        load ld - cracks the bottom fibre, README 18), and add
         f_k (delta(M_k / Ec Icr,k) - delta(M_k / Ec I)), not scaled by the long-term multipliers:
         Icr,k the precast's own cracked I under the whole non-composite moment (_nc_cracked_I,
         Eriksson's NonCompositeCracked) for stages 1 and 2 against the transformed precast I, the
@@ -2774,14 +2780,16 @@ class DoubleTeeSolver:
             m.append(sum(fsus[k] * beam.VM(loads[k], x)[1] for k in self.sustained))
             Mnc = m[0] + m[1] + m[2]
             pts.append((st, m, Mnc))
+            # the combination's whole service state: its transient moment on the composite section
+            gate = (Mnc, m[3] + (beam.VM(ld, x)[1] if ld is not None else 0.0))
             tiny = 1e-6 * max(1.0, abs(Mnc) + abs(m[3]))
             for k in (1, 2, 3):
                 if m[k] <= tiny:
                     continue
                 frac[k - 1] = frac[k - 1] or 0.0
                 a = sum(m[:k])
-                r = (self._stage_crack_ratio(st, (a, 0.0), (a + m[k], 0.0), fr) if k < 3
-                     else self._stage_crack_ratio(st, (Mnc, 0.0), (Mnc, m[3]), fr))
+                r = (self._stage_crack_ratio(st, (a, 0.0), (a + m[k], 0.0), fr, gate=gate) if k < 3
+                     else self._stage_crack_ratio(st, (Mnc, 0.0), (Mnc, m[3]), fr, gate=gate))
                 if r is not None:
                     frac[k - 1] = max(frac[k - 1], r)
         frac = [None if f is None else min(1.0, max(0.0, f)) for f in frac]

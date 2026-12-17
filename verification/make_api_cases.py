@@ -341,6 +341,21 @@ def scale_loads(k):
     return f
 
 
+def scale_dead_live(kdnc, kdc, kl=1.0):
+    """Multiply the superimposed non-composite dead load by kdnc, the composite dead load by kdc and the
+    live load by kl (distributed and concentrated loads)."""
+    def f(p):
+        sm = p.StructuralModel
+        for d in sm.DistributedLoads:
+            for end in ("StartLoad", "EndLoad"):
+                ld = getattr(d, end)
+                ld.DeadNonComposite, ld.DeadComposite, ld.Live = ld.DeadNonComposite * kdnc, ld.DeadComposite * kdc, ld.Live * kl
+        for c in sm.ConcentratedLoads:
+            c.DeadNonComposite, c.DeadComposite, c.Live = c.DeadNonComposite * kdnc, c.DeadComposite * kdc, c.Live * kl
+        print("   Dnc x", kdnc, "Dc x", kdc, "L x", kl)
+    return f
+
+
 def concrete(fc=None, fci=None):
     """f'c / f'ci with Ec, Eci = 33 wc^1.5 sqrt(f) (as the design files carry them)."""
     def f(p):
@@ -516,6 +531,14 @@ CASES = {
         strand_group(2, left=1.5, right=11.0, cols=1, rows=2, bottom=2.0, spacing=8.0, pull=0.15),
         length(432), concrete(7000, 5000), scale_loads(1.5), analysis_points(*SPANDREL_36))),
     "T-Inverted T eccentric strands": ("T-Inverted T.ebf", combine(strand_group(1, left=8.0), analysis_points(*GIRDER_58))),
+    # the lateral prestress term in a dead-load stage's cracked fraction is gated on the whole combination's
+    # bottom stress (README 17, 18): 1.0D stays under fr, the dead load plus the term cracks it. Spandrel 40 ft,
+    # dead x2.4, live x0.35: D + L cracks the bottom (composite dead stage f = 0.074), D + 0.75L does not (f = 0).
+    # Inverted tee with its bottom row off the axis, dead x1.125: D + L and D + 0.75L (+ 0.45W) crack it (f =
+    # 0.096), D + 0.6W does not (f = 0)
+    "T-Spandrel 40ft dead x2.4 live x0.35": ("T-Spandrel.ebf", combine(length(480), scale_dead_live(2.4, 2.4, 0.35))),
+    "T-Inverted T eccentric strands dead x1.125": ("T-Inverted T.ebf", combine(
+        strand_group(1, left=8.0), scale_dead_live(1.125, 1.125), analysis_points(*GIRDER_58))),
     # user-defined analysis points (Eriksson Settings.AnalysisPoints)
     "T-Inverted T user points": ("T-Inverted T.ebf", analysis_points(37.3, 123.7, 301.1, 555.55)),
     "DT 50ft user points": ("DT 50ft 750.ebf", analysis_points(17.0, 88.8, 250.25)),
