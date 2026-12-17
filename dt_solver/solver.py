@@ -440,8 +440,10 @@ class DoubleTeeSolver:
             # ledges: (protrusion beyond the stem face, thickness), each side that has one
             s0, s1 = shp.stem_x()
             W, H, bw = shp.flange_width, shp.height, shp.stem_width
-            ledges = [(a, t) for a, t in ((s0, shp.flange_left_thickness), (W - s1, shp.flange_right_thickness))
-                      if a > 1e-9 and t > 1e-9]
+            sides = ((s0, shp.flange_left_thickness), (W - s1, shp.flange_right_thickness))
+            ledges = [(a, t) for a, t in sides if a > 1e-9 and t > 1e-9]
+            # a protrusion without thickness is no ledge: not in the bottom flange of split (2) either
+            W -= sum(a for a, t in sides if a > 1e-9 and t <= 1e-9)
         elif kind == "SpandrelShape":
             W, H, bw = shp.stem_thickness + shp.flange_width, shp.height, shp.stem_thickness
             ledges = [(shp.flange_width, shp.flange_thickness)] if shp.flange_width > 1e-9 else []

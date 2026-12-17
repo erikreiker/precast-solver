@@ -1249,7 +1249,11 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    `StemEccentricity` (stem centre W/2 + e; its Cx 21.705 in on a 40 in flange, stem 16 in, e = 4 in), not by
    `stemLocation`, which the importer reads - they agree in every suite and corpus file, but a file saved
    through the API after a width change keeps the old eccentricity; and Eriksson's transfer-stage Xxy stays the
-   file's stored TorsionXXY (24512 on "HX IT ledge24") - only in-place torsion is compared.
+   file's stored TorsionXXY (24512 on "HX IT ledge24") - only in-place torsion is compared. A protrusion
+   without thickness (an inverted tee entered with one ledge 0 in thick) is no ledge in either partition: the
+   bottom flange of (2) is the stem plus the ledges that have a thickness (W 40, stem 24 centred, ledges 20 /
+   0 in, h 40 in: (1) 24320 = 24²·40 + 8²·20, (2) 22400 = 32·20² + 24·20², not 25600 over the full 40 in;
+   `python verification\test_torsion.py`).
 33. (Resolved) Summary tension: the composite topping's under a hogging moment. Eriksson's `AllStresses[1].Tension`
    at every point is the tension at the top of the composite topping (item 26's stress, n_top times the
    composite section's, under Dc and the transient loads), and its summary tension (`ft_psi`, with
