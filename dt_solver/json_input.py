@@ -185,6 +185,7 @@ CRITERIA_ENUMS = {
     "shear_d_hogging": ("conservative", "eriksson"),
     "torsion_over_tnmax": ("no_concrete", "eriksson"),
     "vci_mcre": ("aci", "eriksson"),
+    "vci_vi": ("aci", "eriksson"),
     "live_defl_cracked": ("pci", "bilinear", "fibre"),
     "camber_lt": ("camber", "final"),
     "cracked_prestress": ("consistent", "eriksson"),

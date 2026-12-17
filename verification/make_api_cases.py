@@ -370,7 +370,7 @@ def girder_point_loads(p):
 
 
 def bearings(start_loc, end_loc, start_len=None, end_len=None):
-    """Bearing locations (pad centres, in from each end) and pad lengths."""
+    """Bearing locations (pad centres, in from each end: set-back bearings, overhangs) and pad lengths."""
     def f(p):
         br = p.StructuralModel.Bearing
         br.StartBearing.Location.Location = float(start_loc)
@@ -383,8 +383,8 @@ def bearings(start_loc, end_loc, start_len=None, end_len=None):
     return f
 
 
-def ecc_points(*specs):
-    """(x, dead composite, live, eccentricity) point loads."""
+def ecc_point_loads(*specs):
+    """(x, dead composite, live, eccentricity) point loads; the eccentricity gives a point torque."""
     def f(p):
         from Eriksson.Core.Project.Beam import ConcentratedLoad
         for x, dl, ll, e in specs:
@@ -432,7 +432,7 @@ CASES = {
     # (shear d = h + tension depth, Zia-Hsu Bwd capped at bw h; summary Vs req'd at the largest Av/s)
     "T-L Beam overhang": ("T-L Beam.ebf", combine(
         bearings(10.0, 30.0, 6.0, 10.0),
-        ecc_points((585.0, 3000.0, 4000.0, 18.0)),
+        ecc_point_loads((585.0, 3000.0, 4000.0, 18.0)),
         analysis_points(11.0, 12.0, 560.0, 565.0, 568.0, 575.0, 585.0))),
     # user-defined analysis points (Eriksson Settings.AnalysisPoints)
     "T-Inverted T user points": ("T-Inverted T.ebf", analysis_points(37.3, 123.7, 301.1, 555.55)),
@@ -498,6 +498,13 @@ CASES = {
     "T-L Beam top steel": ("T-L Beam.ebf", lb_top_steel),
     "DT 50ft harped 2pt": ("DT 50ft 750.ebf", harped_2pt),
     "DT 60ft harped 1pt": ("DT 60ft.ebf", harped_1pt),
+    # set-back bearings 20 / 7 in (8 in pads) on a 40 ft inverted tee, eccentric point loads on the start
+    # overhang (-e ledge) and in the span (+e): the transfer-zone shear d just past the bearing (README 9),
+    # the overhang torque (README 21) and Eriksson's 0.9D Vci past the overhang load (README 9)
+    "T-Inverted T setback 20 7": ("T-Inverted T.ebf", combine(
+        length(480), humidity(60), bearings(20.0, 7.0, 8.0, 8.0),
+        ecc_point_loads((12.0, 5000.0, 10000.0, -18.0), (300.0, 7000.0, 14000.0, 18.0)),
+        analysis_points(6.0, 12.5, 27.0, 44.0, 150.0, 299.0, 301.0, 420.0, 470.0))),
 }
 
 

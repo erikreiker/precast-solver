@@ -1511,9 +1511,13 @@ class DoubleTeeSolver:
                 # 60ft cantilever pattern" and an L-beam probe; it was unbounded before)
                 Vi_s, Mmax_s = Vu - Vd, Mu - Md
 
+                # |Mu| above |Md| with |Vu| below |Vd| (Vi < 0): ACI's Vi is taken as 0; Eriksson takes the
+                # magnitude |Vu - Vd| here too (criteria.vci_vi = "eriksson", .ebf imports; README item 9)
+                vi_pos = abs(Vi_s) if c.vci_vi == "eriksson" else Vi
+
                 def vci_of(mcre):
                     if Mmax > 1e-6:
-                        v = 0.6 * lam * sqfc * bwd + Vd + Vi * mcre / Mmax
+                        v = 0.6 * lam * sqfc * bwd + Vd + vi_pos * mcre / Mmax
                     elif Mmax_s < -1e-6:
                         v = 0.6 * lam * sqfc * bwd + Vd + abs(Vi_s) * mcre / abs(Mmax_s)
                     else:
@@ -1875,6 +1879,7 @@ class DoubleTeeSolver:
                                     and not self.dt.strand_steel.low_relaxation),
                                    ("shear_d_hogging = eriksson", getattr(c, "shear_d_hogging", "") == "eriksson"),
                                    ("vci_mcre = eriksson", getattr(c, "vci_mcre", "") == "eriksson"),
+                                   ("vci_vi = eriksson", getattr(c, "vci_vi", "") == "eriksson"),
                                    ("live_defl_cracked = bilinear", getattr(c, "live_defl_cracked", "") == "bilinear"),
                                    ("camber_lt = final", getattr(c, "camber_lt", "") == "final"),
                                    ("crack_control_bars = any", getattr(c, "crack_control_bars", "") == "any"),

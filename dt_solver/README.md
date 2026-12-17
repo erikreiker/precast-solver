@@ -284,13 +284,17 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    top). Its Vci keeps the bottom-fibre Mcre with signed dead-load stresses. The Zia-Hsu Ct, Tn,max and Vn,max
    take bw·min(d − t, h) (Eriksson's torsion Bwd: 960 = 24 × 40 in² on an L beam where d − t = 44.6 in), which
    only the topped hogging d reaches. `criteria.shear_d_hogging = "eriksson"` (set by the .ebf import; JSON /
-   GUI default "conservative", item 12) reproduces all of it (IT overhang φVn within 0.03 %, DT cantilever Vc
-   exact; Vci there 1–12 % high but not governing). Before the topping and bw·d rules, Vc / φVn were 25 % off
+   GUI default "conservative", item 12) reproduces all of it: at every overhang point with shear of
+   "T-Inverted T bearing", "T-L Beam bearing", "T-Inverted T setback 20 7", "T-L Beam overhang", "DT 60ft
+   cantilever" (+ pattern) and "DT 56ft bearing offset roof" d, Vci, Vcw, Vc and φVn match to ≤ 0.002 % (with
+   item 9's 0.9D rule for Vci). Before the topping and bw·d rules, Vc / φVn were 25 % off
    (ratio 0.8 = 72 / 90) in the hogging stub inside a set-back spandrel bearing, with the summary Vs req'd
    0.3–0.5 % off on five spandrel holdouts, and 29 % on the untopped cantilever tee (6.4 % with the topping rule
    alone); before the Bwd cap the L-beam Zia-Hsu Aℓ was 6.5 % off next to a 54 in overhang; all now exact
-   ("T-Spandrel setback pads", "T-L Beam overhang"). `"conservative"` keeps d = max(tension depth, 0.8h)
-   and cracks the top fibre.
+   ("T-Spandrel setback pads", "T-L Beam overhang"). At the free tip of an overhang (x = 0 or L, Vu = 0)
+   Eriksson reports d = h (this rule with no tension steel), dt_solver 0.8h: the Vc, Vcw and φVn reported
+   there are 17.5–20 % lower than Eriksson's (conservative); Vu = 0 there, so no utilisation uses them.
+   `"conservative"` keeps d = max(tension depth, 0.8h) and cracks the top fibre.
 6. (Resolved for .ebf imports, item 20) Bar development: ACI 25.4.2.3 with (cb + Ktr)/db = 2.5, ψt = 1.3,
    ψs = 0.8 reproduces Eriksson for stem and ledger bars; for flange bars Eriksson's length was about 4 % longer
    (development zone only): it takes each bar's own cover and the concrete below it.
@@ -322,8 +326,15 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    the L-beam Zia-Hsu Tc through Eriksson's Vci rule for 0.9D combinations: wherever Mmax = Mu − Md < 0
    Vci = 0.6λ√f'c bw d + Vd + |Vi|·Mcre / |Mmax| (Vi = Vu − Vd of either sign; with Vu − Vd ≥ 0 dt_solver used
    to leave Vci unbounded — Eriksson's value is matched within 0.002 % at the 14 such points of "DT 60ft
-   cantilever pattern" and 8 of an L-beam probe). Mmax > 0 with Vi < 0 keeps Vi = 0 (Eriksson's Vci there is
-   its minimum on every case seen, which does not tell the rules apart).
+   cantilever pattern" and 8 of an L-beam probe). Where |Mu| > |Md| but |Vu| < |Vd| (Vi < 0) Eriksson also
+   takes the magnitude, Vci = 0.6λ√f'c bw d + Vd + |Vu − Vd|·Mcre / (|Mu| − |Md|): under 0.9D + 1.0W just
+   past a dead point load on the 20 in overhang of "T-Inverted T setback 20 7" its Vci is 822,985 / 728,661 /
+   268,175 lb at x = 12 / 12.5 / 14.4 in, reproduced to ≤ 0.0015 % (Vi a small difference of large shears);
+   Vi = 0 gives the minimum 1.7λ√f'c bw d = 145,971 lb and a Vc 61 % low there. The L-beam holdout with a 54 in
+   overhang and a point load on it confirms it (7.5e6 lb at 513 in); at the other 193 such points over all
+   suite cases and probes (in span, where live or wind load moves the zero-shear point) both rules give
+   the minimum.
+   `criteria.vci_vi = "eriksson"` (.ebf imports; JSON / GUI default "aci": Vi = 0, the lower Vci; item 12).
    In the transfer zone d is the force-weighted depth of the strands at their strain-compatible stress, and
    where a top strand (inverted tee / L beam at y = 38 in) sits near the knee of the strand curve d was up to
    0.03 % deep at 24 in ("T-Inverted T", 0.07 % at 24 in from the far end of "T-Inverted T bearing").
@@ -333,10 +344,21 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    cases. Eriksson's top-strand stress, back-solved at its own c from its `PrestressDepth` and from its mean
    `Fps` (they agree), follows the shifted power branch of item 19's strand curve (x = 8.75, 12, 18 in:
    266,823 / 265,033 / 259,752 psi to ±2 psi). With that curve (`strand_curve = "eriksson"`, .ebf imports)
-   the shear d matches: on every girder, L beam and spandrel Av required is within 0.005 %, At/s within
-   0.027 % ("T-L Beam point loads"), Vc, Vci and Vcw within 0.0013 %, φVn within 0.0006 % (Av required was
-   0.38 % off on "T-Inverted T bearing", At/s 0.15 % on "T-L Beam bearing").
-   The hogging zone next to a bearing set back from the end (shear d, bw·d and the Zia-Hsu Aℓ) is item 5.
+   the shear d matches Eriksson's (`Strength.Shear.Dv`) to < 0.0001 % at every in-span point of every
+   strength combination of every case ("DT 50ft dapped modified" aside, its dap cut not modelled) and at
+   every overhang point with shear of the girders, L beams and double tees (item 5): on every girder, L beam
+   and spandrel Av required is within
+   0.005 % ("T-Inverted T point loads"), At/s within 0.027 % ("T-L Beam point loads"; both from those cases'
+   point-load Vu and Mu, ~5e-6 off, which the Table 16.4.4.2 transition and Tu/φ − Tc amplify), Vc, Vci and
+   Vcw within 0.0013 %, φVn within 0.0006 % (Av required was 0.38 % off on "T-Inverted T bearing", up to
+   0.27 % on the other inverted tees, At/s 0.15 % on "T-L Beam bearing", 0.10 % on "T-L Beam 60ft fc7000").
+   "T-Inverted T setback 20 7" (bearings 20 / 7 in from the ends, 8 in pads, eccentric point loads on the
+   start overhang and in the span; built as a holdout, all rows ≤ 0.0004 %) pins the transfer-zone d just
+   past a set-back bearing: its Av required is 0.200 % off with the PCI curve, 0.105 % with a variant that
+   takes the prestrain in the PCI power branch as fse / 28 500 ksi (it fits the suite's Av required to
+   0.021 %), 0.0004 % with this one.
+   The hogging zone next to a bearing set back from the end (shear d, bw·d and the Zia-Hsu Aℓ, which was 6.5 %
+   off on an L-beam holdout with a 54 in overhang) is item 5.
    Zia-Hsu with Tu > φTn,max (the section is too small for the torque; warned): dt_solver drops the concrete
    (Tc = Vc = 0) by default; Eriksson keeps the interaction-reduced Tc and Vc
    (`criteria.torsion_over_tnmax = "eriksson"`, .ebf imports only; not conservative). Probed on two L beams,
@@ -373,7 +395,8 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    `torsion_over_tnmax` ("eriksson" on import: Tc and Vc kept past φTn,max; "no_concrete" default; item 9),
    `vci_mcre` ("eriksson" on import, "aci" default; item 16; a message gives the x/L range and the Vci / Vc
    increase wherever it changes Vci, over ACI's Mcre or, under a negative dead-load moment with
-   `shear_d_hogging = "eriksson"`, over that option's Mcre),
+   `shear_d_hogging = "eriksson"`, over that option's Mcre), `vci_vi` ("eriksson" on import, "aci" default;
+   item 9: Vi = |Vu − Vd| where |Mu| > |Md| but |Vu| < |Vd|),
    `cracked_prestress` ("eriksson" on import: Eriksson's cracked analysis, item 17; "consistent" default: the
    staged analysis of item 8), `mixed_pull_fse` and
    `losses.relaxation_pull` ("proportional" / "average" on import, "absolute" / "strand" default; item 3),
