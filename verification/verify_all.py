@@ -57,6 +57,35 @@ def worst_rel(pairs, floor):
     return w
 
 
+class FlagCount(float):
+    """Points where crack control is required in one program and not the other; `edge` the ones that differ
+    only at ACI 24.3.2's 20 ksi threshold (at_20ksi: ours, Eriksson's delta fps, combination, x)."""
+
+    def __new__(cls, n, edge=()):
+        v = float.__new__(cls, n)
+        v.edge = list(edge)
+        v.beyond = n - len(v.edge)            # differences not explained that way
+        v.ours, v.theirs = (v.edge[0][0], v.edge[0][1]) if v.edge else (None, None)
+        return v
+
+
+def at_20ksi(o, p):
+    """The crack-control flags of a point differ only because delta fps straddles ACI 24.3.2's 20 ksi: both
+    programs Class C there (Eriksson's ServiceClass; dt_solver's bottom stress above Eriksson's Class T limit,
+    the same limit) and the two delta fps within the delta fps rows' own tolerance of each other (0.1 % of
+    max(|Eriksson|, 1000 psi)). Eriksson's in-place moments carry the round-off of its frame analysis (up to
+    ~2e-5 of the largest moment, README 17), which delta fps amplifies about fivefold near 20 ksi on a
+    girder: such a point's flag follows the round-off (Eriksson's own flag flips with Ec + 1 psi), README 17."""
+    e = p.get("Service.DeltaFps")
+    lim = p.get("Service.AllStresses[0].ClassTTensionLimit")
+    if e is None or lim is None or p.get("Service.ServiceClass") != "C" or o.get("f_bot", 0.0) <= lim:
+        return False
+    d = o.get("delta_fps", 0.0)
+    if (d > 20000.0) == (e > 20000.0):
+        return False
+    return abs(d - e) <= POINT_TOL["delta fps (crack-control points)"] * max(abs(e), 1000.0)
+
+
 def match(ref_combos, ours_by_label, mkey, idx, kf, tkey=None):
     """Pair Eriksson combinations with ours by their moment diagrams (Eriksson's list order differs), and by
     their torque diagrams (tkey vs Eriksson's Mx) where those are given: pattern live load on a ledge gives
@@ -206,17 +235,21 @@ def run_case(ebf, ref, ref_dir=None):
     # crack control (Service.CrackControlRequired / DeltaFps / MaximumAllowableSpacing), every service combination
     flags = dfps = spac = 0
     dl, sp = [], []
+    edge = []   # flags differing only because the two delta fps, within their tolerance, straddle 20 ksi
     for ci, combo in enumerate(ref["stages"]["InPlace"]["ServiceResults"]):
         rows_o = ip.combos[labels[ci]]
         for p in combo["points"]:
             o = rows_o[idx[round(p["x"], 9)]]
             req = bool(p.get("Service.CrackControlRequired", False))
-            flags += req != o.get("crack_control", False)
+            if req != o.get("crack_control", False):
+                flags += 1
+                if at_20ksi(o, p):
+                    edge.append((o["delta_fps"], p.get("Service.DeltaFps"), labels[ci], p["x"]))
             if req:
                 dl.append((o["delta_fps"], p.get("Service.DeltaFps")))
                 if o.get("crack_spacing_max") is not None:
                     sp.append((o["crack_spacing_max"], p.get("Service.MaximumAllowableSpacing")))
-    pts["crack control required (points differing)"] = float(flags)
+    pts["crack control required (points differing)"] = FlagCount(flags, edge)
     if dl:
         pts["delta fps (crack-control points)"] = worst_rel(dl, 1000.0)
         pts["crack spacing limit"] = worst_rel(sp, 1.0)
@@ -406,9 +439,11 @@ POINT_TOL = {"in-place stresses": 0.01, "phiMn along member": 0.001,
              "horizontal shear Av required": 0.001, "horizontal shear phiVnh max": 0.001,
              "torsion At/s required": 0.001, "torsion Al required": 0.001, "torsion Tc / Tmin": 0.001,
              "torsion Tu": 0.001, "torsion TuMax (slender)": 0.001, "torsion TuMax (ACI, Eriksson Ao)": 0.001,
-             # count of points where crack control is required in one program and not the other
+             # count of points where crack control is required in one program and not the other (KNOWN when
+             # every one is at 20 ksi within the delta fps tolerance: at_20ksi, README 17's round-off)
              "crack control required (points differing)": 0.0,
-             # Eriksson's cracked analysis (README 8, 17): exact up to its 1 psi neutral-axis bisection
+             # Eriksson's cracked analysis (README 8, 17): exact up to the round-off of its moment, which can
+             # move its 1 psi neutral-axis bisection stop by one level
              "delta fps (crack-control points)": 0.001, "crack spacing limit": 0.001,
              "delta fps (all Class C points)": 0.001, "Icr (cracked points)": 0.001,
              # absolute difference of the cracked fractions (0..1; README 17, 18: seen <= 1.4e-5 on the
@@ -432,9 +467,12 @@ POINT_TOL = {"in-place stresses": 0.01, "phiMn along member": 0.001,
 # reports KNOWN in every case, beyond it FAIL
 KNOWN_ENVELOPE = {
     # (README item 1, Eriksson's relaxation before the in-place stage, is matched: no envelope left)
-    # README 17: Eriksson's neutral-axis bisection stops on |stress at the trial axis| < ~1 psi, but at ~1 % of
-    # the points one level earlier or later than dt_solver's (its residual there is not reproducible); the
-    # cracked I then differs by up to 0.75 % and a small delta fps by up to 0.4 % of 1000 psi
+    # README 17: Eriksson's neutral-axis bisection stops on |stress at the trial axis| < 1 psi as dt_solver's,
+    # but its moment Mz carries the round-off of its frame analysis (up to ~2e-5 of the largest moment with
+    # concentrated loads); at ~0.6 % of the cracked points that moves the residual across 1 psi and the
+    # bisection stops one level earlier or later (under Eriksson's own Mz dt_solver stops on its Height at all
+    # but 18 of 23602 suite points, those within 0.01 psi of the stop): the cracked I then differs by up to
+    # 0.75 % and a small delta fps by up to 0.4 % of 1000 psi
     "delta fps (all Class C points)": 0.005, "Icr (cracked points)": 0.01,
 }
 # documented differences (README "Known differences"): reported as KNOWN, not FAIL
@@ -547,9 +585,13 @@ def summary_ok(ref, label, o, e, dec):
 
 
 def point_status(case, label, v):
-    """Status of one point-by-point row (worst value v): POINT_TOL, then KNOWN / KNOWN_ENVELOPE."""
+    """Status of one point-by-point row (worst value v): POINT_TOL, then KNOWN / KNOWN_ENVELOPE; crack-control
+    flags differing only at the 20 ksi threshold within the delta fps tolerance (FlagCount.beyond == 0,
+    README 17's round-off) are KNOWN."""
     st = status(case, label, v <= POINT_TOL.get(label, 0.01))
     if st == "FAIL" and v <= KNOWN_ENVELOPE.get(label, -1.0):
+        st = "KNOWN"
+    if st == "FAIL" and getattr(v, "beyond", None) == 0:
         st = "KNOWN"
     return st
 

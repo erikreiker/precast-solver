@@ -253,7 +253,7 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    concrete around it is in compression) of the cracked section under the combination's total moment,
    wherever that section has tension at the bottom (Eriksson's: never below 5 % of the uncracked transformed
    I, item 17); the uncracked transformed I elsewhere. For .ebf imports
-   the cracked section is Eriksson's own analysis (item 17: exact up to its bisection stop), otherwise item 8's
+   the cracked section is Eriksson's own analysis (item 17: exact up to its moment's round-off), otherwise item 8's
    staged no-tension state. With Eriksson's own Icr(x) the rule reproduces all 30 cracked combinations checked
    to 4 digits (DT, 3-stem tee, hollow core, inverted tee topped / untopped, bars); with dt_solver's (item 17)
    every case's live deflection is within 0.03 % (was 0.1–1.7 % with item 8's staged Icr, which is 2–5 % off
@@ -577,11 +577,38 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    Ruled out on the way: staged (two-profile) models with any topping strain origin, offset or modulus, Mast's
    one-stage method without the topping force, gross instead of transformed precast, fdc from the stresses at the
    strand centroid under P and the dead loads (item 8's rule), the composite moment scaled. Remaining:
-   - Eriksson's bisection stops on its own residual: at 25 of the 1885 points it stops a level before or after
-     |stress| < 1 psi (it stopped at 2.1 psi and went on at 0.98 psi), not reproducible from its outputs; there
-     the cracked I differs by up to 0.75 % ("DT 60ft cantilever", "DT 50ft point loads", 0.18 % on "T-Inverted T
-     point loads") and Δfps by up to 4 psi (0.4 % of the 1000 psi floor). `verify_all.py` checks Δfps and Icr
-     to 0.1 % and reports up to 0.5 % / 1 % as KNOWN.
+   - Round-off in Eriksson's moment (not a rule: the bisection above is exact). Eriksson's `Mz` is not exact
+     statics: its frame analysis carries round-off up to ~2e-5 of the largest moment on members with
+     concentrated loads (of any load case: the self weight's moments move with a live point load), ~1e-7 with
+     line loads only. Black-box proof on "T-Inverted T untopped Dnc point loads" (the round 3 holdout
+     "ho_it50_pt150" rebuilt by `make_api_cases.py`, Eriksson's results bit-identical: 50 ft untopped inverted
+     tee, two 150 kip Dnc point loads at 0.3L / 0.6L, a 60 kip live point load at 0.78L): its self-weight reaction is
+     29791.366 lb against wL/2 = 29791.667; with Ec + 1 psi (statics unchanged) every in-place moment moves,
+     by up to 2.4e-5 of the largest (that reaction 29791.771), with Ec × 2 (an exact binary scaling) all stay
+     bit-identical, and the self weight's shear step at 467.875–468 in goes when the live point load is removed
+     and moves with it to 470 in - a stiffness solve's round-off, deterministic (re-analysed: bit-identical) but
+     not reproducible from the inputs. Run at Eriksson's own `Mz`, dt_solver's bisection stops on Eriksson's
+     Height at 23584 of the suite's 23602 cracked points (149 differ under dt_solver's exact moment; the 18
+     left have their residual within 0.01 psi of the 1 psi stop) and at 39491 of the 39511 of the corpus's
+     (`verification/verify_corpus.py`'s 352 Eriksson cases but the five with other open gaps, Icr > 1 % off:
+     202 differ under the exact moment), and Icr is then exact (1e-7) on "DT 50ft
+     point loads" (0.72 % under the exact moment), "DT 50ft point moment" (0.41 %), "T-Inverted T untopped Dnc
+     point loads" (0.20 %), "T-Inverted T point loads" (0.18 %) and "T-Spandrel 40ft cracked" (0.08 %); the
+     worst Δfps falls about tenfold (0.048 % → 0.0032 % on "T-Inverted T untopped Dnc point loads", 0.013 % →
+     0.0012 % on "T-Inverted T point loads"). That is the old "bisection stop": the round-off moves the residual
+     at a trial axis across 1 psi (the 2.1 / 0.98 psi stops once noted here). Under dt_solver's exact moments the
+     cracked I therefore still differs at ~0.6 % of the points by up to 0.75 % and Δfps by up to 4 psi (0.4 % of
+     the 1000 psi floor): `verify_all.py` checks Δfps and Icr to 0.1 % and reports up to 0.5 % / 1 % as KNOWN.
+     Δfps amplifies the moment's round-off, dΔfps/Δfps = [n·M·(ȳcr − y_ps)/Icr / Δfps]·dM/M, about 5.5× near
+     20 ksi on that girder, so ACI 24.3.2's crack-control flag follows the round-off where Δfps is within
+     ~1e-4 of 20 ksi: that case at x = 0.75L under 1.0D + 0.75L + 0.45W + 0.75R, Eriksson's Mz
+     36308032 lb-in against 36308719 exact (−1.9e-5), Δfps 19998.73 psi (no crack control; spacing 16.0010 in)
+     against dt_solver's 20000.70 (crack control, 15.9994 in). Both bisections stop at the same depth there
+     (20.244140625 in, Icr 40087.4159 in⁴ both): under Eriksson's Mz dt_solver gives 19998.62 psi, and with
+     Ec + 1 psi Eriksson itself gives 20001.33 psi and requires crack control (dt_solver 20000.70: the flags
+     then agree). `verify_all.py` reports such a flag difference KNOWN (`at_20ksi`: both programs Class C at the
+     point, their Δfps on either side of 20 ksi and within the Δfps rows' 0.1 % of each other); every other
+     flag difference fails (that case: 1 point, KNOWN).
    - Unsymmetric sections (item 18) get no cracked analysis: "T-Stadium Riser" (Δfps up to 1.3 ksi in
      Eriksson, Class U) reports none.
    - Hogging: beyond a bearing set back from the end and over a cantilever's support Eriksson also reports a
@@ -1067,7 +1094,7 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
      only, no check uses it). Holdouts "HO HC right nostrand" / "HO HC center nostrand" (96 in slab, topping
      111 in aligned right / 136 in centred): Mu, Vu, φMn, φVn exactly 111/96 and 136/96 high before (15.6 % /
      41.7 %, and the harness then paired the wrong combinations: 13 / 12 values beyond 0.1 %); now every value
-     within 0.1 % but Icr (0.18 %, item 17's bisection stop) and, on the right-aligned slab, Eriksson's summary
+     within 0.1 % but Icr (0.18 %, item 17's round-off bisection stop) and, on the right-aligned slab, Eriksson's summary
      Mu/φMn 0.637, which disagrees with its own Mu and φMn (0.875, as dt_solver; open).
    Result: holdout "HO IT topping haunch" (calculated width 48 % off) from 29 values beyond 0.1 % to one (its
    Class C total deflection, item 17). Verification case "T-Inverted T topping offset" (offset 6 in, bay
