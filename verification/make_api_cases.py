@@ -73,6 +73,12 @@ def lb_top_steel(p):
     bars(p, "US_Rebar_5", 1, 3, 38.0, 2.0, 10.0, 2.0)   # stem spans x = 8..32 in
 
 
+def sp_top_bars(p):
+    # two #5 1.5 in below the top of the 90 in spandrel (clear cover 1.19 in to the top, 1.69 in to the sides),
+    # 2 in from each end: in the flexural compression zone of the span
+    bars(p, "US_Rebar_5", 1, 2, 88.5, 1.5, 2.0, 10.0, 2.0, 2.0)
+
+
 def dt_mesh(p):
     """Flange mesh (horizontal, line wires along the member) and stem mesh (vertical)."""
     from Eriksson.Core.Project.Beam import Mesh
@@ -715,6 +721,16 @@ CASES = {
     # 30 ft spandrel, its point loads 4.5 x D non-composite and 0.5 x D composite, no live load (Dnc stage f
     # 0.2983; the composite stage moves the cracked section: was 4.8 % low)
     "T-Spandrel untopped Dnc cracked": ("T-Spandrel.ebf", split_point_loads(4.5, 0.5, 0.0)),
+    # crack-control spacing (ACI Table 24.3.2) as Eriksson takes it (README 30). Inverted tee, 60 ft, Class C
+    # (delta fps up to 93 ksi): the corner strands (bottom row and ledge row, the ledge row at mid-ledge height)
+    # 1 in from the ledge end faces - cc = their 0.7 in side cover (nearest surface), not the 1.7 in of the
+    # bottom cover or of their vertical cover
+    "T-Inverted T side strands crack control": ("T-Inverted T.ebf", combine(
+        length(720), scale_loads(1.3), strand_group(0, left=1.0, right=1.0, spacing=3.5))),
+    # spandrel, 40 ft, loads x4 (delta fps up to 277 ksi): two #5 top bars, in compression, give 5/6 and their
+    # 1.19 in cover as cc; the spacing limit is negative over the middle of the span (Eriksson reports it)
+    "T-Spandrel top bars negative crack spacing": ("T-Spandrel.ebf", combine(
+        length(480), scale_loads(4.0), sp_top_bars)),
 }
 
 
