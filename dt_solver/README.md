@@ -128,7 +128,11 @@ Eriksson Beam v5.3 reports it in `Results.InPlace.LeftDap / RightDap`:
   (φMn → 0 there, flexure utilization 99); dt_solver applies the lower self weight to the dap reactions only
   (dap results match) and warns. Verified cases: `DT 50ft dapped`, `… one end ecc`, `… deck held back`,
   `… modified`, `T-Inverted T dapped`, `T-L Beam dapped`, `T-Spandrel dapped` (`verification\cases_dap.py`,
-  `extract_dap.py`, `check_dap.py`): every dap quantity matches to 0.01 %, utilizations to Eriksson's rounding.
+  `extract_dap.py`, `check_dap.py`): every dap quantity matches to 0.01 %. Eriksson's displayed utilizations
+  (`Results.*Utilization`) are its own required / provided ratios rounded to 0.01 (on all 7 cases
+  round(`Reinforcement.<bar>.AsReq` / `AsProv`, 2) and round(`Vu` / `PhiVn`, 2) are the values shown; As: the
+  governing of `As_Flexure` and `As_Shear`), so `check_dap.py` compares dt_solver's utilizations with those
+  unrounded ratios: within 0.0002 % (the 0.1–0.54 % seen before was the display rounding).
 
 ## Bearing design
 
@@ -267,14 +271,30 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    linear cracked formula n(M − Mdc)(c − y)/Icr, single-stage decompression variants, fdc from P and Mnc only
    (fits creep but not the DT 55 ft / point loads). Eriksson reports crack width and depth as 0 (no crack-width
    method active), so none is computed.
-9. (Resolved) Shear d near the ends of inverted tees / L beams: matched through the development model of item 4;
+9. Shear d near the ends of inverted tees / L beams: matched through the development model of item 4;
    the L-beam Zia-Hsu Tc through Eriksson's Vci rule for 0.9D combinations (Mu − Md < 0 and Vu − Vd < 0: the
-   signed ratio Vi/Mmax is used). Remaining: the overhang beyond a bearing set back from the end (hogging d,
-   item 5 — "T-Inverted T bearing").
+   signed ratio Vi/Mmax is used). Open: in the transfer zone d is the force-weighted depth of the strands at
+   their strain-compatible stress, and where a top strand (inverted tee / L beam at y = 38 in) sits near the
+   knee of the PCI curve d is up to 0.03 % deep at 24 in ("T-Inverted T", 0.07 % at 24 in from the far end of
+   "T-Inverted T bearing"). Horizontal-shear Av in the Table 16.4.4.2 transition and the Zia-Hsu At/s
+   (Tu/φ − Tc, small) amplify it: Av required 0.38 %, At/s 0.15 % ("T-L Beam bearing"). Proof that d is the
+   only input off: with Eriksson's `TensionReinforcementDepth` substituted, Av required, At/s, Vc, Vci, Vcw and
+   φVn match to ≤ 0.006 % on those cases. Eriksson's top-strand stress, back-solved at its own c from its
+   `PrestressDepth` and from its mean `Fps` (they agree), is the PCI plastic branch 270 − 0.04/(ε − 0.007)
+   evaluated with the prestrain fse/28,500 ksi (PCI's modulus) instead of fse/Eps (29,000 ksi in these files),
+   while below the knee it is fse + Eps·Δε with the material Eps (x = 8.75, 12, 18 in: 266,823 / 265,033 /
+   259,752 psi predicted to ±2 psi). With that strand curve in the flexural strain compatibility, d matches
+   to 0.005 % at every point of "T-Inverted T", "... bearing", "T-L Beam", "... bearing", Av required
+   ≤ 0.021 % and At/s ≤ 0.068 % on every girder / L-beam case, and φMn along the member improves (inverted tee
+   0.107 → 0.067 %, L beam 0.146 → 0.096 %, spandrel 0.180 → 0.163 %). It is a flexural-strength change, so
+   it is not applied here (flexure is verified on its own).
 10. Slender spandrel torsion (PCI 8th ed., Eriksson "SlenderSpandrel"): fitted to Eriksson on 6 tieback
    layouts — Asv/s = Tu/(φ fy Dw k L), Aℓ = Asv/s · L, Dw = web − cover; end region (within h of the bearing
-   centreline, i.e. the bearing location + half the bearing length: probed on 24 / 30 / 40 ft spandrels and with
-   the bearing moved 6 in) k = 2.4,
+   centreline, i.e. the bearing location + half the bearing length, boundary included: probed on 24 / 30 / 40
+   ft spandrels, with the bearings set back 0–15 in and analysis points placed on the boundary — x − (start
+   location + Lb/2) ≤ h, (end location − Lb/2) − x ≤ h in that float order reproduces 7 of 8 boundary points;
+   the 8th, 262.8 in against an end centreline at 352.8 in, computes to exactly h and Eriksson puts it just
+   outside) k = 2.4,
    L = h − bottom tieback height (h when the top tieback is above 2h/3); beyond it k = 2.76, L = h.
    Maximum torque (Eriksson TuMax, exact on 7 probes incl. f'c 8000): φ·1.13·λ√f'c·Dw·Lc², Lc = h − bottom
    tieback when the top tieback is at or below 2h/3 (Eriksson's CheckLine22), else h; it is the slender
@@ -330,6 +350,18 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    Probe and fitting scripts: the session scratchpad (not kept in the repo).
 18. Unsymmetric sections (L beams) stay elastic in the cracked analysis (no fibre model; Δfps and Icr not
    computed): the Class T live deflection of "T-L Beam 60ft fc7000" is 15 % below Eriksson's.
+19. (Resolved) Torque diagram with a bearing set back from the member end: the member is restrained against
+   twist at both bearings, so a torque between them divides in inverse proportion to its distance from each,
+   and a torque on the overhang goes to the adjacent bearing in full (`SimpleBeam.torque`). The torque was
+   taken as the shear diagram of the torque loading, which gives the overhang torque a lever arm (the far
+   bearing took −a/span of a torque applied a beyond the near one): on "T-L Beam bearing" (start bearing 6 in
+   in) the torque crossed zero at 303.03 in instead of midway between the bearings (303.0 in, Eriksson's Tu
+   backed out of its Zia-Hsu Tc and Ati), about 0.015 % off, At/s 0.76 % off. Probes with both bearings set
+   back (L beam 18 / 9 in, spandrel 15 / 6 in): Tu now exact at every point (the L beam's
+   was 14 % off before, its At/s 6.7 %; 0.46 % left, the shear d of item 9). `verify_all.py`
+   checks Tu against Eriksson's `Mx` ("torsion Tu", references that carry it) and pairs Eriksson's strength
+   combinations with dt_solver's by moment and torque (pattern live load gives two combinations with one
+   moment diagram and opposite torques).
 
 Other Eriksson options reproduced: user analysis points (`Settings.AnalysisPoints` → `extra_points_in`, rows
 flagged `user_point`; values at the points match Eriksson), pattern live load on ledges

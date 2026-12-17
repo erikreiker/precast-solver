@@ -41,12 +41,21 @@ def worst_rel(pairs, floor):
     return w
 
 
-def match(ref_combos, ours_by_label, mkey, idx, kf):
-    """Pair Eriksson combinations with ours by their moment diagrams (Eriksson's list order differs)."""
+def match(ref_combos, ours_by_label, mkey, idx, kf, tkey=None):
+    """Pair Eriksson combinations with ours by their moment diagrams (Eriksson's list order differs), and by
+    their torque diagrams (tkey vs Eriksson's Mx) where those are given: pattern live load on a ledge gives
+    two combinations with one moment diagram and opposite torques."""
     out = []
     for combo in ref_combos:
         pts = combo["points"][::10]
-        out.append(min(ours_by_label, key=lambda lab: sum(abs(ours_by_label[lab][idx[round(p["x"], 9)]][mkey] * kf - p["Mz"]) for p in pts)))
+
+        def dist(lab):
+            rows = ours_by_label[lab]
+            d = sum(abs(rows[idx[round(p["x"], 9)]][mkey] * kf - p["Mz"]) for p in pts)
+            if tkey:
+                d += sum(abs(rows[idx[round(p["x"], 9)]].get(tkey, 0.0) * kf - p["Mx"]) for p in pts if "Mx" in p)
+            return d
+        out.append(min(ours_by_label, key=dist))
     return out
 
 
@@ -100,7 +109,7 @@ def run_case(ebf, ref):
             o = rows_o[idx[round(p["x"], 9)]]
             pr += [(o["tension"], p.get("Service.AllStresses[0].Tension")), (o["comp_total"], p.get("Service.AllStresses[0].CompressionTotal"))]
     pts["in-place stresses"] = worst_rel(pr, 50)
-    sl = match(ref["stages"]["InPlace"]["StrengthResults"], ip.strength, "Mu", idx, kf)
+    sl = match(ref["stages"]["InPlace"]["StrengthResults"], ip.strength, "Mu", idx, kf, tkey="Tu")
     st0 = ref["stages"]["InPlace"]["StrengthResults"][0]["points"]
     pts["phiMn along member"] = worst_rel([(ip.capacity[idx[round(p['x'], 9)]]["phiMn"] * kf, p.get("Strength.Flexure.PhiMnz")) for p in st0 if inspan(p["x"])], 1e5)
     pts["phiVn along member"] = worst_rel([(ip.strength[sl[0]][idx[round(p['x'], 9)]]["phiVn"] * kf, p.get("Strength.Shear.PhiVn")) for p in st0 if inspan(p["x"])], 1e3)
@@ -128,7 +137,7 @@ def run_case(ebf, ref):
     # torsion (Strength.Torsion.*), every strength combination, wherever Eriksson reports torsion
     sr = ref["stages"]["InPlace"]["StrengthResults"]
     if any("Strength.Torsion.Ati" in p for combo in sr for p in combo["points"]):
-        tq = {"torsion At/s required": [], "torsion Al required": [], "torsion Tc / Tmin": []}
+        tq = {"torsion At/s required": [], "torsion Al required": [], "torsion Tc / Tmin": [], "torsion Tu": []}
         for ci, combo in enumerate(sr):
             rows_o = ip.strength[sl[ci]]
             for p in combo["points"]:
@@ -136,6 +145,8 @@ def run_case(ebf, ref):
                     continue
                 o = rows_o[idx[round(p["x"], 9)]]
                 g = lambda k: p.get("Strength.Torsion." + k) or 0.0
+                if "Mx" in p:   # the torque diagram (references extracted with Mx)
+                    tq["torsion Tu"].append((o["Tu"] * kf, p["Mx"]))
                 tq["torsion At/s required"].append((o["At_s_req"] * 12, g("Ati")))   # in2/ft per leg
                 tq["torsion Al required"].append((o["Al_req"], g("Al")))
                 if dt.criteria.torsion_method == "Slender" and "Strength.Torsion.TuMax" in p:
@@ -147,7 +158,7 @@ def run_case(ebf, ref):
                     if p.get("Strength.Torsion.TorsionDesignRequired"):
                         tq["torsion Tc / Tmin"].append((o["Tc"] * kf, g("Tc")))
         floors = {"torsion At/s required": 0.005, "torsion Al required": 0.05, "torsion Tc / Tmin": 1e4,
-                  "torsion TuMax (slender)": 1e4, "torsion TuMax (ACI, Eriksson Ao)": 1e4}
+                  "torsion TuMax (slender)": 1e4, "torsion TuMax (ACI, Eriksson Ao)": 1e4, "torsion Tu": 1e4}
         for k, v in tq.items():
             if v:
                 pts[k] = worst_rel(v, floors[k])
@@ -258,9 +269,13 @@ TOL = {"Mu (kip-ft)": (0.001, 0.2), "phiMn (kip-ft)": (0.005, 1.0), "Mu/phiMn": 
        "total defl (in)": (0.05, 0.02), "losses (%)": (0.01, 0.1)}
 POINT_TOL = {"transfer stresses": 0.01, "in-place stresses": 0.01, "phiMn along member": 0.01,
              "phiVn along member": 0.01, "final prestress force": 0.01, "release As required": 0.01,
-             "release As provided": 0.01, "horizontal shear vuh": 0.01, "horizontal shear Av required": 0.01,
-             "horizontal shear phiVnh max": 0.01,
-             "torsion At/s required": 0.01, "torsion Al required": 0.01, "torsion Tc / Tmin": 0.01,
+             "release As provided": 0.01, "horizontal shear vuh": 0.001,
+             # Av required: the shear d of the transfer zone comes from the flexural strain compatibility
+             # (README 9); 0.38 % where the Table 16.4.4.2 ties amplify it
+             "horizontal shear Av required": 0.01, "horizontal shear phiVnh max": 0.001,
+             # At/s: same shear d through Vc in Tc (0.15 %, "T-L Beam bearing")
+             "torsion At/s required": 0.01, "torsion Al required": 0.001, "torsion Tc / Tmin": 0.001,
+             "torsion Tu": 0.001, "torsion TuMax (slender)": 0.001, "torsion TuMax (ACI, Eriksson Ao)": 0.001,
              # count of points where crack control is required in one program and not the other
              "crack control required (points differing)": 0.0,
              # staged no-tension analysis with Eriksson's prestress Aps fdc and bar shrinkage + creep
