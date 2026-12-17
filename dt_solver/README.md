@@ -432,7 +432,7 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    "camber" default; item 22: a shorter lt, slightly more camber), `live_defl_cases` ("L" on import, "all"
    default; item 22), `total_defl_dead` ("combination" on import, "full" default; item 22), `lambda_rules`
    ("eriksson" on import, "conservative" default; item 23: no λ on the Class U / T limits or in the cracked
-   deflection's fr; flagged only when λ < 1).,
+   deflection's fr; flagged only when λ < 1),
    `stirrup_credit` ("eriksson" on import, "spacing" default; item 27), `slender_flexure_region`
    ("eriksson" on import, "none" default; item 10), `crack_control_cover` ("nearest" on import,
    "tension_face" default; item 30). With
@@ -446,8 +446,9 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    ("eriksson" / "magura") and `losses.handling_losses` ("release" / "construction") are also set on import
    only (item 1); they lower the losses before the in-place stage (more prestress at release and handling: the
    conservative side for the stress checks there), so they are not flagged; nor are `phi_dev_transition`
-   ("interpolate" on import, "min" default; item 19: a lower φ) and `deflection_integration` ("stations" on
-   import, "exact" default; item 22: a numerical choice). Criteria option values are validated on JSON load
+   ("interpolate" on import, "min" default; item 19: a lower φ), `deflection_integration` ("stations" on
+   import, "exact" default; item 22: a numerical choice) and `per_foot_width` ("topping" on import, "slab"
+   default; item 25: hollow-core reporting only). Criteria option values are validated on JSON load
    (an unknown value such as "fiber" is an error). The
    slender-spandrel torsion method of an Eriksson file is used for spandrel sections only (every Eriksson DT file
    carries TorsionMethod 2; other sections use ACI, with a warning when they carry eccentric loads).
@@ -850,6 +851,14 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
      raised; dt_solver's section properties then match exactly).
    - a start / end thickness other than the mid thickness: Eriksson uses the local thickness; dt_solver keeps
      the mid thickness and warns.
+   - hollow core: Eriksson's per-foot forces and capacities (Mu, Vu, φMn, φVn, ...) are per foot of the
+     topping's width where the topping is wider than the slab, per foot of slab width otherwise. dt_solver's
+     `per_foot` follows with `criteria.per_foot_width = "topping"` (.ebf imports; default "slab"; reporting
+     only, no check uses it). Holdouts "HO HC right nostrand" / "HO HC center nostrand" (96 in slab, topping
+     111 in aligned right / 136 in centred): Mu, Vu, φMn, φVn exactly 111/96 and 136/96 high before (15.6 % /
+     41.7 %, and the harness then paired the wrong combinations: 13 / 12 values beyond 0.1 %); now every value
+     within 0.1 % but Icr (0.18 %, item 17's bisection stop) and, on the right-aligned slab, Eriksson's summary
+     Mu/φMn 0.637, which disagrees with its own Mu and φMn (0.875, as dt_solver; open).
    Result: holdout "HO IT topping haunch" (calculated width 48 % off) from 29 values beyond 0.1 % to one (its
    Class C total deflection, item 17). Verification case "T-Inverted T topping offset" (offset 6 in, bay
    30 in, stored width 100 in and haunch width 30 in, both stale: Eriksson's width 24 + min(18, 15, L/12)
@@ -965,8 +974,9 @@ Eriksson's numbers only with Eriksson's own stations, which verify_all passes - 
 the floor live load's deflection of a cracked member is taken with the cracked fraction of the whole
 combination (item 22); a double-tee strand group fills
 the first and last stems only; a one-column strand group sits midway between its left and right column
-locations, as a one-column rebar group does (item 24); hollow-core results are reported per foot in Eriksson
-(dt_solver keeps whole-slab values; `per_foot` converts).
+locations, as a one-column rebar group does (item 24); hollow-core results are reported per foot in Eriksson,
+of the topping's width where it is wider than the slab (dt_solver keeps whole-slab values; `per_foot`
+converts; item 25).
 
 
 ## Volume-change shortening (`checks/shortening.py`, double tees)

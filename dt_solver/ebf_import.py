@@ -643,6 +643,8 @@ def load_ebf(path):
         # Eriksson's lambda: in-place from the concrete type, release from the lambda field; none on the
         # Class U / T limits or in the cracked deflection's fr; on all of Table 16.4.4.2 (README item 23)
         lambda_rules="eriksson",
+        # hollow core: Eriksson's per-foot results per foot of the topping's width where wider (README item 25)
+        per_foot_width="topping",
         losses=LossOptions(method="MANUAL" if lp.get("LossMethod", 0) == 2 else "PCI", Kcr=kcr,
                            Kcr_initial=kcr_i if kcr_i != kcr else None,
                            humidity=lp["Humidity"], time_release_hr=lp.get("TimeAtStripping", 1 / 3) * 24,

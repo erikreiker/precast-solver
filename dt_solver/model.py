@@ -347,6 +347,10 @@ class Criteria:
     # lambda (not conservative), the release and handling tension limits x the initial concrete's lambda
     # (Concrete.lambda_initial), lambda on 80 / 260 / 500 psi of Table 16.4.4.2 (README item 23; .ebf imports)
     lambda_rules: str = "conservative"
+    # width a hollow-core slab's per-foot results (Solver.per_foot; reporting only, no check uses it) are
+    # divided by: "slab" = the slab's width; "topping" = the composite topping's width where it is wider than
+    # the slab, as Eriksson Beam (README item 25; .ebf imports)
+    per_foot_width: str = "slab"
     # stirrup zones in Vs (ACI 22.5.10.5): "spacing" = a zone gives Av/s from one spacing before its first
     # stirrup to one spacing past its last, a symmetric zone and its mirror counted once where they overlap;
     # "eriksson" = Eriksson Beam: each zone (a symmetric zone's mirror as a zone of its own) reaches 12 in past

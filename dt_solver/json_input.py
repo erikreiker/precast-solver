@@ -200,6 +200,7 @@ CRITERIA_ENUMS = {
     "live_defl_cases": ("all", "L"),
     "total_defl_dead": ("full", "combination"),
     "lambda_rules": ("conservative", "eriksson"),
+    "per_foot_width": ("slab", "topping"),
     "stirrup_credit": ("spacing", "eriksson"),
     "service_class_fibre": ("bottom", "any"),
     "slender_flexure_region": ("none", "eriksson"),

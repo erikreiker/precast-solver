@@ -221,8 +221,12 @@ class DoubleTeeSolver:
         # V/S for shrinkage: solid outline (voids ignored, as Eriksson) over the outer perimeter
         solid_area = sum(sec.polygon_terms(p)[0] for p in self.geom.solids)
         self.vs_ratio = solid_area / self.geom.perimeter()
-        # Eriksson reports hollow-core forces and capacities per foot of slab width
-        self.per_foot = 12.0 / (self.geom.xmax - self.geom.xmin) if dt.shape.kind == "hollow core" else 1.0
+        # Eriksson reports hollow-core forces and capacities per foot of slab width - of the composite topping's
+        # width where that is wider (criteria.per_foot_width = "topping", .ebf imports; README item 25)
+        w_pf = self.geom.xmax - self.geom.xmin
+        if getattr(self.c, "per_foot_width", "slab") == "topping" and self.has_topping and self.top_polys:
+            w_pf = max(w_pf, max(q[0] for p in self.top_polys for q in p) - min(q[0] for p in self.top_polys for q in p))
+        self.per_foot = 12.0 / w_pf if dt.shape.kind == "hollow core" else 1.0
         self.w_sw = self.nc_gross.A * dt.concrete.unit_weight / 1728.0 * dt.self_weight_multiplier
         top_area = sum(sec.polygon_terms(p)[0] for p in self.top_polys)
         self.w_top = (top_area * dt.topping.concrete.unit_weight / 1728.0
