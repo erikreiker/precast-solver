@@ -899,13 +899,16 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
      strands debonded 96 in, 30 in past their debond point, at 0.278; 28 fully developed), and 5.9306 /
      5.8475 / 4.9099 in² at 503 / 505 / 530 in. Ap matches within 4e-7 at every one of the 1210 hogging
      points of the 62 corpus and suite cases that have them, Fps within 2e-6 at every hogging point of the
-     girders, L beams and double tees among them. On spandrels Fps is up to
-     1.4 % off at hogging points where a low-pull strand near the bottom is under a net compressive strain:
-     Eriksson's Fps·Ap there is the strand force with that strand at zero stress (at its own neutral axis
-     305.102 kip on "PR SP strands top" at 40.8 in, 284.932 kip on "T-Spandrel setback pads" at 46.8 in),
-     the strand-curve rule of branch wf/r3-hogging-tension-depth-near-setback-bearing (no stress at a net
-     compressive strain), with which every hogging point is within 2e-6. No summary row shows it: the
-     spandrels' controlling flexure point is sagging. verify_all compares `fps_dev_at_util` with Eriksson's
+     girders, L beams and double tees among them. On spandrels a low-pull strand near the bottom can be
+     under a net compressive strain at a hogging point: Eriksson's Fps·Ap there is the strand force with that
+     strand at zero stress (at its own neutral axis 305.102 kip on "PR SP strands top" at 40.8 in, 284.932 kip
+     on "T-Spandrel setback pads" at 46.8 in) - the strand curve's rule above (no stress at a net compressive
+     strain), without which Fps is up to 1.4 % off there; with it every hogging point is within 2e-6. The
+     summary shows it where a spandrel's controlling flexure point is hogging: the round-3 holdouts "HX SP
+     overhang hogging" and "HX SP overhang hogging 84" (the end bearing 60 / 84 in from the end, a 40 / 30 kip
+     tip load; Mu/φMn 1.09 in the overhang's hogging zone, 0.11-pull strands near the bottom) have their
+     summary Fps 1.18 % / 1.19 % off without it and exact with it (the corpus and suite spandrels control in
+     sagging). verify_all compares `fps_dev_at_util` with Eriksson's
      summary Fps as it is (it used to rescale Eriksson's Fps by its Ap over the strands past their debond
      point and compare the sagging fps).
    Result: φMn along the member within 0.006 % on every girder, L beam and spandrel (0.0003 % on the DT
@@ -1291,8 +1294,9 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    point of every combination. Verification cases "DT 60ft cantilever topping5 fc3000 tip80" and "DT 60ft
    cantilever topping fc8000 tip62" (the first two probes; 62 kip so that no analysis point sits at the span's
    point of zero moment, where Vci = Vi Mcre / Mmax is ill-conditioned): exact. Both control flexure at the
-   cantilever's bearing (Mu/φMn 3.34 / 2.60, matched), where Eriksson's summary Fps (111 / 114 ksi) is not the
-   strands' fps of dt_solver's hogging analysis (237 ksi): open, outside this item (KNOWN on these two cases).
+   cantilever's bearing (Mu/φMn 3.34 / 2.60, matched), where Eriksson's summary Fps (126.3 / 129.3 ksi) is
+   its hogging analysis's strand force over the developed area (item 19's summary strand stress): matched
+   too, no KNOWN entry left on these cases.
    Result: "HC SP topped setback" 21.5 % → 0, "ho_dtcant_tip80" 9.95 % → 0 (summary tension).
 
 Other Eriksson options reproduced: user analysis points (`Settings.AnalysisPoints` → `extra_points_in`, rows

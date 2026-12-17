@@ -489,11 +489,8 @@ KNOWN.update({("DT 50ft dapped modified", k): "modify concrete extents: dap sect
                                           "Vcw along member (every combination)",
                                           "delta fps (all Class C points)", "Icr (cracked points)",
                                           "cracking moment Mcr (sagging points)")})
-# README 33's two cases (the topping's tension over a cantilever's bearing) control flexure at that bearing
-# (Mu/phiMn 3.34 / 2.60, matched): Eriksson's summary Fps at a hogging flexure point (111 / 114 ksi) is not the
-# strands' fps of dt_solver's hogging analysis there (237 ksi) - open, outside README 33
-KNOWN.update({(c, "fps (ksi)"): "summary fps where flexure controls at a hogging point (open)"
-              for c in ("DT 60ft cantilever topping5 fc3000 tip80", "DT 60ft cantilever topping fc8000 tip62")})
+# (README 33's two cases control flexure at a cantilever's bearing, a hogging point: their summary fps is now
+# Eriksson's, README 19's fps_dev_at_util - no KNOWN entry)
 # no cracked analysis of unsymmetric (untopped laterally unrestrained) sections: delta fps and Icr not computed;
 # Eriksson's cracking moment of such a section is not found (its Class U cracked fraction, 0, is matched by the
 # biaxial first-vertex rule of README 18)
