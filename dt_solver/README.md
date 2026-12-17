@@ -70,7 +70,7 @@ fibre analysis, the shear bw·d (web polygons) and torsion.
 | Release tension | Beyond the limit: bonded reinforcement As = T / (0.6 fy ≤ 30 ksi, as Eriksson — probed at fy 40/60/75 ksi) from the uncracked tension block (ACI 24.5.3.2.1), developed bars credited |
 | Service | Fibre stresses for every combination, total & sustained compression, topping, Class U/T/C |
 | Cracked section | Staged strain-compatibility fibre analysis (strands and bars, no concrete tension): cracked transformed Icr per point, Δfps (36 ksi Class C limit) |
-| Flexure | Strain compatibility, PCI strand curve, development (ACI 25.4.8) and φ (21.2.3); biaxial for unsymmetric members; hogging capacity over interior supports / overhangs; 1.2Mcr |
+| Flexure | Strain compatibility, PCI strand curve (or Eriksson's, item 19), development (ACI 25.4.8) and φ (21.2.3, with the 21.2.2 transition zone); steel inside the compression zone (Eriksson's displaced-concrete rule as an option, item 19); biaxial for unsymmetric members; hogging capacity over interior supports / overhangs; 1.2Mcr |
 | Shear | Vci / Vcw + Vp (ACI 22.5.8.3), d = max(0.8h, tension-steel depth), provided stirrup zones (Vs, Av,min) or Av required |
 | Torsion | From load eccentricities, every Eriksson TorsionMethod: PCI Zia-Hsu (Tc, Vc reduction, At/s, Aℓ with 400x/fy term, φTn,max / φVn,max; Tc = Vc = 0 when Tu > φTn,max or Σx²y = 0), ACI 318-14 22.7 (θ = 37.5° prestressed, Aℓ ≥ 5√f'c Acp/fy − …, Tth, cross-section limit) and PCI slender spandrel (inner-face Asv/s and Aℓ, end/transition regions, tieback location/spacing); Σx²y user-defined or calculated (gross web + ledges) |
 | Horizontal shear | Check row (ties required with Av in²/ft, fail beyond φVnh,max); vuh = Vu/(bv·d) (total or composite-load demand), ACI 16.4 limits 80/260/500λ psi with Av,min and shear friction (μ = 1.0 rough / 0.6 smooth, optional μe), φVnh,max; PCI method Fh = min(0.85 f'c A_topping, Aps fps) over lvh |
@@ -232,11 +232,12 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    the same total force as an absolute loss outside the transfer zone, but the dummy strands carry ~27 ksi instead of ~17 ksi, so their
    lt (fse·db/3000) and development ramp change. The .ebf import sets `losses.relaxation_pull = "average"` and
    `criteria.mixed_pull_fse = "proportional"`: spandrel φMn along the member within 0.18 % (was 3.67 % near the
-   ends), prestress force, losses, transfer / in-place stresses exact (all former KNOWN rows ok). JSON / GUI
+   ends; 0.003 % with item 19), prestress force, losses, transfer / in-place stresses exact (all former KNOWN rows ok). JSON / GUI
    models keep per-strand relaxation and absolute losses (lower force; physically the losses are strains, so
    the dummy strands lose the same psi; item 12).
 4. (Resolved) Composite compression block (inverted tee / L beam, D8): β1 is taken for the area-weighted f'c
-   over the compression depth (topping + haunch + precast), which reproduces Eriksson's c, a and φMn (≤ 0.3 %).
+   over the compression depth (topping + haunch + precast), which reproduces Eriksson's c, a and φMn (≤ 0.3 %;
+   ≤ 0.006 % with item 19's rules).
    Strand development follows Eriksson (`criteria.dev_area_model`, default on): the ACI 25.4.8.3 ramp to fpu
    (lt = fse·db/3000), a partly developed strand acting as area A·f_dev/fpu at its strain-compatible stress.
 5. (Matched, option) Hogging zones (overhangs, interior supports): Eriksson's shear d there is h + the depth of
@@ -244,8 +245,9 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    its Vci keeps the bottom-fibre Mcre with signed dead-load stresses. `criteria.shear_d_hogging = "eriksson"`
    (set by the .ebf import; JSON / GUI default "conservative", item 12) reproduces both (IT overhang φVn within 0.03 %, DT cantilever Vc exact; Vci there 1–12 % high
    but not governing). `"conservative"` keeps d = max(tension depth, 0.8h) and cracks the top fibre.
-6. Bar development: ACI 25.4.2.3 with (cb + Ktr)/db = 2.5, ψt = 1.3, ψs = 0.8 reproduces Eriksson for stem and
-   ledger bars; for flange bars Eriksson's length is about 4 % longer (development zone only).
+6. (Resolved for .ebf imports, item 20) Bar development: ACI 25.4.2.3 with (cb + Ktr)/db = 2.5, ψt = 1.3,
+   ψs = 0.8 reproduces Eriksson for stem and ledger bars; for flange bars Eriksson's length was about 4 % longer
+   (development zone only): it takes each bar's own cover and the concrete below it.
 7. Kcr for lightweight concrete: Eriksson keeps 2.0 (its lightweight case matches with 2.0), so dt_solver does
    too; PCI's 1.6 for sand-lightweight is not applied.
 8. (Resolved) Crack control Δfps (ACI 24.3.2) and the staged cracked state (Icr, item 2). Matched on
@@ -288,7 +290,8 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    `cracked_prestress` ("eriksson" on import, "consistent" default; item 8), `mixed_pull_fse` and
    `losses.relaxation_pull` ("proportional" / "average" on import, "absolute" / "strand" default; item 3),
    `live_defl_cracked` ("bilinear" on import, "pci" default; item 2), `crack_control_bars` ("any" on import,
-   "tension_layer" default; item 8). A JSON / GUI design with any of these
+   "tension_layer" default; item 8), `comp_zone_steel` ("eriksson" on import, "none" default; item 19),
+   `bar_cover` ("section" on import, "fixed" default; item 20). A JSON / GUI design with any of these
    set to the Eriksson value gets a result message naming them. Criteria option values are validated on JSON
    load (an unknown value such as "fiber" is an error). The
    slender-spandrel torsion method of an Eriksson file is used for spandrel sections only (every Eriksson DT file
@@ -330,6 +333,51 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    Probe and fitting scripts: the session scratchpad (not kept in the repo).
 18. Unsymmetric sections (L beams) stay elastic in the cracked analysis (no fibre model; Δfps and Icr not
    computed): the Class T live deflection of "T-L Beam 60ft fc7000" is 15 % below Eriksson's.
+19. (Resolved for .ebf imports) Flexural strength of girders, L beams and spandrels: φMn along the member was
+   0.1–0.9 % off (inverted tee untopped 0.92 %, spandrels 0.18 %, L beams 0.15 %), and the summary φMn / fps
+   up to 0.23 %. Found by probing Eriksson (variants of the inverted tee and DT cantilever built through its API;
+   per-point `Strength.Flexure.Ap`, `Fps`, `PrestressDepth`, `NeutralAxisDepth`, `Mnz`, `ResistanceFactor`);
+   four rules, each a criteria option set by the .ebf import:
+   - Strand curve (`strand_curve = "eriksson"`; JSON default "pci"): Eriksson's StrandCurve_PCI is Eps·ε up
+     to fpy = 0.9 fpu, then fpu − 0.04/(ε − ε0) ksi with ε0 = fpy/Eps − 0.04/(fpu − fpy) (the PCI power branch
+     shifted to meet the straight line at fpy), with ε1 = fse/Eps. Exact (Ap·Fps and prestress depth to 4–5
+     digits at Eriksson's c, fully developed strands) on one-row and two-row probes with Eps = 25 000 / 27 000 /
+     28 500 / 29 000 / 30 000 ksi, pulls 0.70 / 0.78 and f'c 5000 / 8000; the PCI formula with 28 500 ksi is up
+     to 0.5 % off on the same probes (its linear branch ends at 0.0086 whatever Eps).
+   - Steel inside the compression zone (`comp_zone_steel = "eriksson"`; JSON default "none"): in equilibrium
+     Eriksson takes, off every bar and strand above the neutral axis, the stress of the concrete at its level
+     on a Popovics curve f = f'c·n·r/(n − 1 + r^n), r = ε/0.003, n = Ec/(Ec − f'c/0.003), over the developed
+     area (A·f_dev/fpu for a strand) - the displaced concrete for a compression bar, but also off a strand's
+     tension, which raises φMn (not conservative, item 12). Its reported Ap·Fps and prestress depth keep the
+     strand's own stress. Seen as an extra compression at exactly the depth of the top strands (probes with
+     them at 1 to 20 in below the top: 2.000 / 7.000 / 1.000 / 4.000 / 8.000 / 12.000 / 14.000 in) and none
+     without steel above c; the implied stress follows Popovics within 0.0003 f'c (f'c 5000 and 8000, ε 0.00016
+     to 0.0027). In hogging (bottom compression zone) Eriksson takes the topping's concrete for this stress when
+     the member is composite (DT 60 ft cantilever: the force balance at Eriksson's c closes to 0.0007 kip at
+     20 points with the topping's f'c 4000 / Ec, 18 % off with the precast's).
+   - φ in the transition zone with undeveloped strands (`phi_dev_transition = "interpolate"`; JSON default
+     "min"): φ = 0.65 + (φdev − 0.65)·(εt − 0.002)/0.003, i.e. ACI 21.2.2 interpolated up to the development φ
+     of 21.2.3 (lower than the lesser of the two; untopped inverted tee at x/L 0.27: 0.8470 vs Eriksson 0.8474,
+     the lesser-of rule 0.8571).
+   - Weighting of the strands' development φ (`phi_dev_weight = "area"`; JSON default "force"): by the
+     developed area A·f_dev/fpu, not by force (exact at every point of the inverted tee's development zone;
+     force weighting 0.0004 low).
+   Result: φMn along the member within 0.006 % on every girder, L beam and spandrel (0.0003 % on the DT
+   cantilever's hogging zone, was 0.55 %, with item 20), summary φMn and fps within 0.0001 % (fps compared at
+   the controlling flexure point, where Eriksson reports it), Mu/φMn within 0.0007 %, discrete-point φMn
+   within 0.0007 %. The stadium riser (biaxial bending, inclined neutral axis) stays within 0.042 %.
+   Seen but not pursued (probe-only): with pull 0.60 a debonded strand's developed fraction at midspan is
+   0.981 in Eriksson vs 0.987 here, and two strand groups stacked on one row (strands on the section edge)
+   transfer one strand less near the ends in Eriksson.
+20. (Resolved for .ebf imports) Development length of straight bars (`bar_cover = "section"`; JSON default
+   "fixed" = (cb + Ktr)/db = 2.5 and ψt = 1.3 for bars more than 12 in above the section bottom): Eriksson
+   develops each bar on its own - cb = distance from the bar centre to the nearest precast surface (a flange bar:
+   the top or the underside of the flange; the topping is not counted), (cb + Ktr)/db kept within 1.0 .. 2.5,
+   ψt = 1.3 only where more than 12 in of concrete lies directly below the bar (a flange bar between the stems
+   has 1.0, one over a stem 1.3), ψs = 0.8 for No. 6 and smaller. Probed on the DT cantilever's top bars (bar
+   centre 0.5 / 0.75 / 1.0 / 1.5 in below the top, No. 4 / 5 / 6, 2 / 3 / 6 / 12 bars across): Eriksson's
+   developed area `AsTension` exact at every point of every probe and case (DT 50 ft rebar φMn 0.13 % → 0.000 %,
+   DT 60 ft cantilever 0.55 % → 0.0003 %). Not probed: half the bar spacing as cb (never governing there).
 
 Other Eriksson options reproduced: user analysis points (`Settings.AnalysisPoints` → `extra_points_in`, rows
 flagged `user_point`; values at the points match Eriksson), pattern live load on ledges

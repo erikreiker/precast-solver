@@ -19,7 +19,7 @@ SUMMARY = [  # label, ours(summary), eriksson(summary key), scale, decimals
     ("Mu (kip-ft)", lambda s: s["Mu_max"] * s["_kf"] / 12000, "mu_kft", 1),
     ("phiMn (kip-ft)", lambda s: s["phiMn_at_util"] * s["_kf"] / 12000, "phi_mn_kft", 1),
     ("Mu/phiMn", lambda s: s["flexure_util"], "flexure_util", 3),
-    ("fps (ksi)", lambda s: s["fps_mid"] / 1000, "fps_ksi", 1),
+    ("fps (ksi)", lambda s: s["fps_at_util"] / 1000, "fps_ksi", 1),
     ("Vu (kip)", lambda s: s["Vu_max_pos"] * s["_kf"] / 1000, "vu_k", 1),
     ("Vs req'd (kip)", lambda s: s["Vs_req_max"] * s["_kf"] / 1000, "vs_req_k", 1),
     ("vuh (psi)", lambda s: s["vuh_max"], "vuh_psi", 1),
@@ -71,9 +71,11 @@ def run_case(ebf, ref):
         else:
             ours, theirs = f(sm), rs[key]
             if key == "fps_ksi":
-                # Eriksson leaves strands short of full development out of Ap and reports the developed
-                # strands' fps; dt_solver averages over all of Aps. Compare the same force Ap fps.
-                rpm = min(ref["stages"]["InPlace"]["StrengthResults"][0]["points"], key=lambda p: abs(p["x"] - 0.5))
+                # Eriksson's summary Fps is at its controlling flexure point (the same point as ours: Mu/phiMn
+                # matches); it leaves strands short of full development out of Ap and reports the developed
+                # strands' fps, while dt_solver averages over all of Aps. Compare the same force Ap fps there.
+                xu = sm["flexure_at_xr"]
+                rpm = min(ref["stages"]["InPlace"]["StrengthResults"][0]["points"], key=lambda p: abs(p["x"] - xu))
                 theirs *= rpm.get("Strength.Flexure.Ap", dt.aps) / dt.aps
         rows.append((label, ours, theirs, dec))
     rows.append(("service class", sm["service_class"], rs["service_class"], None))
@@ -252,11 +254,13 @@ def fmt(v, dec):
 
 
 # tolerance per summary quantity: (relative, absolute)
-TOL = {"Mu (kip-ft)": (0.001, 0.2), "phiMn (kip-ft)": (0.005, 1.0), "Mu/phiMn": (0.005, 0.002), "fps (ksi)": (0.01, 0.5),
+# flexural strength (README 19, 20): phiMn, Mu/phiMn and fps within 0.1 % (seen <= 0.02 %, riser)
+TOL = {"Mu (kip-ft)": (0.001, 0.2), "phiMn (kip-ft)": (0.001, 0.0), "Mu/phiMn": (0.001, 0.0), "fps (ksi)": (0.001, 0.0),
        "Vu (kip)": (0.001, 0.1), "Vs req'd (kip)": (0.01, 0.2), "vuh (psi)": (0.01, 0.2), "ft any fibre (psi)": (0.01, 5),
        "fc total (psi)": (0.01, 5), "fc sustained (psi)": (0.01, 5), "live defl (in)": (0.05, 0.01),
        "total defl (in)": (0.05, 0.02), "losses (%)": (0.01, 0.1)}
-POINT_TOL = {"transfer stresses": 0.01, "in-place stresses": 0.01, "phiMn along member": 0.01,
+# phiMn along the member and at discrete points within 0.1 % (README 19, 20; seen <= 0.042 %, the riser)
+POINT_TOL = {"transfer stresses": 0.01, "in-place stresses": 0.01, "phiMn along member": 0.001,
              "phiVn along member": 0.01, "final prestress force": 0.01, "release As required": 0.01,
              "release As provided": 0.01, "horizontal shear vuh": 0.01, "horizontal shear Av required": 0.01,
              "horizontal shear phiVnh max": 0.01,
@@ -271,7 +275,7 @@ POINT_TOL = {"transfer stresses": 0.01, "in-place stresses": 0.01, "phiMn along 
              "transfer..construction loss RE": 0.0005,
              "Mu along member (every combination)": 0.001, "Vc along member (every combination)": 0.01,
              "Vci along member (every combination)": 0.01, "Vcw along member (every combination)": 0.01,
-             "discrete points: Mu, Vc, phiMn": 0.01, "discrete points: final losses": 0.0005}
+             "discrete points: Mu, Vc, phiMn": 0.001, "discrete points: final losses": 0.0005}
 # documented differences whose size is bounded: (envelope) beyond the tolerance and within the envelope
 # reports KNOWN in every case, beyond it FAIL
 KNOWN_ENVELOPE = {
@@ -287,8 +291,6 @@ KNOWN = {
     ("DT 60ft cantilever", "horizontal shear vuh"): "same shear d in the hogging zone",
     ("DT 60ft cantilever", "horizontal shear Av required"): "same shear d in the hogging zone",
     ("DT 60ft cantilever", "horizontal shear phiVnh max"): "same shear d in the hogging zone (crack length = d)",
-    ("T-Hollow Core Slab", "phiMn along member"): "development zone near the ends",
-    ("T-Stadium Riser", "phiMn along member"): "development zone near the ends",
 }
 
 

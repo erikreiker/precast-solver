@@ -246,6 +246,30 @@ class Criteria:
     # developed deformed bars (not mesh) in tension at or below the strand centroid, else 2/3; "any" =
     # any bonded bar or mesh wire in tension (Eriksson Beam; .ebf imports)
     crack_control_bars: str = "tension_layer"
+    # reinforcement inside the flexural compression zone (above the neutral axis): "none" = each bar or
+    # strand at its own strain-compatible stress (the default); "eriksson" = Eriksson Beam: the stress of
+    # the concrete at its level (Popovics curve, eps0 = 0.003) is taken off its stress magnitude - the
+    # displaced concrete for a compression bar, but also off the tension of a prestressed strand there,
+    # which raises phiMn (not conservative; .ebf imports)
+    comp_zone_steel: str = "none"
+    # strand stress-strain curve in flexure: "pci" = PCI Design Handbook power formula (Eps x eps to
+    # 0.0086, then 270 - 0.04/(eps - 0.007) ksi); "eriksson" = Eriksson Beam's StrandCurve_PCI: Eps x eps
+    # up to 0.9 fpu, then the power branch shifted to meet it there (.ebf imports)
+    strand_curve: str = "pci"
+    # phi where the strands are not fully developed (ACI 21.2.3) and the section is in the transition
+    # zone (21.2.2): "min" = the lesser of the two; "interpolate" = Eriksson Beam: 0.65 up to the
+    # development-reduced phi (lower; .ebf imports)
+    phi_dev_transition: str = "min"
+    # weighting of the strands' development phi (ACI 21.2.3) with the area model (dev_area_model):
+    # "force" = by each strand's force; "area" = Eriksson Beam: by its developed area A f_dev/fpu (a
+    # fully developed strand counts with its whole area whatever its strain-compatible stress; .ebf imports)
+    phi_dev_weight: str = "force"
+    # development length of straight bars (ACI 25.4.2.3): "fixed" = (cb + Ktr)/db = 2.5 for every bar and
+    # psi_t = 1.3 for bars more than 12 in above the section bottom; "section" = Eriksson Beam: each bar's
+    # cb (distance to the nearest precast surface) with (cb + Ktr)/db kept within 1.0 .. 2.5, and psi_t =
+    # 1.3 only with more than 12 in of concrete directly below the bar (a flange bar between the stems
+    # has 1.0; .ebf imports)
+    bar_cover: str = "fixed"
     torsion_xxy: Optional[float] = None       # user-defined sum(x^2 y), in^4 (None: from the section)
     torsion_support_location: float = 12.0    # slender spandrel: bottom tieback height above the bottom, in
     torsion_support_spacing: float = 72.0      # slender spandrel: bottom to top tieback, in
