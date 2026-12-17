@@ -139,7 +139,8 @@ transportation / erection, on import; every stage's losses and stresses exact).
 
 ## Eriksson behaviours already matched (don't "fix" these)
 
-Roof load is live when "treat roof as live", else sustained case R; combinations use the file's include flags,
+Roof load is always load case R, factored with the combinations' R factor (not merged into L): transient when
+"treat roof loads as live" is on, sustained (losses, long-term deflection) when off; combinations use the file's include flags,
 and every included wind combination is also run with suction when wind load exists; summary shear = largest
 positive Vu; summary tension = any fibre; deflection summaries = most downward point along the member;
 manual losses: initial through construction, final = total final loss split 40/25/25/10 (ES/CR/SH/RE);

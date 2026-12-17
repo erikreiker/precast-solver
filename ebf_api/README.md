@@ -74,8 +74,9 @@ Get-Content edits.json -Raw | python -m ebf_api apply in.ebf - -o out.ebf
 Units are in every parameter name: along the member `*_ft` **or** `*_in` (give either), section
 dimensions / heights / eccentricities `*_in`, `*_psi`, `*_pcf`, line loads `plf`, point loads `kips`,
 moments `kip_ft`. Load cases: `D` (superimposed dead, composite), `Dnc` (dead, non-composite),
-`L` (live), `Lr` (roof), `E` (seismic), `W` (wind pressure), `Ws` (wind suction: enter a positive
-number, it acts upward), `Topping`; Eriksson's own names (`DeadComposite`, `Live`, `Pressure`,
+`L` (live), `Lr` (roof), `E` (seismic), `W` (wind pressure), `Ws` (wind suction: Eriksson applies it
+with the sign entered, positive downward like every other load, so enter uplift as a negative number),
+`Topping`; Eriksson's own names (`DeadComposite`, `Live`, `Pressure`,
 `Suction`, ...) and `SDL` / `R` also work. Indexes are 0-based; `-1` is the last. Every `edit_*`
 changes only the parameters given.
 
@@ -83,8 +84,8 @@ changes only the parameters given.
 |---|---|
 | `set_span_ft(value, scale=False)` / `set_length_in(value, scale=False)` | member length; `scale=True` stretches loads, drape points, stirrup zones and rebar positions measured along the member in proportion |
 | `set_section(dims)` | section dimensions (names below); keeps dependents consistent (see below); returns warnings about steel now outside the concrete |
-| `set_concrete(fc_psi, fci_psi, unit_weight_pcf, ec_psi, eci_psi, recompute_modulus=True, concrete_type, lambda_value)` | precast concrete; Ec/Eci = 33 wc^1.5 sqrt(f'c) rounded to 10 psi as Eriksson stores it; `concrete_type` = `all_lightweight` / `sand_lightweight` / `normalweight` sets lambda 0.75 / 0.85 / 1.0; `lambda_value` = user-defined lambda |
-| `set_topping(thickness_in, width_in, fc_psi, unit_weight_pcf, haunch_thickness_in, haunch_width_in, alignment, add_weight)` / `remove_topping()` | composite topping; an inverted tee / L beam with Eriksson's calculated width gets 16t + haunch / 6t + haunch |
+| `set_concrete(fc_psi, fci_psi, unit_weight_pcf, ec_psi, eci_psi, recompute_modulus=True, concrete_type, lambda_value)` | precast concrete; Ec/Eci = 33 wc^1.5 sqrt(f'c) rounded to 10 psi as Eriksson stores it; `concrete_type` = `all_lightweight` / `sand_lightweight` / `normalweight` sets lambda 0.75 / 0.85 / 1.0 (the lambda Eriksson uses in place); `lambda_value` = user-defined lambda (Eriksson uses it only at release / handling, as 1.0, 0.75 or else 0.85, and in the dap design) |
+| `set_topping(thickness_in, width_in, fc_psi, unit_weight_pcf, haunch_thickness_in, haunch_width_in, alignment, add_weight)` / `remove_topping()` | composite topping; with Eriksson's calculated width the stored width is recomputed (top width + min(16t, bay, L/6) centred, min(6t, bay/2, L/12) left / right) |
 | `add_strand_group(rows, bottom_in, columns=1, diameter_in=0.5, row_spacing_in=2, left_in, right_in, column_spacing_in, pull=0.75, bottom_from="bottom", index)` | new group; double tees: per stem (left/right/column spacing do not apply); other sections: columns from `left_in` (from the left edge) to `right_in` (from the right edge) or at `column_spacing_in`; strands outside the concrete are refused |
 | `edit_strand_group(index, ...same...)` / `remove_strand_group(index)` | debonding and draping stay on the same physical strands; ids that disappear are dropped |
 | `set_strand_pull(pull)` / `set_strand_steel(fpu_ksi, low_relaxation)` | jacking ratio of every group / strand grade |
@@ -132,11 +133,14 @@ below the top and its stem mesh moves with its stem, and `ConcreteExtents.Sectio
 are synced with the typical section. Anything else (bars, strands) that ends up outside the
 concrete is reported in the returned warnings and by `check()`.
 
-**Strand ids** are Eriksson's numbers: row by row within a group, group after group; a double-tee
-group counts both stems (5 rows -> ids 1-10). `summary()["strand_groups"][i]["ids"]` (and
-`first_id` / `last_id`) are computed from the groups; the group's stored `ID` text (`stored_id`) is
-display only, may be stale in files edited elsewhere, and is rewritten only for groups the API adds
-or edits. `strands()` lists every strand with its position, group, debonding and draping.
+**Strand ids** count row by row within a group, group after group; a double-tee group counts both
+stems (5 rows -> ids 1-10). `summary()["strand_groups"][i]["ids"]` (and `first_id` / `last_id`)
+are computed from the groups. Eriksson itself numbers a group's strands from the first number of the
+group's stored `ID` text (`stored_id`; "21-30" -> 21, 22, ..., probed), so the API rewrites every
+group's text to the computed range after it adds, edits or removes a group, and `check()` reports a
+text that does not start at the computed first id (files edited elsewhere: debonding and draping
+would land on other strands in Eriksson). `strands()` lists every strand with its position, group,
+debonding and draping.
 
 ## Batch edits (`apply`, JSON)
 
@@ -251,7 +255,9 @@ for span in range(40, 66, 5):
   stirrup zones, point loads, partial line loads, rebar): `check()` lists anything now outside the
   member, reversed bars, symmetric zones past midspan, bearings and daps that no longer fit.
 * `check()` lays the strands, bars and mesh wires out as Eriksson does (using dt_solver's section
-  geometry) and reports any outside the concrete.
+  geometry) and reports any outside the concrete; a strand also when the concrete does not reach
+  d / (2 sqrt 2) beyond its centre on every side (on or too near a face), which Eriksson leaves out of
+  its analysis (dt_solver README item 24). Adding or editing a strand group refuses such strands.
 
 ## Verification
 
@@ -282,9 +288,12 @@ To regenerate the templates from the case files: `python -m ebf_api.make_templat
   riser barriers and variable sections are reachable only through paths.
 * Eriksson's `DoubleTStrand` has no column-spacing field (checked in the 5.1.2 runtime): columns per
   stem are placed by Eriksson (dt_solver assumes 2 in); `column_spacing_in` applies to other sections.
-* The inverted-tee / L-beam calculated topping width rule (16t / 6t + haunch width) is inferred from
-  the sample files, not from Eriksson's code.
-* dt_solver reads `CalculatedLambda` only; a user-defined lambda (`lambda_value`) is used by Eriksson.
+* Eriksson's calculated topping width (top width of the precast + min(16t, bay, L/6) centred,
+  min(6t, bay/2, L/12) aligned left / right; dt_solver README item 25) was found by probing Eriksson's
+  section properties, not from its code; `set_topping` and `set_section` store it, `check()` reports a
+  stale stored width.
+* Eriksson takes the member's lambda from the concrete type; the lambda field (`lambda_value`) acts only
+  at release / handling and in the dap design (dt_solver README item 23).
 * Wind/seismic lateral loads, vibration options, result-point settings, output options and auto-design
   options have no high-level operation (use `set` on their paths).
 * Validation is a sanity check (inside the member / concrete, sensible ranges), not a design check:

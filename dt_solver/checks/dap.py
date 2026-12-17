@@ -100,6 +100,7 @@ class Options:
     vu: float = 0.0                  # override Vu per web, lb (0 = from the analysis)
     nu: float = 0.0                  # override Nu per web, lb (0 = Nu/Vu rule)
     eriksson: bool = False           # reproduce Eriksson Beam exactly (set for .ebf input)
+    lam: Optional[float] = None      # lambda of the dap design; None = the member's (Eriksson: its lambda field)
 
 
 # ---------------------------------------------------------------- inputs / JSON
@@ -195,7 +196,8 @@ def to_dict(opts):
             "thin_webbed": bool(opts.thin_webbed), "modify_concrete_extents": bool(opts.modify_concrete_extents),
             "bars": {k: {"size": b.size, "qty": b.qty, "legs": b.legs} for k, b in opts.bars.items()},
             "plate_thickness_in": opts.plate_thickness, "mu": opts.mu, "webs": opts.webs,
-            "vu_kip": opts.vu / 1000.0, "nu_kip": opts.nu / 1000.0, "eriksson": bool(opts.eriksson)}
+            "vu_kip": opts.vu / 1000.0, "nu_kip": opts.nu / 1000.0, "eriksson": bool(opts.eriksson),
+            **({"lambda": opts.lam} if opts.lam is not None else {})}
 
 
 def from_dict(d):
@@ -224,7 +226,8 @@ def from_dict(d):
                    ash_cover=float(g("ash_cover_in")), thin_webbed=bool(g("thin_webbed")),
                    modify_concrete_extents=bool(g("modify_concrete_extents")), design=design, bars=bars,
                    plate_thickness=float(g("plate_thickness_in")), mu=float(g("mu")), webs=int(g("webs")),
-                   vu=float(g("vu_kip")) * 1000.0, nu=float(g("nu_kip")) * 1000.0, eriksson=eriksson)
+                   vu=float(g("vu_kip")) * 1000.0, nu=float(g("nu_kip")) * 1000.0, eriksson=eriksson,
+                   lam=None if d.get("lambda") is None else float(d["lambda"]))
 
 
 def from_ebf(p, member):
@@ -244,11 +247,16 @@ def from_ebf(p, member):
     if getattr(member.shape, "kind", "") == "single tee":
         member.warnings.append("dapped ends: Eriksson designs a single-tee dap for half the reaction (as on a "
                                "double tee); set extras.dap.webs = 1 or eriksson = false for the whole reaction")
+    # Eriksson's dap takes lambda from the precast's lambda field (UserDefinedLambda / CalculatedLambda), not
+    # from the concrete type the member analysis uses (probed, README item 23)
+    from ..ebf_import import field_lambda
+    pre = ((p.get("DesignCriteria") or {}).get("Concrete") or {}).get("Precast") or {}
+    lam = field_lambda(pre)
     return Options(start=s, end=e, load_eccentricity=float(d.get("LoadEccentricity", 0.0) or 0.0),
                    nu_vu=float(d.get("NuVu", 0.2)), bar_diameter=float(d.get("AssumedBarDiameter", 0.0) or 0.0),
                    ash_cover=float(d.get("AshCover", 0.0) or 0.0), thin_webbed=bool(d.get("ThinWebbedMember", False)),
                    modify_concrete_extents=bool(d.get("ModifyConcreteExtents", False)), design="auto",
-                   eriksson=True)
+                   eriksson=True, lam=None if lam == member.concrete.lightweight_lambda else lam)
 
 
 # ---------------------------------------------------------------- section data at the dap
@@ -385,7 +393,11 @@ def design_end(e, opts, Vu, Nu, geo, fc, fy, lam, support=0.0):
     hr = e.height
     h, ds = nib(None, geo, e, opts)
     bn = b_top - (b_top - b_bot) * (Hw - hr) / (2.0 * Hw)       # mean web width above the dap
-    mu = opts.mu if opts.mu > 0 else 1.4 * lam
+    # PCI Table 5.3.6.1: mu = 1.4 lambda (monolithic); Eriksson keeps mu = 1.4 and applies lambda once,
+    # in mu_e (probed: its Mu is 1.4 and mu_e scales with lambda, not lambda^2; README item 23)
+    mu = opts.mu if opts.mu > 0 else (1.4 if opts.eriksson else 1.4 * lam)
+    # development: lambda = 0.75 for lightweight concrete (ACI 318-14 25.4.2.4 / 25.4.3.2; Eriksson the same)
+    lam_dev = 1.0 if lam >= 1.0 - 1e-12 else 0.75
     sq = math.sqrt(fc)
     phi = PHI
     warnings = []
@@ -447,8 +459,8 @@ def design_end(e, opts, Vu, Nu, geo, fc, fy, lam, support=0.0):
     Acr = bn * h
     phiVn_sf_max = phi * shear_friction_limit(fc, lam, Acr)
     util = lambda req, pv: req / pv if pv > 0 else (99.0 if req > 0 else 0.0)   # 99 = no bars
-    bar_ld = {k: (straight_ld(BARS[b.size][1], fy, fc, lam) if k == "As" else
-                  hook_ldh(BARS[b.size][1], fy, fc, lam)) for k, b in bars.items() if k in ("As", "Ah", "Ash")}
+    bar_ld = {k: (straight_ld(BARS[b.size][1], fy, fc, lam_dev) if k == "As" else
+                  hook_ldh(BARS[b.size][1], fy, fc, lam_dev)) for k, b in bars.items() if k in ("As", "Ah", "Ash")}
     res.update({
         "no_demand": False, "uplift": False,
         "mue": mue, "mue_uncapped": mue_raw, "mue_cap": cap,
@@ -457,8 +469,8 @@ def design_end(e, opts, Vu, Nu, geo, fc, fy, lam, support=0.0):
         "Acr": Acr, "phiVn_shear_friction_max": phiVn_sf_max, "a_over_d": a / ds,
         "As_crack_location": hr + opts.plate_thickness + r, "Ash_crack_location": opts.ash_cover + r,
         # Eriksson's development lengths from the assumed bar diameter; *_bar from the provided bar sizes
-        "ld_As": straight_ld(db, fy, fc, lam), "ldh_Ah": hook_ldh(db, fy, fc, lam) if db > 0 else 6.0,
-        "ldh_Ash": hook_ldh(db, fy, fc, lam) if db > 0 else 6.0,
+        "ld_As": straight_ld(db, fy, fc, lam_dev), "ldh_Ah": hook_ldh(db, fy, fc, lam_dev) if db > 0 else 6.0,
+        "ldh_Ash": hook_ldh(db, fy, fc, lam_dev) if db > 0 else 6.0,
         "ld_As_bar": bar_ld["As"], "ldh_Ah_bar": bar_ld["Ah"], "ldh_Ash_bar": bar_ld["Ash"],
         "util_As": util(As_req, prov["As"]), "util_Ash": util(Ash, prov["Ash"]),
         "util_Av": util(Av, prov["Av"]), "util_Ah": util(Ah, prov["Ah"]),
@@ -510,7 +522,8 @@ def run(solver, res, opts):
     geo = web_geometry(dt.shape, solver.geom)
     n = webs_for(dt.shape, opts)
     R = reactions(solver, opts)
-    fc, fy, lam = dt.concrete.fc, dt.rebar_steel.fy, dt.concrete.lightweight_lambda or 1.0
+    fc, fy = dt.concrete.fc, dt.rebar_steel.fy
+    lam = opts.lam if opts.lam is not None else (dt.concrete.lightweight_lambda or 1.0)
     out = {"webs": n, "ends": {}, "warnings": [], "eriksson": opts.eriksson, "design": opts.design}
     if opts.eriksson and dt.shape.kind == "single tee" and opts.webs == 0:
         out["warnings"].append("single tee: Eriksson's rule designs the dap for half the reaction")

@@ -137,6 +137,7 @@ class Geometry:
     top_center_x: Optional[float] = None    # where a centred topping / haunch sits
     haunch_width: Optional[float] = None    # default haunch width (top of the stem)
     perimeter_ref: Optional[List[List[Pt]]] = None  # outlines counted for V/S (default: solids)
+    top_edges: Optional[Tuple[float, float]] = None  # x of the left / right edge of the top surface (default: extents)
 
     @property
     def ymin(self):
@@ -196,19 +197,23 @@ class Geometry:
         H = self.ymax
         h = topping.haunch_thickness
         cx = self.top_center_x if self.top_center_x is not None else (self.xmin + self.xmax) / 2
+        t0, t1 = self.top_edges if self.top_edges is not None else (self.xmin, self.xmax)
         polys = []
         if h > 0:
             hw = topping.haunch_width or self.haunch_width or (self.xmax - self.xmin)
             polys.append([(cx - hw / 2, H), (cx + hw / 2, H), (cx + hw / 2, H + h), (cx - hw / 2, H + h)])
         w = topping.width
+        # left / right: flush with that edge of the top of the precast (Eriksson Beam the same: on an
+        # inverted tee the slab edge is at the stem face, not at the ledge tip)
         if topping.alignment == "right":
-            x1 = self.xmax
+            x1 = t1
             x0 = x1 - w
         elif topping.alignment == "left":
-            x0 = self.xmin
+            x0 = t0
             x1 = x0 + w
         else:
-            x0, x1 = cx - w / 2, cx + w / 2
+            c = cx + (getattr(topping, "offset", 0.0) or 0.0)
+            x0, x1 = c - w / 2, c + w / 2
         y0 = H + h
         polys.append([(x0, y0), (x1, y0), (x1, y0 + topping.thickness), (x0, y0 + topping.thickness)])
         return polys
@@ -287,7 +292,7 @@ class LedgerShape:
         pts += [(s1, H), (s0, H)]
         pts += [(s0, tl), (0.0, tl)] if s0 > 1e-9 else []
         return Geometry([pts], shear=[[(s0, 0.0), (s1, 0.0), (s1, H), (s0, H)]],
-                        top_center_x=(s0 + s1) / 2, haunch_width=self.stem_width)
+                        top_center_x=(s0 + s1) / 2, haunch_width=self.stem_width, top_edges=(s0, s1))
 
     def describe(self):
         return (f"{self.kind.title()}: flange {self.flange_width:g} in wide, ledges {self.flange_left_thickness:g}/"
@@ -318,7 +323,7 @@ class SpandrelShape:
             pts = [(0.0, 0.0), (t + b, 0.0), (t + b, H), (b, H), (b, hf), (0.0, hf)]
             wall = [(b, 0.0), (t + b, 0.0), (t + b, H), (b, H)]
         cx = (wall[0][0] + wall[1][0]) / 2
-        return Geometry([pts], shear=[wall], top_center_x=cx, haunch_width=t)
+        return Geometry([pts], shear=[wall], top_center_x=cx, haunch_width=t, top_edges=(wall[0][0], wall[1][0]))
 
     def describe(self):
         return (f"Spandrel: wall {self.stem_thickness:g} in x {self.height:g} in, ledge {self.flange_width:g} x "

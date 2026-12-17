@@ -3,7 +3,9 @@
 Only the file is read (pure Python, via eriksson_beam.codec); Eriksson Beam is not needed.
 Eriksson stores lengths in inches, stresses in psi and line loads in plf.
 """
+import math
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -139,8 +141,17 @@ def shape_from(ts):
     raise NotImplementedError(f"Eriksson section type {t} is not supported yet")
 
 
+def group_first_id(g):
+    """The number Eriksson gives a group's first strand: the leading number of its ID text "a-b" (probed:
+    "21-30" -> 21, 22, ... whatever the earlier groups hold; "22-22" -> 22, ...). A text without a dash
+    ("", "21", "21 30") gives the group no numbers, so debonding / draping ids never reach it (None)."""
+    m = re.fullmatch(r"\s*(\d+)\s*-.*", str(g.get("ID") or ""), re.S)
+    return int(m.group(1)) if m else None
+
+
 def strands_from(groups, shape):
-    """Strand groups -> strands, numbered as Eriksson numbers them (row by row, group by group)."""
+    """Strand groups -> strands, in order (row by row, column by column, group by group). Strand.id is
+    Eriksson's number, counted from the group's ID text (group_first_id); 0 when the group has none."""
     strands = []
     geom = shape.geometry()
     x_left, x_right = geom.xmin, geom.xmax
@@ -164,12 +175,94 @@ def strands_from(groups, shape):
             lc, rc = g["LeftColumnLocation"], g["RightColumnLocation"]
             xl = x_left + lc["Location"] if lc.get("Datum", 0) == 0 else x_right - lc["Location"]
             xr = x_right - rc["Location"] if rc.get("Datum", 1) == 1 else x_left + rc["Location"]
-            xs = [xl] if cols == 1 else [xl + (xr - xl) * k / (cols - 1) for k in range(cols)]
+            # a single column sits midway between the two column locations (probed: Eriksson's strand list)
+            xs = [(xl + xr) / 2.0] if cols == 1 else [xl + (xr - xl) * k / (cols - 1) for k in range(cols)]
+        first = group_first_id(g)
+        k = 0
         for r in range(rows):
             for x in xs:
                 strands.append(Strand(x=x, y=y0 + r * g["RowSpacing"], area=area, diameter=dia,
-                                      id=len(strands) + 1, pull=pull))
+                                      id=first + k if first is not None else 0, pull=pull))
+                k += 1
     return strands
+
+
+def topping_from(tp, shape, L, warn):
+    """ConcreteExtents.Topping -> Topping as Eriksson Beam v5.3 analyses it (README item 25):
+    - width: CalculateWidthMethod = Calculated (0) recomputes it, whatever Width holds (often stale):
+      top width of the precast (girder / L beam stem, spandrel wall, double tee flange, slab) plus the
+      overhang min(16 t, MinimumBayWidth, L/6) when centred, min(6 t, bay/2, L/12) when aligned left / right
+      or offset (t = mid thickness, L = member length); UserDefined (1) keeps Width;
+    - alignment Left / Right: slab edge flush with that edge of the precast top (stem face); Offset (3):
+      centred on the top, shifted by Eccentricity (+ right);
+    - haunch: as wide as the top of the precast (girder / L beam stem, spandrel wall) whatever HaunchWidth
+      says; none on double / single tees and hollow core (Eriksson ignores HaunchThickness there)."""
+    t = float(tp.get("MidThickness", 0.0) or 0.0)
+    al = int(tp.get("ToppingAlignment", 1) if tp.get("ToppingAlignment") is not None else 1)
+    align = {0: "left", 1: "center", 2: "right", 3: "center"}.get(al, "center")
+    offset = float(tp.get("Eccentricity", 0.0) or 0.0) if al == 3 else 0.0
+    width = float(tp.get("Width", 0.0) or 0.0)
+    g = shape.geometry()
+    t0, t1 = g.top_edges if g.top_edges is not None else (g.xmin, g.xmax)
+    if int(tp.get("CalculateWidthMethod", 1) if tp.get("CalculateWidthMethod") is not None else 1) == 0:
+        bay = float(tp.get("MinimumBayWidth", 0.0) or 0.0)
+        if al == 1:
+            over = min(16.0 * t, bay, L / 6.0)
+        else:
+            over = min(6.0 * t, bay / 2.0, L / 12.0)
+        calc = (t1 - t0) + max(over, 0.0)
+        if abs(calc - width) > 1e-6:
+            warn.append(f"topping width {calc:g} in as Eriksson calculates it (top {t1 - t0:g} in + overhang "
+                        f"{max(over, 0.0):g} in); the file's stored width {width:g} in is not used")
+        width = calc
+    ht = float(tp.get("HaunchThickness", 0.0) or 0.0)
+    hw = float(tp.get("HaunchWidth", 0.0) or 0.0)
+    if ht > 0 and g.haunch_width is None:
+        # double / single tee and hollow core probed: no haunch area and the slab not raised
+        warn.append(f"haunch {ht:g} in ignored on a {shape.kind} (as Eriksson Beam: the slab sits on the precast)")
+        ht = 0.0
+    if ht > 0 and hw and g.haunch_width and abs(hw - g.haunch_width) > 1e-6:
+        warn.append(f"haunch width {hw:g} in in the file; Eriksson Beam uses the top width {g.haunch_width:g} in")
+    if (tp.get("StartThickness") not in (None, t)) or (tp.get("EndThickness") not in (None, t)):
+        warn.append(f"topping thickness varies along the member in the file ({tp.get('StartThickness')}/{t:g}/"
+                    f"{tp.get('EndThickness')} in): Eriksson Beam takes the local thickness at each point (probed), "
+                    f"dt_solver the mid thickness {t:g} in throughout - results differ away from midspan")
+    return Topping(thickness=t, width=width, composite=True, haunch_thickness=ht,
+                   haunch_width=0.0, alignment=align, offset=offset)
+
+
+def _on_edge(poly, x, y):
+    n = len(poly)
+    for i in range(n):
+        x0, y0 = poly[i]
+        x1, y1 = poly[(i + 1) % n]
+        if (min(x0, x1) - 1e-9 <= x <= max(x0, x1) + 1e-9 and min(y0, y1) - 1e-9 <= y <= max(y0, y1) + 1e-9
+                and abs((x1 - x0) * (y - y0) - (y1 - y0) * (x - x0)) < 1e-6 * max(1.0, math.hypot(x1 - x0, y1 - y0))):
+            return True
+    return False
+
+
+def strands_in_concrete(strands, shape, topping):
+    """Eriksson Beam's strand inclusion (README item 24): a strand counts when the four points
+    d / (2 sqrt 2) to the left, right, below and above its centre all lie in the concrete -- the precast plus
+    haunch and topping, edges included, core (void) interiors excluded; at release (precast only) a strand
+    whose centre is above the precast is out as well. dt_solver has one strand set for every stage, so a
+    strand failing either test is dropped. Returns (kept, dropped)."""
+    from .validate import _inside
+    g = shape.geometry()
+    solids = list(g.solids) + (g.topping_polys(topping) if topping is not None and topping.present else [])
+
+    def concrete(x, y):
+        return (any(_inside(p, x, y) for p in solids)
+                and not any(_inside(v, x, y) and not _on_edge(v, x, y) for v in g.voids))
+
+    kept, dropped = [], []
+    for s in strands:
+        r = s.diameter / (2.0 * math.sqrt(2.0))
+        ok = s.y <= g.ymax + 1e-9 and all(concrete(px, py) for px, py in
+                                           ((s.x - r, s.y), (s.x + r, s.y), (s.x, s.y - r), (s.x, s.y + r)))
+        (kept if ok else dropped).append(s)
+    return kept, dropped
 
 
 ANCHOR = {0: "straight", 1: "headed", 2: "hook", 3: "hook", 4: "headed"}
@@ -291,6 +384,37 @@ def _steel(d):
     return MildSteel(fy=d.get("Yield", 60000.0), Es=d.get("ElasticModulus", 29.0e6))
 
 
+# Eriksson ConcreteTypes: 0 AllLightweight, 1 SandLightweight, 2 Normalweight
+TYPE_LAMBDA = {0: 0.75, 1: 0.85, 2: 1.0}
+
+
+def field_lambda(c):
+    """The precast's lambda field (Eriksson's ConcreteProperties.GetLambda): UserDefinedLambda when
+    LambdaCalculationMethod = UserDefined (1), else CalculatedLambda (1.0 when absent)."""
+    v = c.get("UserDefinedLambda") if int(c.get("LambdaCalculationMethod", 0) or 0) == 1 else c.get("CalculatedLambda")
+    return 1.0 if v is None else float(v)
+
+
+def _lambdas(c):
+    """(in-place lambda, release lambda, PCI Kcr, release Kcr) as Eriksson Beam v5.3 uses them (README 23).
+
+    In place (shear, torsion, horizontal shear, cracking moment, development) Eriksson takes lambda from
+    the precast ConcreteType alone: 1.0 / 0.85 / 0.75, whatever the stored CalculatedLambda and whatever
+    LambdaCalculationMethod / UserDefinedLambda say. Its release and handling stages (the f'ci concrete) go
+    by the lambda field instead (UserDefinedLambda when LambdaCalculationMethod = UserDefined, else
+    CalculatedLambda): exactly 1.0 -> 1.0, exactly 0.75 -> 0.75, any other value -> 0.85. Probed on 27
+    combinations of type, method and stored values (Service.AllStresses[0].Lambda per stage, transfer
+    tension limit, development of release bars, Vcw, horizontal-shear and torsion lambda). Creep: PCI's
+    Kcr = 1.6 for sand-lightweight, 2.0 otherwise (all-lightweight included; CR x 0.8 exactly) - in place
+    from the type; in the creep term of the release-stage relaxation from the release lambda (1.6 when it is
+    0.85; probed with type / field normalweight / 0.6, sand / 1.0, sand / 0.7, all-lightweight / 1.0)."""
+    ct = int(c.get("ConcreteType", 2) if c.get("ConcreteType") is not None else 2)
+    lam = TYPE_LAMBDA.get(ct, 1.0)
+    field_lam = field_lambda(c)
+    lam_i = 1.0 if field_lam == 1.0 else (0.75 if field_lam == 0.75 else 0.85)
+    return lam, lam_i, (1.6 if ct == 1 else 2.0), (1.6 if lam_i == 0.85 else 2.0)
+
+
 def load_ebf(path):
     raw = codec.load(path)
     p = _resolve(raw)
@@ -328,30 +452,41 @@ def load_ebf(path):
                            + ("; defaults used: " + ", ".join(dflt) if dflt else "; no defaults needed"))
     pre = dc["Concrete"]["Precast"]
     shape = shape_from(ts)
+    lam, lam_i, kcr, kcr_i = _lambdas(pre)
     concrete = Concrete(fc=pre["Fc"], fci=pre["Fci"], unit_weight=pre["Wc"], Ec=pre.get("Ec") or None,
-                        Eci=pre.get("Eci") or None, lightweight_lambda=pre.get("CalculatedLambda", 1.0) or 1.0)
+                        Eci=pre.get("Eci") or None, lightweight_lambda=lam,
+                        lambda_initial=lam_i if lam_i != lam else None)
     tp = ce.get("Topping") or {}
     tpc = dc["Concrete"].get("Topping", {})
     topping = Topping()
+    top_warn = []
     if tp.get("IsIncluded"):
-        align = {0: "left", 1: "center", 2: "right"}.get(tp.get("ToppingAlignment", 1), "center")
-        topping = Topping(thickness=tp.get("MidThickness", 0.0), width=tp.get("Width", 0.0),
-                          concrete=Concrete(fc=tpc.get("Fc", 4000.0), fci=0.0, unit_weight=tpc.get("Wc", 150.0),
-                                            Ec=tpc.get("Ec") or None),
-                          composite=True, add_weight=bool(p["StructuralModel"].get("AutoAddToppingWeight", True)),
-                          haunch_thickness=tp.get("HaunchThickness", 0.0) or 0.0,
-                          haunch_width=tp.get("HaunchWidth", 0.0) or 0.0, alignment=align)
+        topping = topping_from(tp, shape, L, top_warn)
+        topping.concrete = Concrete(fc=tpc.get("Fc", 4000.0), fci=0.0, unit_weight=tpc.get("Wc", 150.0),
+                                    Ec=tpc.get("Ec") or None)
+        topping.add_weight = bool(p["StructuralModel"].get("AutoAddToppingWeight", True))
 
     ss = dc["StrandSteel"]
     reinf = p["Reinforcement"]
     groups = reinf.get("StrandGroups", [])
     strands = strands_from(groups, shape)
     pull = groups[0].get("PercentPull", 0.75) if groups else 0.75
+    # debonding / draping name strands by Eriksson's numbers, which count from each group's ID text (README
+    # item 24): a stale text after a group was resized moves them to other strands, or to strands of two groups
+    by_id = {}
+    for s in strands:
+        if s.id:
+            by_id.setdefault(s.id, []).append(s)
+    seq = [k + 1 for k in range(len(strands))]
+    if [s.id for s in strands] != seq:
+        legacy_warn.append("strand group ID texts (" + ", ".join(repr(str(g.get("ID") or "")) for g in groups)
+                           + ") do not number the strands 1.." + str(len(strands)) + " in order; Eriksson numbers "
+                           "each group from its text, so debonding / draping follow those numbers (README item 24)")
     for db in reinf.get("Debonding", []):
         for sid in db.get("StrandIDs", []):
-            if 1 <= sid <= len(strands):
-                strands[sid - 1].debond_start = db.get("StartDebondingLength", 0.0)
-                strands[sid - 1].debond_end = db.get("EndDebondingLength", 0.0)
+            for s in by_id.get(sid, []):
+                s.debond_start = db.get("StartDebondingLength", 0.0)
+                s.debond_end = db.get("EndDebondingLength", 0.0)
     for dr in reinf.get("Draping", []):
         # the group places the strand at the member ends; the drape points set its height there
         pts = [(_loc(dr["FirstLocation"], L), dr.get("FirstHeight", 0.0))]
@@ -359,9 +494,15 @@ def load_ebf(path):
             pts.append((_loc(dr["SecondLocation"], L), dr.get("SecondHeight", 0.0)))
         pts.sort()
         for sid in dr.get("StrandIDs", []):
-            if 1 <= sid <= len(strands):
-                s = strands[sid - 1]
+            for s in by_id.get(sid, []):
                 s.profile = [(0.0, s.y)] + pts + [(L, s.y)]
+    # strands on or too near a face are not in Eriksson's analysis (after debonding / draping: those refer to
+    # the strand numbers of every placed strand)
+    strands, out = strands_in_concrete(strands, shape, topping)
+    if out:
+        top_warn.append("strand(s) " + ", ".join(f"{s.id} at ({s.x:g}, {s.y:g})" for s in out)
+                        + " left out: Eriksson Beam drops a strand unless the concrete reaches d/(2 sqrt 2) beyond "
+                        "its centre on all four sides (README item 24)")
 
     sm = p["StructuralModel"]
     roof_as_live = bool(sm.get("TreatRoofLoadsAsLiveLoads", True))
@@ -486,7 +627,11 @@ def load_ebf(path):
         hs_fc="weakest" if ao.get("ShearTopping", 0) == 2 else "precast",
         service_combos=combos("ServiceCombinations"),
         strength_combos=combos("StrengthCombinations"),
-        losses=LossOptions(method="MANUAL" if lp.get("LossMethod", 0) == 2 else "PCI",
+        # Eriksson's lambda: in-place from the concrete type, release from the lambda field; none on the
+        # Class U / T limits or in the cracked deflection's fr; on all of Table 16.4.4.2 (README item 23)
+        lambda_rules="eriksson",
+        losses=LossOptions(method="MANUAL" if lp.get("LossMethod", 0) == 2 else "PCI", Kcr=kcr,
+                           Kcr_initial=kcr_i if kcr_i != kcr else None,
                            humidity=lp["Humidity"], time_release_hr=lp.get("TimeAtStripping", 1 / 3) * 24,
                            time_erection_hr=lp.get("TimeAtLoading", 30.0) * 24,
                            manual_initial=lp.get("ManualInitialLosses", 0.15),
@@ -532,7 +677,7 @@ def load_ebf(path):
         criteria=crit, roof_as_live=roof_as_live,
         # Eriksson bends stadium risers about their inclined axis (no lateral restraint)
         unsymmetric_bending=shape.kind == "stadium riser",
-        warnings=legacy_warn + warnings, source="ebf",
+        warnings=legacy_warn + top_warn + warnings, source="ebf",
         extra_points_in=analysis_points(p, L),
     )
     if slender_dropped and (any(ll.ecc_start or ll.ecc_end for ll in dt.line_loads)
@@ -591,10 +736,58 @@ def unsupported(p, tp):
         warn.append("stem mesh marked 'use for Av' is ignored: Eriksson's transverse mode is 'Av required'")
     if sm.get("IncludeLateralLoads"):
         warn.append("lateral (horizontal) loads are not modelled; only vertical loads and torsion are analysed")
-    if tp.get("IsIncluded") and (abs(tp.get("StartThickness", 0) - tp.get("MidThickness", 0)) > 1e-6
-                                 or abs(tp.get("EndThickness", 0) - tp.get("MidThickness", 0)) > 1e-6):
-        warn.append(f"varying topping thickness in the file: Eriksson Beam v5.3 (constant-thickness topping) and "
-                    f"dt_solver use the mid thickness {tp.get('MidThickness')} in throughout")
+    # (varying topping thickness: warned by topping_from)
     if sm.get("ContainsTorsion"):
         warn.append("torsion from eccentric loads is checked; ledge (hanger / punching) design is not modelled")
+    warn.extend(unread_options(p))
     return warn
+
+
+# Eriksson inputs dt_solver does not read (README "Input checks"): (path, value every sample and verification
+# file holds, what dt_solver does instead). A file with another value gets a warning: the effect is not modelled
+# and was not probed.
+UNREAD = [
+    ("DesignCriteria.ServiceabilityRequirements.Service.PercentTransientLoadSustrained", 0.0,
+     "no part of the transient load is taken as sustained"),
+    ("DesignCriteria.LossParameters.IncludeLiveLoadRegain", False, "no live-load regain of prestress"),
+    ("DesignCriteria.AnalysisOptions.DeflectionStiffnessMultiplier", 1.0, "deflections with the full stiffness"),
+    ("DesignCriteria.AnalysisOptions.UseMildReinInDeflections", False, "mild steel left out of the deflections"),
+    ("DesignCriteria.Concrete.Precast.ElasticityMultiplier", 1.0, "Ec of the precast as given"),
+    ("DesignCriteria.Concrete.Topping.ElasticityMultiplier", 1.0, "Ec of the topping as given"),
+    ("DesignCriteria.AnalysisOptions.FlexureCapacityIgnoreDistance", 0.0, "flexural capacity checked to the ends"),
+    ("DesignCriteria.AnalysisOptions.ShearCover", 0.0, "shear d from the steel depths"),
+    ("DesignCriteria.AnalysisOptions.ReduceShearNearSupports", False, "no shear reduction near the supports"),
+    ("DesignCriteria.AnalysisOptions.ReduceTorsionNearSupports", False, "no torsion reduction near the supports"),
+    ("DesignCriteria.AnalysisOptions.UseFlangeInShear", False, "the web alone resists shear"),
+    ("DesignCriteria.AnalysisOptions.UseFlangeInTorsion", False, "the web (and ledges) alone resist torsion"),
+    ("DesignCriteria.AnalysisOptions.TreatAsSlab", False, "checked as a beam"),
+    ("DesignCriteria.AnalysisOptions.CompositeNonComposite", 0, "composite topping"),
+    ("StructuralModel.SelfWeightEccentricity", 0.0, "self weight through the shear centre (no torsion)"),
+    ("StructuralModel.IgnoreLeftCantileverLoading", False, "loads on the start overhang applied"),
+    ("StructuralModel.IgnoreRightCantileverLoading", False, "loads on the end overhang applied"),
+] + [(f"StructuralModel.SHOptions.{k}Configuration.PickPoints", 0, f"{k.lower()} on one pair of lift points")
+     for k in ("Stripping", "Handling", "Erection")]
+
+
+def unread_options(p):
+    out = []
+    for path, default, ours in UNREAD:
+        v = p
+        for k in path.split("."):
+            v = v.get(k) if isinstance(v, dict) else None
+        if v is None or v == default or (isinstance(default, float) and isinstance(v, (int, float))
+                                         and abs(v - default) < 1e-12):
+            continue
+        out.append(f"{path} = {v!r} is not read by dt_solver ({ours}); Eriksson's result may differ")
+    lp = (p.get("DesignCriteria") or {}).get("LossParameters") or {}
+    if lp.get("LossMethod", 0) == 1:
+        out.append("time-dependent losses (LossMethod 1) are not modelled: PCI Design Handbook losses are used")
+    rf = (p.get("DesignCriteria") or {}).get("ResistanceFactors") or {}
+    if rf.get("Torsion") is not None and abs(rf["Torsion"] - rf.get("Shear", rf["Torsion"])) > 1e-12:
+        out.append(f"torsion phi {rf['Torsion']} differs from the shear phi {rf.get('Shear')}; dt_solver uses the "
+                   "shear phi for torsion")
+    for i, dl in enumerate((p.get("StructuralModel") or {}).get("DistributedLoads") or []):
+        if dl.get("LoadType", 0) not in (0, None) or (dl.get("TributaryWidth") or 0.0):
+            out.append(f"line load {i}: LoadType {dl.get('LoadType')} / tributary width {dl.get('TributaryWidth')} "
+                       "not read; its values are applied as plf")
+    return out
