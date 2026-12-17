@@ -73,7 +73,7 @@ fibre analysis, the shear bw·d (web polygons) and torsion.
 | Flexure | Strain compatibility, PCI strand curve (or Eriksson's, item 19), development (ACI 25.4.8) and φ (21.2.3, with the 21.2.2 transition zone); steel inside the compression zone (Eriksson's displaced-concrete rule as an option, item 19); biaxial for unsymmetric members; hogging capacity over interior supports / overhangs; 1.2Mcr |
 | Shear | Vci / Vcw + Vp (ACI 22.5.8.3), d = max(0.8h, tension-steel depth), provided stirrup zones (Vs, Av,min) or Av required |
 | Torsion | From load eccentricities, every Eriksson TorsionMethod: PCI Zia-Hsu (Tc, Vc reduction, At/s, Aℓ with 400x/fy term, φTn,max / φVn,max; Tc = Vc = 0 when Tu > φTn,max or Σx²y = 0), ACI 318-14 22.7 (θ = 37.5° prestressed, Aℓ ≥ 5√f'c Acp/fy − …, Tth, cross-section limit) and PCI slender spandrel (inner-face Asv/s and Aℓ, end/transition regions, tieback location/spacing); Σx²y user-defined or calculated (gross web + ledges) |
-| Horizontal shear | Check row (ties required with Av in²/ft, fail beyond φVnh,max); vuh = Vu/(bv·d) (total or composite-load demand), ACI 16.4 limits 80/260/500λ psi with Av,min and shear friction (μ = 1.0 rough / 0.6 smooth, optional μe), φVnh,max; PCI method Fh = min(0.85 f'c A_topping, Aps fps) over lvh |
+| Horizontal shear | Check row (ties required with Av in²/ft, fail beyond φVnh,max); vuh = Vu/(bv·d) (total or composite-load demand), ACI 16.4 limits 80 / 260λ / 500 psi (λ on all three for .ebf imports, item 14) with Av,min and shear friction (μ = 1.0 rough / 0.6 smooth, optional μe), φVnh,max; PCI method Fh = min(0.85 f'c A_topping, Aps fps) over lvh |
 | Crack control | Δfps from the staged no-tension analysis; Class C with Δfps > 20 ksi → bonded-reinforcement spacing limit (ACI 24.3.2, 2/3 for strands only) |
 | Loads | Line and point loads by case with eccentricity, applied point moments, cantilevers, pattern live load (span / overhangs, and one-side eccentric live load for ledge torsion) |
 | Deflection | Release / erection / long-term camber with PCI multipliers, live and total along the whole member (cantilever tips longer than the depth: 2 × overhang / n; bearing stubs: span / n; downward only). Cracked members (Class T/C): PCI bilinear — cracked fraction f = max (Ma − Mcr)/Ml, Δ = (1 − f)·Δ(Ml/EcI) + f·Δ(Ml/EcIcr); `criteria.live_defl_cracked` "pci" (default) = one Icr, the cracked transformed section at the point of maximum moment, over the whole member; "bilinear" (.ebf imports, Eriksson) = Icr(x) at every point; "fibre" = staged no-tension curvatures. Messages flag a top cracked in a hogging zone and a bottom cracked under sustained load alone (dead-load deflection stays uncracked). `criteria.live_defl_cases` "all" (default) = every transient load in the live check, "L" (.ebf imports) = floor live load only; `total_defl_dead` "full" (default) / "combination" (.ebf imports); `deflection_integration` "exact" (default) / "stations" (.ebf imports: the analysis points, trapezoid rule); `camber_lt` "camber" (default) / "final" (.ebf imports: the in-place camber with the in-place transfer length) - Known differences, items 18 and 22 |
@@ -82,8 +82,9 @@ fibre analysis, the shear bw·d (web polygons) and torsion.
 | Load tables | Allowable uniform live load vs span with the controlling check |
 
 Not modelled: ledge hanger / punching design — ledge loads only produce the torsion check; bearing design; vibration; riser barriers; lateral (horizontal)
-bending. Shoring and varying topping thickness are stored in some .ebf files but not used by Eriksson Beam v5.3
-either (unshored, mid-thickness topping).
+bending. Shoring is stored in some .ebf files but not used by Eriksson Beam v5.3 either (unshored). A topping
+whose start / end thickness differs from its mid thickness is analysed with the mid thickness throughout
+(warned); Eriksson takes the local thickness (item 25).
 
 ## Dapped ends
 
@@ -106,6 +107,12 @@ Eriksson Beam v5.3 reports it in `Results.InPlace.LeftDap / RightDap`:
   h = precast height − dap height (− flange when the deck is held back), d = h − 0.5 in − db/2;
   bn = mean web width between the dap and the underside of the flange; μe uses (web height − dap height),
   λ on top of μ = 1.4λ, cap 3.4 (μ/λ ≥ 1.4) / 2.9 (≤ 1.0) / linear 3.4 − (1.4 − μ/λ)·5/24 between;
+  λ here is the precast's λ *field* (UserDefinedLambda when its method is user defined, else
+  CalculatedLambda), not the member's in-place λ of item 23, and it enters μe once: Eriksson's μ stays 1.4
+  whatever λ (`Options.lam`, written by the .ebf reader when it differs from the member's λ); the development
+  lengths of As, Ah and Ash take λ = 0.75 whenever that λ is below 1 (ACI 25.4.2.4; probed on the dapped
+  inverted tee and the 50 ft double tee with sand-lightweight calculated 0.85, all-lightweight calculated 1.0,
+  user 0.7 and a normalweight member with user 0.6: 62 / 62 values exact on all 8);
   shear span a = eccentricity + Ash cover + db/2 (the dap length is not used); "auto design" keeps fixed
   default bars (As 1 #5, Ash 1 #7, Av 1 #5, Ah 2 #4 × 2 legs) and puts the *required* Av and Ah in φVn;
   As development = lesser of ACI 25.4.2.3 simplified and 25.4.2.4 general (ψt = 1.3, cb = 0.5 + db/2, Ktr = 0),
@@ -271,8 +278,10 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
 6. (Resolved for .ebf imports, item 20) Bar development: ACI 25.4.2.3 with (cb + Ktr)/db = 2.5, ψt = 1.3,
    ψs = 0.8 reproduces Eriksson for stem and ledger bars; for flange bars Eriksson's length was about 4 % longer
    (development zone only): it takes each bar's own cover and the concrete below it.
-7. Kcr for lightweight concrete: Eriksson keeps 2.0 (its lightweight case matches with 2.0), so dt_solver does
-   too; PCI's 1.6 for sand-lightweight is not applied.
+7. (Resolved for .ebf imports) Kcr for lightweight concrete: Eriksson applies PCI's 1.6 to sand-lightweight
+   concrete (creep loss exactly 0.8 × the normalweight value) and keeps 2.0 for all-lightweight; the .ebf reader
+   sets `losses.Kcr` from the concrete type (item 23). JSON input may set `criteria.losses.Kcr` (and Kes, Kcir,
+   Ksh, which the JSON reader used to ignore).
 8. (Resolved) Crack control Δfps (ACI 24.3.2) and the staged cracked state (Icr, item 2). For .ebf imports
    (`criteria.cracked_prestress = "eriksson"`) the analysis is Eriksson's own, item 17; the JSON / GUI default
    ("consistent") keeps the staged no-tension analysis below, first matched on 10 DT cases (four built for it:
@@ -350,7 +359,9 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    `phi_dev_weight` ("area" on import, "force" default; item 19: can raise φ where strands are not fully
    developed), `bar_cover` ("section" on import, "fixed" default; item 20), `camber_lt` ("final" on import,
    "camber" default; item 22: a shorter lt, slightly more camber), `live_defl_cases` ("L" on import, "all"
-   default; item 22), `total_defl_dead` ("combination" on import, "full" default; item 22). A JSON / GUI design
+   default; item 22), `total_defl_dead` ("combination" on import, "full" default; item 22), `lambda_rules`
+   ("eriksson" on import, "conservative" default; item 23: no λ on the Class U / T limits or in the cracked
+   deflection's fr; flagged only when λ < 1). A JSON / GUI design
    with any of these set to the Eriksson value gets a result message naming them. `losses.early_relaxation`
    ("eriksson" / "magura") and `losses.handling_losses` ("release" / "construction") are also set on import
    only (item 1); they lower the losses before the in-place stage (more prestress at release and handling: the
@@ -363,9 +374,11 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
 13. ACI torsion maximum: dt_solver checks ACI 22.7.7.1 with Aoh (Eriksson's geometry ratio, matched). Eriksson's
    TuMax is the same limit with Ao = 0.85 Aoh in place of Aoh (0.85² lower; 0.00–0.36 % on 3 cases); it is
    reported per point as `Tu_max_eriksson` but not checked.
-14. Horizontal shear, ACI 318-14 Table 16.4.4.2: λ applies to the 260 row only (ties = (vuh/(φλ) − 260)·bv /
-   0.6fy; 80 and 500 psi without λ). Eriksson's handling of λ there could not be probed (it reports
-   HorizontalShear.Lambda 1.0, and a user-defined λ set through its API changed none of its results).
+14. (Resolved for .ebf imports, item 23) Horizontal shear, ACI 318-14 Table 16.4.4.2: by default λ applies to the
+   260 row only (ties = (vuh/(φλ) − 260)·bv / 0.6fy; 80 and 500 psi without λ). Eriksson multiplies all three
+   limits (φ80λ, φ260λ, φ500λ) by the member's in-place λ, which comes from the concrete type and not from the
+   λ field (that is why a user-defined λ changed none of its results); `lambda_rules = "eriksson"` does the same
+   (lower limits than ACI's: the conservative side).
 15. Torsion live-load pattern (Eriksson PatternLiveLoads): only load case L is patterned (as Eriksson); a live line
    load whose eccentricity changes sign is split at e = 0 and each part assigned to its side. Crack control
    (Class C, ACI 24.3.2) is checked at the bottom (sagging) tension face only, as Eriksson reports it; a
@@ -515,9 +528,10 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    cantilever's hogging zone, was 0.55 %, with item 20), summary φMn and fps within 0.0001 % (fps compared at
    the controlling flexure point, where Eriksson reports it), Mu/φMn within 0.0007 %, discrete-point φMn
    within 0.0007 %. The stadium riser (biaxial bending, inclined neutral axis) stays within 0.042 %.
-   Seen but not pursued (probe-only): with pull 0.60 a debonded strand's developed fraction at midspan is
-   0.981 in Eriksson vs 0.987 here, and two strand groups stacked on one row (strands on the section edge)
-   transfer one strand less near the ends in Eriksson.
+   Two probe-only differences seen here (a debonded strand's developed fraction at pull 0.60, 0.981 in
+   Eriksson vs 0.987, and stacked strand groups transferring one strand less near the ends) were both the
+   strand numbering of item 24: the probe's group ID texts did not count the strands in order, so Eriksson
+   debonded other strands. Read its way, both probes match (φMn along the member within 0.002 %).
 20. (Resolved for .ebf imports) Development length of straight bars (`bar_cover = "section"`; JSON default
    "fixed" = (cb + Ktr)/db = 2.5 and ψt = 1.3 for bars more than 12 in above the section bottom): Eriksson
    develops each bar on its own - cb = distance from the bar centre to the nearest precast surface (a flange bar:
@@ -593,6 +607,73 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    total-deflection gap was the cracked live-load gap of item 2 to 1e-5 in (dead-load profile within
    0.002 %), closed by item 17's cracked analysis; the live and total deflection of every Class T / C member
    whose dead load does not crack it now match too (item 17 lists the one that does).
+23. (Resolved for .ebf imports) Lightweight concrete, λ. The importer read only `CalculatedLambda`; Eriksson
+   uses two λ, probed on 27 combinations of concrete type, λ method and stored values (its per-stage
+   `Service.AllStresses[i].Lambda`, transfer tension limit, release-bar development, Vcw, horizontal shear and
+   torsion) and confirmed on three new inverted-tee cases (normalweight with user λ 0.6, all-lightweight with a
+   stale calculated 1.0, sand-lightweight with user 0.7):
+   - in place (shear Vci / Vcw, torsion, horizontal shear, cracking moment, bar development) λ comes from the
+     precast's `ConcreteType` alone: normalweight 1.0, sand-lightweight 0.85, all-lightweight 0.75, whatever
+     `CalculatedLambda`, `LambdaCalculationMethod` or `UserDefinedLambda` hold (`Concrete.lightweight_lambda`);
+   - release and the handling stages take the λ *field* (`UserDefinedLambda` when the method is user defined,
+     else `CalculatedLambda`): exactly 1.0 → 1.0, exactly 0.75 → 0.75, anything else → 0.85
+     (`Concrete.lambda_initial`; on their tension limits and on the release bars' development);
+   - the Class U / T limits (7.5 / 12 √f'c) and the fr of the cracked live / total deflection carry no λ
+     (not conservative; `criteria.lambda_rules = "eriksson"`, default `"conservative"` = λ on every tension
+     limit and fr = 7.5λ√f'c as ACI 24.2.3.5); horizontal shear λ on 80, 260 and 500 psi (item 14);
+   - bar development λ = 0.75 for any lightweight concrete (ACI Table 25.4.2.4; sand-lightweight too);
+   - creep Kcr = 1.6 for sand-lightweight (item 7) in place; the creep term of the relaxation before the
+     in-place stage (item 1) takes the release concrete's: 1.6 when its λ is 0.85, else 2.0
+     (`losses.Kcr_initial`; normalweight with user λ 0.6 and sand-lightweight with user λ 1.0 each had the
+     release relaxation 6.6 % off, now exact);
+   - the dap design takes the λ field (dapped ends section).
+   Result: the three probe members from 15 / 10 / 22 values beyond 0.1 % to none (release relaxation exact
+   too); "T-Inverted T sand lightweight user lambda" (sand-lightweight, user λ 1.0: λ 0.85 in place, 1.0 at
+   release, Kcr 1.6 / 2.0) added to the verification cases, 19 values beyond 0.1 % before, none now; the
+   holdout "ho_it40_lw85" (17.6 % off) from 15 to one (its total deflection, item 17's dead-load-cracked
+   member).
+24. (Resolved for .ebf imports) Which strands Eriksson analyses, and their numbers.
+   - A strand counts only if the concrete reaches r = d / (2√2) beyond its centre to the left, the right,
+     below and above (the four points on the boundary or inside, a core's interior not counting); otherwise
+     it is left out of every result (a strand exactly on a face or corner, e.g. the L beam's stem face
+     "H1b": prestress 3.7 % low, 33 values off, now none). Pinned by moving strands toward faces: the
+     cut-off lies between 0.132 / 0.14 in (3/8 in strand, r = 0.1326), 0.17 / 0.18 (1/2 in, 0.1768),
+     0.18 / 0.185 (0.52 in, 0.1838), 0.211 / 0.2125 (0.6 in, 0.2121) and 0.246 / 0.25 (0.7 in, 0.2475); a
+     re-entrant corner counts as concrete; the top of the precast counts where a topping or haunch covers it;
+     a strand above the precast (in a haunch or topping) is in the in-place analysis but not at release, and
+     dt_solver, with one strand set for every stage, leaves it out (warned).
+   - A single strand column sits midway between the group's left and right column locations (Eriksson's
+     strand list).
+   - Debonding and draping name strands by number, and Eriksson numbers each group's strands from the first
+     number of its ID text ("21-30" → 21, 22, ...; "22-22" → 22, ...; overlapping ranges reach a strand of
+     each group; a text without a dash, e.g. "21" or "", gives the group no numbers), not by counting through
+     the groups. A file whose texts are stale after a group was resized therefore debonds other strands than
+     the sequential count suggests: a probe with groups "1-4" (2 strands), "5-20", "21-30" debonded 4 strands
+     of the third group where the sequential count found 3 (final prestress force 4.16 % and φMn 4.13 % off,
+     16 values; now none). The importer numbers strands Eriksson's way (warning when the texts are not
+     1..n in order); ebf_api rewrites every group's text after it adds, edits or removes a group, and
+     `check()` reports stale texts.
+   Verification case "T-L Beam strands near faces" (the L beam with a strand on the stem face, two 0.2 in
+   from the right face, one kept at 0.22 in, and a third group whose text starts at 18 with debonding
+   17 / 19 / 22 / 24): 29 values beyond 0.1 % before, none now.
+25. (Resolved for .ebf imports) Topping as Eriksson analyses it (probed on the inverted tee, L beam,
+   spandrel, double tee and hollow core: composite area, centroid and I at the analysis points):
+   - width: with `CalculateWidthMethod` "Calculated" (0) Eriksson recomputes it whatever `Width` holds (often
+     stale): the top width of the precast (girder / L beam stem, spandrel wall, tee flange, slab) plus an
+     overhang min(16t, `MinimumBayWidth`, L/6) when centred, min(6t, bay/2, L/12) when aligned left / right
+     or offset (t = mid thickness; inverted tee offset ±10 → 42 in, spandrel offset → 26 in, bay 0 → no
+     overhang, hollow core t = 2 → 128 in, DT left → 161.5 in). "User defined" (1) keeps `Width`.
+   - placement: left / right put the slab's edge flush with that face of the stem or wall (not the bottom
+     flange); "offset" (3) centres it on the stem / wall, shifted by `Eccentricity` (`Topping.offset`).
+   - haunch: on inverted tees, L beams and spandrels as wide as the stem / wall whatever `HaunchWidth` says
+     (Eriksson resets it); double / single tees and hollow core get no haunch at all (no area, the slab not
+     raised; dt_solver's section properties then match exactly).
+   - a start / end thickness other than the mid thickness: Eriksson uses the local thickness; dt_solver keeps
+     the mid thickness and warns.
+   Result: holdout "HO IT topping haunch" (calculated width 48 % off) from 29 values beyond 0.1 % to one (its
+   Class C total deflection, item 17). Verification case "T-Inverted T topping offset" (offset 6 in, bay
+   30 in, stored width 100 in and haunch width 30 in, both stale: Eriksson's width 24 + min(18, 15, L/12)
+   = 39 in): 28 values beyond 0.1 % before (φMn 15 %), none now.
 
 Other Eriksson options reproduced: user analysis points (`Settings.AnalysisPoints` → `extra_points_in`, rows
 flagged `user_point`; values at the points match Eriksson), pattern live load on ledges
@@ -611,7 +692,16 @@ Input checks and defaults:
 - JSON defaults use ACI 318-14 release limits and ASCE 7-16 combinations including snow. Eriksson files keep
   their own limits; a warning is printed when they exceed ACI.
 - `.ebf` import refuses dapped ends only; it warns about horizontal point moments, lateral loads, mesh used for
-  Av, stirrups in "Av required" mode, shoring, varying topping and ledge design.
+  Av, stirrups in "Av required" mode, shoring, varying topping and ledge design, and about what it reads
+  Eriksson's way: strands left out (item 24), group ID texts that do not number the strands in order (item 24),
+  a stored topping width that Eriksson recalculates and a haunch it ignores or resizes (item 25). Inputs
+  dt_solver does not read (found by comparing every field of the girder, L beam and spandrel files with what
+  the importer reads) are warned about when they hold anything but the value every sample and verification
+  file holds: time-dependent losses (LossMethod 1; PCI losses are used), a torsion φ other than the shear φ,
+  area loads (LoadType / tributary width), and the options listed in `ebf_import.UNREAD` (transient load
+  sustained, live-load regain, deflection stiffness multiplier, mild steel in deflections, Ec multipliers,
+  flexure ignore distance, shear cover, shear / torsion reduction near supports, flange in shear / torsion,
+  treat as slab, non-composite topping, self-weight eccentricity, ignored overhang loads, four-point picks).
 
 Eriksson behaviours reproduced deliberately: roof loads are case R, transient when "treat roof loads as live"
 is on, otherwise sustained; shear is also checked inside the critical section; the summary tension is the

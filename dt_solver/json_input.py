@@ -196,6 +196,7 @@ CRITERIA_ENUMS = {
     "deflection_integration": ("exact", "stations"),
     "live_defl_cases": ("all", "L"),
     "total_defl_dead": ("full", "combination"),
+    "lambda_rules": ("conservative", "eriksson"),
     "hs_demand": ("total", "composite"),
     "hs_method": ("ACI", "PCI"),
     "hs_fc": ("precast", "weakest"),
@@ -232,14 +233,14 @@ def from_dict(d):
     c = d.get("concrete", {})
     concrete = Concrete(fc=c.get("fc_psi", 5000.0), fci=c.get("fci_psi", 3500.0),
                         unit_weight=c.get("unit_weight_pcf", 150.0), Ec=c.get("Ec_psi"), Eci=c.get("Eci_psi"),
-                        lightweight_lambda=c.get("lambda", 1.0))
+                        lightweight_lambda=c.get("lambda", 1.0), lambda_initial=c.get("lambda_initial"))
     t = d.get("topping", {})
     topping = Topping()
     if t.get("thickness_in", 0) > 0:
         g = shape.geometry()
         topping = Topping(thickness=t["thickness_in"], width=t.get("width_in", g.xmax - g.xmin),
                           haunch_thickness=t.get("haunch_in", 0.0), haunch_width=t.get("haunch_width_in", 0.0),
-                          alignment=t.get("alignment", "center"),
+                          alignment=t.get("alignment", "center"), offset=float(t.get("offset_in") or 0.0),
                           concrete=Concrete(fc=t.get("fc_psi", 4000.0), fci=0.0,
                                             unit_weight=t.get("unit_weight_pcf", 150.0), Ec=t.get("Ec_psi")),
                           composite=t.get("composite", True), add_weight=t.get("add_weight", True))
@@ -331,6 +332,9 @@ def from_dict(d):
                          early_relaxation=lo.get("early_relaxation", "magura"),
                          relaxation_constants=lo.get("relaxation_constants", "pci"),
                          handling_losses=lo.get("handling_losses", "construction"))
+    for k in ("Kes", "Kcir", "Kcr", "Ksh", "Kcr_initial"):   # PCI (Zia et al.) coefficients (Kcr 1.6 sand-lightweight)
+        if lo.get(k) is not None:
+            setattr(losses, k, float(lo[k]))
     combos = lambda key, default: ([LoadCombination(c["label"], dict(c["factors"]), c.get("include", True)) for c in cr[key]]
                                    if key in cr else [LoadCombination(c.label, dict(c.factors), c.include) for c in default])
     crit = Criteria(service_combos=combos("service_combos", DEFAULT_SERVICE),
@@ -420,7 +424,8 @@ def to_dict(dt):
     out = {
         "name": dt.name, "length_ft": dt.length / 12.0, "section": sec,
         "concrete": {"fc_psi": c.fc, "fci_psi": c.fci, "unit_weight_pcf": c.unit_weight, "Ec_psi": c.Ec, "Eci_psi": c.Eci,
-                     "lambda": c.lightweight_lambda},
+                     "lambda": c.lightweight_lambda,
+                     **({"lambda_initial": c.lambda_initial} if c.lambda_initial is not None else {})},
         "strands": {"fpu_psi": dt.strand_steel.fpu, "Eps_psi": dt.strand_steel.Eps, "pull": dt.strand_steel.pull,
                     "low_relaxation": dt.strand_steel.low_relaxation,
                     "list": [{"x_in": s.x, "y_in": s.y, "area_in2": s.area, "diameter_in": s.diameter,
@@ -450,6 +455,8 @@ def to_dict(dt):
                           "unit_weight_pcf": t.concrete.unit_weight, "Ec_psi": t.concrete.Ec, "composite": t.composite,
                           "add_weight": t.add_weight, "haunch_in": t.haunch_thickness,
                           "haunch_width_in": t.haunch_width, "alignment": t.alignment}
+        if t.offset:
+            out["topping"]["offset_in"] = t.offset
     lines = []
     for ll in dt.line_loads:
         row = {"start_ft": ll.start / 12.0, "end_ft": ll.end / 12.0, "ecc_in": ll.ecc_start}

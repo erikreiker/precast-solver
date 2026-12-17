@@ -4047,6 +4047,53 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | discrete points: Mu, Vc, phiMn | 0.00% | ok |
 | discrete points: final losses | 0.00% | ok |
 
+## T-Inverted T sand lightweight user lambda
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 3847.5 | 3847.5 | +0.0 | ok |
+| phiMn (kip-ft) | 4780.5 | 4780.5 | -0.0 | ok |
+| Mu/phiMn | 0.805 | 0.805 | +0.000 | ok |
+| fps (ksi) | 254.3 | 254.3 | +0.0 | ok |
+| Vu (kip) | 307.8 | 307.8 | +0.0 | ok |
+| Vs req'd (kip) | 206.0 | 206.0 | +0.0 | ok |
+| vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
+| ft any fibre (psi) | 888 | 888 | +0 | ok |
+| fc total (psi) | 3058 | 3058 | +0 | ok |
+| fc sustained (psi) | 2429 | 2429 | +0 | ok |
+| live defl (in) | -0.32 | -0.32 | -0.00 | ok |
+| total defl (in) | -1.33 | -1.33 | -0.00 | ok |
+| losses (%) | 11.4 | 11.4 | -0.0 | ok |
+| service class | T | T | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
+| release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+
 ## T-Inverted T top steel fy40
 
 | Quantity | dt_solver | Eriksson | Diff | Status |
@@ -4210,6 +4257,53 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | f'c (psi) | 8000 | 8000 | +0 | ok - worst: start, 1.4D |
 | reinforcement required | False | False | same | ok |
 | confinement required | False | False | same | ok |
+
+## T-Inverted T topping offset
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 3808.8 | 3808.8 | +0.0 | ok |
+| phiMn (kip-ft) | 4323.4 | 4323.4 | +0.0 | ok |
+| Mu/phiMn | 0.881 | 0.881 | -0.000 | ok |
+| fps (ksi) | 249.0 | 249.0 | +0.0 | ok |
+| Vu (kip) | 304.7 | 304.7 | +0.0 | ok |
+| Vs req'd (kip) | 165.9 | 165.9 | +0.0 | ok |
+| vuh (psi) | 396.8 | 396.8 | +0.0 | ok |
+| ft any fibre (psi) | 959 | 959 | +0 | ok |
+| fc total (psi) | 3264 | 3264 | -0 | ok |
+| fc sustained (psi) | 2479 | 2479 | +0 | ok |
+| live defl (in) | -0.41 | -0.41 | -0.00 | ok |
+| total defl (in) | -1.45 | -1.45 | -0.00 | ok |
+| losses (%) | 11.6 | 11.6 | -0.0 | ok |
+| service class | T | T | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
+| release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.01% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## T-Inverted T torsion ACI
 
@@ -4822,6 +4916,54 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vcw along member (every combination) | 0.00% | ok |
 | discrete points: Mu, Vc, phiMn | 0.00% | ok |
 | discrete points: final losses | 0.00% | ok |
+
+## T-L Beam strands near faces
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 2151.4 | 2151.4 | +0.0 | ok |
+| phiMn (kip-ft) | 3621.0 | 3621.0 | +0.0 | ok |
+| Mu/phiMn | 0.594 | 0.594 | +0.000 | ok |
+| fps (ksi) | 257.0 | 257.0 | +0.0 | ok |
+| Vu (kip) | 172.1 | 172.1 | +0.0 | ok |
+| Vs req'd (kip) | 139.7 | 139.7 | +0.0 | ok |
+| vuh (psi) | 224.1 | 224.1 | +0.0 | ok |
+| ft any fibre (psi) | 442 | 442 | -0 | ok |
+| fc total (psi) | 1629 | 1629 | +0 | ok |
+| fc sustained (psi) | 1606 | 1606 | -0 | ok |
+| live defl (in) | -0.15 | -0.15 | -0.00 | ok |
+| total defl (in) | -0.19 | -0.19 | -0.00 | ok |
+| losses (%) | 13.1 | 13.1 | -0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
+| release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| cracked fraction f (L beam, every combination) | 0.00% | ok |
+| live deflection along member (L beam) | 0.00% | ok |
+| total deflection along member (L beam) | 0.01% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## T-L Beam top steel
 

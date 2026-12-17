@@ -12,7 +12,7 @@ sys.path.insert(0, ROOT)
 
 from ebf_api import BeamFile, EbfDocument, EbfError, net_double, schema  # noqa: E402
 from ebf_api.document import RawFloat  # noqa: E402
-from dt_solver.ebf_import import load_ebf  # noqa: E402
+from dt_solver.ebf_import import load_ebf, strands_from  # noqa: E402
 
 CASES = os.path.join(ROOT, "verification", "cases")
 
@@ -266,7 +266,9 @@ class HighLevel(TempDirCase):
         self.assertEqual(b.doc.get("Reinforcement.Debonding[0].StrandIDs"), [24, 26, 29])
         g2 = b.summary()["strand_groups"][2]
         self.assertEqual((g2["ids"], g2["first_id"], g2["last_id"]), ("23-30", 23, 30))   # computed, not stored
-        self.assertEqual(b.doc.get("Reinforcement.StrandGroups[2].ID"), "21-28")   # untouched group: text kept
+        # every group's text is rewritten: Eriksson numbers a group's strands from its ID text (probed)
+        self.assertEqual(b.doc.get("Reinforcement.StrandGroups[2].ID"), "23-30")
+        self.assertFalse([w for w in b.check() if "ID text" in w])
         self.assertEqual(b.doc.get("Reinforcement.StrandGroups[0].ID"), "1-6")     # edited group: rewritten
         st = b.strands()
         self.assertEqual(len(st), 32)
@@ -456,7 +458,13 @@ class HighLevel(TempDirCase):
                 g = dt.shape.geometry()
                 self.assertAlmostEqual(b.section_height_in(), dt.shape.height, places=6)
                 self.assertAlmostEqual(b.section_width_in(), g.xmax - g.xmin, places=6)
-                self.assertEqual(b.strand_count(), len(dt.strands))
+                laid = strands_from(b.doc.get("Reinforcement.StrandGroups"), dt.shape)
+                self.assertEqual(b.strand_count(), len(laid))
+                # strands on / too near a face are left out of the analysis (dt_solver README item 24) and
+                # reported by check()
+                out = len(laid) - len(dt.strands)
+                self.assertGreaterEqual(out, 0)
+                self.assertEqual(out > 0, any("d/(2 sqrt 2)" in w for w in b.check()))
 
 
 class Cli(TempDirCase):
@@ -760,7 +768,7 @@ class ReviewFixes(TempDirCase):
         s = schema()
         self.assertIn("transfer_support", s["enums"])
         self.assertIn("stirrup_shapes", s["enums"])
-        self.assertIn("upward", s["load_cases"]["Ws"])
+        self.assertIn("downward", s["load_cases"]["Ws"])   # Eriksson applies suction with the sign entered
         names = {o["op"] for o in s["operations"]}
         for n in ("edit_point_load", "edit_line_load", "edit_rebar", "edit_mesh", "edit_stirrup_zone",
                   "edit_debonding", "edit_drape", "set_allowable_stresses", "set_resistance_factors",

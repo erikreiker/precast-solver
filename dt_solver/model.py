@@ -19,6 +19,12 @@ class Concrete:
     Ec: Optional[float] = None     # None = 33 w^1.5 sqrt(f'c)
     Eci: Optional[float] = None
     lightweight_lambda: float = 1.0
+    # lambda of the concrete at release and handling (f'ci); None = lightweight_lambda. Eriksson Beam derives
+    # it differently from the in-place one (.ebf imports, README item 23)
+    lambda_initial: Optional[float] = None
+
+    def lam_initial(self):
+        return self.lightweight_lambda if self.lambda_initial is None else self.lambda_initial
 
     def ec(self):
         return self.Ec if self.Ec else 33.0 * self.unit_weight ** 1.5 * self.fc ** 0.5
@@ -36,7 +42,10 @@ class Topping:
     add_weight: bool = True    # include its weight as a non-composite dead load
     haunch_thickness: float = 0.0   # build-up between the precast and the slab (e.g. over a beam)
     haunch_width: float = 0.0       # 0 = the stem/top width of the section
-    alignment: str = "center"       # center (on the stem / section), left or right edge
+    # center (on the stem / section top, shifted by `offset`), left or right: the slab's edge flush with that
+    # edge of the top of the precast (the stem face of a girder, the wall face of a spandrel)
+    alignment: str = "center"
+    offset: float = 0.0             # centred slab: its centre this far right (+) of the top's centre, in
 
     @property
     def present(self):
@@ -176,6 +185,10 @@ class LossOptions:
     Kcir: float = 0.9
     Kcr: float = 2.0
     Ksh: float = 1.0
+    # Kcr of the concrete at release, for the creep term of the relaxation before the in-place stage
+    # (early_relaxation "eriksson"); None = Kcr. Eriksson Beam takes it from the release concrete
+    # (README item 23: 1.6 when its lambda field makes it sand-lightweight at release, else 2.0)
+    Kcr_initial: Optional[float] = None
     # mixed pulls: "strand" = relaxation of each strand at its own pull (default, conservative for
     # the main strands); "average" = one relaxation from the mean pull of the strands transferred at
     # each point (area x transferred fraction), as Eriksson does (.ebf imports)
@@ -312,6 +325,13 @@ class Criteria:
     # same factors on the sustained moment in Ma of the cracked live / total deflection; Eriksson Beam, .ebf
     # imports)
     total_defl_dead: str = "full"
+    # where the lightweight factor lambda enters the stress limits, the cracked deflection and horizontal
+    # shear: "conservative" = lambda x every tension limit (ACI 318-14 Tables 24.5.2.1 / 24.5.3.2 have none),
+    # fr = 7.5 lam sqrt(f'c) in the cracked live / total deflection (ACI 24.2.3.5), lambda on the 260 psi row
+    # of Table 16.4.4.2 only; "eriksson" = Eriksson Beam: Class U / T limits and the deflection's fr without
+    # lambda (not conservative), the release and handling tension limits x the initial concrete's lambda
+    # (Concrete.lambda_initial), lambda on 80 / 260 / 500 psi of Table 16.4.4.2 (README item 23; .ebf imports)
+    lambda_rules: str = "conservative"
     torsion_xxy: Optional[float] = None       # user-defined sum(x^2 y), in^4 (None: from the section)
     torsion_support_location: float = 12.0    # slender spandrel: bottom tieback height above the bottom, in
     torsion_support_spacing: float = 72.0      # slender spandrel: bottom to top tieback, in

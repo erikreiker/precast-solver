@@ -163,7 +163,8 @@ def schema():
                  "moments kip_ft",
         "load_cases": {"D": "DeadComposite (superimposed dead)", "Dnc": "DeadNonComposite", "L": "Live",
                        "Lr": "Roof", "E": "Seismic", "W": "Pressure (wind, downward)",
-                       "Ws": "Suction (wind uplift; enter a positive number, it acts upward)",
+                       "Ws": "Suction (wind; Eriksson applies it with the sign entered, positive downward like "
+                             "pressure: enter uplift as a negative number)",
                        "Topping": "Topping"},
         "load_case_alternates": {k: v for k, v in CASE_FIELDS.items() if k != v},
         "enums": {
@@ -467,7 +468,7 @@ class BeamFile:
             tw = float(self._g(tp + "Width", 0.0) or 0.0)
             if -1e-6 <= tw - old_W <= 1.0 + 1e-6:          # equal, or flange + joint (143.5 -> 144)
                 self._s(tp + "Width", tw + (W - old_W))
-        if t == "InvertedTSection" and self._g(tp + "CalculateWidthMethod", 1) == 0:
+        if self._g(tp + "IsIncluded", False) and self._g(tp + "CalculateWidthMethod", 1) == 0:
             self._s(tp + "Width", self._calculated_topping_width())
         # mesh that belongs to the flange / a stem of a tee
         if t == "TBeamSection":
@@ -493,11 +494,15 @@ class BeamFile:
         return [x0 + k * s for k in range(n)]
 
     def _calculated_topping_width(self):
-        """Eriksson's calculated (CalculateWidthMethod 0) topping width of an inverted tee / L beam:
-        16 t + haunch width (inverted tee), 6 t + haunch width (L beam) - as in the sample files."""
-        tp = self._g("ConcreteExtents.Topping")
-        t = float(tp.get("MidThickness") or 0.0)
-        return (16.0 if self.section_type == "inverted tee" else 6.0) * t + float(tp.get("HaunchWidth") or 0.0)
+        """Eriksson's calculated (CalculateWidthMethod 0) topping width, which it recomputes on analysis
+        whatever Width holds: the top width of the precast (stem / wall / flange / slab) plus
+        min(16 t, MinimumBayWidth, L/6) when centred, min(6 t, bay/2, L/12) when aligned left / right or
+        offset (probed; dt_solver README item 25)."""
+        from dt_solver.ebf_import import shape_from, topping_from
+        tp = dict(self._g("ConcreteExtents.Topping"))
+        tp["CalculateWidthMethod"] = 0
+        shape = shape_from(self._g("ConcreteExtents.TypicalSection"))
+        return topping_from(tp, shape, float(self._g("ConcreteExtents.Length")), []).width
 
     def _sync_end_sections(self):
         """ConcreteExtents.Sections[*].iEnd / jEnd are copies of the typical section; keep their
@@ -601,10 +606,13 @@ class BeamFile:
 
     @op("Add or change a cast-in-place composite topping (constant thickness).",
         thickness_in="topping thickness",
-        width_in="topping width, user defined (default: keep; an inverted tee / L beam with Eriksson's calculated "
-                 "width gets 16t + haunch width / 6t + haunch width recomputed)",
+        width_in="topping width, user defined (default: keep; with Eriksson's calculated width the stored width is "
+                 "recomputed: top width + min(16t, bay, L/6) centred, min(6t, bay/2, L/12) left / right)",
         fc_psi="topping f'c", unit_weight_pcf="topping wc", haunch_thickness_in="haunch thickness",
-        haunch_width_in="haunch width", alignment="left / center / right", add_weight="add the topping weight to the dead load")
+        haunch_width_in="haunch width (Eriksson uses the stem / wall width whatever is stored; no haunch on tees "
+                        "and hollow core)",
+        alignment="left / center / right (left / right: slab edge flush with the stem face)",
+        add_weight="add the topping weight to the dead load")
     def set_topping(self, thickness_in: float, width_in: float = None, fc_psi: float = None,
                     unit_weight_pcf: float = None, haunch_thickness_in: float = None, haunch_width_in: float = None,
                     alignment: str = None, add_weight: bool = True):
@@ -618,19 +626,19 @@ class BeamFile:
             self._s(t + "HaunchThickness", _positive(haunch_thickness_in, "haunch_thickness_in", True))
         if haunch_width_in is not None:
             self._s(t + "HaunchWidth", _positive(haunch_width_in, "haunch_width_in", True))
-        if width_in is not None:
-            self._s(t + "Width", _positive(width_in, "width_in"))
-            self._s(t + "CalculateWidthMethod", 1)
-        elif self._g(t + "CalculateWidthMethod", 1) == 0 and self.section_class == "InvertedTSection":
-            self._s(t + "Width", self._calculated_topping_width())   # Eriksson's calculated width
-        elif not self._g(t + "Width"):
-            self._s(t + "Width", float(self.section_width_in() or 0.0))
-            self._s(t + "CalculateWidthMethod", 1)
         if alignment is not None:
             al = {"left": 0, "center": 1, "centre": 1, "right": 2}.get(str(alignment).lower())
             if al is None:
                 raise EbfError("alignment must be left, center or right")
             self._s(t + "ToppingAlignment", al)
+        if width_in is not None:
+            self._s(t + "Width", _positive(width_in, "width_in"))
+            self._s(t + "CalculateWidthMethod", 1)
+        elif self._g(t + "CalculateWidthMethod", 1) == 0:
+            self._s(t + "Width", self._calculated_topping_width())   # Eriksson's calculated width
+        elif not self._g(t + "Width"):
+            self._s(t + "Width", float(self.section_width_in() or 0.0))
+            self._s(t + "CalculateWidthMethod", 1)
         c = "DesignCriteria.Concrete.Topping."
         if fc_psi is not None or unit_weight_pcf is not None:
             fc = _range(fc_psi, "fc_psi", 2500, 12000) if fc_psi is not None else self._g(c + "Fc")
@@ -666,22 +674,37 @@ class BeamFile:
         return sum(self.strand_counts())
 
     def strand_ranges(self):
-        """(first id, last id) of each group in Eriksson's numbering, computed from the groups (the
-        stored group ID text is display only and may be stale in files edited elsewhere)."""
+        """(first id, last id) of each group, numbered in order through the groups. Eriksson itself numbers
+        a group's strands from the first number of its ID text ("21-30" -> 21, 22, ...; probed), so every
+        edit here rewrites the groups' ID texts to these ranges (`check()` warns when a file's are stale)."""
         out, s = [], 1
         for n in self.strand_counts():
             out.append((s, s + n - 1))
             s += n
         return out
 
-    def _set_group_id(self, i):
-        """Write the computed id range into group i's ID text (only for groups this API touched)."""
-        p = f"Reinforcement.StrandGroups[{i}].ID"
-        cur = self._g(p, None)
-        if cur is None or (cur and not re.fullmatch(r"\d+-\d+", str(cur))):
-            return
-        a, b = self.strand_ranges()[i]
-        self._s(p, f"{a}-{b}")
+    def _renumber_group_ids(self):
+        """Write the computed id ranges into every group's ID text ("a-b" texts and blank ones), so that
+        Eriksson's numbering (from the text) and this API's agree after groups change."""
+        for i, (a, b) in enumerate(self.strand_ranges()):
+            p = f"Reinforcement.StrandGroups[{i}].ID"
+            cur = self._g(p, None)
+            if cur is None or (cur and not re.fullmatch(r"\s*\d+\s*-\s*\d+\s*", str(cur))):
+                continue
+            if cur != f"{a}-{b}":
+                self._s(p, f"{a}-{b}")
+
+    def _stale_group_ids(self):
+        """Groups whose ID text does not start at the computed first id (Eriksson numbers from the text)."""
+        out = []
+        for i, (a, b) in enumerate(self.strand_ranges()):
+            cur = self._g(f"Reinforcement.StrandGroups[{i}].ID", None)
+            m = re.fullmatch(r"\s*(\d+)\s*-\s*\d+\s*", str(cur)) if cur is not None else None
+            if cur is not None and (m is None or int(m.group(1)) != a):
+                out.append(f"strand group {i}: ID text {cur!r} but its strands are {a}-{b} in order; Eriksson numbers "
+                           "them from the text (" + ("no numbers: debonding / draping cannot reach them" if m is None
+                                                     else f"{m.group(1)}, {int(m.group(1)) + 1}, ...") + ")")
+        return out
 
     def strands(self):
         """Every strand: id, x / y (in; x from the left edge of the section, y from the bottom),
@@ -867,7 +890,7 @@ class BeamFile:
         if self._g(path + ".ID", None) is not None:
             self._s(path + ".ID", "1-1")
         self._remap_inserted(old, self.strand_counts(), idx)
-        self._set_group_id(idx)
+        self._renumber_group_ids()
         self._check_group_in_concrete(idx)
         return idx
 
@@ -903,7 +926,7 @@ class BeamFile:
         self._remap_strand_ids(old, self.strand_counts(), reshaped=(
             i, int(g0["RowQuantity"]), int(g0["ColumnQuantity"]), int(g1["RowQuantity"]), int(g1["ColumnQuantity"]),
             2 if is_dt else 1))
-        self._set_group_id(i)
+        self._renumber_group_ids()
         self._check_group_in_concrete(i)
 
     @op("Remove a strand group; its debonding / draping ids are dropped and later ids shift down.",
@@ -914,6 +937,8 @@ class BeamFile:
         i = int(parse_path(path)[-1])
         self.doc.remove(path)
         self._remap_strand_ids(old, self.strand_counts(), removed=i)
+        self._renumber_group_ids()
+
     @op("Set the jacking stress (fraction of fpu) of every strand group.", pull="e.g. 0.75")
     def set_strand_pull(self, pull: float):
         p = _range(pull, "pull", 0.01, 0.85)
@@ -1426,7 +1451,8 @@ class BeamFile:
         return f"{prefix}{n}"
 
     @op("Add a line load from start to end (default the full member).",
-        loads_plf="case -> plf at the start (Ws = wind suction: positive number, acts upward)",
+        loads_plf="case -> plf at the start (Ws = wind suction: positive acts downward, as Eriksson applies it; "
+                  "uplift is negative)",
         end_loads_plf="case -> plf at the end (default = start)",
         start_ft="start, from the member start", end_ft="end, from the member start (default: member end)",
         eccentricity_in="eccentricity (torsion)", label="ID shown in Eriksson (default: a unique L<n>)")
@@ -1498,7 +1524,7 @@ class BeamFile:
         return x
 
     @op("Add a concentrated (point) load.", x_ft="location, from the start (or the end with from_end)",
-        loads_kips="case -> kips, e.g. {'D': 2, 'L': 4} (Ws: positive, acts upward)",
+        loads_kips="case -> kips, e.g. {'D': 2, 'L': 4} (Ws: positive acts downward; uplift is negative)",
         eccentricity_in="eccentricity (torsion)", from_end="measure x from the member end")
     def add_point_load(self, loads_kips: dict, x_ft: float = None, x_in: float = None,
                        eccentricity_in: float = 0.0, from_end: bool = False, label: str = ""):
@@ -2011,13 +2037,27 @@ class BeamFile:
         out = []
         geom = shape.geometry()
         H, x0, x1 = geom.ymax, geom.xmin, geom.xmax
+        try:
+            # Eriksson's own rule (dt_solver README item 24): a strand is analysed only if the concrete reaches
+            # d / (2 sqrt 2) beyond its centre on all four sides
+            from dt_solver.ebf_import import strands_from, strands_in_concrete, topping_from
+            st = strands_from(self._g("Reinforcement.StrandGroups"), shape)
+            tp = self._g("ConcreteExtents.Topping", None) or {}
+            top = (topping_from(tp, shape, float(self._g("ConcreteExtents.Length")), [])
+                   if tp.get("IsIncluded") else None)
+            _, dropped = strands_in_concrete(st, shape, top)
+            drop = {id(s) for s in dropped}
+            flags = [id(s) in drop for s in st]
+        except Exception:
+            flags = []
         pos = self._strand_positions() or []
         sid = 0
         for gi, n in enumerate(self.strand_counts()):
-            bad = [k + 1 for k in range(sid, sid + n) if k < len(pos) and not inside(*pos[k])]
+            bad = [k + 1 for k in range(sid, sid + n) if k < len(flags) and flags[k]]
             if bad:
-                x, y = pos[bad[0] - 1]
-                out.append(f"strand group {gi}: strand(s) {bad} outside the concrete (e.g. x={x:.2f}, y={y:.2f} in)")
+                x, y = pos[bad[0] - 1] if bad[0] - 1 < len(pos) else (float("nan"), float("nan"))
+                out.append(f"strand group {gi}: strand(s) {bad} outside the concrete or within d/(2 sqrt 2) of a "
+                           f"face, which Eriksson leaves out of its analysis (e.g. x={x:.2f}, y={y:.2f} in)")
             sid += n
         for i, g in enumerate(self._g("Reinforcement.Rebar")):
             rows, cols = int(g.get("RowQuantity", 1)), int(g.get("ColumnQuantity", 1))
@@ -2277,10 +2317,15 @@ class BeamFile:
             if dp["dapped"] and dp["length_in"] > L / 4:
                 w.append(f"{e} dap longer than a quarter of the member")
         tp = s["topping"]
-        if tp["included"] and self.section_class == "InvertedTSection" and tp["width_method"] == "calculated":
-            want = self._calculated_topping_width()
-            if abs((tp["width_in"] or 0.0) - want) > 1e-6:
-                w.append(f"topping width {tp['width_in']:g} in differs from Eriksson's calculated "
-                         f"{want:g} in (16t / 6t + haunch); run set_topping to recompute")
+        if tp["included"] and tp["width_method"] == "calculated":
+            try:
+                want = self._calculated_topping_width()
+            except Exception:
+                want = None
+            if want is not None and abs((tp["width_in"] or 0.0) - want) > 1e-6:
+                w.append(f"stored topping width {tp['width_in']:g} in differs from Eriksson's calculated {want:g} in, "
+                         "which it uses (top width + min(16t, bay, L/6) centred / min(6t, bay/2, L/12) aligned); "
+                         "run set_topping to store it")
+        w.extend(self._stale_group_ids())
         w.extend(self._outside_concrete())
         return w

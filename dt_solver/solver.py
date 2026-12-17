@@ -446,11 +446,28 @@ class DoubleTeeSolver:
     def bars_at(self, x):
         return tuple(i for i, b in enumerate(self.dt.bars) if b.start - 1e-9 <= x <= b.end + 1e-9)
 
-    def bar_ld(self, b, fc, anchor="straight"):
+    def lam_limit(self, initial=False):
+        """lambda on a tension stress limit: the concrete's lambda (criteria.lambda_rules "conservative");
+        Eriksson ("eriksson"): none on the in-place / construction limits, the initial concrete's at release
+        and handling (README item 23)."""
+        con = self.dt.concrete
+        if getattr(self.c, "lambda_rules", "conservative") == "eriksson":
+            return con.lam_initial() if initial else 1.0
+        return con.lightweight_lambda
+
+    def dev_lambda(self, initial=False):
+        """lambda in a bar's development length: 0.75 for lightweight concrete, 1.0 for normalweight
+        (ACI 318-14 Tables 25.4.2.4 / 25.4.3.2; Eriksson the same: 0.75 for sand-lightweight too). At release
+        (initial) the concrete at release decides (Concrete.lambda_initial)."""
+        con = self.dt.concrete
+        lam = con.lam_initial() if initial else con.lightweight_lambda
+        return 1.0 if lam >= 1.0 - 1e-12 else 0.75
+
+    def bar_ld(self, b, fc, anchor="straight", initial=False):
         """Development length (in): ACI 25.4.2.3 with (cb + Ktr)/db = 2.5, psi_t = 1.3 for bars with
         more than 12 in of concrete cast below them, psi_s = 0.8 for No. 6 and smaller -- as Eriksson;
         hooked (25.4.3) and headed (25.4.4) ends develop over ldh / ldt."""
-        lam = self.dt.concrete.lightweight_lambda
+        lam = self.dev_lambda(initial)
         fy = self.bar_steel(b).fy
         sq = min(math.sqrt(fc), 100.0)          # ACI 25.4.1.4
         db = b.diameter
@@ -493,13 +510,13 @@ class DoubleTeeSolver:
                 cache[key] = None
         return cache[key]
 
-    def bar_developed(self, b, x, fc):
+    def bar_developed(self, b, x, fc, initial=False):
         """Fraction of the bar's yield force that can develop at x (linear over ld from each bar end)."""
         out = 1.0
         for d, anchor in ((x - b.start, b.start_anchor), (b.end - x, b.end_anchor)):
             if d < -1e-9:
                 return 0.0
-            out = min(out, d / self.bar_ld(b, fc, anchor))
+            out = min(out, d / self.bar_ld(b, fc, anchor, initial))
         return max(0.0, min(1.0, out))
 
     def av_per_in(self, x):
@@ -615,7 +632,9 @@ class DoubleTeeSolver:
                 # Eriksson). From 10^5 h on the stage takes the whole relaxation, and its CR and SH too.
                 # Matched point by point (RE exactly linear in ES) at 0.5 h .. 1.2e5 h (README item 1)
                 E_t = self.Eci if stage == "transfer" else self.Ec
-                CR_t = max(0.0, lo.Kcr * self.Eps / E_t * fcir)
+                # the release concrete's Kcr at release (README item 23), the member's later
+                kcr = lo.Kcr if stage != "transfer" or getattr(lo, "Kcr_initial", None) is None else lo.Kcr_initial
+                CR_t = max(0.0, kcr * self.Eps / E_t * fcir)
                 final = t >= 1e5
                 frac = 1.0 if final else (math.log10(t) / 5.0 if t > 0 else 0.0)
                 base = Kre - J * (SH_final + CR_t + ES)
@@ -810,7 +829,7 @@ class DoubleTeeSolver:
         # Eriksson: fs = 0.6 fy <= 30 ksi (probed with 40, 60 and 75 ksi bars: 24, 30, 30 ksi)
         fs = min(0.6 * fy, 30000.0)
         a, bx, by = plane
-        prov = sum(b.area * self.bar_developed(b, x, fci) for i in self.bars_at(x) for b in (self.dt.bars[i],)
+        prov = sum(b.area * self.bar_developed(b, x, fci, initial=True) for i in self.bars_at(x) for b in (self.dt.bars[i],)
                    if a + bx * b.x + by * b.y > 0)
         return self.tension_force(plane) / fs, prov
 
@@ -825,7 +844,8 @@ class DoubleTeeSolver:
             sw = sw + self.case_loading("Dt") + self.case_loading("Dnc")
         con = self.dt.concrete
         fci = con.fci if stage in ("transfer", "stripping") else con.fc
-        lam = con.lightweight_lambda
+        # Eriksson analyses release and the handling stages with the initial concrete (lambda_rules)
+        lam = self.lam_limit(initial=stage != "construction")
         c = self.c
         rows = []
         for r, st in zip(self.xr, ps):
@@ -1682,7 +1702,7 @@ class DoubleTeeSolver:
           as well; fs = delta fps (24.3.2.2), cc = clear cover of the steel nearest the bottom face;
           never below 0."""
         con = self.dt.concrete
-        lim_t = self.c.class_t * con.lightweight_lambda * math.sqrt(con.fc)
+        lim_t = self.c.class_t * self.lam_limit() * math.sqrt(con.fc)
         unsym = getattr(self.nc, "u", None) is not None
         # Eriksson's analysis (cracked_prestress = "eriksson") runs at every point and decides cracking
         # itself: delta fps is reported wherever its cracked section has tension at the bottom
@@ -1778,8 +1798,12 @@ class DoubleTeeSolver:
         vuh = Vuh / (bv * lvh) if bv * lvh > 0 else 0.0
         per_ft = 12.0 / lvh
         av_min = max(0.75 * math.sqrt(fc), 50.0) * bw / fy * 12.0
-        # ACI 318-14 Table 16.4.4.2: lambda only on the (260 + 0.6 rho_v fy) row
-        lo, mid_, hi = phi * 80, phi * 260 * lam, phi * 500
+        # ACI 318-14 Table 16.4.4.2: lambda only on the (260 + 0.6 rho_v fy) row; Eriksson (lambda_rules
+        # "eriksson", README 23) on all three limits
+        if getattr(c, "lambda_rules", "conservative") == "eriksson":
+            lo, mid_, hi = phi * 80 * lam, phi * 260 * lam, phi * 500 * lam
+        else:
+            lo, mid_, hi = phi * 80, phi * 260 * lam, phi * 500
         mu_r, mu_s = 1.0 * lam, 0.6 * lam
         if c.hs_mue and c.hs_method != "PCI" and Vuh > 0:
             mu_r = min(1000 * lam * bv * lvh * mu_r / Vuh, 2.9)
@@ -1815,8 +1839,8 @@ class DoubleTeeSolver:
                 if worst is None or r["tension_bottom"] > worst[1]["tension_bottom"]:
                     worst = (label, r)
         ft = worst[1]["tension_bottom"]  # precompressed tensile zone
-        lim_u = c.class_u * con.lightweight_lambda * sq
-        lim_t = c.class_t * con.lightweight_lambda * sq
+        lim_u = c.class_u * self.lam_limit() * sq
+        lim_t = c.class_t * self.lam_limit() * sq
         cls = "U" if ft <= lim_u else ("T" if ft <= lim_t else "C")
         comp = near_max(((r["comp_total"], l, r) for l, rows in res.combos.items() for r in rows), key=lambda t: t[0])
         sust = near_max(((r["comp_sustained"], l, r) for l, rows in res.combos.items() for r in rows), key=lambda t: t[0])
@@ -1850,7 +1874,9 @@ class DoubleTeeSolver:
                                    ("phi_dev_weight = area", getattr(c, "phi_dev_weight", "") == "area"),
                                    ("bar_cover = section", getattr(c, "bar_cover", "") == "section"),
                                    ("live_defl_cases = L", getattr(c, "live_defl_cases", "") == "L"),
-                                   ("total_defl_dead = combination", getattr(c, "total_defl_dead", "") == "combination"))
+                                   ("total_defl_dead = combination", getattr(c, "total_defl_dead", "") == "combination"),
+                                   ("lambda_rules = eriksson", getattr(c, "lambda_rules", "") == "eriksson"
+                                    and self.dt.concrete.lightweight_lambda < 1.0))
                   if act]
             if on:
                 res.messages.append("Eriksson-matching option(s) active, less conservative than the defaults: "
@@ -2351,7 +2377,9 @@ class DoubleTeeSolver:
         "fibre": stage-2 curvatures from the staged strain-compatibility analysis (no concrete tension
         where the bottom fibre exceeds fr), live = (D + L) - D."""
         mid = self.L / 2
-        fr = self.c.fr * self.dt.concrete.lightweight_lambda * math.sqrt(self.dt.concrete.fc)
+        # Eriksson's cracked deflection takes fr = 7.5 sqrt(f'c) without lambda (lambda_rules, README 23)
+        lam = 1.0 if getattr(self.c, "lambda_rules", "conservative") == "eriksson" else self.dt.concrete.lightweight_lambda
+        fr = self.c.fr * lam * math.sqrt(self.dt.concrete.fc)
         mode = getattr(self.c, "live_defl_cracked", "pci")
         bilinear = mode != "fibre"
         if part is not None and not bilinear:
@@ -2391,7 +2419,7 @@ class DoubleTeeSolver:
                 dfps.append((d_fps, x) if cracked else (0.0, x))
                 continue
             k_d = Mdc / (self.Ec * cp.I)
-            k_dl, d_fps, cracked = self.cracked_point(i, st, Mnc, Mdc, Mdc + Ml)
+            k_dl, d_fps, cracked = self.cracked_point(i, st, Mnc, Mdc, Mdc + Ml, fr=fr)
             ks.append(k_dl - k_d)
             dfps.append((d_fps, x) if cracked else (0.0, x))
         self._last_dfps = near_max(dfps, key=lambda t: t[0], tie=lambda t: t[1])
