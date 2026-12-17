@@ -412,13 +412,29 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    tieback when the top tieback is at or below 2h/3 (Eriksson's CheckLine22), else h; it is the slender
    spandrel's φTn and drives the shear + torsion section check row.
    Flexure region (`criteria.slender_flexure_region = "eriksson"`, .ebf imports; default "none"): 3h or more
-   from both bearing centrelines Eriksson reports `TorsionRegion` "Flexure", `TorsionDesignRequired` False and
+   from the inner edges of both bearing pads (the distances of the end region above, not the bearing
+   centrelines) Eriksson reports `TorsionRegion` "Flexure", `TorsionDesignRequired` False and
    Ati = Aℓ = 0 (its shear `AllowableSpacing` goes from 12 to 24 in there). Found on the r2 discovery case
    "T-Spandrel D12 48ft debond line handling" (h 90 in, bearings at the ends: Flexure from 0.48 to 0.52, the
    transition boundary between 270.7 and 276.5 in, 3h + 3 = 273 in; At/s was 30 % off, Aℓ 23 %) and confirmed
    on the probe "T-Spandrel P4 60ft flexure region" (start bearing set back 30 in, pad 6 in: Flexure from
    between 302.4 / 304.0 in (33 + 270 = 303) to between 446.4 / 448.0 in (717 − 270 = 447), the end regions
-   ending at 33 + h and 717 − h). The other spandrels (24 to 40 ft) are shorter than 6h plus their bearing
+   ending at 33 + h and 717 − h). r3 holdout (analysis points every inch across the boundaries): h 76 in with
+   unequal set-back pads (start at 24 in, 16 in pad; end at 6 in, 4 in pad) gives Flexure from 260 = 32 + 228
+   to 483 in (the centrelines would give 252 to 486); a 548 in spandrel (pad edges 3 / 545 in) has Flexure at
+   273, 274 and 275 in only, and a 545 in one none (the centrelines would give 270 to 275). A point exactly 3h
+   from a pad edge falls either side by float noise. Start: x/L >= (location + Lb/2 + 3h)/L, compared as
+   fractions; end: (1 − x/L)·L − location,end − Lb,end/2 >= 3h (the end region's distance), both without a
+   tolerance. Probed on 12 boundary points (H5 / H14 260 and 484 in, H6 273 and 275 in, and four spandrels
+   of 684 and 690 in with pads of 4 to 8 in set back 4 to 30.3 in: "T-Spandrel H15" to "H18" 247.2 to
+   260.6 and 448.7 to 452.4 in): all 12 reproduced, the 6 boundary points of H15 to H18 predicted
+   before Eriksson was run. The start in inches, x − (location + Lb/2) >= 3h, misses H15 256.4 and H18 257.4
+   (227.99999999999997; Eriksson Flexure), and (x/L − (location + Lb/2)/L)·L misses H17 247.2 and H18 257.4. At
+   the end, L − x − location − Lb/2 misses H5 484 and H17 450.0 (Eriksson not Flexure) and H18 448.7, and the
+   r2 rule's 1e-9 tolerance put 484 and 450.0 in the region (torsion At/s and Aℓ 100 % off there). For
+   bearings and points given in decimal inches the fraction start keeps every exact-3h point (no such geometry
+   was found where it does not), so it cannot be told apart from a start in inches with a small tolerance. The
+   other spandrels (24 to 40 ft) are shorter than 6h plus their bearing
    offsets and have no flexure region. Eriksson's EndRegionLength equals h on every case, so 3h and
    EndRegionLength + 2h are not told apart. Not conservative (no torsion steel where the transition design
    asks for some), so off by default.
@@ -1056,9 +1072,19 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    gap without stirrups gets no credit beyond a spacing). Result: φVn of D5, D7 and D15 within 0.1 % (were 26 %,
    36 % and 37 % off) and both probes exact. Points exactly on a boundary go either way in Eriksson by float
    noise (P1 leaves out x = 50.0 in, 12 in past the first zone 2 .. 38 in, but credits the same exact distance at
-   142, 292 and 308 in): the boundaries are compared in feet, from = (start − 12)/12, to = end/12 + 1, middle of
-   a gap = its value/12, against x/12 - this reproduces all 15 boundary points of P1 and P5 (50.0/12 =
-   4.166666666666667 > 38/12 + 1 = 4.166666666666666; was φVn 32 % at that point).
+   142, 292 and 308 in). Eriksson works in fractions of the member length: the point's own fraction x/L against
+   from = start/L − 12/L and to = end/L + 12/L (both inclusive), the gap to the next zone's start' tested as
+   start'/L − end/L < 24/L (so a gap of exactly 24 in splits or not by float noise: "T-Inverted T H1" 150 in both zones,
+   "H12" 441 in the later one only), and at a split the earlier zone stops before (end + start')/2 / L while the
+   later starts at (end/L + start'/L)/2 - the middle point goes to the later zone, or to neither when the second
+   form rounds up (H12 98 and 481 in, H13 97 in: Av provided 0). The r2 form in feet (x/12 against
+   (start − 12)/12 and end/12 + 1) reproduced P1 and P5, whose boundary points all round-trip exactly
+   (x/L·L = x), but missed 7 of 23 boundary points on the r3 holdout probes built on points that do not
+   ("DT H2 60ft stirrup zone gaps" 372 in, "T-Inverted T H12 60ft stirrup boundary float" 29, 52, 98, 372, 391,
+   481 in; φVn 20 to 60 % off there). The fraction form was found on H12 and predicted "T-Inverted T H13 50ft
+   stirrup boundary float" exactly (13 of 13 boundary points, the feet form 8), with every point of P1, P5, D5,
+   D7, D15, H1 (gaps of 23, 24 and 25 in, zones touching and overlapping, a symmetric zone 4 in short of its
+   mirror and overlapping a neighbour) and H2 (double tee). Off the exact boundaries both forms agree.
 28. (Resolved for .ebf imports) Class U / T / C. Eriksson classifies by its summary tension, the largest tension
    at any fibre of the precast, not the bottom (precompressed tension zone, ACI 24.5.2.1): "T-Inverted T D4 50ft
    overhang bars pattern" (top 941 psi over the bearing of a 72 in overhang, bottom Class U) and the probe

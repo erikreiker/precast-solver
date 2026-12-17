@@ -371,8 +371,8 @@ class Criteria:
     # larger fraction of its own concrete's limit (conservative; .ebf imports; README 28, 33)
     service_class_fibre: str = "bottom"
     # slender spandrels (torsion_method "Slender"): "none" = the transition-region design wherever the end
-    # regions end; "eriksson" = Eriksson Beam's flexure region, 3h or more from both bearing centrelines, with
-    # no torsion reinforcement designed there (At/s = Al = 0; not conservative; .ebf imports)
+    # regions end; "eriksson" = Eriksson Beam's flexure region, 3h or more from the inner edges of both bearing
+    # pads, with no torsion reinforcement designed there (At/s = Al = 0; not conservative; .ebf imports)
     slender_flexure_region: str = "none"
     torsion_xxy: Optional[float] = None       # user-defined sum(x^2 y), in^4 (None: from the section)
     # calculated sum(x^2 y) of a ledger beam with unequal ledges (the larger of the two rectangle partitions

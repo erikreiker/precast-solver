@@ -604,39 +604,46 @@ class DoubleTeeSolver:
 
     def _eriksson_stirrup_spans(self):
         """(lo, hi, hi_open, Av/s) of every stirrup zone with criteria.stirrup_credit = "eriksson" (Eriksson
-        Beam; README item 27), lo and hi in ft: a symmetric zone's mirror is a zone of its own; each reaches
-        12 in past both ends of its length; where the clear gap to a neighbouring zone is under 24 in both stop
-        at its middle (the middle itself goes to the later zone); zones that touch or overlap keep their full
-        12 in. A point exactly on a reach or gap-middle boundary falls either side by float noise in Eriksson;
-        this form (in ft: lo = (start - 12)/12, hi = end/12 + 1, x/12 compared exactly) reproduces all 15 such
-        points of the probes "T-Inverted T P1 40ft stirrup zones" and "P5 40ft stirrup gaps"."""
+        Beam; README item 27), lo and hi as fractions of the member length: a symmetric zone's mirror is a zone
+        of its own; each reaches 12 in past both ends of its length; where the clear gap to a neighbouring zone
+        is under 24 in both stop at its middle; zones that touch or overlap keep their full 12 in.
+        Points exactly on a reach or gap-middle boundary: Eriksson compares the point's fraction x/L with the
+        zone ends and the 12 in reach taken as fractions (lo = a/L - 12/L, hi = b/L + 12/L, both inclusive; the
+        gap test a2/L - b/L < 24/L). At a gap middle the earlier zone stops before (b + a2)/2 / L and the later
+        one starts at (b/L + a2/L)/2 - two float forms of the middle, so the middle point goes to the later zone
+        or, when the second form rounds up, to neither (Eriksson's Av provided is 0 there). Found on the r3
+        holdout probe "T-Inverted T H12 60ft stirrup boundary float" (boundaries on points whose fraction does
+        not round-trip), predicted exactly on "H13 50ft stirrup boundary float" (13 of 13 boundary points; the
+        earlier form in feet missed 5), and every boundary point of P1, P5, H1 and H2 (README item 27)."""
         if getattr(self, "_st_spans", None) is None:
+            L = self.L
             inst = []
             for z in self.dt.stirrup_zones:
                 if z.spacing <= 0:
                     continue
                 inst.append((z.start, z.start + z.length, z.av / z.spacing))
                 if z.symmetric:
-                    inst.append((self.L - z.start - z.length, self.L - z.start, z.av / z.spacing))
+                    inst.append((L - z.start - z.length, L - z.start, z.av / z.spacing))
+            gap = lambda b, a2: a2 / L > b / L and a2 / L - b / L < 24.0 / L
             spans = []
             for i, (a, b, rate) in enumerate(inst):
-                lo, hi, hi_open = (a - 12.0) / 12.0, b / 12.0 + 1.0, False
+                lo, hi, hi_open = a / L - 12.0 / L, b / L + 12.0 / L, False
                 for j, (a2, b2, _) in enumerate(inst):
                     if j == i:
                         continue
-                    if 1e-9 < a2 - b < 24.0 - 1e-9 and (b + (a2 - b) / 2) / 12.0 <= hi:
-                        hi, hi_open = (b + (a2 - b) / 2) / 12.0, True
-                    if 1e-9 < a - b2 < 24.0 - 1e-9:
-                        lo = max(lo, (a - (a - b2) / 2) / 12.0)
+                    if gap(b, a2) and (b + a2) / 2 / L <= hi:
+                        hi, hi_open = (b + a2) / 2 / L, True
+                    if gap(b2, a):
+                        lo = max(lo, (b2 / L + a / L) / 2)
                 spans.append((lo, hi, hi_open, rate))
             self._st_spans = spans
         return self._st_spans
 
-    def av_per_in(self, x):
-        """Provided stirrup area per unit length at x (in2/in)."""
+    def av_per_in(self, x, xr=None):
+        """Provided stirrup area per unit length at x (in2/in); xr = x / L as the station's own fraction."""
         av = self.dt.stirrup_av_per_in
         if getattr(self.c, "stirrup_credit", "spacing") == "eriksson":
-            xf = x / 12.0
+            xf = x / self.L if xr is None else xr
             for lo, hi, hi_open, rate in self._eriksson_stirrup_spans():
                 if xf >= lo and (xf < hi if hi_open else xf <= hi):
                     av += rate
@@ -1716,10 +1723,13 @@ class DoubleTeeSolver:
                     else:
                         L_t, k_t, region = h, 2.76, "transition"
                     # criteria.slender_flexure_region = "eriksson" (.ebf imports): Eriksson's flexure region, 3h
-                    # or more from both bearing centrelines, designs no torsion steel (TorsionDesignRequired
-                    # False, Ati = Al = 0; README item 10)
+                    # or more from the inner edges of both bearing pads, designs no torsion steel
+                    # (TorsionDesignRequired False, Ati = Al = 0; README item 10). A point exactly 3h away falls
+                    # either side by float noise: the start as fractions, x/L >= (location + Lb/2 + 3h)/L, and
+                    # the end distance d_end above against 3h exactly reproduce all 12 such points of the r3
+                    # holdout probes (H5, H6, H14 to H18; 6 of them predicted before Eriksson was run)
                     flex = (getattr(c, "slender_flexure_region", "none") == "eriksson"
-                            and d_start >= 3 * h - 1e-9 and d_end >= 3 * h - 1e-9)
+                            and row["xr"] >= (dt.bearing_start + lb2 + 3 * h) / self.L and d_end >= 3 * h)
                     if flex:
                         region = "flexure"
                     at_s = 0.0 if flex else Tu / (c.phi_shear * dt.mild.fy * Dw * k_t * L_t)
@@ -1828,7 +1838,7 @@ class DoubleTeeSolver:
                     # torsion design required but the web is too thin for closed ties inside the cover
                     row["torsion_no_core"] = True
                 Vs_max = 8 * sqfc * bwd
-                av = self.av_per_in(x)
+                av = self.av_per_in(x, row.get("xr"))
                 Vs = min(av * dt.mild.fy * d, Vs_max)
                 in_zone = bool(self.no_shear_zones) and any(a - 1e-6 <= x <= b + 1e-6 for a, b in self.no_shear_zones)
                 Vs_zone = Vs
