@@ -368,6 +368,11 @@ class Criteria:
     # no torsion reinforcement designed there (At/s = Al = 0; not conservative; .ebf imports)
     slender_flexure_region: str = "none"
     torsion_xxy: Optional[float] = None       # user-defined sum(x^2 y), in^4 (None: from the section)
+    # calculated sum(x^2 y) of a ledger beam with unequal ledges (the larger of the two rectangle partitions
+    # is taken either way, README item 32): "max" = the bottom-flange partition has every rectangle - the
+    # flange up to the thinner ledge's top, the stem above it and the rest of the taller ledge; "eriksson" =
+    # Eriksson Beam leaves the rest of the taller ledge out (a smaller sum, conservative; .ebf imports)
+    torsion_xxy_split: str = "max"
     torsion_support_location: float = 12.0    # slender spandrel: bottom tieback height above the bottom, in
     torsion_support_spacing: float = 72.0      # slender spandrel: bottom to top tieback, in
     strand_dev_multiplier: float = 1.0

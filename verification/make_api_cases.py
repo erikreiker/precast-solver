@@ -1,4 +1,4 @@
-﻿"""Build verification cases that need Eriksson's own object model (draping, rebar, stirrups, ...):
+"""Build verification cases that need Eriksson's own object model (draping, rebar, stirrups, ...):
 open a base .ebf with the installed Eriksson Beam, change it through its API and save it with
 Eriksson's BeamProject.Save. Run with the 32-bit venv:
 
@@ -588,6 +588,18 @@ CASES = {
     # L beam with a 16 in ledge: the right ledge (no width, its 11.5 in thickness still in the file) is the
     # thinner one, so H = 28.5 + 11.5 = 40 in, not 28.5 + 16 (README 31)
     "T-L Beam ledge16 dnc15": ("T-L Beam 60ft fc7000 dnc15.ebf", typical_section(FlangeLeftThickness=16.0)),
+    # calculated sum(x^2 y) (README 32): the larger of the two rectangle partitions. L beam with a 22 in
+    # ledge, 48 in deep (stem 24 in, ledge 8 in): the full-height stem + ledge give 27648 + 1408 = 29056 in^4,
+    # the bottom flange 32 x 22 + the stem above 24 x 26 give 15488 + 14976 = 30464 (Eriksson's Xxy); the
+    # template's eccentric ledge load needs torsion design near the supports (Tc, At/s, Al, Ct use it)
+    "T-L Beam tall ledge xxy": ("T-L Beam.ebf", combine(
+        analysis_option(XXYCalculationMethod="Calculated"),
+        typical_section(FlangeLeftThickness=22.0, FlangeRightThickness=22.0, StemHeight=26.0),
+        analysis_points(*GIRDER_50))),
+    # the spandrel template with Zia-Hsu torsion and a calculated sum(x^2 y): wall 8 x 90 alone 5760, wall +
+    # ledge 6656, bottom flange 16 x 14 + wall above 8 x 76 = 3136 + 4864 = 8000 (Eriksson's Xxy; README 32)
+    "T-Spandrel ZiaHsu xxy": ("T-Spandrel.ebf", analysis_option(TorsionMethod="ZiaHsu",
+                                                                XXYCalculationMethod="Calculated")),
 }
 
 

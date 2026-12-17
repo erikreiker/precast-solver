@@ -402,9 +402,17 @@ class DoubleTeeSolver:
         return ld
 
     def torsion_section(self):
-        """Zia-Hsu sum(x^2 y) and the tie core of the shear (web) rectangles, inside the tie cover."""
+        """Zia-Hsu sum(x^2 y) and the tie core of the shear (web) rectangles, inside the tie cover.
+
+        A ledger beam (inverted tee, L beam) or spandrel - a stem on a wider bottom flange - is divided into
+        rectangles the two ways and the larger sum taken (PCI / Zia-Hsu: the component rectangles that
+        maximise sum(x^2 y); Eriksson's "Calculated" XXY, README item 32): the full-height stem plus each
+        ledge's protrusion by its thickness, or the bottom flange over the full width plus the stem above."""
         c = self.c.torsion_cover
         xxy, cores = 0.0, []
+
+        def rect(b, h):
+            return min(b, h) ** 2 * max(b, h) if b > 1e-9 and h > 1e-9 else 0.0
         for p in self.geom.shear:
             w = max(q[0] for q in p) - min(q[0] for q in p)
             h = max(q[1] for q in p) - min(q[1] for q in p)
@@ -412,16 +420,30 @@ class DoubleTeeSolver:
             if x > 0 and y > 0:
                 cores.append((x, y))
             # sum(x^2 y) of the gross rectangles (as Eriksson's "Calculated" XXY)
-            xxy += min(w, h) ** 2 * max(w, h)
+            xxy += rect(w, h)
         shp = self.dt.shape
-        if type(shp).__name__ == "LedgerShape":
-            # ledges: protrusion beyond the stem by their thickness
-            ledge = max(shp.flange_width - shp.stem_width, 0.0)
-            parts = ([(ledge / 2, shp.flange_left_thickness), (ledge / 2, shp.flange_right_thickness)]
-                     if shp.kind == "inverted tee" else [(ledge, shp.flange_left_thickness)])
-            for a, b in parts:
-                if a > 0 and b > 0:
-                    xxy += min(a, b) ** 2 * max(a, b)
+        kind = type(shp).__name__
+        if kind == "LedgerShape":
+            # ledges: (protrusion beyond the stem face, thickness), each side that has one
+            s0, s1 = shp.stem_x()
+            W, H, bw = shp.flange_width, shp.height, shp.stem_width
+            ledges = [(a, t) for a, t in ((s0, shp.flange_left_thickness), (W - s1, shp.flange_right_thickness))
+                      if a > 1e-9 and t > 1e-9]
+        elif kind == "SpandrelShape":
+            W, H, bw = shp.stem_thickness + shp.flange_width, shp.height, shp.stem_thickness
+            ledges = [(shp.flange_width, shp.flange_thickness)] if shp.flange_width > 1e-9 else []
+        else:
+            return xxy, cores
+        if ledges:
+            # (1) the full-height stem (above) and each ledge's protrusion
+            split_stem = xxy + sum(rect(a, t) for a, t in ledges)
+            # (2) the bottom flange over the full width up to the (thinner) ledge's top and the stem above it;
+            # with unequal ledges the rest of the taller one is a rectangle of its own - left out by Eriksson
+            t0 = min(t for _, t in ledges)
+            split_flange = rect(W, t0) + rect(bw, H - t0)
+            if getattr(self.c, "torsion_xxy_split", "max") != "eriksson":
+                split_flange += sum(rect(a, t - t0) for a, t in ledges)
+            xxy = max(split_stem, split_flange)
         return xxy, cores
 
     def combo_factor(self, combo, case):

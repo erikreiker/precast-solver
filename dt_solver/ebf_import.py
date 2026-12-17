@@ -600,6 +600,9 @@ def load_ebf(path):
         # Eriksson's Zia-Hsu torsion past phi Tn,max: the reduced Tc and Vc are kept (JSON / GUI default
         # "no_concrete": Tc = Vc = 0)
         torsion_over_tnmax="eriksson",
+        # Eriksson's calculated sum(x^2 y) with unequal ledges: the bottom-flange partition leaves the rest
+        # of the taller ledge out (README item 32; JSON / GUI default "max")
+        torsion_xxy_split="eriksson",
         # Eriksson's Vci where the dead load alone cracks the bottom fibre: Mcre = |Mcr - Md| instead of
         # ACI's negative value (not conservative; .ebf imports only, JSON / GUI default "aci")
         vci_mcre="eriksson",
