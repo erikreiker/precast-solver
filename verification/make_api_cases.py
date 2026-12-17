@@ -768,6 +768,22 @@ CASES = {
     # 30 ft spandrel, its point loads 4.5 x D non-composite and 0.5 x D composite, no live load (Dnc stage f
     # 0.2983; the composite stage moves the cracked section: was 4.8 % low)
     "T-Spandrel untopped Dnc cracked": ("T-Spandrel.ebf", split_point_loads(4.5, 0.5, 0.0)),
+    # the round 3 holdout ho_it50_pt150: 50 ft untopped inverted tee, line Dnc removed, two 150 kip Dnc point
+    # loads at 0.3L / 0.6L and a 60 kip live point load at 0.78L (Dnc stage f 0.2476, README 17's untopped rule
+    # on point loads). Its point loads give Eriksson's moments their largest round-off (-1.9e-5 at 0.75L): there
+    # under 1.0D + 0.75L + 0.45W + 0.75R Eriksson's delta fps is 19998.73 psi (no crack control), dt_solver's
+    # 20000.70 under the exact moment (crack control), the one flag difference README 17 documents (verify_all
+    # at_20ksi: KNOWN)
+    "T-Inverted T untopped Dnc point loads": ("T-Inverted T.ebf", combine(
+        untopped, scale_dead(0.0, 1.0), point_load(0.3, dead_nc=150000.0), point_load(0.6, dead_nc=150000.0),
+        point_load(0.78, live=60000.0))),
+    # the same round-off at the flag's other threshold (README 17): 60 ft double tee, line live load halved and
+    # a 4.105 kip live point load at 0.41L, which put dt_solver's bottom stress at 0.42L under 1.0D + 1.0L on
+    # the Class T limit (848.528 psi, Class T; delta fps 41.2 ksi); Eriksson's there is 848.539 psi (Class C,
+    # crack control) and moves between 848.48 and 848.54 psi, its class and flag with it, with Ec + 2, 3 or
+    # Ec - 2, 3 psi (verify_all at_class_t: KNOWN)
+    "DT 60ft class C boundary point load": ("DT 60ft.ebf", combine(
+        scale_dead_live(1.0, 1.0, 0.5), point_load(0.41, live=4105.22))),
     # crack-control spacing (ACI Table 24.3.2) as Eriksson takes it (README 30). Inverted tee, 60 ft, Class C
     # (delta fps up to 93 ksi): the corner strands (bottom row and ledge row, the ledge row at mid-ledge height)
     # 1 in from the ledge end faces - cc = their 0.7 in side cover (nearest surface), not the 1.7 in of the
