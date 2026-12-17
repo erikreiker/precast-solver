@@ -735,13 +735,43 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    - Weighting of the strands' development φ (`phi_dev_weight = "area"`; JSON default "force"): by the
      developed area A·f_dev/fpu, not by force (exact at every point of the inverted tee's development zone;
      force weighting 0.0004 low).
+   - Summary strand stress (reporting only, no option): Eriksson's summary Fps is its `Strength.Flexure.Fps`
+     at the controlling flexure point (largest Mu/φMn), from the analysis that governs there - the hogging
+     one where the controlling Mu is negative (an overhang, the span next to a set-back bearing, a
+     cantilever). Its `Strength.Flexure.Ap` is the developed area Σ A·min(1, f_dev/fpu) over every bonded
+     strand at the point (past its debond point, whatever its strain: the strands in the compression zone
+     count too; f_dev is the development ramp of item 4, the debonded strands' lengths doubled), the same in
+     sagging and in hogging, and `Fps` is the strand force over it (each strand at its developed
+     strain-compatible stress, without the displaced-concrete term above). Both flexure analyses return
+     `T`, `fps` = T / area of the strands present, `Ap_dev` and `fps_dev` = T / Ap_dev; the summary carries
+     `fps_at_util` (T / Aps), `fps_dev_at_util` (Eriksson's Fps), `Ap_dev_at_util` and `flexure_hogging`
+     from the hogging analysis where the controlling Mu < 0. dt_solver took the summary fps from the sagging
+     analysis wherever hogging governed: 59 - 115 % off on the ten corpus cases where it does (L beams and
+     inverted tees with overhangs and set-back bearings - "HO LB 45ft overhang54", "HC IT overhang torsion",
+     "PR LB heavy overhang" ... - and the DT cantilever with an 80 kip tip load), now within 0.0001 %.
+     Eriksson's hogging Ap is neither the strands below the neutral axis (0.868 in² on "HO LB 45ft
+     overhang54" at 486 in) nor the strands past their transfer length (4.991 in²): it is 3.5803 in², the
+     23 strands 54 in from the end at f_dev/fpu 0.7173; on the DT cantilever 1.3464 of 1.530 in² (two strands
+     debonded, 36 in into their doubled transfer length, at 0.40); on the suite case "T-Inverted T overhang
+     hogging" (10.5 ft overhang, Mu/φMn 0.941 in hogging at the end bearing) 6.3171 of 6.944 in² (four
+     strands debonded 96 in, 30 in past their debond point, at 0.278; 28 fully developed), and 5.9306 /
+     5.8475 / 4.9099 in² at 503 / 505 / 530 in. Ap matches within 4e-7 at every one of the 1210 hogging
+     points of the 62 corpus and suite cases that have them, Fps within 2e-6 at every hogging point of the
+     girders, L beams and double tees among them. On spandrels Fps is up to
+     1.4 % off at hogging points where a low-pull strand near the bottom is under a net compressive strain:
+     Eriksson's Fps·Ap there is the strand force with that strand at zero stress (at its own neutral axis
+     305.102 kip on "PR SP strands top" at 40.8 in, 284.932 kip on "T-Spandrel setback pads" at 46.8 in),
+     the strand-curve rule of branch wf/r3-hogging-tension-depth-near-setback-bearing (no stress at a net
+     compressive strain), with which every hogging point is within 2e-6. No summary row shows it: the
+     spandrels' controlling flexure point is sagging. verify_all compares `fps_dev_at_util` with Eriksson's
+     summary Fps as it is (it used to rescale Eriksson's Fps by its Ap over the strands past their debond
+     point and compare the sagging fps).
    Result: φMn along the member within 0.006 % on every girder, L beam and spandrel (0.0003 % on the DT
-   cantilever's hogging zone, was 0.55 %, with item 20), summary φMn and fps within 0.0001 % (fps compared at
-   the controlling flexure point, where Eriksson reports it, as the force Ap·fps: Eriksson's Ap counts the
-   developed strands, dt_solver's fps averages over every strand past its debond point there - with debonded
-   strands at that point verify_all used to divide by the whole Aps, 17 % off on the r2 discovery case "T-L
-   Beam D7 24ft heavy ledge stirrups" with the forces equal), Mu/φMn within 0.0007 %, discrete-point φMn
-   within 0.0007 %. The stadium riser (biaxial bending, inclined neutral axis) stays within 0.042 %.
+   cantilever's hogging zone, was 0.55 %, with item 20), summary φMn and fps within 0.0001 % (fps: Eriksson's
+   own Fps, above; with debonded strands at the controlling point verify_all once divided the force by the
+   whole Aps, 17 % off on the r2 discovery case "T-L Beam D7 24ft heavy ledge stirrups" with the forces
+   equal), Mu/φMn within 0.0007 %, discrete-point φMn within 0.0007 %. The stadium riser (biaxial bending,
+   inclined neutral axis) stays within 0.042 %.
    Two probe-only differences seen here (a debonded strand's developed fraction at pull 0.60, 0.981 in
    Eriksson vs 0.987, and stacked strand groups transferring one strand less near the ends) were both the
    strand numbering of item 24: the probe's group ID texts did not count the strands in order, so Eriksson

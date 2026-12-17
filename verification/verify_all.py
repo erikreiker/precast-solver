@@ -20,7 +20,10 @@ SUMMARY = [  # label, ours(summary), eriksson(summary key), scale, decimals
     ("Mu (kip-ft)", lambda s: s["Mu_max"] * s["_kf"] / 12000, "mu_kft", 1),
     ("phiMn (kip-ft)", lambda s: s["phiMn_at_util"] * s["_kf"] / 12000, "phi_mn_kft", 1),
     ("Mu/phiMn", lambda s: s["flexure_util"], "flexure_util", 3),
-    ("fps (ksi)", lambda s: s["fps_at_util"] / 1000, "fps_ksi", 1),
+    # Eriksson's summary Fps: at its controlling flexure point (the same as ours: Mu/phiMn matches), from the
+    # analysis governing there (hogging where Mu < 0), the strand force over the developed area
+    # Ap = sum A f_dev/fpu (README 19), compared as is
+    ("fps (ksi)", lambda s: s["fps_dev_at_util"] / 1000, "fps_ksi", 1),
     ("Vu (kip)", lambda s: s["Vu_max_pos"] * s["_kf"] / 1000, "vu_k", 1),
     # Eriksson's summary Vs req'd is the Vs at the point needing the largest Av/s for strength, Vs / (fy d)
     # (README, "Eriksson behaviours reproduced deliberately"): a hogging point next to a bearing can have the
@@ -89,17 +92,6 @@ def run_case(ebf, ref, ref_dir=None):
             theirs = rmid["Losses.TL"] * 100
         else:
             ours, theirs = f(sm), rs[key]
-            if key == "fps_ksi":
-                # Eriksson's summary Fps is at its controlling flexure point (the same point as ours: Mu/phiMn
-                # matches); it leaves strands short of full development out of Ap and reports the developed
-                # strands' fps, while dt_solver averages over every strand past its debond point there.
-                # Compare the same force Ap fps.
-                xu = sm["flexure_at_xr"]
-                rpm = min(ref["stages"]["InPlace"]["StrengthResults"][0]["points"], key=lambda p: abs(p["x"] - xu))
-                xin = xu * dt.length
-                aps_x = sum(st.area for st in dt.strands if s.present(st, xin)
-                            and min(xin - st.debond_start, dt.length - xin - st.debond_end) > 0) or dt.aps
-                theirs *= rpm.get("Strength.Flexure.Ap", aps_x) / aps_x
         rows.append((label, ours, theirs, dec))
     rows.append(("service class", sm["service_class"], rs["service_class"], None))
 

@@ -1125,11 +1125,9 @@ class DoubleTeeSolver:
                 Fm += b.area * k * f * d
             return F, Fm
 
-        # Eriksson's development model (fitted on the inverted tee and double tees): the ACI 25.4.8.3
-        # stress ramp f_dev (fse x/lt, then +1000/db psi per in) is taken up to fpu, and a partly
-        # developed strand acts as the area A f_dev/fpu at its strain-compatible stress
-        fps_ref = sp.fpu if self.c.dev_area_model else None
-        area_w = getattr(self.c, "phi_dev_weight", "force") == "area"
+        # Eriksson's development model (fitted on the inverted tee and double tees, dev_area_model): the
+        # ACI 25.4.8.3 stress ramp f_dev (fse x/lt, then +1000/db psi per in) is taken up to fpu, and a partly
+        # developed strand acts as the area A f_dev/fpu at its strain-compatible stress (_strand_developed)
 
         def forces(c):
             """Strand force T and moment Tm (each strand at its developed strain-compatible stress: Eriksson's
@@ -1140,50 +1138,18 @@ class DoubleTeeSolver:
             fps_max = 0.0
             self._last_strand_f = []
             for i, s, dp, d_end in strands:
-                fl, fd = fse_x[i], fse_dev[i]
-                eps = fl / sp.Eps + self.c.ecu * (dp - c) / c
-                fps = min(strand_stress(eps, sp.fpu, sp.Eps, self._curve), sp.fpu)
-                debonded = s.debond_start > 0 or s.debond_end > 0
-                mult = self.c.debond_dev_multiplier if debonded else self.c.strand_dev_multiplier
-                lt_s = lt[i] * (self.c.debond_dev_multiplier if debonded else 1.0)
-                fref = fps_ref if fps_ref else fps
-                ld = mult * (fd / 3000.0 + max(fref - fd, 0.0) / 1000.0) * s.diameter
-                # strand stress along the development length (ACI 25.4.8.3)
-                if d_end < lt_s:
-                    f = fd * d_end / lt_s
-                elif d_end < ld:
-                    f = fd + (fref - fd) * (d_end - lt_s) / max(ld - lt_s, 1e-9)
-                else:
-                    f = fref
-                f_dev = f
-                if fps_ref:
-                    # Eriksson: a partly developed strand acts as a reduced area A f_dev/fpu at its
-                    # strain-compatible stress
-                    f = fps * min(1.0, f / fps_ref)
-                f = min(f, fps)
-                # phi (ACI 21.2.3): 0.75 up to fse, rising to the tension-controlled value as the
-                # strand stress develops (interpolated on stress, as Eriksson does)
-                if fps_ref:
-                    t = (f_dev - fl) / (fps_ref - fl) if fps_ref > fl else 1.0
-                else:
-                    t = (f - fl) / (fps - fl) if fps > fl else 1.0
-                ph = 0.75 + (phi_t - 0.75) * min(1.0, max(0.0, t))
+                eps = fse_x[i] / sp.Eps + self.c.ecu * (dp - c) / c
+                # developed stress, phi (ACI 21.2.3: 0.75 up to fse, rising to the tension-controlled value
+                # as the strand stress develops), its weight (phi_dev_weight) and the developed fraction of
+                # the area (also for a strand at no stress on Eriksson's strand curve, README 19)
+                f, ph, fps, wv, frac = self._strand_developed(s, fse_x[i], fse_dev[i], lt[i], d_end, eps)
                 self._last_strand_f.append(f)
                 T += s.area * f
                 Tm += s.area * f * dp
-                w = s.area * (f_dev if fps_ref and area_w else f)   # phi weight (phi_dev_weight)
+                w = s.area * wv
                 Tphi += w * ph
                 Wphi += w
                 fe = f
-                # developed fraction of the strand's area (f / fps = f_dev/fpu with the area model); with the
-                # area model also f_dev/fpu for a strand at no stress (net compressive strain on Eriksson's
-                # strand curve, README 19)
-                if fps > 0:
-                    frac = f / fps
-                elif fps == 0 and fps_ref:
-                    frac = min(1.0, f_dev / fps_ref)
-                else:
-                    frac = 0.0
                 if displaced and dp < c and frac > 0:
                     # Eriksson: a strand inside the compression zone loses the stress of the concrete at
                     # its level (as displaced concrete), over its developed area -- a strand at no stress
@@ -1235,11 +1201,14 @@ class DoubleTeeSolver:
         dt_ext = max([dp for _, _, dp, _ in strands] + [d for b, d, k in bars if k > 0 and d > c])
         eps_t = self.c.ecu * (dt_ext - c) / c
         phi = self._phi_transition(phi, eps_t)
-        # fps reported as T / Aps of the strands present (as Eriksson); fps_max = most-strained strand
+        # fps reported as T / Aps of the strands present; fps_max = most-strained strand; fps_dev = T over
+        # the developed area (Eriksson's Strength.Flexure.Fps and Ap)
         aps = sum(s.area for _, s, _, _ in strands)
+        ap_dev = self._developed_area(strands, fse_dev, lt)
         As_t = sum(b.area * k for b, d, k in bars if d > c)
         As_c = sum(b.area * k for b, d, k in bars if d <= c)
         return phi * Mn, {"Mn": Mn, "fps": T / aps, "fps_max": fps_max, "c": c, "a": a, "phi": phi, "dp": dp, "T": T,
+                          "Ap_dev": ap_dev, "fps_dev": T / ap_dev if ap_dev > 0 else 0.0,
                           "As": As_t, "As_comp": As_c, "Fs": F, "d_tension": d_t, "fps_tension": fps_t}
 
     def _displaced_stress(self, y, eps, hogging=False):
@@ -1263,6 +1232,38 @@ class DoubleTeeSolver:
         if getattr(self.c, "phi_dev_transition", "min") == "interpolate":
             return pc + (phi_dev - pc) * t
         return min(phi_dev, pc + (self.c.phi_flexure - pc) * t)
+
+    def _developed_area(self, strands, fse_dev, lt):
+        """Developed strand area at a section, strands: (index, strand, d, d_end). With the area model
+        (criteria.dev_area_model) sum A min(1, f_dev/fpu), f_dev the ACI 25.4.8.3 ramp to fpu that the flexure
+        analyses use (_dev_stress: fse_dev d/lt up to the transfer length, then rising to fpu at ld; debonded strands: both
+        lengths x debond_dev_multiplier), over every bonded strand whatever its strain; else the strands' whole
+        area. Eriksson's Strength.Flexure.Ap in sagging and in hogging alike (README 19): its Fps is the strand
+        force over this area."""
+        if not self.c.dev_area_model:
+            return sum(s.area for _, s, _, _ in strands)
+        fpu = self.dt.strand_steel.fpu
+        a = 0.0
+        for i, s, _, d_end in strands:
+            a += s.area * min(1.0, self._dev_stress(s, fse_dev[i], lt[i], d_end, fpu) / fpu)
+        return a
+
+    def _dev_stress(self, s, fd, lt_i, d_end, fref):
+        """Strand stress f_dev available from development d_end from the strand's bonded end (ACI
+        25.4.8.3): fd d_end / lt up to the transfer length lt, then rising linearly to fref at the
+        development length ld = (fd / 3000 + (fref - fd) / 1000) db x strand_dev_multiplier, fref beyond (a
+        debonded strand: lt x debond_dev_multiplier and ld x debond_dev_multiplier instead, ACI 25.4.8.1(b)). fref = fpu with the area
+        model (Eriksson), else the strand's strain-compatible fps. The one development ramp of the flexure
+        analyses (_strand_developed) and of the developed area (_developed_area)."""
+        debonded = s.debond_start > 0 or s.debond_end > 0
+        mult = self.c.debond_dev_multiplier if debonded else self.c.strand_dev_multiplier
+        lt_s = lt_i * (self.c.debond_dev_multiplier if debonded else 1.0)
+        ld = mult * (fd / 3000.0 + max(fref - fd, 0.0) / 1000.0) * s.diameter
+        if d_end < lt_s:
+            return fd * d_end / lt_s
+        if d_end < ld:
+            return fd + (fref - fd) * (d_end - lt_s) / max(ld - lt_s, 1e-9)
+        return fref
 
     def flexural_capacity_negative(self, x, fse_x, lt, fse_dev=None):
         """Hogging phi*Mn (returned negative, lb-in): 0.85 f'c block from the bottom of the precast,
@@ -1329,7 +1330,12 @@ class DoubleTeeSolver:
         d_t = (Tm + sum(f * d for f, d in tb)) / (T + Ft) if T + Ft else 0.0
         eps_t = self.c.ecu * (max([d for _, _, d, _ in strands] + [d for b, d, k in bars]) - c) / c
         phi = self._phi_transition(phi, eps_t)
-        return -phi * Mn, {"Mn": -Mn, "c": c, "phi": phi, "dp": Tm / T if T else 0.0, "d_tension": d_t,
+        # strand stress at the hogging capacity (README 19): T / Aps of the strands present, and T over the
+        # developed area (Eriksson's Fps and Ap in hogging)
+        aps = sum(s.area for _, s, _, _ in strands)
+        ap_dev = self._developed_area(strands, fse_dev, lt)
+        return -phi * Mn, {"Mn": -Mn, "c": c, "phi": phi, "dp": Tm / T if T else 0.0, "d_tension": d_t, "T": T,
+                           "fps": T / aps if aps else 0.0, "Ap_dev": ap_dev, "fps_dev": T / ap_dev if ap_dev > 0 else 0.0,
                            "As": sum(b.area * k for b, d, k in bars if d > c)}
 
     def _strand_developed(self, s, fl, fd, lt_i, d_end, eps):
@@ -1341,17 +1347,8 @@ class DoubleTeeSolver:
         share of the strand's area that displaces concrete in the compression zone (comp_zone_steel)."""
         sp = self.dt.strand_steel
         fps = min(strand_stress(eps, sp.fpu, sp.Eps, self._curve), sp.fpu)
-        debonded = s.debond_start > 0 or s.debond_end > 0
-        mult = self.c.debond_dev_multiplier if debonded else self.c.strand_dev_multiplier
-        lt_s = lt_i * (self.c.debond_dev_multiplier if debonded else 1.0)
         fref = sp.fpu if self.c.dev_area_model else fps
-        ld = mult * (fd / 3000.0 + max(fref - fd, 0.0) / 1000.0) * s.diameter
-        if d_end < lt_s:
-            f = fd * d_end / lt_s
-        elif d_end < ld:
-            f = fd + (fref - fd) * (d_end - lt_s) / max(ld - lt_s, 1e-9)
-        else:
-            f = fref
+        f = self._dev_stress(s, fd, lt_i, d_end, fref)
         w = None
         frac = 0.0
         if self.c.dev_area_model:   # Eriksson: area A f_dev/fpu at the strain-compatible stress
@@ -1456,7 +1453,9 @@ class DoubleTeeSolver:
         xT = sum(dt.strands[i].x * dt.strands[i].area for i, _, _ in strands) / sum(dt.strands[i].area for i, _, _ in strands)
         dp = max(s_all) - (nx * xT + ny * yT)
         aps = sum(dt.strands[i].area for i, _, _ in strands)
+        ap_dev = self._developed_area([(i, s, 0.0, d_end) for i, s, d_end in strands], fse_dev, lt)
         return phi * Mn, {"Mn": Mn, "fps": Tu / aps, "fps_max": fps_max, "c": c, "a": beta1(fc) * c, "phi": phi, "dp": dp, "T": Tu,
+                          "Ap_dev": ap_dev, "fps_dev": Tu / ap_dev if ap_dev > 0 else 0.0,
                           "h": max(s_all) - min(s_all), "theta": m}
 
     # ------------------------------------------------------------ in-place analysis
@@ -2168,12 +2167,17 @@ class DoubleTeeSolver:
         res.summary.update({"Vs_req_at_av_max": res.strength[av[2]][av[3]]["Vs_req"],
                             "Vs_req_av_max_at_xr": self.xr[av[3]]})
         mid = min(range(len(self.xr)), key=lambda j: abs(self.xr[j] - 0.5))
+        # strand stress at the controlling flexure point (Eriksson's summary Fps is taken there), from the
+        # analysis that governs it: the hogging one where the controlling Mu is negative (README 19)
+        ci = res.capacity[i]
+        fx = "neg_" if rows[i]["Mu"] < -1e-6 and "phiMn_neg" in ci else "flex_"
         res.summary.update({
             "flexure_util": u, "flexure_combo": label, "flexure_at_xr": self.xr[i],
             "Mu_max": mu_max[0], "phiMn_mid": res.capacity[mid]["phiMn"], "phiMn_at_util": rows[i]["phiMn"],
             "fps_mid": res.capacity[mid]["flex_fps"], "c_mid": res.capacity[mid]["flex_c"],
-            # strand stress at the controlling flexure point (Eriksson's summary Fps is taken there)
-            "fps_at_util": res.capacity[i].get("flex_fps", 0.0),
+            # T / Aps of the strands present, and T over the developed area Ap_dev (Eriksson's Fps and Ap)
+            "fps_at_util": ci.get(fx + "fps", 0.0), "Ap_dev_at_util": ci.get(fx + "Ap_dev", 0.0),
+            "fps_dev_at_util": ci.get(fx + "fps_dev", 0.0), "flexure_hogging": fx == "neg_",
             "Vu_max": vu_max[0],
             # Eriksson's summary shear: the largest positive value (its "controlling" ShearY)
             "Vu_max_pos": max(r["Vu"] for rr in res.strength.values() for r in rr),

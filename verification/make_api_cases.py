@@ -611,6 +611,16 @@ CASES = {
         length(408), bearings(40.0, 6.0, 8.0, 8.0),
         strand_group(0, bottom=2.0, rows=2, spacing=2.0), strand_group(1, bottom=6.0, rows=3, spacing=2.0),
         strand_group(2, pull=0.05), analysis_points(20.0, 34.0, 42.0, 44.0, 134.0))),
+    # hogging governs flexure (README 19): 50 ft inverted tee, end bearing 126 in in (a 10.5 ft overhang carrying
+    # the ledge loads), superimposed loads x 0.5. Mu/phiMn ~0.94 at the end bearing (x = 474) in hogging, where
+    # the 4 strands debonded 96 in are 30 in into their doubled transfer length and the other 28 are fully
+    # developed: Eriksson's summary Fps and Strength.Flexure.Ap there come from its hogging analysis, Ap =
+    # sum A f_dev/fpu over every bonded strand (6.32 of 6.94 in2). (With a 120 in overhang the uniform loads'
+    # inflection point falls on the analysis point x = 450, where the sign of a zero moment decides the
+    # reported capacity.)
+    "T-Inverted T overhang hogging": ("T-Inverted T.ebf", combine(
+        bearings(0.0, 126.0), scale_loads(0.5),
+        analysis_points(464.0, 470.0, 473.0, 475.0, 478.0, 484.0, 494.0, 503.0, 505.0, 530.0, 570.0))),
 }
 
 

@@ -79,7 +79,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Mu (kip-ft) | 2462.4 | 2462.4 | -0.0 | ok |
 | phiMn (kip-ft) | 4616.9 | 4616.9 | +0.0 | ok |
 | Mu/phiMn | 0.532 | 0.532 | -0.000 | ok |
-| fps (ksi) | 246.8 | 246.8 | +0.0 | ok |
+| fps (ksi) | 253.1 | 253.1 | +0.0 | ok |
 | Vu (kip) | 304.5 | 304.5 | -0.0 | ok |
 | Vs req'd (kip) | 165.5 | 165.5 | -0.0 | ok |
 | vuh (psi) | 396.4 | 396.4 | -0.0 | ok |
@@ -3813,7 +3813,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Mu (kip-ft) | 3020.2 | 3020.2 | -0.0 | ok |
 | phiMn (kip-ft) | 4580.1 | 4580.1 | +0.0 | ok |
 | Mu/phiMn | 0.658 | 0.658 | -0.000 | ok |
-| fps (ksi) | 245.2 | 245.2 | +0.0 | ok |
+| fps (ksi) | 253.4 | 253.4 | +0.0 | ok |
 | Vu (kip) | 335.6 | 335.6 | -0.0 | ok |
 | Vs req'd (kip) | 207.0 | 207.0 | -0.0 | ok |
 | vuh (psi) | 437.0 | 437.0 | -0.0 | ok |
@@ -4041,7 +4041,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Mu (kip-ft) | 2790.0 | 2790.0 | -0.0 | ok |
 | phiMn (kip-ft) | 4668.7 | 4668.7 | +0.0 | ok |
 | Mu/phiMn | 0.596 | 0.596 | -0.000 | ok |
-| fps (ksi) | 249.3 | 249.3 | -0.0 | ok |
+| fps (ksi) | 253.2 | 253.2 | -0.0 | ok |
 | Vu (kip) | 262.2 | 262.2 | -0.0 | ok |
 | Vs req'd (kip) | 45.7 | 45.7 | -0.0 | ok |
 | vuh (psi) | 316.6 | 316.6 | -0.0 | ok |
@@ -4119,7 +4119,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Mu (kip-ft) | 3728.6 | 3728.6 | +0.0 | ok |
 | phiMn (kip-ft) | 4843.6 | 4843.6 | +0.0 | ok |
 | Mu/phiMn | 0.769 | 0.769 | -0.000 | ok |
-| fps (ksi) | 246.9 | 246.9 | -0.0 | ok |
+| fps (ksi) | 252.5 | 252.5 | -0.0 | ok |
 | Vu (kip) | 372.9 | 372.9 | +0.0 | ok |
 | Vs req'd (kip) | 256.7 | 256.7 | +0.0 | ok |
 | vuh (psi) | 485.5 | 485.5 | +0.0 | ok |
@@ -4264,7 +4264,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Mu (kip-ft) | 3692.1 | 3692.1 | +0.0 | ok |
 | phiMn (kip-ft) | 4733.2 | 4733.2 | +0.0 | ok |
 | Mu/phiMn | 0.777 | 0.777 | -0.000 | ok |
-| fps (ksi) | 252.5 | 252.5 | +0.0 | ok |
+| fps (ksi) | 253.6 | 253.6 | +0.0 | ok |
 | Vu (kip) | 301.5 | 301.5 | +0.0 | ok |
 | Vs req'd (kip) | 161.6 | 161.6 | +0.0 | ok |
 | vuh (psi) | 392.6 | 392.6 | +0.0 | ok |
@@ -4805,6 +4805,60 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | discrete points: Mu, Vc, phiMn | 0.00% | ok |
 | discrete points: final losses | 0.00% | ok |
 
+## T-Inverted T overhang hogging
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1246.7 | 1246.7 | +0.0 | ok |
+| phiMn (kip-ft) | -433.7 | -433.7 | +0.0 | ok |
+| Mu/phiMn | 0.941 | 0.941 | +0.000 | ok |
+| fps (ksi) | 128.6 | 128.6 | -0.0 | ok |
+| Vu (kip) | 135.9 | 135.9 | +0.0 | ok |
+| Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
+| vuh (psi) | 176.9 | 176.9 | +0.0 | ok |
+| ft any fibre (psi) | 1146 | 1146 | +0 | ok |
+| fc total (psi) | 2336 | 2336 | +0 | ok |
+| fc total limit (psi) | 4800 | 4800 | +0 | ok |
+| fc sustained (psi) | 2265 | 2265 | +0 | ok |
+| fc sustained limit (psi) | 3600 | 3600 | +0 | ok |
+| live defl (in) | -0.04 | -0.04 | -0.00 | ok |
+| total defl (in) | -1.49 | -1.49 | +0.00 | ok |
+| losses (%) | 19.4 | 19.4 | -0.0 | ok |
+| service class | C | C | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
+| release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| topping compression (every combination) | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+| discrete points: Mu, Vc, phiMn | 0.00% | ok |
+| discrete points: final losses | 0.00% | ok |
+
 ## T-Inverted T point loads
 
 | Quantity | dt_solver | Eriksson | Diff | Status |
@@ -4812,7 +4866,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Mu (kip-ft) | 4673.2 | 4673.2 | -0.0 | ok |
 | phiMn (kip-ft) | 4711.0 | 4711.0 | +0.0 | ok |
 | Mu/phiMn | 0.986 | 0.986 | -0.000 | ok |
-| fps (ksi) | 251.8 | 251.8 | -0.0 | ok |
+| fps (ksi) | 253.9 | 253.9 | -0.0 | ok |
 | Vu (kip) | 368.6 | 368.6 | -0.0 | ok |
 | Vs req'd (kip) | 251.1 | 251.1 | -0.0 | ok |
 | vuh (psi) | 480.0 | 480.0 | -0.0 | ok |
@@ -4922,7 +4976,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Mu (kip-ft) | 2404.6 | 2404.6 | +0.0 | ok |
 | phiMn (kip-ft) | 4579.7 | 4579.7 | -0.0 | ok |
 | Mu/phiMn | 0.524 | 0.524 | +0.000 | ok |
-| fps (ksi) | 244.8 | 244.8 | +0.0 | ok |
+| fps (ksi) | 252.9 | 252.9 | +0.0 | ok |
 | Vu (kip) | 244.9 | 244.9 | +0.0 | ok |
 | Vs req'd (kip) | 39.2 | 39.2 | +0.0 | ok |
 | vuh (psi) | 302.7 | 302.7 | +0.0 | ok |
@@ -5476,7 +5530,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Mu (kip-ft) | 1635.5 | 1635.5 | -0.0 | ok |
 | phiMn (kip-ft) | 3659.4 | 3659.4 | +0.0 | ok |
 | Mu/phiMn | 0.445 | 0.445 | -0.000 | ok |
-| fps (ksi) | 240.0 | 240.0 | +0.0 | ok |
+| fps (ksi) | 250.4 | 250.4 | +0.0 | ok |
 | Vu (kip) | 181.7 | 181.7 | +0.0 | ok |
 | Vs req'd (kip) | 159.1 | 159.1 | -0.0 | ok |
 | vuh (psi) | 236.6 | 236.6 | -0.0 | ok |
@@ -5643,7 +5697,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Mu (kip-ft) | 2299.6 | 2299.6 | -0.0 | ok |
 | phiMn (kip-ft) | 3332.4 | 3332.4 | -0.0 | ok |
 | Mu/phiMn | 0.686 | 0.686 | +0.000 | ok |
-| fps (ksi) | 243.3 | 243.3 | +0.0 | ok |
+| fps (ksi) | 246.8 | 246.8 | +0.0 | ok |
 | Vu (kip) | 178.6 | 178.6 | +0.0 | ok |
 | Vs req'd (kip) | 169.9 | 169.9 | +0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
@@ -5717,7 +5771,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Mu (kip-ft) | 2108.0 | 2108.0 | +0.0 | ok |
 | phiMn (kip-ft) | 3802.1 | 3802.1 | +0.0 | ok |
 | Mu/phiMn | 0.550 | 0.550 | +0.000 | ok |
-| fps (ksi) | 248.4 | 248.4 | +0.0 | ok |
+| fps (ksi) | 250.7 | 250.7 | +0.0 | ok |
 | Vu (kip) | 170.4 | 170.4 | +0.0 | ok |
 | Vs req'd (kip) | 137.4 | 137.4 | +0.0 | ok |
 | vuh (psi) | 221.8 | 221.8 | +0.0 | ok |
@@ -5792,7 +5846,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Mu (kip-ft) | 2151.4 | 2151.4 | +0.0 | ok |
 | phiMn (kip-ft) | 3815.9 | 3815.9 | +0.0 | ok |
 | Mu/phiMn | 0.560 | 0.560 | -0.000 | ok |
-| fps (ksi) | 249.1 | 249.1 | +0.0 | ok |
+| fps (ksi) | 250.7 | 250.7 | +0.0 | ok |
 | Vu (kip) | 172.1 | 172.1 | +0.0 | ok |
 | Vs req'd (kip) | 139.7 | 139.7 | +0.0 | ok |
 | vuh (psi) | 224.1 | 224.1 | +0.0 | ok |
@@ -5901,7 +5955,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Mu (kip-ft) | 2151.4 | 2151.4 | +0.0 | ok |
 | phiMn (kip-ft) | 3807.5 | 3807.5 | +0.0 | ok |
 | Mu/phiMn | 0.561 | 0.561 | +0.000 | ok |
-| fps (ksi) | 248.3 | 248.3 | +0.0 | ok |
+| fps (ksi) | 250.3 | 250.3 | +0.0 | ok |
 | Vu (kip) | 172.1 | 172.1 | +0.0 | ok |
 | Vs req'd (kip) | 139.7 | 139.7 | +0.0 | ok |
 | vuh (psi) | 224.1 | 224.1 | +0.0 | ok |
@@ -6013,7 +6067,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Mu (kip-ft) | 1855.9 | 1855.9 | +0.0 | ok |
 | phiMn (kip-ft) | 3798.2 | 3798.2 | +0.0 | ok |
 | Mu/phiMn | 0.486 | 0.486 | +0.000 | ok |
-| fps (ksi) | 248.0 | 248.0 | +0.0 | ok |
+| fps (ksi) | 250.5 | 250.5 | +0.0 | ok |
 | Vu (kip) | 160.0 | 160.0 | +0.0 | ok |
 | Vs req'd (kip) | 92.2 | 92.2 | +0.0 | ok |
 | vuh (psi) | 196.7 | 196.7 | +0.0 | ok |
@@ -6067,7 +6121,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Mu (kip-ft) | 2980.9 | 2980.9 | -0.0 | ok |
 | phiMn (kip-ft) | 3767.6 | 3767.6 | -0.0 | ok |
 | Mu/phiMn | 0.786 | 0.786 | -0.000 | ok |
-| fps (ksi) | 246.7 | 246.7 | -0.0 | ok |
+| fps (ksi) | 251.0 | 251.0 | -0.0 | ok |
 | Vu (kip) | 233.0 | 233.0 | -0.0 | ok |
 | Vs req'd (kip) | 195.6 | 195.6 | -0.0 | ok |
 | vuh (psi) | 303.3 | 303.3 | -0.0 | ok |
@@ -6174,7 +6228,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Mu (kip-ft) | 2259.2 | 2259.2 | -0.0 | ok |
 | phiMn (kip-ft) | 4734.0 | 4734.0 | +0.0 | ok |
 | Mu/phiMn | 0.474 | 0.474 | -0.000 | ok |
-| fps (ksi) | 255.0 | 255.0 | +0.0 | ok |
+| fps (ksi) | 256.4 | 256.4 | +0.0 | ok |
 | Vu (kip) | 180.7 | 180.7 | -0.0 | ok |
 | Vs req'd (kip) | 95.6 | 95.6 | -0.0 | ok |
 | vuh (psi) | 196.1 | 196.1 | -0.0 | ok |
@@ -6228,7 +6282,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Mu (kip-ft) | 2151.4 | 2151.4 | +0.0 | ok |
 | phiMn (kip-ft) | 3828.0 | 3828.0 | -0.0 | ok |
 | Mu/phiMn | 0.558 | 0.558 | +0.000 | ok |
-| fps (ksi) | 249.5 | 249.5 | +0.0 | ok |
+| fps (ksi) | 251.1 | 251.1 | +0.0 | ok |
 | Vu (kip) | 172.1 | 172.1 | +0.0 | ok |
 | Vs req'd (kip) | 139.7 | 139.7 | +0.0 | ok |
 | vuh (psi) | 224.1 | 224.1 | +0.0 | ok |
@@ -6303,7 +6357,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Mu (kip-ft) | 2151.4 | 2151.4 | +0.0 | ok |
 | phiMn (kip-ft) | 3815.9 | 3815.9 | +0.0 | ok |
 | Mu/phiMn | 0.560 | 0.560 | -0.000 | ok |
-| fps (ksi) | 249.1 | 249.1 | +0.0 | ok |
+| fps (ksi) | 250.7 | 250.7 | +0.0 | ok |
 | Vu (kip) | 172.1 | 172.1 | +0.0 | ok |
 | Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
 | vuh (psi) | 224.1 | 224.1 | +0.0 | ok |
@@ -6355,7 +6409,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Mu (kip-ft) | 2083.4 | 2083.4 | -0.0 | ok |
 | phiMn (kip-ft) | 3361.7 | 3361.7 | -0.0 | ok |
 | Mu/phiMn | 0.616 | 0.616 | +0.000 | ok |
-| fps (ksi) | 244.9 | 244.9 | +0.0 | ok |
+| fps (ksi) | 246.5 | 246.5 | +0.0 | ok |
 | Vu (kip) | 166.7 | 166.7 | -0.0 | ok |
 | Vs req'd (kip) | 134.9 | 134.9 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
@@ -6426,7 +6480,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Mu (kip-ft) | 2151.4 | 2151.4 | +0.0 | ok |
 | phiMn (kip-ft) | 3815.9 | 3815.9 | +0.0 | ok |
 | Mu/phiMn | 0.560 | 0.560 | -0.000 | ok |
-| fps (ksi) | 249.1 | 249.1 | +0.0 | ok |
+| fps (ksi) | 250.7 | 250.7 | +0.0 | ok |
 | Vu (kip) | 172.1 | 172.1 | +0.0 | ok |
 | Vs req'd (kip) | 139.7 | 139.7 | +0.0 | ok |
 | vuh (psi) | 224.1 | 224.1 | +0.0 | ok |
@@ -6502,7 +6556,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Mu (kip-ft) | 1201.7 | 1201.7 | -0.0 | ok |
 | phiMn (kip-ft) | 2251.5 | 2251.5 | +0.0 | ok |
 | Mu/phiMn | 0.533 | 0.533 | -0.000 | ok |
-| fps (ksi) | 233.5 | 233.5 | -0.0 | ok |
+| fps (ksi) | 236.6 | 236.6 | -0.0 | ok |
 | Vu (kip) | 200.3 | 200.3 | -0.0 | ok |
 | Vs req'd (kip) | 110.9 | 110.9 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
