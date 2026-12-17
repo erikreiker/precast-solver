@@ -460,7 +460,8 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    Aℓ 13–15 % off). The end pad length is read from the .ebf
    (`bearing.length_end_in` in JSON, default the start's); it also sets that end's h/2 shear critical section
    (h/2 from the pad's inner edge; GUI table and the optional skip of the critical zone).
-   Maximum torque (Eriksson TuMax, exact on 7 probes incl. f'c 8000): φ·1.13·λ√f'c·Dw·Lc², Lc = h − bottom
+   Maximum torque (Eriksson TuMax, exact on 7 probes incl. f'c 8000): φ·1.13·λ√f'c·Dw·Lc² (no λ with
+   `lambda_rules = "eriksson"`: Eriksson's carries none, item 23), Lc = h − bottom
    tieback when the top tieback is at or below 2h/3 (Eriksson's CheckLine22), else h; it is the slender
    spandrel's φTn and drives the shear + torsion section check row.
    Flexure region (`criteria.slender_flexure_region = "eriksson"`, .ebf imports; default "none"): 3h or more
@@ -521,9 +522,10 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    compression from 0.8 ldh), `camber_lt` ("final" on import,
    "camber" default; item 22: a shorter lt, slightly more camber), `live_defl_cases` ("L" on import, "all"
    default; item 22), `total_defl_dead` ("combination" on import, "full" default; item 22), `lambda_rules`
-   ("eriksson" on import, "conservative" default; item 23: no λ on the Class U / T limits or in the cracked
-   deflection's fr; flagged only when λ < 1),
-   `stirrup_credit` ("eriksson" on import, "spacing" default; item 27), `slender_flexure_region`
+   ("eriksson" on import, "conservative" default; item 23: no λ on the Class U / T limits, in the cracked
+   deflection's fr or in the slender spandrel's TuMax; flagged only when λ < 1),
+   `stirrup_credit` ("eriksson" on import, "spacing" default; item 27), `vs_cap` ("eriksson" on import, "cap"
+   default; item 38: Vs in φVn not capped at 8√f'c bw d), `slender_flexure_region`
    ("eriksson" on import, "none" default; item 10), `crack_control_cover` ("nearest" on import,
    "tension_face" default; item 30), `lt_iteration` ("eriksson" on import, "fixed_point" default; item 34: a
    shorter lt, more prestress in the transfer zone), `topping_strands` ("inplace" on import, "none" default: a
@@ -551,9 +553,10 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    conservative side for the stress checks there), so they are not flagged; nor are `phi_dev_transition`
    ("interpolate" on import, "min" default; item 19: a lower φ), `deflection_integration` ("stations" on
    import, "exact" default; item 22: a numerical choice), `per_foot_width` ("topping" on import, "slab"
-   default; item 25: hollow-core reporting only), `torsion_xxy_split` ("eriksson" on import, "max" default;
-   item 32: a smaller Σx²y with unequal ledges) and `drape_slope_tie` ("fraction" on import, "right" default;
-   item 35: which strand segment gives Vp at a station on a drape point, by float noise either way).
+   default; item 25: hollow-core reporting only), `debond_point_test` ("fraction" on import, "distance"
+   default; item 17: a float-noise test at the debond points), `torsion_xxy_split` ("eriksson" on import, "max"
+   default; item 32: a smaller Σx²y with unequal ledges) and `drape_slope_tie` ("fraction" on import, "right"
+   default; item 35: which strand segment gives Vp at a station on a drape point, by float noise either way).
    `torsion_xxy_ledges` (set on import where an inverted tee's / L beam's stem stands out beyond its flange,
    None default; item 31: a larger Σx²y) is flagged. Criteria option values are validated on JSON load (an
    unknown value such as "fiber" is an error). The
@@ -620,7 +623,18 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
      h80" (r2 discovery case, 120 in debonding, an analysis point at 120 in): Icr there 6.7 % below Eriksson's
      and Δfps 5.5 % off before, both exact after; confirmed on "T-Inverted T 60ft fc7000" (x = 0.13333: Icr
      247342 / 255102 → 248350 / 256430 = Eriksson, Δfps −1029.7 → −1024.9 = Eriksson) and "T-Inverted T point
-     loads" (x = 0.16: Icr 272978 → 273678 = Eriksson);
+     loads" (x = 0.16: Icr 272978 → 273678 = Eriksson). "Exactly at" is Eriksson's test on the point's
+     fraction in floating point - x/L ≥ ds/L at the start, x/L ≤ 1 − de/L at the end - and at an end debond
+     point whose fraction (L − de)/L rounds above 1 − de/L the strand is out of the section: "T-L Beam R4-03
+     58ft fc10000 staggered debond handling" (de = 60 in, L = 696 in, x/L = 636/696 = 0.9137931034482759 >
+     1 − 60/696 = 0.9137931034482758) had its transfer stresses 0.66 % and release As required 0.80 % off at
+     that point. `criteria.debond_point_test = "fraction"` (.ebf imports; default "distance", from the debond
+     point on in inches, `Solver.past_debond`). Checked on every transfer point at a debond point of the corpus,
+     suite and round-4 cases (249 start and 187 end points where the strand's presence changes the prestress
+     force): both tests are right at all of them but R4-03's end point, which only the fraction test gets
+     (one start point of "HO LB stemloc4 ledges14-10", 4 % off either way, belongs to its stem-location
+     difference). Verification case "T-L Beam 58ft end debond point fraction" (R4-03; also item 22's in-place
+     stations);
    - bonded bars prestressed by the concrete's shrinkage and creep, −(SH + CR)·Es/Eps × their developed fraction
      (a bar starting inside the cracked zone matches only with the development ramp);
    - topped members carry a fictitious axial force R = n_top·A_top·σ1(ym) and moment R·ym + n_top·k·A_top·T²/12,
@@ -1207,18 +1221,47 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    developed area `AsTension` exact at every point of every probe and case (DT 50 ft rebar φMn 0.13 % → 0.000 %,
    DT 60 ft cantilever 0.55 % → 0.0003 %). A bar in the composite topping is developed within the topping (its
    f'c, cb and ψt), and a bar in compression over ldc (ACI 25.4.9.2) - item 30.
-   Open: bar spacing in cb (ACI: half the centre-to-centre spacing of the bars being developed; dt_solver
-   leaves it out). Never governing on the probes above, but it does on the round-4 probe "PR IT haunch and
-   stem bars stacked" (inverted tee: two #6 in the haunch at (12, 35) / (28, 35) in and two #6 right below them
-   in the stem at y = 33 in, the precast's top at 34 in): near the far end, where both are in tension, Eriksson's
-   AsTension gives (cb + Ktr)/db = 1.0 for both groups - ld 41.95 in for the stem bars (0.075 × 60000 × 1.3 ×
-   0.8 × 0.75 / √7000), 42.69 for the haunch bars - where each alone (probes "PR IT stem bars y33
-   compression", "T-Inverted T topping bars haunch") has cb = 1.0 in, K = 1.33. Half the centre-to-centre
-   spacing (1.0 in) does not reach that, half the clear spacing ((2 − 0.75) / 2 = 0.625 in) does, and with it
-   every row of that probe but release As provided (Eriksson's K 1.0 also at release, when the haunch bars do
-   not exist yet) and the crack-control Δfps (0.15 %) comes within 0.1 %; one probe does not pin it (mesh
-   wires, a few inches apart, would move with it), so it is not implemented. The verification case of item 30
-   keeps its stem bars clear of the haunch bars.
+   Round 4 (closely spaced bars; "T-L Beam R4-04 26ft sand-LW cantilever tip top bars", three #6 top bars 4 in
+   apart: Eriksson's ld 15/13 of dt_solver's at release and in place - release As provided 15.4 %, the shear
+   d 0.17 % off; "T-Spandrel R4-04 60ft wall mesh partial top bars ACI", two #5 bars 3.2 in from a W4 mesh
+   wire: 12.6 %; "T-L Beam R4-07", two #5 ledge bars 3 in apart: φMn 0.77 %) - two more parts of the rule,
+   both `bar_cover = "section"`:
+   - cb is the lesser of the distance to the nearest precast surface and half the clear distance to the
+     nearest other bar or mesh wire, (distance between centres − db/2 − db'/2)/2, among the bars present at
+     the bar end the development length is measured from (o.start ≤ x_end ≤ o.end: one that starts or ends
+     just there counts, one that ends before it or starts after it does not; strands do not count), so the
+     two ends of a bar can have different neighbours and different ld (`Solver._bar_cover(b, at)`): R4-04
+     (4 − 0.75)/2 = 1.625 in, K = 2.1667 → ld × 15/13 exactly; the spandrel's bar beside the wire 3.2016 in
+     away (3.2016 − 0.3125 − 0.1128)/2 = 1.3881 in, K = 2.2210 exactly. Found by the round-4 holdout "T-L Beam
+     HO5 26ft bars partial overlap" (R4-04 with a #6 from 2 in to the end, a #6 1.9 in beside it from 200 in
+     on, a #5 from 2 to 100 in and a #5 2 in beside that from 90 in on): counting every bar that overlaps
+     somewhere along the member put release As provided 41.9 % and φMn 1.3 % off - Eriksson's developed area
+     at the start is that of K 2.5 for both bars there (their neighbours start later), the #5's end at 100 in
+     K 1.5 (its neighbour present there), the last #5's end K 2.5 (the first #5 gone); confirmed exactly on
+     "T-L Beam HO6" (bars from 40 / 60 in, a #5 ending at 150 in where the next starts: the abutting pair
+     counts, K 1.5, not 1.89 as a strict test gives; 43.7 % / 11.6 % off otherwise);
+   - ld is the shorter of ACI 25.4.2.3 and ACI Table 25.4.2.2, the table's first row (clear spacing at least
+     2 db and clear cover at least db: fy ψt ψe db/(20 λ√f'c) for No. 7 and larger, /25 for No. 6 and
+     smaller) being 25.4.2.3 with K = 1.5 and its "other cases" row K = 1.0 - so K = min(2.5, max(cb/db,
+     1.5 or 1.0)). The old floor K ≥ 1.0 is the second row.
+   Probes on R4-04 without its bars (`probes.py` / `probes2.py` in the round-4 discovery scratch): three #5 3 in
+   apart (K 1.9), #6 beside a #6 that ends before it starts (K 2.5: not counted), a #6 2.5 in from a top strand
+   (K 2.5: strands not counted), a #4 and a #8 3 in apart (K 2.25 and, clear 2.25 in ≥ 2 db, the table's 1.5
+   for the #8 - 25.4.2.3 alone gave 1.125, 33 % longer), a vertical pair, a #8 pair 2.75 in apart
+   (clear 1.75 < 2 db: K 1.0, not 1.5) and a #6 pair 1.6 in apart (K 1.0), and - predicted before Eriksson was
+   run - a #6 pair 2.5 in apart (25.4.2.3 K 1.1667, table 1.5): release As provided within 1e-13 at every
+   point of all eight, φMn and the shear d within 1e-6. Verification cases "T-L Beam 26ft top bars spacing and
+   pair" (R4-04 with a #6 pair 2.5 in apart added near the other end) and "T-L Beam 26ft bars staggered and
+   abutting" (HO6: the neighbours at each bar end). Also confirmed by the round-4 holdouts on a #8 pair 1.25 in
+   below the top (clear cover 0.75 in < db: K = cb/db = 1.125, not the table's 1.5), a #6 pair 1.15 in clear
+   with stirrups throughout (K 1.0: Eriksson does not use the table's stirrup alternative) and a double tee's
+   #5 flange bars beside the wires of a horizontal flange mesh (K 1.0 / 1.5 / 1.6 by the wire's distance).
+   The same rule closes the item-30 probe "PR IT haunch and stem bars stacked" (two #6 in the haunch over
+   two #6 in the stem 2 in below them: half the clear spacing (2 − 0.75)/2 = 0.625 in, K = 1.0 for both groups,
+   at release too, where the haunch bars count as neighbours though they are not yet cast - the precast-only
+   solver of the early stages takes the member's whole bar list for the neighbours, `_neighbour_bars`): 11 of
+   its rows over 0.1 % before (release As provided 33 %, horizontal shear Av required 25.6 %, Vcw / φVn /
+   φVnh 1.39 %, φMn 0.24 %), 2 with it - the summary Vs req'd (4.8 %) and vuh (2.7 %), unchanged, open.
 21. (Resolved) Torque diagram with a bearing set back from the member end: the member is restrained against
    twist at both bearings, so a torque between them divides in inverse proportion to its distance from each,
    and a torque on the overhang goes to the adjacent bearing in full (`SimpleBeam.torque`). The torque was
@@ -1257,7 +1300,13 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
      the CLI (`python -m dt_solver file.ebf`) and the GUI integrate over dt_solver's own stations (101 uniform
      points, x/L = 0, 0.01, ... 1, plus any user points), which gives up part of the match (holdouts: "DT 50ft
      harped 2pt" total 0.029 % with Eriksson's stations, 0.115 % with its own, 0.376 % exact; "T-L Beam
-     humid50 fci3500" 0.002 / 0.054 / 0.150 %).
+     humid50 fci3500" 0.002 / 0.054 / 0.150 %). The in-place deflections take the in-place stage's own
+     stations: where the solver is given them (`inplace_locations`, as `verify_all.py` does) a point of the
+     transfer stage only is left out of the integration. "T-L Beam R4-03 58ft fc10000 staggered debond
+     handling" has transfer points at 59.875, 60.125 and 636 in (its debond points) that its in-place stage
+     lacks (it has 60 and 61 in, not 636): integrating over both stages' points put every component 1e-6 to
+     8e-6 in off (the total of 0.6D + 0.6W, 0.0095 in, 0.11 % over the 0.01 in floor); over the in-place
+     points alone every component is within 1e-8 in.
    - (c) Its live-load deflection (the live check) is that of the floor live load L alone (patterns included);
      roof, wind (pressure and suction) and seismic loads of the combination count in the total only (the probe's
      1.0D + 1.0R: live 0, total with the roof). In a cracked member that L deflection is taken in the cracked
@@ -1300,7 +1349,10 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    - the Class U / T limits (7.5 / 12 √f'c) and the fr of the cracked live / total deflection carry no λ
      (not conservative; `criteria.lambda_rules = "eriksson"`, default `"conservative"` = λ on every tension
      limit and fr = 7.5λ√f'c as ACI 24.2.3.5; the cracked all-lightweight riser of item 18 fits neither
-     fr); horizontal shear λ on 80, 260 and 500 psi (item 14);
+     fr); horizontal shear λ on 80, 260 and 500 psi (item 14); and the slender spandrel's torsion limit
+     TuMax = φ·1.13·√f'c·Dw·Lc² (item 10) carries no λ either: "T-Spandrel R4-07 45ft stem right allLW
+     debond" (all-lightweight) 25.000 % low with λ 0.75 and the probe "T-Spandrel PS1 sandLW slender" (a
+     45 ft sand-lightweight spandrel, stem on the left) 15.000 % low with λ 0.85, both exact without it;
    - bar development λ = 0.75 for any lightweight concrete (ACI Table 25.4.2.4; sand-lightweight too);
    - creep Kcr = 1.6 for sand-lightweight (item 7) in place; the creep term of the relaxation before the
      in-place stage (item 1) takes the release concrete's: 1.6 when its λ is 0.85, else 2.0
@@ -1452,6 +1504,16 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    check's count). In the same probes (no wind load in the model, wind combinations included) Eriksson still
    runs every wind combination a second time with suction; the .ebf import now adds the suction twins whatever
    the wind load (P2: 9 combinations and 9 bearing results; was 6).
+   The span / overhang patterns (set-back bearings) follow the same rule: a live combination is repeated with
+   the live load on the span alone and on the overhangs alone only where live load L acts on both - with none
+   on the overhangs the first is the combination itself and the second has no live load. "T-Spandrel R4-06
+   36ft setback pads pattern Dnc" (bearings 18 / 6 in, every live point load between them): 3 strength
+   combinations and 3 bearing results in Eriksson, 7 in dt_solver before (the bearing check's count); with a
+   live line load over the whole member (probe "T-Spandrel PS3 pattern live on overhangs") the patterns are
+   back (`Solver._span_pattern_differs`). No option, as for the ledge patterns above: the variants dropped are
+   a duplicate and the combination without its live load, which dt_solver does not run for a member without
+   pattern live load either (ASCE 7's "loads not acting" is not investigated in general). Not probed: live
+   load on the overhangs only (the same test drops both variants).
 30. (Resolved for .ebf imports) Crack-control cover of a bar or strand, the bars that count and negative limits
    (ACI 24.3.2, Table 24.3.2): Eriksson's cc for a
    bonded bar is its clear cover to the nearest precast surface, not to the tension face. Found on the r2
@@ -1881,6 +1943,17 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    cases: "T-Inverted T D4 50ft overhang bars pattern" φMn 0.025 → 0.0006 %, "HX LB partial top bars x3 / x5"
    0.017 → 0.005 % and torsion At/s 0.019 → 0.00002 %, "ho_lb50_*" 0.0026 → 0.0007 % and Vci 0.010 →
    0.0001 %).
+38. (Resolved for .ebf imports) Vs of the stirrups provided in φVn. ACI 318-14 22.5.1.2 limits Vu to
+   φ(Vc + 8√f'c bw d); dt_solver folded the limit into the capacity, Vs = min(Av fy d / s, 8√f'c bw d).
+   Eriksson's `Strength.Shear.Vs` and φVn take Av fy d / s whole: "T-Spandrel R4-08 20ft h60 wall10 heavy
+   near supports" (a symmetric #4 two-leg zone at 6 in, 2 to 122 in, overlapping its mirror: with item 27's
+   12 in reach Av/s doubled from 106 to 134 in, Vs 384000 lb against 8√f'c bw d = 271529 lb) had φVn 25.5 %
+   below Eriksson's there; the probe "T-Spandrel PS2 stirrups over Vs max" (the same spandrel with one
+   symmetric #5 zone at 4 in, 2 to 102 in: Vs 446400 lb wherever it is credited) matches Eriksson's φVn at
+   all 345 points where Vs exceeds the limit that way. Not conservative: `criteria.vs_cap = "eriksson"` (.ebf
+   imports; dt_solver still checks Vs required against 8√f'c bw d either way); default `"cap"`. Verification
+   case "T-Spandrel 20ft sandLW Vs over max setback pattern" (R4-08 sand-lightweight on set-back bearings with
+   pattern live load: also the slender TuMax without λ, item 23, and the span / overhang patterns, item 29).
 
 Other Eriksson options reproduced: user analysis points (`Settings.AnalysisPoints` → `extra_points_in`, rows
 flagged `user_point`; values at the points match Eriksson), pattern live load on ledges

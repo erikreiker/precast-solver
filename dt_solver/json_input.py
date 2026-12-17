@@ -211,6 +211,8 @@ CRITERIA_ENUMS = {
     "drape_slope_tie": ("right", "fraction"),
     "vp_sign": ("oppose", "magnitude"),
     "torsion_xxy_split": ("max", "eriksson"),
+    "debond_point_test": ("distance", "fraction"),
+    "vs_cap": ("cap", "eriksson"),
     "hs_demand": ("total", "composite"),
     "hs_method": ("ACI", "PCI"),
     "hs_fc": ("precast", "weakest"),

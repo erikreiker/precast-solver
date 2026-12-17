@@ -633,6 +633,100 @@ def ecc_point_loads(*specs):
     return f
 
 
+def precast_concrete(fc=None, fci=None, wc=None, ctype=None, lam=None):
+    """Precast concrete: f'c / f'ci, unit weight wc (Ec, Eci = 33 wc^1.5 sqrt f), ConcreteType ("Normalweight",
+    "SandLightweight", "AllLightweight": Eriksson's in-place lambda, README 23) and the stored CalculatedLambda."""
+    def f(p):
+        pre = p.DesignCriteria.Concrete.Precast
+        if wc:
+            pre.Wc = float(wc)
+        if fc:
+            pre.Fc = float(fc)
+        if fci:
+            pre.Fci = float(fci)
+        pre.Ec = round(33 * pre.Wc ** 1.5 * pre.Fc ** 0.5)
+        pre.Eci = round(33 * pre.Wc ** 1.5 * pre.Fci ** 0.5)
+        if ctype is not None:
+            pre.ConcreteType = getattr(type(pre.ConcreteType), ctype)
+        if lam is not None:
+            pre.CalculatedLambda = float(lam)
+        print("   precast fc", pre.Fc, "fci", pre.Fci, "wc", pre.Wc, pre.ConcreteType, "lambda", pre.GetLambda())
+    return f
+
+
+def strand_layout(*specs):
+    """Replace every strand group: spec = (x_left, x_right, cols, y_bottom, rows, row_spacing[, pull[, dia]]),
+    x from the member's left edge (both column datums Left), y from the bottom; strands numbered in order."""
+    def f(p):
+        from Eriksson.Core.Project.Beam import StrandGroup
+        gs = p.Reinforcement.StrandGroups
+        proto = gs[0]
+        gs.Clear()
+        k = 1
+        for spec in specs:
+            xl, xr, cols, y0, rows, sp = spec[:6]
+            g = StrandGroup()
+            g.StrandDiameter = getattr(type(proto.StrandDiameter), spec[7] if len(spec) > 7 else "_600")
+            g.ColumnQuantity, g.RowQuantity = int(cols), int(rows)
+            g.RowSpacing = float(sp)
+            g.PercentPull = float(spec[6]) if len(spec) > 6 else 0.7
+            g.LeftColumnLocation.Datum = getattr(type(g.LeftColumnLocation.Datum), "Left")
+            g.LeftColumnLocation.Location = float(xl)
+            g.RightColumnLocation.Datum = getattr(type(g.RightColumnLocation.Datum), "Left")
+            g.RightColumnLocation.Location = float(xr)
+            g.BottomRowLocation.Datum = getattr(type(g.BottomRowLocation.Datum), "Bottom")
+            g.BottomRowLocation.Location = float(y0)
+            n = int(cols) * int(rows)
+            g.ID = f"{k}-{k + n - 1}"
+            k += n
+            gs.Add(g)
+            print("   strands", g.ID, "x", xl, "..", xr, "y", y0, "rows", rows, "@", sp, "pull", g.PercentPull)
+    return f
+
+
+def no_debond(p):
+    p.Reinforcement.Debonding.Clear()
+
+
+def clear_loads(p):
+    p.StructuralModel.DistributedLoads.Clear()
+    p.StructuralModel.ConcentratedLoads.Clear()
+
+
+def line_load(x0, x1, dc=0.0, live=0.0, ecc=0.0, dnc=0.0, w=0.0, ws=0.0):
+    """Uniform line load (lb/ft) from x0 to x1 (in from the start): composite dead, live, eccentricity,
+    non-composite dead, wind pressure / suction."""
+    def f(p):
+        from Eriksson.Core.Project.Beam import DistributedLoad
+        d = DistributedLoad()
+        for ld, x in ((d.StartLoad, x0), (d.EndLoad, x1)):
+            ld.Datum = type(ld.Datum).Start
+            ld.Location = float(x)
+            ld.DeadComposite, ld.Live, ld.DeadNonComposite = float(dc), float(live), float(dnc)
+            ld.Pressure, ld.Suction = float(w), float(ws)
+            ld.Eccentricity = float(ecc)
+        p.StructuralModel.DistributedLoads.Add(d)
+        print("   line load", x0, x1, "Dc", dc, "L", live, "Dnc", dnc, "ecc", ecc)
+    return f
+
+
+def stages(strip=None, transport=None, erection=None):
+    """Stripping / transportation / erection stages: (lift in from each end, load multiplier)."""
+    def f(p):
+        sh = p.StructuralModel.SHOptions
+        for cfg, spec in ((sh.StrippingConfiguration, strip), (sh.HandlingConfiguration, transport),
+                          (sh.ErectionConfiguration, erection)):
+            if spec is not None:
+                cfg.IncludeStage = True
+                cfg.LeftLiftLocation = cfg.RightLiftLocation = float(spec[0])
+                cfg.LoadMultiplier = float(spec[1])
+    return f
+
+
+def pattern_live(p):
+    p.StructuralModel.PatternLiveLoads = True
+
+
 # discrete locations (in from the left end) for the girder / spandrel variants: transfer zone, near h/2
 # and d from the support, the debond ends (96 in) and their transfer, point loads and odd in-span spots
 GIRDER_36 = (9.0, 17.5, 30.0, 41.0, 66.0, 96.0, 127.0, 150.5, 216.0, 301.0)
@@ -1067,7 +1161,7 @@ CASES = {
     # 400 in: ldc = 0.0003 fy db = 13.5 in, f'c 7000), both in the flexural compression zone (c = 13.5 in); near
     # the far end, where the strands are still developing, both are in tension (ld with cb = 1 in to the
     # precast top). The stem bars stand clear of the haunch bars: right below them (2 in apart) Eriksson
-    # develops both groups with (cb + Ktr)/db = 1.0, not 1.33 - bar spacing in cb, open (README 20)
+    # develops both groups with (cb + Ktr)/db = 1.0, not 1.33 - half the clear spacing in cb (README 20)
     "T-Inverted T haunch bars compression": ("T-Inverted T ledges 10-16 nodnc live25.ebf", combine(
         lambda p: bars(p, "US_Rebar_6", 1, 2, 35.0, 35.0, 12.0, 12.0, 360.0, 2.0, top_datum="Bottom"),
         lambda p: bars(p, "US_Rebar_6", 1, 2, 33.0, 33.0, 16.5, 16.5, 400.0, 2.0, top_datum="Bottom"))),
@@ -1079,6 +1173,65 @@ CASES = {
     "T-Inverted T overhang topping bars ledge fc3000": ("T-Inverted T overhang hogging.ebf", combine(
         topping_concrete(fc=3000),
         lambda p: bars(p, "US_Rebar_5", 1, 2, 43.0, 43.0, 2.0, 2.0, 430.0, 2.0, top_datum="Bottom"))),
+    # round-4 discovery "T-L Beam R4-03": 58 ft L beam, f'c 10000 / 7000, staggered debonding 60 / 60 / 144 in,
+    # stripping / transportation / erection. At the end debond point x = 636 = L - 60 in Eriksson's fraction
+    # test x/L <= 1 - 60/L fails in floating point, the strands are out of the transfer section there (README 17,
+    # criteria.debond_point_test); the transfer stage's own points (59.875, 60.125, 636 in) are not in-place
+    # points, and the in-place deflections integrate over the in-place stations only (README 22)
+    "T-L Beam 58ft end debond point fraction": ("T-L Beam.ebf", combine(
+        length(696), precast_concrete(10000.0, 7000.0), humidity(50.0), scale_loads(1.1),
+        no_debond, debond([3, 4], 60.0, 60.0), debond([6, 14], 60.0, 60.0), debond([17, 19, 22, 24], 144.0, 144.0),
+        stages((60.0, 1.3), (72.0, 1.5), (36.0, 1.2)),
+        analysis_points(10.0, 30.0, 60.0, 61.0, 90.0, 144.0, 145.0, 180.0, 348.0, 560.0, 640.0))),
+    # round-4 discovery "T-L Beam R4-04" (26 ft sand-lightweight L beam, 54 in end overhang, three #6 top bars
+    # 4 in apart from 200 in to the end) plus a #6 pair 2.5 in apart from 2 to 162 in: bar development
+    # (README 20) with cb at most half the clear spacing to a bar beside it (the three: 1.625 in, K 2.17) and
+    # ld at most ACI Table 25.4.2.2's (the pair: 25.4.2.3 K 0.875/0.75 = 1.17, the table's first row 1.5)
+    "T-L Beam 26ft top bars spacing and pair": ("T-L Beam.ebf", combine(
+        length(312), precast_concrete(6000.0, 4000.0, wc=120.0, ctype="SandLightweight", lam=0.85),
+        typical_section(FlangeWidth=26.0, StemWidth=20.0, StemEccentricity=3.0, FlangeLeftThickness=14.0,
+                        FlangeRightThickness=14.0, StemHeight=22.0),
+        strand_layout((3.0, 3.0, 1, 2.0, 2, 6.0), (9.0, 23.0, 5, 2.0, 2, 2.0), (9.0, 23.0, 2, 33.5, 1, 2.0)),
+        no_debond, bearings(0.0, 54.0), analysis_option(XXYCalculationMethod="Calculated"),
+        clear_loads, line_load(0.0, 312.0, dc=150.0, live=600.0, ecc=10.0, dnc=900.0),
+        ecc_point_loads((300.0, 5000.0, 7000.0, 10.0)),
+        lambda p: bars(p, "US_Rebar_6", 1, 3, 4.5, 4.5, 12.0, 6.0, 200.0, 2.0, bottom_datum="Top"),
+        lambda p: bars(p, "US_Rebar_6", 1, 2, 4.5, 4.5, 14.75, 8.75, 2.0, 150.0, bottom_datum="Top"),
+        analysis_points(6.0, 20.0, 60.0, 100.0, 156.0, 200.0, 240.0, 250.0, 258.0, 262.0, 280.0, 300.0))),
+    # round-4 discovery "T-Spandrel R4-08" (20 ft, 60 in tall, heavy ledge point loads, #4 stirrups at 6 in whose
+    # symmetric zone overlaps its mirror from 106 to 134 in: Vs 384 kip > 8 sqrt(f'c) bw d), made
+    # sand-lightweight, on bearings set 12 in back, with pattern live load: Vs in phi Vn not capped (README 38,
+    # criteria.vs_cap), the slender TuMax without lambda (README 23) and no span / overhang patterns when every
+    # live load is on the span (README 29)
+    "T-Spandrel 20ft sandLW Vs over max setback pattern": ("T-Spandrel.ebf", combine(
+        length(240), precast_concrete(5000.0, 3500.0, wc=120.0, ctype="SandLightweight", lam=0.85),
+        typical_section(StemThickness=10.0, StemHeight=46.0),
+        strand_layout((2.0, 8.0, 2, 2.0, 2, 2.0), (2.0, 8.0, 2, 12.0, 3, 22.0), (14.0, 14.0, 1, 2.0, 2, 10.0, 0.11)),
+        clear_loads, ecc_point_loads((24.0, 15000.0, 20000.0, 9.0), (72.0, 15000.0, 20000.0, 9.0),
+                                     (120.0, 10000.0, 15000.0, 9.0), (168.0, 15000.0, 20000.0, 9.0),
+                                     (216.0, 15000.0, 20000.0, 9.0)),
+        lambda p: stirrups(p, "US_Rebar_4", 2, 6.0, 20, 2.0),
+        bearings(12.0, 12.0, 6.0, 6.0), pattern_live,
+        analysis_points(5.0, 12.0, 23.0, 25.0, 50.0, 71.0, 73.0, 110.0, 120.0, 130.0, 215.0, 230.0))),
+    # round-4 discovery holdout "T-L Beam HO6": R4-04's sand-lightweight L beam with top bars of different extents -
+    # F #6 (x 14.05) from 40 in to the end, G #6 1.9 in beside it from 60 to 290 in, J #5 (x 19) from 40 to 150 in
+    # and K #5 2 in beside J from 150 in to the end. Bar development (README 20): cb and the Table 25.4.2.2 clear
+    # spacing from the bars present at the bar end the length is measured from - F's two ends without G (K 2.5,
+    # not 1.0), J's end and K's start counting each other where they abut (K 1.5, not 1.89 / 2.5)
+    "T-L Beam 26ft bars staggered and abutting": ("T-L Beam.ebf", combine(
+        length(312), precast_concrete(6000.0, 4000.0, wc=120.0, ctype="SandLightweight", lam=0.85),
+        typical_section(FlangeWidth=26.0, StemWidth=20.0, StemEccentricity=3.0, FlangeLeftThickness=14.0,
+                        FlangeRightThickness=14.0, StemHeight=22.0),
+        strand_layout((3.0, 3.0, 1, 2.0, 2, 6.0), (9.0, 23.0, 5, 2.0, 2, 2.0), (9.0, 23.0, 2, 33.5, 1, 2.0)),
+        no_debond, bearings(0.0, 54.0), analysis_option(XXYCalculationMethod="Calculated"),
+        clear_loads, line_load(0.0, 312.0, dc=150.0, live=600.0, ecc=10.0, dnc=900.0),
+        ecc_point_loads((300.0, 5000.0, 7000.0, 10.0)),
+        lambda p: bars(p, "US_Rebar_6", 1, 1, 4.5, 4.5, 14.05, 26.0 - 14.05, 40.0, 2.0, bottom_datum="Top"),
+        lambda p: bars(p, "US_Rebar_6", 1, 1, 4.5, 4.5, 15.95, 26.0 - 15.95, 60.0, 22.0, bottom_datum="Top"),
+        lambda p: bars(p, "US_Rebar_5", 1, 1, 4.5, 4.5, 19.0, 26.0 - 19.0, 40.0, 162.0, bottom_datum="Top"),
+        lambda p: bars(p, "US_Rebar_5", 1, 1, 4.5, 4.5, 21.0, 26.0 - 21.0, 150.0, 2.0, bottom_datum="Top"),
+        analysis_points(40.0, 45.0, 50.0, 55.0, 60.0, 65.0, 70.0, 75.0, 90.0, 100.0, 120.0, 130.0, 140.0, 145.0, 150.0,
+                        155.0, 160.0, 170.0, 180.0, 200.0, 250.0, 258.0, 262.0, 280.0, 290.0, 300.0, 306.0))),
 }
 
 

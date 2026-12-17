@@ -430,6 +430,15 @@ class Criteria:
     # every station, whichever way it acts on the shear (between an off-centre drape point and the point of
     # zero shear, or where strands slope opposite ways; not conservative; README item 36; .ebf imports)
     vp_sign: str = "oppose"
+    # whether a debonded strand exactly at its debond point is in the section: "distance" = from its debond
+    # point on, measured in inches (x >= ds, L - x >= de); "fraction" = Eriksson Beam: the test on x/L in
+    # floating point (x/L >= ds/L, x/L <= 1 - de/L), which can leave the strand out at an end debond point
+    # (.ebf imports; README item 17)
+    debond_point_test: str = "distance"
+    # Vs of the stirrups provided in phi Vn: "cap" = at most 8 sqrt(f'c) bw d (the ACI 22.5.1.2 section limit
+    # folded into the capacity; conservative); "eriksson" = Eriksson Beam: Av fy d / s with no cap (the
+    # section limit is only checked on Vs required; not conservative; .ebf imports; README item 38)
+    vs_cap: str = "cap"
     torsion_xxy: Optional[float] = None       # user-defined sum(x^2 y), in^4 (None: from the section)
     # calculated sum(x^2 y) of a ledger beam with unequal ledges (the larger of the two rectangle partitions
     # is taken either way, README item 32): "max" = the bottom-flange partition has every rectangle - the

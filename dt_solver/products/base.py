@@ -470,6 +470,16 @@ def criteria_section():
                [("oppose", "Only where it opposes the shear (conservative)"),
                 ("magnitude", "Its magnitude at every station (Eriksson, not conservative)")],
                "ACI 318-14 22.5.8.3.2. Files opened from Eriksson use its rule.", default="oppose", advanced=True),
+        choice("criteria.vs_cap", "Vs of the stirrups in φVn",
+               [("cap", "At most 8√f'c bw d (conservative)"),
+                ("eriksson", "Av fy d / s, no cap; the 8√f'c bw d limit on Vs required only (Eriksson, not "
+                             "conservative)")],
+               "ACI 318-14 22.5.1.2 / 22.5.10.5.3. Files opened from Eriksson use its rule.", default="cap",
+               advanced=True),
+        choice("criteria.debond_point_test", "Debonded strand exactly at its debond point",
+               [("distance", "In the section from its debond point on (measured in inches)"),
+                ("fraction", "Tested on x/L in floating point, as Eriksson (can leave it out at an end)")],
+               "Files opened from Eriksson use its rule.", default="distance", advanced=True),
         choice("criteria.service_class_fibre", "Class U / T / C from",
                [("bottom", "Tension in the precompressed tension zone (bottom; ACI 24.5.2.1)"),
                 ("any", "Largest tension in any fibre, or in a composite topping against its own f'c "
