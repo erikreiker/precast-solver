@@ -289,6 +289,15 @@ class Criteria:
     # stage's lt, from fse after all losses (ACI 25.4.8.1), as Eriksson Beam (.ebf imports; a shorter lt,
     # slightly more camber)
     camber_lt: str = "camber"
+    # transfer length lt = fse db / 3000 (ACI 318-14 25.4.8.1) with each stage's fse at midspan, whose losses
+    # depend on lt where midspan lies inside a debonded strand's doubled transfer length: "fixed_point" =
+    # iterated toward lt = fse(lt) db / 3000 (4 passes from fpj db / 3000; the default); "eriksson" = Eriksson
+    # Beam's two passes, the first with every strand fully effective at midspan (lt = 0), the stage analysed
+    # with the second pass's lt - shorter than the fixed point, more prestress in the transfer zone (not
+    # conservative; README item 34; .ebf imports). With "eriksson" a strand whose debonding differs at the two
+    # ends takes its lt from the station nearest the centre of its bonded length, and the debonded strands
+    # count at their peak fraction in both passes
+    lt_iteration: str = "fixed_point"
     # cracked-section analysis (delta fps, crack control, Icr): "consistent" = staged (precast elastic
     # under Aps min(fse, fdc), fdc = fse + n |fc at the strand centroid under the prestress and all
     # sustained loads|, then the composite no-tension section), the more cracked of the two prestress

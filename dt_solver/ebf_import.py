@@ -710,6 +710,9 @@ def load_ebf(path):
         # its analysis stations, trapezoidal rule between them
         camber_lt="final",
         deflection_integration="stations",
+        # Eriksson's transfer length: two passes on the midspan fse, the first with every strand fully
+        # effective there (README item 34; JSON / GUI default "fixed_point")
+        lt_iteration="eriksson",
         # Eriksson's live-load deflection: the live load L alone (wind, seismic, roof in the total only)
         live_defl_cases="L",
         # Eriksson's total deflection: each combination's own dead-load factor (0.6D) and roof factor

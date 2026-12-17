@@ -65,7 +65,7 @@ fibre analysis, the shear bw·d (web polygons) and torsion.
 |---|---|
 | Strands | Straight, debonded, draped/harped (one or two drape points; profile used for section properties, eccentricity, losses, camber, dp and Vp) |
 | Mild steel | Rebar groups and mesh wires: transformed section, strain-compatibility flexure (developed per ACI 25.4.2.3 / hooks / heads), cracked analysis, release tension steel |
-| Losses | PCI Design Handbook (Zia et al.) at every point; per-strand pull (mixed pulls); manual losses (Eriksson's split) |
+| Losses | PCI Design Handbook (Zia et al.) at every point; per-strand pull (mixed pulls); manual losses (Eriksson's split); transfer length lt = fse·db/3000 from each stage's midspan fse, iterated where midspan lies inside a debonded strand's transfer length (`criteria.lt_iteration`, item 34; Eriksson's: per strand, at the centre of its bonded length when its debonding is unequal) |
 | Stages | Transfer and stripping (lift points), optional transportation/erection, construction, in-place |
 | Release tension | Beyond the limit: bonded reinforcement As = T / (0.6 fy ≤ 30 ksi, as Eriksson — probed at fy 40/60/75 ksi) from the uncracked tension block (ACI 24.5.3.2.1), developed bars credited |
 | Service | Fibre stresses for every combination, total & sustained compression of the precast and of a composite topping (its own f'c, item 26), the topping's tension under a hogging moment (item 33), Class U/T/C |
@@ -521,7 +521,8 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    deflection's fr; flagged only when λ < 1),
    `stirrup_credit` ("eriksson" on import, "spacing" default; item 27), `slender_flexure_region`
    ("eriksson" on import, "none" default; item 10), `crack_control_cover` ("nearest" on import,
-   "tension_face" default; item 30). `crack_spacing_negative` ("eriksson" on import, "zero" default; item 30:
+   "tension_face" default; item 30), `lt_iteration` ("eriksson" on import, "fixed_point" default; item 34: a
+   shorter lt, more prestress in the transfer zone). `crack_spacing_negative` ("eriksson" on import, "zero" default; item 30:
    a negative Table 24.3.2 limit reported as computed instead of 0 - either way no spacing satisfies it) is
    Eriksson's reporting, not less conservative, and not flagged. With
    `cracked_prestress = "eriksson"` the cracking moment (1.2 Mcr) is Eriksson's staged one (never lower: the
@@ -1624,6 +1625,71 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    its hogging analysis's strand force over the developed area (item 19's summary strand stress): matched
    too, no KNOWN entry left on these cases.
    Result: "HC SP topped setback" 21.5 % → 0, "ho_dtcant_tip80" 9.95 % → 0 (summary tension).
+34. (Resolved for .ebf imports) Transfer length where midspan lies inside a debonded strand's transfer length.
+   Each stage's lt = fse·db/3000 (ACI 318-14 25.4.8.1) takes the stage's fse at midspan, and that fse depends on
+   lt where midspan is within 2·lt of a debond point: the debonded strands' transferred fraction (x − debond) /
+   (2 lt) sets the force, hence fcir, ES and CR there. dt_solver iterated toward the fixed point lt = fse(lt)·db
+   / 3000 (4 passes from fpj·db/3000). Eriksson makes exactly two passes per stage and analyses the stage with
+   the second: pass 1 with every strand present at midspan fully effective (lt = 0), pass 2 with pass 1's lt.
+   The result is short of the fixed point (fse at midspan rises with lt). Eriksson's lt is backed out of its
+   `reinf.PrestressForce` in the end transfer zones, P = Σ A fse x / lt over the strands bonded there (the
+   same lt at every point to 1e-13):
+   - "T-L Beam D7 24ft heavy ledge stirrups" (round 2 discovery; 4 strands debonded 96 in, midspan 48 in into
+     their 60.4 in zone): release / stripping 35.1153701 in (two passes: 4e-12; fixed point 35.1167101),
+     construction 35.0142211 (1e-12; 35.0154627), in place 30.2159728 (3e-8 - the in-place midspan loss
+     differs from Eriksson's by 0.005 psi; fixed point 30.2241701, 2.7e-4);
+   - probes varying only D7's debonding: "T-L Beam LT1 24ft debond 140" (midspan 4 in past the debond point:
+     every stage to 2e-8 with lt = 0 in the first pass, so no positive starting lt above 2 in) and
+     "T-L Beam LT2 24ft debond 120 x15" (15 of 27 strands debonded 120 in: lt moves 9.7 % from pass 1 to
+     pass 2, 29.9716 → 32.8848 in, and Eriksson still stops there - 32.8848072 in, 5e-8, against 33.0474
+     after a third pass and 33.0560 at the fixed point: two passes, no convergence test);
+   - holdouts: "T-Inverted T LT3 24ft debond 110" (f'c 7000, loads × 1.2) every stage to 2e-10; "T-Spandrel
+     LT4 25ft debond 130" (mixed pulls, two 0.7-pull strands debonded 130 in: each strand's own lt from its
+     proportional fse) prestress force along the member to 5e-9 (was 2e-5).
+   Debonding unequal at the two ends (round-4 holdout): each strand's lt comes from the fse at the analysis
+   station nearest the centre of its own bonded length, (ds + L − de) / 2 - midspan for a strand bonded to both
+   ends or debonded equally - and in both passes every debonded strand is counted there at its peak fraction,
+   the one at the centre of its bonded length, min(1, (L − ds − de) / 2 / (2 lt)), not at its fraction at that
+   station (for equal debonding at midspan the two are the same). With every lt from the midspan fse and the
+   debonded strands at their midspan fraction, the prestress force along the member was 0.25-3.9 % off on nine
+   such Eriksson members, under either iteration. Matched (every stage, stations away from a debond point):
+   - inverted tees 28 ft, one group at 60 / 140, 100 / 130, 130 / 100 in, two groups (110 / 140, 145 / 125)
+     with an upward point load: 2e-8 (were 0.25-1.9 %); a symmetric group (120 / 120) with an unequal one
+     (100 / 150): 2e-9 (counting the symmetric group at its own fraction at the unequal group's station
+     instead: 3e-4);
+   - "T-L Beam N1 30ft two asym groups" (80 / 150 and 150 / 110, peak fractions below 1, user points 145.5 and
+     200.5 next to the centres 145 and 200), a spandrel with mixed pulls and strands debonded at the start
+     only (150 / 0), a double tee with handling stages (180 / 120, 100 / 200), a girder template 140 / 110
+     with an upward load and a user point at 195.3: every stage to 4e-8 (were 0.2-3.9 %). The user points
+     are stations: with the 1 % stations instead, N1 and the girder are 2.4e-5 / 3.4e-6 off;
+   - corpus members whose debonding is unequal but whose midspan is outside every debonded transfer zone
+     (only the station moves): "T-L Beam D9 70ft" 144 / 96, "T-Inverted T H8 60ft" 216 / 144, "ho_it40_db48_72"
+     48 / 72 to 3e-9 (were 1e-5), "T-Inverted T H1 40ft" 120 / 144 (centre 228 in = 0.475 L, itself one of its
+     stations) to 1.4e-7 (was 2.5e-6).
+   A station exactly at an end-side debond point (x = L − de) is still a few 1e-4 off in force and stresses (a
+   tie in which strands are present there; independent of lt - with the debond point at a station the in-place
+   camber of "ho_it40_db48_72" has a 4e-5 in kink there).
+   The flexural development ramp (ACI 25.4.8.3, item 19) runs on the midspan fse with the stage's lt. Eriksson
+   takes the fse that second pass's lt came from, fse_lt = 3000·lt/db: f_dev = fse_lt·d/lt up to lt, then
+   rising to fpu at ld = (fse_lt/3000 + (fpu − fse_lt)/1000)·db. The stage's own midspan fse, recomputed with
+   the second lt, is larger: 0.5 % on LT2. At the fixed point the two are the same. With the stage's midspan fse
+   φMn along LT2 was 0.40 % high between lt and ld (0.42 % at the fixed point) and its summary φMn 24.2 % off
+   (another controlling point).
+   With fse_lt: 0.0014 % and 6e-8 (D7 0.021 % → 0.0049 %, LT3 0.019 % → 0.0025 %).
+   With unequal debonding the ramp takes each strand's own fse_lt (from its own station): φMn along the members
+   above to 0.003 % (were 0.5-3.1 %).
+   `criteria.lt_iteration = "eriksson"` (.ebf imports) does all of this; the default "fixed_point" keeps the
+   iteration, every lt from the midspan fse and the stage's midspan fse. Not conservative: the shorter lt puts
+   more prestress in the transfer zone (flagged in JSON / GUI results). Verification cases LT2, LT3 and N1
+   (recipes in `make_api_cases.py`). Result:
+   D7 torsion At/s 0.305 % → 0.0005 %, final prestress force 0.027 % → 3e-6 %, in-place stresses
+   0.068 % → 0.0011 %. The round-3 holdout "T-Inverted T H11 40ft long debond fps" also improves
+   (in-place stresses 0.024 % → 2e-5 %). No other corpus case has midspan inside a debonded transfer length.
+   The per-strand station changes the six corpus members with unequal debonding (D9 and its copy, H1, H8,
+   "ho_it40_db48_72_h30" and its × 1.5): 131 rows better (D9 At/s 0.025 % → 1.4e-4 %, H8 Icr 0.060 % →
+   3e-6 %), 11 a little worse (≤ 4e-5 relative), except the total deflection along "ho_it40_db48_72_h30", 0.096 %
+   → 0.116 %: its camber now matches to 1e-9 but for the 4e-5 in kink at its end-side debond station
+   (408 in = 0.85 L, above), which the old camber error partly offset.
 
 Other Eriksson options reproduced: user analysis points (`Settings.AnalysisPoints` → `extra_points_in`, rows
 flagged `user_point`; values at the points match Eriksson), pattern live load on ledges

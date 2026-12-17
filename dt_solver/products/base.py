@@ -485,6 +485,11 @@ def criteria_section():
         num("criteria.strand_dev_multiplier", "Strand development multiplier", "", min=0, default=1.0, advanced=adv),
         num("criteria.debond_dev_multiplier", "Debonded strand development multiplier", "", min=0, default=2.0,
             advanced=adv),
+        choice("criteria.lt_iteration", "Transfer length from the midspan fse",
+               [("fixed_point", "Iterated to lt = fse(lt)·db/3000"),
+                ("eriksson", "Two passes, the first with every strand fully effective (Eriksson, not conservative)")],
+               "ACI 318-14 25.4.8.1. Differs only where midspan lies inside a debonded strand's transfer length. "
+               "Files opened from Eriksson use its rule.", default="fixed_point", advanced=True),
         num("criteria.mild_dev_multiplier", "Bar development multiplier", "", min=0, default=1.0, advanced=adv),
         {"type": "subhead", "text": "Horizontal shear (composite topping)"},
         choice("criteria.hs_method", "Horizontal shear method", [("ACI", "ACI 318-14 16.4 (vuh = Vu / bv d)"),
