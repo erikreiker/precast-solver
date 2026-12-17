@@ -72,7 +72,7 @@ fibre analysis, the shear bw·d (web polygons) and torsion.
 | Cracked section | Staged strain-compatibility fibre analysis (strands and bars, no concrete tension): cracked transformed Icr per point, Δfps (36 ksi Class C limit) |
 | Flexure | Strain compatibility, PCI strand curve (or Eriksson's, item 19), development (ACI 25.4.8) and φ (21.2.3, with the 21.2.2 transition zone); steel inside the compression zone (Eriksson's displaced-concrete rule as an option, item 19); biaxial for unsymmetric members; hogging capacity over interior supports / overhangs; 1.2Mcr |
 | Shear | Vci / Vcw + Vp (ACI 22.5.8.3), d = max(0.8h, tension-steel depth), provided stirrup zones (Vs, Av,min) or Av required |
-| Torsion | From load eccentricities, every Eriksson TorsionMethod: PCI Zia-Hsu (Tc, Vc reduction, At/s, Aℓ with 400x/fy term, φTn,max / φVn,max; Tc = Vc = 0 when Tu > φTn,max — kept for .ebf imports, `torsion_over_tnmax`, as Eriksson — or Σx²y = 0), ACI 318-14 22.7 (θ = 37.5° prestressed, Aℓ ≥ 5√f'c Acp/fy − …, Tth, cross-section limit) and PCI slender spandrel (inner-face Asv/s and Aℓ, end/transition regions, tieback location/spacing); Σx²y user-defined or calculated (gross web + ledges) |
+| Torsion | From load eccentricities, every Eriksson TorsionMethod: PCI Zia-Hsu (Tc, Vc reduction, At/s, Aℓ with 400x/fy term, φTn,max / φVn,max; Tc = Vc = 0 when Tu > φTn,max — kept for .ebf imports, `torsion_over_tnmax`, as Eriksson — or Σx²y = 0), ACI 318-14 22.7 (θ = 37.5° prestressed, Aℓ ≥ 5√f'c Acp/fy − …, Tth, cross-section limit) and PCI slender spandrel (inner-face Asv/s and Aℓ, end/transition regions, tieback location/spacing); Σx²y user-defined or calculated (the larger of the two rectangle partitions of a ledger beam or spandrel, item 31) |
 | Horizontal shear | Check row (ties required with Av in²/ft, fail beyond φVnh,max); vuh = Vu/(bv·d) (total or composite-load demand), ACI 16.4 limits 80 / 260λ / 500 psi (λ on all three for .ebf imports, item 14) with Av,min and shear friction (μ = 1.0 rough / 0.6 smooth, optional μe), φVnh,max; PCI method Fh = min(0.85 f'c A_topping, Aps fps) over lvh |
 | Crack control | Δfps from the staged no-tension analysis; Class C with Δfps > 20 ksi → bonded-reinforcement spacing limit (ACI 24.3.2, 2/3 for strands only) |
 | Loads | Line and point loads by case with eccentricity, applied point moments, cantilevers, pattern live load (span / overhangs, and one-side eccentric live load for ledge torsion) |
@@ -455,8 +455,9 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    only (item 1); they lower the losses before the in-place stage (more prestress at release and handling: the
    conservative side for the stress checks there), so they are not flagged; nor are `phi_dev_transition`
    ("interpolate" on import, "min" default; item 19: a lower φ), `deflection_integration` ("stations" on
-   import, "exact" default; item 22: a numerical choice) and `per_foot_width` ("topping" on import, "slab"
-   default; item 25: hollow-core reporting only). Criteria option values are validated on JSON load
+   import, "exact" default; item 22: a numerical choice), `per_foot_width` ("topping" on import, "slab"
+   default; item 25: hollow-core reporting only) and `torsion_xxy_split` ("eriksson" on import, "max" default;
+   item 31: a smaller Σx²y with unequal ledges). Criteria option values are validated on JSON load
    (an unknown value such as "fiber" is an error). The
    slender-spandrel torsion method of an Eriksson file is used for spandrel sections only (every Eriksson DT file
    carries TorsionMethod 2; other sections use ACI, with a warning when they carry eccentric loads).
@@ -940,6 +941,38 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    control" 23.7 % → 0.0003 %); every suite case unchanged (bars there have their least cover at the bottom).
    The strands keep their cover to the bottom face (matched on every Class C case). `criteria.crack_control_cover
    = "nearest"` (.ebf imports; not conservative: a smaller cc allows a larger spacing); default "tension_face".
+31. (Resolved) Calculated Σx²y of ledger beams and spandrels (PCI Zia-Hsu torsion: Tmin = φ 0.5λ√f'c γ Σx²y,
+   T'c, Ct = bw d / Σx²y, φTn,max, and through them Tc, the Vc reduction, At/s and Aℓ). A section that is a
+   stem on a wider bottom flange - inverted tee, L beam, spandrel - is divided into rectangles both ways and
+   the larger sum taken, each rectangle min(b, h)² max(b, h): (1) the full-height stem plus each ledge's
+   protrusion by its thickness, or (2) the bottom flange over the full width up to the ledge top plus the stem
+   above it. This is the method's own rule (the component rectangles that maximise Σx²y) and Eriksson's
+   "Calculated" XXY (`Strength.Torsion.Xxy`, which Eriksson reports); dt_solver took (1) always, and the wall
+   alone on a spandrel. Found on two corpus holdouts with tall ledges (W 40, stem 24, h 40 in): "HX IT ledge24
+   nodnc live25" (Xxy 29184 = 40·24² + 24·16², ours 26112 = 24²·40 + 2·8²·24; Tmin 10.5 % low) and "HX IT
+   ledge20.4 nodnc live25" (25866.24 against 25651.2; 0.83 %) - on that section (2) wins only past a 20 in
+   ledge ("HX IT ledge19" keeps (1), 25472). Confirmed on Eriksson's Xxy of 17 probes: 9 inverted tees (ledges
+   12 - 24 in, three with unequal ledges, stems 12 - 24 in, flanges 30 - 60 in, h 30 - 40 in; W 36, stem 12,
+   ledges 16 in: (2) 12672 > (1) 10368 with the ledge lower than the stem above it, so not a "ledge taller than
+   half the depth" switch; W 30, stem 24, ledges 22 in: (1) 23436 > (2) 22296), 4 L beams with XXYCalculationMethod Calculated (the
+   template 23776 by (1); stem 16 in, ledge 20 in: 17920 by (2)) and 4 Zia-Hsu spandrels (the template
+   8000 = 16·14² + 8²·76 by (2) - wall and ledge 6656, wall alone 5760; wall 12 in, ledge 6 x 8 in, h 48 in:
+   7200 by (1)). Every suite and corpus case's Σx²y now equals Eriksson's except "HX IT ledges10-16" (unequal
+   ledges: Eriksson's depth is the thinner ledge + the stem height, an import gap of its own); the two holdout
+   rows are 3e-9 off and no other corpus row moved. Unequal ledges: Eriksson's partition (2) takes the flange to
+   the thinner ledge's top and the stem above it and leaves the rest of the taller ledge out (probe W 36, stem
+   12, ledges 16 / 20 in, h 40 in: 12672, not 12864; ledges 14 / 18 in keep (1), 15936) -
+   `criteria.torsion_xxy_split = "eriksson"` (.ebf imports; the smaller sum, conservative), default "max" keeps
+   that rectangle. JSON / GUI members use the larger partition too (a larger Σx²y than before: higher Tmin, Tc
+   and φTn,max - the PCI method's definition). Suite cases "T-L Beam tall ledge xxy" (ledge 22 in, h 48 in:
+   30464 by (2), not 29056; torsion design near the supports: Tc / Tmin 4.6 % → 5e-8, At/s 184 % → 9e-7, Aℓ
+   3.5 in² where Eriksson needs none → 1e-7, Vc 46.7 % → 7e-8, φVn 39.9 % → 6e-8, Vs req'd 5.3 % → 8e-8) and
+   "T-Spandrel ZiaHsu xxy" (8000, not 5760: Tc / Tmin 28 % → 2e-6, At/s 870 % → 4e-5, Aℓ 25 % → 3e-6, Vc 25.6 %
+   → 3e-6, φVn 24.7 % → 3e-6, Vs req'd 6.8 % → 1e-6). Two observations: Eriksson places an L beam's stem by
+   `StemEccentricity` (stem centre W/2 + e; its Cx 21.705 in on a 40 in flange, stem 16 in, e = 4 in), not by
+   `stemLocation`, which the importer reads - they agree in every suite and corpus file, but a file saved
+   through the API after a width change keeps the old eccentricity; and Eriksson's transfer-stage Xxy stays the
+   file's stored TorsionXXY (24512 on "HX IT ledge24") - only in-place torsion is compared.
 
 Other Eriksson options reproduced: user analysis points (`Settings.AnalysisPoints` → `extra_points_in`, rows
 flagged `user_point`; values at the points match Eriksson), pattern live load on ledges

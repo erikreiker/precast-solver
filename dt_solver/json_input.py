@@ -204,6 +204,7 @@ CRITERIA_ENUMS = {
     "stirrup_credit": ("spacing", "eriksson"),
     "service_class_fibre": ("bottom", "any"),
     "slender_flexure_region": ("none", "eriksson"),
+    "torsion_xxy_split": ("max", "eriksson"),
     "hs_demand": ("total", "composite"),
     "hs_method": ("ACI", "PCI"),
     "hs_fc": ("precast", "weakest"),

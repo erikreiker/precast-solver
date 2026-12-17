@@ -455,6 +455,8 @@ BASE = {"T-Inverted T top steel": "T-Inverted T", "T-L Beam top steel": "T-L Bea
         "T-Spandrel slender s48": "T-Spandrel", "T-Spandrel slender s48 only": "T-Spandrel",
         "T-Spandrel slender loc6 only": "T-Spandrel", "T-Spandrel slender s60": "T-Spandrel",
         "T-Spandrel slender s36 loc24": "T-Spandrel",
+        # calculated sum(x^2 y), the larger rectangle partition (README 31; make_api_cases.py)
+        "T-L Beam tall ledge xxy": "T-L Beam", "T-Spandrel ZiaHsu xxy": "T-Spandrel",
         # bearing-design variants (cases_bearing.py: pads, friction, Nu/Vu, A1/A2, support location)
         "T-Inverted T bearing": "T-Inverted T", "T-L Beam bearing": "T-L Beam", "T-Spandrel bearing": "T-Spandrel",
         # dapped ends (no 'modify concrete extents') leave Eriksson's member analysis unchanged

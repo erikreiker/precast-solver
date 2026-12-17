@@ -578,6 +578,18 @@ CASES = {
     "CK IT 40ft wind point": ("T-Inverted T.ebf", combine(
         length(480), no_line_wind, wind_point_loads((60.0, 100000.0)),
         analysis_points(66.0, 100.0, 150.0, 190.0, 212.0, 218.0, 220.0, 220.8, 222.0, 224.0, 226.0, 228.0))),
+    # calculated sum(x^2 y) (README 31): the larger of the two rectangle partitions. L beam with a 22 in
+    # ledge, 48 in deep (stem 24 in, ledge 8 in): the full-height stem + ledge give 27648 + 1408 = 29056 in^4,
+    # the bottom flange 32 x 22 + the stem above 24 x 26 give 15488 + 14976 = 30464 (Eriksson's Xxy); the
+    # template's eccentric ledge load needs torsion design near the supports (Tc, At/s, Al, Ct use it)
+    "T-L Beam tall ledge xxy": ("T-L Beam.ebf", combine(
+        analysis_option(XXYCalculationMethod="Calculated"),
+        typical_section(FlangeLeftThickness=22.0, FlangeRightThickness=22.0, StemHeight=26.0),
+        analysis_points(*GIRDER_50))),
+    # the spandrel template with Zia-Hsu torsion and a calculated sum(x^2 y): wall 8 x 90 alone 5760, wall +
+    # ledge 6656, bottom flange 16 x 14 + wall above 8 x 76 = 3136 + 4864 = 8000 (Eriksson's Xxy; README 31)
+    "T-Spandrel ZiaHsu xxy": ("T-Spandrel.ebf", analysis_option(TorsionMethod="ZiaHsu",
+                                                                XXYCalculationMethod="Calculated")),
 }
 
 
