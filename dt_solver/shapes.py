@@ -90,9 +90,14 @@ def in_concrete(solids, voids, x, y):
 
 def surface_distance(solids, voids, x, y):
     """Shortest distance from (x, y) to a concrete surface: the edges of the solids and voids, leaving
-    out edges with concrete on both sides (where two solid polygons meet)."""
+    out the parts of edges with concrete on both sides (where two solid polygons meet). An edge is split
+    at every other polygon's vertex lying on it, so a part of it can be a surface and a part not: the bottom
+    of a composite topping's slab is a surface where it overhangs the haunch, not where the haunch is below
+    it (Eriksson: holdout "HO IT overhang topping bars ledge fc3000", README 30)."""
+    polys = list(solids) + list(voids)
+    verts = [q for pts in polys for q in pts]
     best = math.inf
-    for pts in list(solids) + list(voids):
+    for pts in polys:
         n = len(pts)
         for i in range(n):
             (x1, y1), (x2, y2) = pts[i], pts[(i + 1) % n]
@@ -100,11 +105,20 @@ def surface_distance(solids, voids, x, y):
             L = math.hypot(dx, dy)
             if L < 1e-12:
                 continue
-            mx, my, ex, ey = (x1 + x2) / 2, (y1 + y2) / 2, -dy / L * 1e-4, dx / L * 1e-4
-            if in_concrete(solids, voids, mx + ex, my + ey) and in_concrete(solids, voids, mx - ex, my - ey):
-                continue
-            t = max(0.0, min(1.0, ((x - x1) * dx + (y - y1) * dy) / (L * L)))
-            best = min(best, math.hypot(x - x1 - t * dx, y - y1 - t * dy))
+            ts = {0.0, 1.0}
+            for qx, qy in verts:
+                t = ((qx - x1) * dx + (qy - y1) * dy) / (L * L)
+                if 1e-9 < t < 1 - 1e-9 and abs((qx - x1) * dy - (qy - y1) * dx) / L < 1e-9:
+                    ts.add(t)
+            ts = sorted(ts)
+            ex, ey = -dy / L * 1e-4, dx / L * 1e-4
+            for ta, tb in zip(ts, ts[1:]):
+                tm = (ta + tb) / 2
+                mx, my = x1 + tm * dx, y1 + tm * dy
+                if in_concrete(solids, voids, mx + ex, my + ey) and in_concrete(solids, voids, mx - ex, my - ey):
+                    continue
+                t = max(ta, min(tb, ((x - x1) * dx + (y - y1) * dy) / (L * L)))
+                best = min(best, math.hypot(x - x1 - t * dx, y - y1 - t * dy))
     return best
 
 

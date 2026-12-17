@@ -641,8 +641,9 @@ class DoubleTeeSolver:
 
     def bar_ldc(self, b, fc):
         """Development length (in) of a bar in compression, ACI 318-14 25.4.9.2: max(0.02 fy / (lambda
-        sqrt f'c) db, 0.0003 fy db, 8 in), hooks and heads not counted (25.4.1.2); a bar in the composite
-        topping in the topping's concrete."""
+        sqrt f'c) db, 0.0003 fy db) x the mild-steel development multiplier (as ld), at least 8 in, hooks and
+        heads not counted (25.4.1.2); a bar in the composite topping in the topping's concrete (Eriksson: the
+        multiplier too - holdout "HO LB SLW mult1.3 bars", 0.37 % high in phiMn without it; README 30)."""
         if self.in_topping(b.y):
             tc = self.dt.topping.concrete
             fc, lam = tc.fc, (1.0 if tc.lightweight_lambda >= 1.0 - 1e-12 else 0.75)
@@ -650,7 +651,8 @@ class DoubleTeeSolver:
             lam = self.dev_lambda()
         fy = self.bar_steel(b).fy
         db = b.diameter
-        return max(0.02 * fy / (lam * min(math.sqrt(fc), 100.0)) * db, 0.0003 * fy * db, 8.0)
+        ldc = max(0.02 * fy / (lam * min(math.sqrt(fc), 100.0)), 0.0003 * fy) * db * self.c.mild_dev_multiplier
+        return max(ldc, 8.0)
 
     def bar_developed(self, b, x, fc, initial=False, compression=False):
         """Fraction of the bar's yield force that can develop at x (linear over ld from each bar end;

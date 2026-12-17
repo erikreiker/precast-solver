@@ -1228,12 +1228,26 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
        the precast a surface: 1.0 − 0.3125 = 0.6875 in on both probes (Eriksson's spacing is k(15(40000/fs) −
        2.5 cc) with exactly that cc at every point past 360 in where the 12(40000/fs) branch does not hide it;
        the composite's nearest surface would give 4.6875 in, the bottom face the strands' 1.75 in: 58 % off).
+       With a haunch the topping is two polygons (haunch, slab): where they meet there is no surface, but the
+       slab's bottom is one where it overhangs the haunch - over an inverted tee's or L beam's ledge, with air
+       below (`shapes.surface_distance` splits an edge at every other polygon's vertex on it; it took or left
+       out the slab's whole bottom edge by its midpoint, over the haunch, so a bar over the ledge got its cover
+       to the slab's top instead). Round-4 holdouts, each exact at every point with the split: "HO IT overhang
+       topping bars ledge fc3000" (two #5 1 in above the slab's bottom over the ledges, cb 1.0 in, K 1.6, ld
+       25.674 in from Eriksson's AsTension at 14 and 20 in past the bar start; the whole edge left out gave cb
+       2.0, ld 16.43 in, hogging φMn 6.8 % high) and two L beams with #4 0.75 in above it ("HO LB overhang
+       slab bars ledge y42.75", "... overhang150 ... x1.5": cb 0.75 in, φMn 3.9 % high before); bars over the
+       haunch ("HO LB overhang topping bars haunch", 1 in above the haunch's top) have cb = 2.0 in to the
+       slab's top, the haunch / slab interface no surface (matched before and after).
      - Development (item 20's `bar_cover = "section"` rules, taken within the topping): the topping's f'c, cb
        to the nearest topping surface, (cb + Ktr)/db within 1.0 .. 2.5, ψt from the topping concrete below the
        bar. The #5 bars' ld: 35.577 in on "DT bars topping" (cb 0.25 in, K held at 1.0, f'c 4000: 0.075 × 60000
        × 0.8 × 0.625 / 63.25), 22.236 on y33 (cb 1.0, K 1.6), fitted from φMn at the points inside it (the
        precast's 5000 psi, K 2.5 and ψt 1.3 gave 16.55 in: φMn 0.75 % off).
-     - Bars in compression develop over ldc = max(0.02 fy / (λ√f'c) db, 0.0003 fy db, 8 in) (ACI 25.4.9.2), in
+     - Bars in compression develop over ldc = max(0.02 fy / (λ√f'c), 0.0003 fy) db × the mild-steel development
+       multiplier, at least 8 in (ACI 25.4.9.2; the multiplier as on ld: without it the round-4 holdout "HO LB
+       SLW mult1.3 bars" - a sand-lightweight L beam with multiplier 1.3, built by the holdout check of the
+       parallel topic on partly developed compression bars - was 0.37 % high in φMn, exact with it), in
        the topping's f'c for a topping bar - every bar, not only the topping's: "T-Inverted T topping bars
        haunch" (two #6 in the haunch 1 in above the precast from 360 in, in the compression zone, c = 13.7 in;
        a holdout of the rules above) gave 14.230 in = 0.02 × 60000 × 0.75 / √4000 (φMn 0.48 % off with the
@@ -1245,11 +1259,14 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
        "HX LB partial top bars x3 / x5" and five "ho_lb50_*", the inverted tee "D4 50ft overhang bars pattern":
        φMn, Vc, horizontal shear and torsion rows from up to 0.025 % to at most 0.0053 %). dt_solver's flexure
        (sagging and hogging) develops each bar over ld where it is in tension and over ldc where it is in
-       compression - ACI 318-14, the default too.
+       compression - ACI 318-14, the default too. Open: a hooked bar start in compression, which Eriksson
+       counts fully developed some way past the start (the parallel topic's holdout "HO SP hooked 10 fy40
+       fc8000": φMn 1.25 % off, as before this item).
      Before: "DT bars topping" 21 rows beyond 0.1 % (hogging φMn −61.8 against 883.9 kip-ft, crack spacing
      67.7 %), now none; the two probes and the holdout none (but item 31's support round-off on the inverted
-     tees). Verification case "T-Inverted T haunch bars compression" (the haunch bars from 360 in, the stem bars
-     from 400 in).
+     tees). Verification cases "T-Inverted T haunch bars compression" (the haunch bars from 360 in, the stem bars
+     from 400 in) and "T-Inverted T overhang topping bars ledge fc3000" (the slab's bottom over the ledges a
+     surface, topping f'c 3000; round-4 holdout).
    - Sign: Eriksson reports k·min(15(40000/fs) − 2.5 cc, 12(40000/fs)) as computed, negative where
      2.5 cc > 15(40000/fs) (Δfps above about 138 ksi with cc 1.74 in); dt_solver reported 0 (no spacing
      satisfies the limit). Matched at every point of "spd_sec" (−0.01 to −0.32 in), "HO4 SP dead x5.5",

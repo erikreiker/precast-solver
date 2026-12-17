@@ -805,6 +805,14 @@ CASES = {
     "T-Inverted T haunch bars compression": ("T-Inverted T ledges 10-16 nodnc live25.ebf", combine(
         lambda p: bars(p, "US_Rebar_6", 1, 2, 35.0, 35.0, 12.0, 12.0, 360.0, 2.0, top_datum="Bottom"),
         lambda p: bars(p, "US_Rebar_6", 1, 2, 33.0, 33.0, 16.5, 16.5, 400.0, 2.0, top_datum="Bottom"))),
+    # bars in the topping's slab where it overhangs the ledges (README 30; holdout of round 4): two #5 at
+    # x = 2 / 38 in, 1 in above the slab's bottom (43 in, the slab 42..45 over the 40 in precast), from 430 in
+    # over the 126 in overhang, topping f'c 3000. The slab's bottom is a surface there (no haunch below):
+    # cb = 1.0 in, K = 1.6, ld = 25.67 in in hogging (the slab's bottom edge left out as a whole gave cb = 2.0,
+    # ld 16.43 in: phiMn 6.8 % high); in sagging, just past 430 in, ldc = 0.02 fy db / sqrt(3000) = 13.69 in
+    "T-Inverted T overhang topping bars ledge fc3000": ("T-Inverted T overhang hogging.ebf", combine(
+        topping_concrete(fc=3000),
+        lambda p: bars(p, "US_Rebar_5", 1, 2, 43.0, 43.0, 2.0, 2.0, 430.0, 2.0, top_datum="Bottom"))),
 }
 
 
