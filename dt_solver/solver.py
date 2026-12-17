@@ -289,8 +289,10 @@ class DoubleTeeSolver:
         (strand_force_xcg: force-weighted, as the force's height ycg). Eriksson Beam adds it to the
         bottom-fibre stress of its cracked fraction (percentCracked, README item 18) at points the
         service stress alone already cracks (fb > fr), but not to its service stresses or cracking
-        moment. Matched on L beams, inverted tees and spandrels (README 18). 0 for strand patterns
-        centred on the section and for unsymmetric-bending sections (stadium riser)."""
+        moment - on inverted tees, L beams and spandrels only, where it is matched (README 18): a hollow
+        core slab with its strands off centre has none in Eriksson (holdout "HO5 HC asym"), and the term
+        is 0 here for every other section type, for strand patterns centred on the section and for
+        unsymmetric-bending sections (stadium riser)."""
         lat = self._lateral_ps_term(x, st)
         if lat is None:
             return 0.0
@@ -301,8 +303,10 @@ class DoubleTeeSolver:
         """lateral_ps_tension's stress as a function of the fibre's horizontal position, P (xc - xp)
         (xv - xc) / Iyy; None where there is none (see lateral_ps_tension)."""
         P = st["P"]
+        if P <= 0 or not isinstance(self.dt.shape, (shp.LedgerShape, shp.SpandrelShape)):
+            return None
         nc = self.section_at(x)[0]
-        if P <= 0 or getattr(nc, "u", None) is not None:
+        if getattr(nc, "u", None) is not None:
             return None
         key = self._bonded_key(x)
         cache = self.__dict__.setdefault("_lat_cache", {})
@@ -2678,11 +2682,11 @@ class DoubleTeeSolver:
         PCI bilinear with the cracked fraction f = max over the member of (Ma - Mcr) / Ml, clamped to
         0..1 (Ma total service moment, Mcr total moment cracking the bottom fibre at fr - with the
         prestress's lateral bending at the worst bottom corner added where its force is off the
-        section's vertical axis, lateral_ps_tension -, Ml the live moment;
+        vertical axis of an inverted tee, L beam or spandrel, lateral_ps_tension -, Ml the live moment;
         Eriksson's stage rule, _stage_crack_ratio: on an inverted tee / L beam whose dead-load state is
         hogging the stage starts from the ledge top; on an unsymmetric section the first vertex at fr
-        under biaxial bending; f = 1 where the sustained load alone cracks a point without transient
-        moment), and
+        under biaxial bending (approximate on cracked stadium risers, README 18);
+        f = 1 where the sustained load alone cracks a point without transient moment), and
             delta = (1 - f) * delta(Ml / Ec I) + f * delta(Ml / Ec Icr(x)),
         both integrated along the member; I = uncracked transformed composite I, Icr(x) = transformed I
         of the cracked section (concrete in compression + steel) from the cracked analysis

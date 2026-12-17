@@ -274,8 +274,9 @@ class Criteria:
     # live-load deflection of cracked (Class T / C) members (ACI 24.2.3.9): "pci" = PCI Design Handbook
     # bilinear, cracked fraction (Ma - Mcr) / Ml with ONE Icr (cracked transformed section at the point of
     # maximum moment) over the whole member - the default; "bilinear" = the same with Icr(x) varying along
-    # the member and the prestress's lateral bending in the bottom stress of the cracked fraction (Eriksson
-    # Beam's rule, README 18; less conservative; .ebf imports); "fibre" = staged
+    # the member and, on inverted tees, L beams and spandrels, the prestress's lateral bending in the bottom
+    # stress of the cracked fraction (Eriksson Beam's rule, README 18; less conservative; .ebf imports);
+    # "fibre" = staged
     # strain-compatibility curvatures (no concrete tension beyond fr)
     live_defl_cracked: str = "pci"
     # transfer length of the prestress in the in-place camber (the force the PCI long-time multiplier

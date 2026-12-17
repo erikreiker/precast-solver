@@ -595,8 +595,9 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    horizontal neutral axis (Izy reported 0; its Cx, Iyy, area and centroid follow). dt_solver does the same:
    the cracked analysis (item 17's for .ebf imports, item 8's staged fibre model otherwise) runs for L beams
    (only the stadium riser's `unsymmetric_bending` stays elastic). One rule concerns the cracked fraction of
-   every section whose prestress is off its vertical centroidal axis (L beams, inverted tees with an
-   eccentric strand pattern, spandrels): Eriksson's cracked fraction f (`percentCracked`, item 2) adds to the
+   inverted tees, L beams and spandrels whose prestress is off the vertical centroidal axis (every L beam and
+   spandrel, inverted tees with an eccentric strand pattern; only these: see the hollow core below):
+   Eriksson's cracked fraction f (`percentCracked`, item 2) adds to the
    bottom-fibre stress the lateral bending of the prestress, P·(xc − xp)·(xv − xc)/Iyy at the worst bottom
    corner xv (transformed precast section with the strands bonded at x; xp the lateral line of the prestress
    force, the bonded strands' x weighted by their force A·fse·(transferred fraction) as their height ycg is;
@@ -625,7 +626,13 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    to 0.007 % at every point (live 16–30 %, total 14–25 % off before, f 0.15–0.23 low). The fb > fr gate
    holds on spandrels too: "T-Spandrel 40ft" / "fc8000 heavy" are 20 / 47 psi under fr where the term
    (235 / 237 psi) would crack them, and Eriksson's f is 0. The term is 0 for strand patterns centred on the
-   section (double tees, hollow core). Two limits of the same f: a combination without transient load
+   section, and dt_solver applies it to inverted tees, L beams and spandrels only: on a hollow core slab with
+   its strands off centre (holdouts "HO5 HC asym", 7 strands from 6 to 69 in on the 96 in slab, loads × 0.5
+   to 1.0) Eriksson's f is not this term - at midspan it needs −37.7 psi in one combination and at least
+   +49.7 psi in the other, so no single added stress fits, and the term (+203.6 psi) gave f 0.67–0.70 high
+   and the live deflection 142–152 % off. Without it f is 0.25–0.29 high there where Eriksson's is below 1
+   (open: Eriksson's rule for an off-centre hollow core is not found; hollow-core patterns are normally
+   symmetric, where the term is 0 and f matches). Two limits of the same f: a combination without transient load
    (1.0D) on a member its sustained load alone cracks has f = 1, (Ma − Mcr)/Ml → +∞ (Eriksson's
    percentCracked in the 1.0D combinations of "T-Inverted T 60ft fc7000" and of spandrel holdouts with the
    dead load × 3.0–5.5; no deflection depends on it). Not on every L beam: the 1.0D combinations of "T-L Beam
@@ -634,12 +641,19 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    leaves stages without load out of its f_k row); and an
    unsymmetric (laterally unrestrained, untopped) section takes its Mcr from its biaxial stresses, the moment
    at which the first vertex reaches fr, as its service stresses are (the Class U stadium riser: f = 0 as in
-   Eriksson, was 0.22 from the Izz-only bottom stress; no cracked riser has been compared, and its
-   deflection stays elastic either way). Load eccentricity plays no part (probed). Ruled out on the way:
+   Eriksson, was 0.22 from the Izz-only bottom stress). This riser rule is approximate (open): the template
+   riser is all-lightweight (λ 0.75), and on it with its loads × 2 and × 3 (holdouts, Class C) f is
+   0.018–0.036 high in every combination with fr = 7.5λ√f'c (Eriksson's implied Mcr, Ma − f·Ml at midspan,
+   2.1 % above the first-vertex one: 2568.5e3 vs 2514.6e3 lb-in) and 0.066–0.132 low with item 23's fr
+   without λ (first-vertex Mcr 2769.1e3), which the .ebf import uses - that fr is confirmed on the
+   sand-lightweight inverted tee, where fr with λ puts f 0.19 off. Neither fits (the first-vertex rule
+   would need fr ≈ 6.0√f'c); also not: Izz only +18 %, Izz plus the lateral term +12.7 %, gross biaxial
+   −2.5 %, its CrackingMoment 2732.9e3. The riser's deflection stays elastic either way (item 17). Load
+   eccentricity plays no part (probed). Ruled out on the way:
    I_eff/yb·(fr + fpe) (+0.9 %), gross moduli (+3.5 %), the full biaxial prestress stress with Izy at the
    corner (+11.7 %), NC-only moduli, principal-axis moduli, a scaled fr; on spandrels area weighting (82 psi
    of 237) and the biaxial prestress stress minus the Izz-only one (105 psi). dt_solver applies it with
-   `criteria.live_defl_cracked = "bilinear"` (.ebf imports) only; verify_all's f_k row checks it on every
+   `criteria.live_defl_cracked = "bilinear"` (.ebf imports) only; verify_all's f_k row checks f on every
    section, its live / total rows on the inverted tees, L beams and spandrels (deflection at every point).
    Live deflection of the 60 ft L beam −14.6 % → +0.40 % with this rule and the staged Icr of item 8
    (0.3–0.8 % below Eriksson's CompositeCracked.Izz), → 0.000 % with item 17's cracked analysis (total
@@ -774,7 +788,8 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
      (`Concrete.lambda_initial`; on their tension limits and on the release bars' development);
    - the Class U / T limits (7.5 / 12 √f'c) and the fr of the cracked live / total deflection carry no λ
      (not conservative; `criteria.lambda_rules = "eriksson"`, default `"conservative"` = λ on every tension
-     limit and fr = 7.5λ√f'c as ACI 24.2.3.5); horizontal shear λ on 80, 260 and 500 psi (item 14);
+     limit and fr = 7.5λ√f'c as ACI 24.2.3.5; the cracked all-lightweight riser of item 18 fits neither
+     fr); horizontal shear λ on 80, 260 and 500 psi (item 14);
    - bar development λ = 0.75 for any lightweight concrete (ACI Table 25.4.2.4; sand-lightweight too);
    - creep Kcr = 1.6 for sand-lightweight (item 7) in place; the creep term of the relaxation before the
      in-place stage (item 1) takes the release concrete's: 1.6 when its λ is 0.85, else 2.0
