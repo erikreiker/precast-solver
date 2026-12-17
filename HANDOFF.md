@@ -121,10 +121,11 @@ import, bar shrinkage + creep compression always), spandrel mixed pulls (item 3:
 to fpj and transfer-weighted mean pull on import; φMn ≤ 0.18 %, force / losses / stresses exact), stem mesh
 used for Av ('Av provided' mode) and mesh-wire development (ld = max(ACI, 2 × cross-wire spacing, 8 in)),
 stirrups in 'Av required' mode (ignored, as Eriksson), horizontal point moments (Eriksson ignores them unless
-lateral loads are included).
+lateral loads are included), relaxation before the in-place stage (item 1: PCI relaxation with the stage's
+losses × log10(t hr)/5, the 270 ksi low-relaxation constants for every strand, release losses at
+transportation / erection, on import; every stage's losses and stresses exact).
 
-1. **Early relaxation** (construction stage, ~0.1–0.3 % on prestress force; Magura used). Eriksson's RE is
-   0.73–0.79 × ours with ES identical; no single time function / stress ratio found (README item 1).
+1. (moved to Resolved: early relaxation, README item 1)
 2. **Flange bar development** — no case isolates it (DT overhang development zone only; ~4 % longer in Eriksson,
    possibly (cb + Ktr)/db = 2.4 for flange bars - untested).
 3. **Dap "modify concrete extents"** — recess not cut from the member analysis; Eriksson's own output for it

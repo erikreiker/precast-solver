@@ -190,7 +190,9 @@ CRITERIA_ENUMS = {
     "hs_method": ("ACI", "PCI"),
     "hs_fc": ("precast", "weakest"),
 }
-LOSS_ENUMS = {"method": ("PCI", "MANUAL"), "relaxation_pull": ("strand", "average")}
+LOSS_ENUMS = {"method": ("PCI", "MANUAL"), "relaxation_pull": ("strand", "average"),
+              "early_relaxation": ("magura", "eriksson"), "relaxation_constants": ("pci", "eriksson"),
+              "handling_losses": ("construction", "release")}
 
 
 def check_criteria_enums(crit):
@@ -315,7 +317,10 @@ def from_dict(d):
     losses = LossOptions(method=lo.get("method", "PCI"), humidity=lo.get("humidity", cr.get("humidity", 70.0)),
                          time_release_hr=lo.get("time_release_hr", 8.0), time_erection_hr=lo.get("time_erection_hr", 720.0),
                          manual_initial=lo.get("manual_initial", 0.15), manual_final=lo.get("manual_final", 0.20),
-                         relaxation_pull=lo.get("relaxation_pull", "strand"))
+                         relaxation_pull=lo.get("relaxation_pull", "strand"),
+                         early_relaxation=lo.get("early_relaxation", "magura"),
+                         relaxation_constants=lo.get("relaxation_constants", "pci"),
+                         handling_losses=lo.get("handling_losses", "construction"))
     combos = lambda key, default: ([LoadCombination(c["label"], dict(c["factors"]), c.get("include", True)) for c in cr[key]]
                                    if key in cr else [LoadCombination(c.label, dict(c.factors), c.include) for c in default])
     crit = Criteria(service_combos=combos("service_combos", DEFAULT_SERVICE),

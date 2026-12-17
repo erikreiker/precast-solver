@@ -23,7 +23,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.23% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -33,8 +34,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -85,7 +86,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.14% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -95,8 +97,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -128,11 +130,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.1703 | 0.1706 | -0.000217 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.04878 | -0.04897 | +0.0001879 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.1084 | 0.1088 | -0.0004176 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.1216 | 0.1216 | -2.902e-05 | ok - construction prestress (README known difference 1) |
-| total at bottom (in) | 0.2787 | 0.2794 | -0.0006346 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) | 0.1706 | 0.1706 | +1.931e-05 | ok - integration of P(x) between the analysis points |
+| flexure at top (in) | -0.04898 | -0.04897 | -1.298e-05 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.1089 | 0.1088 | +2.884e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.1216 | 0.1216 | +6.337e-06 | ok |
+| total at bottom (in) | 0.2794 | 0.2794 | +4.815e-05 | ok - integration of P(x) between the analysis points |
 | axial (centroid) shortening (in) (Eriksson P) | 0.1706 | 0.1706 | -5.551e-17 | ok - same formulas, Eriksson's prestress |
 | flexure at top (in) (Eriksson P) | -0.04897 | -0.04897 | +2.832e-10 | ok - same formulas, Eriksson's prestress |
 | flexure at bottom (in) (Eriksson P) | 0.1088 | 0.1088 | -6.294e-10 | ok - same formulas, Eriksson's prestress |
@@ -160,7 +162,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.15% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -170,8 +173,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -203,11 +206,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.1933 | 0.1935 | -0.000236 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.04999 | -0.05019 | +0.0002081 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.1111 | 0.1116 | -0.0004625 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.1433 | 0.1433 | -2.791e-05 | ok - construction prestress (README known difference 1) |
-| total at bottom (in) | 0.3044 | 0.3051 | -0.0006985 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) | 0.1936 | 0.1935 | +3.984e-05 | ok - integration of P(x) between the analysis points |
+| flexure at top (in) | -0.05022 | -0.05019 | -2.68e-05 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.1116 | 0.1116 | +5.956e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.1433 | 0.1433 | +1.304e-05 | ok |
+| total at bottom (in) | 0.3052 | 0.3051 | +9.939e-05 | ok - integration of P(x) between the analysis points |
 | axial (centroid) shortening (in) (Eriksson P) | 0.1935 | 0.1935 | -1.11e-16 | ok - same formulas, Eriksson's prestress |
 | flexure at top (in) (Eriksson P) | -0.05019 | -0.05019 | +8.27e-12 | ok - same formulas, Eriksson's prestress |
 | flexure at bottom (in) (Eriksson P) | 0.1116 | 0.1116 | -1.838e-11 | ok - same formulas, Eriksson's prestress |
@@ -235,7 +238,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.24% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -245,8 +249,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.02% | ok |
-| transfer..construction loss RE | 0.44% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -278,11 +282,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.1869 | 0.1872 | -0.0003143 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.04175 | -0.04204 | +0.0002911 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.09278 | 0.09343 | -0.0006469 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.1452 | 0.1452 | -2.319e-05 | ok - construction prestress (README known difference 1) |
-| total at bottom (in) | 0.2797 | 0.2807 | -0.0009612 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) | 0.1873 | 0.1872 | +3.581e-05 | ok - integration of P(x) between the analysis points |
+| flexure at top (in) | -0.04207 | -0.04204 | -2.972e-05 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.09349 | 0.09343 | +6.606e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.1452 | 0.1452 | +6.082e-06 | ok |
+| total at bottom (in) | 0.2808 | 0.2807 | +0.0001019 | ok - integration of P(x) between the analysis points |
 | axial (centroid) shortening (in) (Eriksson P) | 0.1872 | 0.1872 | +0 | ok - same formulas, Eriksson's prestress |
 | flexure at top (in) (Eriksson P) | -0.04204 | -0.04204 | +2.359e-11 | ok - same formulas, Eriksson's prestress |
 | flexure at bottom (in) (Eriksson P) | 0.09343 | 0.09343 | -5.243e-11 | ok - same formulas, Eriksson's prestress |
@@ -310,7 +314,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.16% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -320,8 +325,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -353,11 +358,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.2261 | 0.2264 | -0.000322 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.06328 | -0.06357 | +0.0002876 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.1406 | 0.1413 | -0.0006391 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.1628 | 0.1628 | -3.437e-05 | ok - construction prestress (README known difference 1) |
-| total at bottom (in) | 0.3667 | 0.3677 | -0.0009611 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) | 0.2264 | 0.2264 | +6.081e-06 | ok |
+| flexure at top (in) | -0.06358 | -0.06357 | -7.95e-06 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.1413 | 0.1413 | +1.767e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.1628 | 0.1628 | -1.869e-06 | ok |
+| total at bottom (in) | 0.3677 | 0.3677 | +2.375e-05 | ok |
 | axial (centroid) shortening (in) (Eriksson P) | 0.2264 | 0.2264 | +5.551e-17 | ok - same formulas, Eriksson's prestress |
 | flexure at top (in) (Eriksson P) | -0.06357 | -0.06357 | +1.676e-11 | ok - same formulas, Eriksson's prestress |
 | flexure at bottom (in) (Eriksson P) | 0.1413 | 0.1413 | -3.726e-11 | ok - same formulas, Eriksson's prestress |
@@ -385,7 +390,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.18% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -395,8 +401,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -428,11 +434,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.2164 | 0.2167 | -0.0003049 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.04902 | -0.04928 | +0.0002599 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.1089 | 0.1095 | -0.0005775 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.1673 | 0.1674 | -4.506e-05 | ok - construction prestress (README known difference 1) |
-| total at bottom (in) | 0.3253 | 0.3262 | -0.0008824 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) | 0.2167 | 0.2167 | +1.22e-05 | ok |
+| flexure at top (in) | -0.04929 | -0.04928 | -1.05e-05 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.1095 | 0.1095 | +2.334e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.1674 | 0.1674 | +1.694e-06 | ok |
+| total at bottom (in) | 0.3262 | 0.3262 | +3.554e-05 | ok - integration of P(x) between the analysis points |
 | axial (centroid) shortening (in) (Eriksson P) | 0.2167 | 0.2167 | -2.776e-17 | ok - same formulas, Eriksson's prestress |
 | flexure at top (in) (Eriksson P) | -0.04928 | -0.04928 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
 | flexure at bottom (in) (Eriksson P) | 0.1095 | 0.1095 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
@@ -460,7 +466,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.18% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -470,8 +477,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -503,11 +510,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.2164 | 0.2167 | -0.0003047 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.04902 | -0.04928 | +0.0002597 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.1089 | 0.1095 | -0.0005772 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.1673 | 0.1674 | -4.5e-05 | ok - construction prestress (README known difference 1) |
-| total at bottom (in) | 0.3253 | 0.3262 | -0.0008819 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) | 0.2167 | 0.2167 | +1.239e-05 | ok |
+| flexure at top (in) | -0.04929 | -0.04928 | -1.063e-05 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.1095 | 0.1095 | +2.363e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.1674 | 0.1674 | +1.761e-06 | ok |
+| total at bottom (in) | 0.3262 | 0.3262 | +3.602e-05 | ok - integration of P(x) between the analysis points |
 | axial (centroid) shortening (in) (Eriksson P) | 0.2167 | 0.2167 | -2.776e-17 | ok - same formulas, Eriksson's prestress |
 | flexure at top (in) (Eriksson P) | -0.04928 | -0.04928 | +3.758e-10 | ok - same formulas, Eriksson's prestress |
 | flexure at bottom (in) (Eriksson P) | 0.1095 | 0.1095 | -8.351e-10 | ok - same formulas, Eriksson's prestress |
@@ -535,7 +542,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.18% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -545,8 +553,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -643,11 +651,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.2164 | 0.2167 | -0.0003049 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.04902 | -0.04928 | +0.0002599 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.1089 | 0.1095 | -0.0005775 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.1673 | 0.1674 | -4.506e-05 | ok - construction prestress (README known difference 1) |
-| total at bottom (in) | 0.3253 | 0.3262 | -0.0008824 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) | 0.2167 | 0.2167 | +1.22e-05 | ok |
+| flexure at top (in) | -0.04929 | -0.04928 | -1.05e-05 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.1095 | 0.1095 | +2.334e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.1674 | 0.1674 | +1.694e-06 | ok |
+| total at bottom (in) | 0.3262 | 0.3262 | +3.554e-05 | ok - integration of P(x) between the analysis points |
 | axial (centroid) shortening (in) (Eriksson P) | 0.2167 | 0.2167 | -2.776e-17 | ok - same formulas, Eriksson's prestress |
 | flexure at top (in) (Eriksson P) | -0.04928 | -0.04928 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
 | flexure at bottom (in) (Eriksson P) | 0.1095 | 0.1095 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
@@ -675,7 +683,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 557.74% | KNOWN |
+| transfer stresses | 557.77% | KNOWN |
+| transfer..construction stresses | 557.77% | KNOWN |
 | in-place stresses | 709.71% | KNOWN |
 | phiMn along member | 1252.87% | KNOWN |
 | phiVn along member | 211.90% | KNOWN |
@@ -685,8 +694,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear phiVnh max | 77.78% | KNOWN |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 3.39% | KNOWN |
-| transfer..construction loss ES | 1.14% | KNOWN |
-| transfer..construction loss RE | 1.45% | KNOWN |
+| transfer..construction loss ES | 1.12% | KNOWN |
+| transfer..construction loss RE | 1.09% | KNOWN |
 | Mu along member (every combination) | 0.31% | KNOWN |
 | Vc along member (every combination) | 211.90% | KNOWN |
 | Vci along member (every combination) | 1386067.81% | KNOWN |
@@ -783,11 +792,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.2164 | 0.2142 | +0.002113 | KNOWN - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.04902 | -0.04696 | -0.00206 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.1089 | 0.1044 | +0.004577 | KNOWN - construction prestress (README known difference 1) |
-| total at top (in) | 0.1673 | 0.1673 | +5.36e-05 | ok - construction prestress (README known difference 1) |
-| total at bottom (in) | 0.3253 | 0.3186 | +0.00669 | KNOWN - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) | 0.2167 | 0.2142 | +0.00243 | KNOWN - integration of P(x) between the analysis points |
+| flexure at top (in) | -0.04929 | -0.04696 | -0.00233 | KNOWN - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.1095 | 0.1044 | +0.005178 | KNOWN - integration of P(x) between the analysis points |
+| total at top (in) | 0.1674 | 0.1673 | +0.0001004 | ok - integration of P(x) between the analysis points |
+| total at bottom (in) | 0.3262 | 0.3186 | +0.007608 | KNOWN - integration of P(x) between the analysis points |
 | axial (centroid) shortening (in) (Eriksson P) | 0.2141 | 0.2142 | -0.0001345 | KNOWN - same formulas, Eriksson's prestress |
 | flexure at top (in) (Eriksson P) | -0.04695 | -0.04696 | +1.192e-05 | ok - same formulas, Eriksson's prestress |
 | flexure at bottom (in) (Eriksson P) | 0.1043 | 0.1044 | -2.649e-05 | ok - same formulas, Eriksson's prestress |
@@ -815,7 +824,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.18% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -825,8 +835,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -892,11 +902,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.2164 | 0.2167 | -0.0003049 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.04902 | -0.04928 | +0.0002599 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.1089 | 0.1095 | -0.0005775 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.1673 | 0.1674 | -4.506e-05 | ok - construction prestress (README known difference 1) |
-| total at bottom (in) | 0.3253 | 0.3262 | -0.0008824 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) | 0.2167 | 0.2167 | +1.22e-05 | ok |
+| flexure at top (in) | -0.04929 | -0.04928 | -1.05e-05 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.1095 | 0.1095 | +2.334e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.1674 | 0.1674 | +1.694e-06 | ok |
+| total at bottom (in) | 0.3262 | 0.3262 | +3.554e-05 | ok - integration of P(x) between the analysis points |
 | axial (centroid) shortening (in) (Eriksson P) | 0.2167 | 0.2167 | -2.776e-17 | ok - same formulas, Eriksson's prestress |
 | flexure at top (in) (Eriksson P) | -0.04928 | -0.04928 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
 | flexure at bottom (in) (Eriksson P) | 0.1095 | 0.1095 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
@@ -924,7 +934,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.18% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -934,8 +945,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -1032,11 +1043,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.2164 | 0.2167 | -0.0003049 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.04902 | -0.04928 | +0.0002599 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.1089 | 0.1095 | -0.0005775 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.1673 | 0.1674 | -4.506e-05 | ok - construction prestress (README known difference 1) |
-| total at bottom (in) | 0.3253 | 0.3262 | -0.0008824 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) | 0.2167 | 0.2167 | +1.22e-05 | ok |
+| flexure at top (in) | -0.04929 | -0.04928 | -1.05e-05 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.1095 | 0.1095 | +2.334e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.1674 | 0.1674 | +1.694e-06 | ok |
+| total at bottom (in) | 0.3262 | 0.3262 | +3.554e-05 | ok - integration of P(x) between the analysis points |
 | axial (centroid) shortening (in) (Eriksson P) | 0.2167 | 0.2167 | -2.776e-17 | ok - same formulas, Eriksson's prestress |
 | flexure at top (in) (Eriksson P) | -0.04928 | -0.04928 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
 | flexure at bottom (in) (Eriksson P) | 0.1095 | 0.1095 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
@@ -1064,321 +1075,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.18% | ok |
-| in-place stresses | 0.00% | ok |
-| phiMn along member | 0.00% | ok |
-| phiVn along member | 0.00% | ok |
-| final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.00% | ok |
-| horizontal shear Av required | 0.00% | ok |
-| horizontal shear phiVnh max | 0.00% | ok |
-| crack control required (points differing) | 0 | ok |
-| in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
-| Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.00% | ok |
-| Vci along member (every combination) | 0.00% | ok |
-| Vcw along member (every combination) | 0.00% | ok |
-
-| bearing | dt_solver | Eriksson | Diff | Status |
-|---|---:|---:|---:|---|
-| Vu (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
-| Vu sustained (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
-| service reaction (lb) | 1.614e+04 | 1.614e+04 | +0.001934 | ok - worst: start, 1.4D |
-| Nu (lb) | 4518 | 4518 | +0.0005414 | ok - worst: start, 1.4D |
-| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
-| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
-| Cr | 0.7051 | 0.7051 | -1.236e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
-| phiBn (lb) | 7.012e+04 | 7.012e+04 | -0.00123 | ok - worst: start, 1.2D + 1.6L + 0.5R |
-| Utilization | -2.368 | -2.368 | +2.837e-07 | ok - worst: start, 1.4D |
-| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
-| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
-| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
-| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
-| Avf (in2) | 0.1476 | 0.1476 | +1.769e-08 | ok - worst: start, 1.4D |
-| An (in2) | 0.1004 | 0.1004 | +1.203e-08 | ok - worst: start, 1.4D |
-| Ash (in2) | 0.07295 | 0.07295 | +8.742e-09 | ok - worst: start, 1.4D |
-| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
-| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
-| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
-| reinforcement required | False | False | same | ok |
-| confinement required | False | False | same | ok |
-
-| shortening | dt_solver | Eriksson | Diff | Status |
-|---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.2164 | 0.2167 | -0.0003049 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.04902 | -0.04928 | +0.0002599 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.1089 | 0.1095 | -0.0005775 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.1673 | 0.1674 | -4.506e-05 | ok - construction prestress (README known difference 1) |
-| total at bottom (in) | 0.3253 | 0.3262 | -0.0008824 | ok - construction prestress (README known difference 1) |
-| axial (centroid) shortening (in) (Eriksson P) | 0.2167 | 0.2167 | -2.776e-17 | ok - same formulas, Eriksson's prestress |
-| flexure at top (in) (Eriksson P) | -0.04928 | -0.04928 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
-| flexure at bottom (in) (Eriksson P) | 0.1095 | 0.1095 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
-| total at top (in) (Eriksson P) | 0.1674 | 0.1674 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
-| total at bottom (in) (Eriksson P) | 0.3262 | 0.3262 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
-
-## DT 50ft harped 2pt
-
-| Quantity | dt_solver | Eriksson | Diff | Status |
-|---|---:|---:|---:|---|
-| Mu (kip-ft) | 859.1 | 859.1 | +0.0 | ok |
-| phiMn (kip-ft) | 927.3 | 927.3 | -0.0 | ok |
-| Mu/phiMn | 0.926 | 0.926 | +0.000 | ok |
-| fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
-| Vu (kip) | 68.7 | 68.7 | +0.0 | ok |
-| Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
-| vuh (psi) | 18.7 | 18.7 | +0.0 | ok |
-| ft any fibre (psi) | 411 | 411 | +0 | ok |
-| fc total (psi) | 954 | 954 | -0 | ok |
-| fc sustained (psi) | 954 | 954 | -0 | ok |
-| live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.02 | -0.01 | -0.00 | ok |
-| losses (%) | 10.7 | 10.7 | -0.0 | ok |
-| service class | U | U | same | ok |
-
-| Point-by-point (worst over all analysis points) | Difference | Status |
-|---|---:|---|
-| transfer stresses | 0.17% | ok |
-| in-place stresses | 0.00% | ok |
-| phiMn along member | 0.00% | ok |
-| phiVn along member | 0.00% | ok |
-| final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.00% | ok |
-| horizontal shear Av required | 0.00% | ok |
-| horizontal shear phiVnh max | 0.00% | ok |
-| crack control required (points differing) | 0 | ok |
-| in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
-| Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.00% | ok |
-| Vci along member (every combination) | 0.00% | ok |
-| Vcw along member (every combination) | 0.00% | ok |
-
-| bearing | dt_solver | Eriksson | Diff | Status |
-|---|---:|---:|---:|---|
-| Vu (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
-| Vu sustained (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
-| service reaction (lb) | 1.614e+04 | 1.614e+04 | +0.001934 | ok - worst: start, 1.4D |
-| Nu (lb) | 4518 | 4518 | +0.0005414 | ok - worst: start, 1.4D |
-| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
-| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
-| Cr | 0.7051 | 0.7051 | -1.236e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
-| phiBn (lb) | 7.012e+04 | 7.012e+04 | -0.00123 | ok - worst: start, 1.2D + 1.6L + 0.5R |
-| Utilization | -2.368 | -2.368 | +2.837e-07 | ok - worst: start, 1.4D |
-| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
-| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
-| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
-| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
-| Avf (in2) | 0.1476 | 0.1476 | +1.769e-08 | ok - worst: start, 1.4D |
-| An (in2) | 0.1004 | 0.1004 | +1.203e-08 | ok - worst: start, 1.4D |
-| Ash (in2) | 0.07295 | 0.07295 | +8.742e-09 | ok - worst: start, 1.4D |
-| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
-| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
-| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
-| reinforcement required | False | False | same | ok |
-| confinement required | False | False | same | ok |
-
-| shortening | dt_solver | Eriksson | Diff | Status |
-|---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.216 | 0.2163 | -0.0003054 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.05387 | -0.05414 | +0.0002763 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.1197 | 0.1203 | -0.0006139 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.1622 | 0.1622 | -2.919e-05 | ok - construction prestress (README known difference 1) |
-| total at bottom (in) | 0.3357 | 0.3367 | -0.0009194 | ok - construction prestress (README known difference 1) |
-| axial (centroid) shortening (in) (Eriksson P) | 0.2163 | 0.2163 | -2.776e-17 | ok - same formulas, Eriksson's prestress |
-| flexure at top (in) (Eriksson P) | -0.05414 | -0.05414 | +1.683e-11 | ok - same formulas, Eriksson's prestress |
-| flexure at bottom (in) (Eriksson P) | 0.1203 | 0.1203 | -3.741e-11 | ok - same formulas, Eriksson's prestress |
-| total at top (in) (Eriksson P) | 0.1622 | 0.1622 | +1.683e-11 | ok - same formulas, Eriksson's prestress |
-| total at bottom (in) (Eriksson P) | 0.3367 | 0.3367 | -3.741e-11 | ok - same formulas, Eriksson's prestress |
-
-## DT 50ft horizontal moment
-
-| Quantity | dt_solver | Eriksson | Diff | Status |
-|---|---:|---:|---:|---|
-| Mu (kip-ft) | 859.1 | 859.1 | +0.0 | ok |
-| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
-| Mu/phiMn | 0.972 | 0.972 | +0.000 | ok |
-| fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
-| Vu (kip) | 68.7 | 68.7 | +0.0 | ok |
-| Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
-| vuh (psi) | 18.7 | 18.7 | +0.0 | ok |
-| ft any fibre (psi) | 506 | 506 | +0 | ok |
-| fc total (psi) | 944 | 944 | -0 | ok |
-| fc sustained (psi) | 944 | 944 | -0 | ok |
-| live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.12 | -0.12 | -0.00 | ok |
-| losses (%) | 9.7 | 9.7 | -0.0 | ok |
-| service class | U | U | same | ok |
-
-| Point-by-point (worst over all analysis points) | Difference | Status |
-|---|---:|---|
-| transfer stresses | 0.18% | ok |
-| in-place stresses | 0.00% | ok |
-| phiMn along member | 0.00% | ok |
-| phiVn along member | 0.00% | ok |
-| final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.00% | ok |
-| horizontal shear Av required | 0.00% | ok |
-| horizontal shear phiVnh max | 0.00% | ok |
-| crack control required (points differing) | 0 | ok |
-| in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
-| Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.00% | ok |
-| Vci along member (every combination) | 0.00% | ok |
-| Vcw along member (every combination) | 0.00% | ok |
-
-## DT 50ft humid 90 60 days
-
-| Quantity | dt_solver | Eriksson | Diff | Status |
-|---|---:|---:|---:|---|
-| Mu (kip-ft) | 859.1 | 859.1 | +0.0 | ok |
-| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
-| Mu/phiMn | 0.972 | 0.972 | +0.000 | ok |
-| fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
-| Vu (kip) | 68.7 | 68.7 | +0.0 | ok |
-| Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
-| vuh (psi) | 18.7 | 18.7 | +0.0 | ok |
-| ft any fibre (psi) | 466 | 466 | +0 | ok |
-| fc total (psi) | 976 | 976 | -0 | ok |
-| fc sustained (psi) | 976 | 976 | -0 | ok |
-| live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.13 | -0.12 | -0.00 | ok |
-| losses (%) | 7.5 | 7.5 | -0.0 | ok |
-| service class | U | U | same | ok |
-
-| Point-by-point (worst over all analysis points) | Difference | Status |
-|---|---:|---|
-| transfer stresses | 0.15% | ok |
-| in-place stresses | 0.00% | ok |
-| phiMn along member | 0.00% | ok |
-| phiVn along member | 0.00% | ok |
-| final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.00% | ok |
-| horizontal shear Av required | 0.00% | ok |
-| horizontal shear phiVnh max | 0.00% | ok |
-| crack control required (points differing) | 0 | ok |
-| in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.35% | KNOWN |
-| Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.00% | ok |
-| Vci along member (every combination) | 0.00% | ok |
-| Vcw along member (every combination) | 0.00% | ok |
-
-| shortening | dt_solver | Eriksson | Diff | Status |
-|---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.1787 | 0.179 | -0.0002988 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.0489 | -0.04916 | +0.0002512 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.1087 | 0.1092 | -0.0005583 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.1298 | 0.1299 | -4.757e-05 | ok - construction prestress (README known difference 1) |
-| total at bottom (in) | 0.2874 | 0.2883 | -0.0008571 | ok - construction prestress (README known difference 1) |
-| axial (centroid) shortening (in) (Eriksson P) | 0.179 | 0.179 | +1.11e-16 | ok - same formulas, Eriksson's prestress |
-| flexure at top (in) (Eriksson P) | -0.04916 | -0.04916 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
-| flexure at bottom (in) (Eriksson P) | 0.1092 | 0.1092 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
-| total at top (in) (Eriksson P) | 0.1299 | 0.1299 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
-| total at bottom (in) (Eriksson P) | 0.2883 | 0.2883 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
-
-## DT 50ft lightweight
-
-| Quantity | dt_solver | Eriksson | Diff | Status |
-|---|---:|---:|---:|---|
-| Mu (kip-ft) | 805.0 | 805.0 | +0.0 | ok |
-| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
-| Mu/phiMn | 0.911 | 0.911 | +0.000 | ok |
-| fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
-| Vu (kip) | 64.4 | 64.4 | +0.0 | ok |
-| Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
-| vuh (psi) | 17.5 | 17.5 | +0.0 | ok |
-| ft any fibre (psi) | 372 | 372 | +0 | ok |
-| fc total (psi) | 907 | 907 | -0 | ok |
-| fc sustained (psi) | 907 | 907 | -0 | ok |
-| live defl (in) | -0.30 | -0.30 | -0.00 | ok |
-| total defl (in) | 0.00 | 0.00 | +0.00 | ok |
-| losses (%) | 13.2 | 13.2 | -0.0 | ok |
-| service class | U | U | same | ok |
-
-| Point-by-point (worst over all analysis points) | Difference | Status |
-|---|---:|---|
-| transfer stresses | 0.15% | ok |
-| in-place stresses | 0.00% | ok |
-| phiMn along member | 0.00% | ok |
-| phiVn along member | 0.00% | ok |
-| final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.00% | ok |
-| horizontal shear Av required | 0.00% | ok |
-| horizontal shear phiVnh max | 0.00% | ok |
-| crack control required (points differing) | 0 | ok |
-| in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
-| Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.00% | ok |
-| Vci along member (every combination) | 0.00% | ok |
-| Vcw along member (every combination) | 0.00% | ok |
-
-| bearing | dt_solver | Eriksson | Diff | Status |
-|---|---:|---:|---:|---|
-| Vu (lb) | 2.007e+04 | 2.007e+04 | +0.002587 | ok - worst: start, 1.4D |
-| Vu sustained (lb) | 1.72e+04 | 1.72e+04 | +0.002217 | ok - worst: start, 1.2D + 1.6L + 0.5R |
-| service reaction (lb) | 1.433e+04 | 1.433e+04 | +0.001848 | ok - worst: start, 1.4D |
-| Nu (lb) | 4013 | 4013 | +0.0005173 | ok - worst: start, 1.4D |
-| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
-| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
-| Cr | 0.718 | 0.718 | -1.446e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
-| phiBn (lb) | 7.14e+04 | 7.14e+04 | -0.001438 | ok - worst: start, 1.2D + 1.6L + 0.5R |
-| Utilization | -2.665 | -2.665 | +3.436e-07 | ok - worst: start, 1.4D |
-| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
-| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
-| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
-| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
-| Avf (in2) | 0.1312 | 0.1312 | +1.691e-08 | ok - worst: start, 1.4D |
-| An (in2) | 0.08919 | 0.08919 | +1.15e-08 | ok - worst: start, 1.4D |
-| Ash (in2) | 0.06481 | 0.06481 | +8.353e-09 | ok - worst: start, 1.4D |
-| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
-| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
-| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
-| reinforcement required | False | False | same | ok |
-| confinement required | False | False | same | ok |
-
-| shortening | dt_solver | Eriksson | Diff | Status |
-|---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.2554 | 0.2558 | -0.0003908 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.07637 | -0.0767 | +0.0003244 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.1697 | 0.1705 | -0.0007209 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.179 | 0.1791 | -6.643e-05 | ok - construction prestress (README known difference 1) |
-| total at bottom (in) | 0.4251 | 0.4262 | -0.001112 | ok - construction prestress (README known difference 1) |
-| axial (centroid) shortening (in) (Eriksson P) | 0.2558 | 0.2558 | +0 | ok - same formulas, Eriksson's prestress |
-| flexure at top (in) (Eriksson P) | -0.0767 | -0.0767 | +8.058e-12 | ok - same formulas, Eriksson's prestress |
-| flexure at bottom (in) (Eriksson P) | 0.1705 | 0.1705 | -1.791e-11 | ok - same formulas, Eriksson's prestress |
-| total at top (in) (Eriksson P) | 0.1791 | 0.1791 | +8.058e-12 | ok - same formulas, Eriksson's prestress |
-| total at bottom (in) (Eriksson P) | 0.4262 | 0.4262 | -1.791e-11 | ok - same formulas, Eriksson's prestress |
-
-## DT 50ft manual losses
-
-| Quantity | dt_solver | Eriksson | Diff | Status |
-|---|---:|---:|---:|---|
-| Mu (kip-ft) | 859.1 | 859.1 | +0.0 | ok |
-| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
-| Mu/phiMn | 0.972 | 0.972 | +0.000 | ok |
-| fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
-| Vu (kip) | 68.7 | 68.7 | +0.0 | ok |
-| Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
-| vuh (psi) | 18.7 | 18.7 | +0.0 | ok |
-| ft any fibre (psi) | 547 | 547 | +0 | ok |
-| fc total (psi) | 980 | 980 | -0 | ok |
-| fc sustained (psi) | 980 | 980 | -0 | ok |
-| live defl (in) | -0.27 | -0.27 | -0.00 | ok |
-| total defl (in) | -0.18 | -0.18 | -0.00 | ok |
-| losses (%) | 12.0 | 12.0 | +0.0 | ok |
-| service class | T | T | same | ok |
-
-| Point-by-point (worst over all analysis points) | Difference | Status |
-|---|---:|---|
 | transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -1421,41 +1119,40 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.2163 | 0.2162 | +4.776e-05 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.04897 | -0.04893 | -4.085e-05 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.1088 | 0.1087 | +9.079e-05 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.1673 | 0.1673 | +6.902e-06 | ok |
-| total at bottom (in) | 0.3251 | 0.325 | +0.0001385 | ok - construction prestress (README known difference 1) |
-| axial (centroid) shortening (in) (Eriksson P) | 0.2162 | 0.2162 | +0 | ok - same formulas, Eriksson's prestress |
-| flexure at top (in) (Eriksson P) | -0.04893 | -0.04893 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
-| flexure at bottom (in) (Eriksson P) | 0.1087 | 0.1087 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
-| total at top (in) (Eriksson P) | 0.1673 | 0.1673 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
-| total at bottom (in) (Eriksson P) | 0.325 | 0.325 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
+| axial (centroid) shortening (in) | 0.2167 | 0.2167 | +1.22e-05 | ok |
+| flexure at top (in) | -0.04929 | -0.04928 | -1.05e-05 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.1095 | 0.1095 | +2.334e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.1674 | 0.1674 | +1.694e-06 | ok |
+| total at bottom (in) | 0.3262 | 0.3262 | +3.554e-05 | ok - integration of P(x) between the analysis points |
+| axial (centroid) shortening (in) (Eriksson P) | 0.2167 | 0.2167 | -2.776e-17 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.04928 | -0.04928 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1095 | 0.1095 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1674 | 0.1674 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.3262 | 0.3262 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
 
-## DT 50ft mesh
+## DT 50ft harped 2pt
 
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 859.1 | 859.1 | +0.0 | ok |
-| phiMn (kip-ft) | 906.2 | 906.2 | -0.0 | ok |
-| Mu/phiMn | 0.948 | 0.948 | +0.000 | ok |
+| phiMn (kip-ft) | 927.3 | 927.3 | -0.0 | ok |
+| Mu/phiMn | 0.926 | 0.926 | +0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 68.7 | 68.7 | +0.0 | ok |
 | Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
 | vuh (psi) | 18.7 | 18.7 | +0.0 | ok |
-| ft any fibre (psi) | 504 | 504 | +0 | ok |
-| fc total (psi) | 942 | 942 | -0 | ok |
-| fc sustained (psi) | 942 | 942 | -0 | ok |
+| ft any fibre (psi) | 411 | 411 | +0 | ok |
+| fc total (psi) | 954 | 954 | -0 | ok |
+| fc sustained (psi) | 954 | 954 | -0 | ok |
 | live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.12 | -0.12 | -0.00 | ok |
-| losses (%) | 9.7 | 9.7 | -0.0 | ok |
+| total defl (in) | -0.02 | -0.01 | -0.00 | ok |
+| losses (%) | 10.7 | 10.7 | -0.0 | ok |
 | service class | U | U | same | ok |
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.18% | ok |
-| release As required | 0.00% | ok |
-| release As provided | 0.00% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -1465,8 +1162,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -1498,11 +1195,332 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.2158 | 0.2161 | -0.0003031 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.04893 | -0.04919 | +0.0002591 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.1087 | 0.1093 | -0.0005757 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.1669 | 0.1669 | -4.408e-05 | ok - construction prestress (README known difference 1) |
-| total at bottom (in) | 0.3245 | 0.3254 | -0.0008789 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) | 0.2164 | 0.2163 | +7.094e-06 | ok |
+| flexure at top (in) | -0.05415 | -0.05414 | -5.751e-06 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.1203 | 0.1203 | +1.278e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.1622 | 0.1622 | +1.344e-06 | ok |
+| total at bottom (in) | 0.3367 | 0.3367 | +1.987e-05 | ok |
+| axial (centroid) shortening (in) (Eriksson P) | 0.2163 | 0.2163 | -2.776e-17 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.05414 | -0.05414 | +1.683e-11 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1203 | 0.1203 | -3.741e-11 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1622 | 0.1622 | +1.683e-11 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.3367 | 0.3367 | -3.741e-11 | ok - same formulas, Eriksson's prestress |
+
+## DT 50ft horizontal moment
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 859.1 | 859.1 | +0.0 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
+| Mu/phiMn | 0.972 | 0.972 | +0.000 | ok |
+| fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
+| Vu (kip) | 68.7 | 68.7 | +0.0 | ok |
+| Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
+| vuh (psi) | 18.7 | 18.7 | +0.0 | ok |
+| ft any fibre (psi) | 506 | 506 | +0 | ok |
+| fc total (psi) | 944 | 944 | -0 | ok |
+| fc sustained (psi) | 944 | 944 | -0 | ok |
+| live defl (in) | -0.23 | -0.23 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | -0.00 | ok |
+| losses (%) | 9.7 | 9.7 | -0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+
+## DT 50ft humid 90 60 days
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 859.1 | 859.1 | +0.0 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
+| Mu/phiMn | 0.972 | 0.972 | +0.000 | ok |
+| fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
+| Vu (kip) | 68.7 | 68.7 | +0.0 | ok |
+| Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
+| vuh (psi) | 18.7 | 18.7 | +0.0 | ok |
+| ft any fibre (psi) | 466 | 466 | +0 | ok |
+| fc total (psi) | 976 | 976 | -0 | ok |
+| fc sustained (psi) | 976 | 976 | -0 | ok |
+| live defl (in) | -0.23 | -0.23 | -0.00 | ok |
+| total defl (in) | -0.13 | -0.12 | -0.00 | ok |
+| losses (%) | 7.5 | 7.5 | -0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.1791 | 0.179 | +1.083e-05 | ok |
+| flexure at top (in) | -0.04916 | -0.04916 | -9.186e-06 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.1093 | 0.1092 | +2.042e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.1299 | 0.1299 | +1.643e-06 | ok |
+| total at bottom (in) | 0.2883 | 0.2883 | +3.124e-05 | ok - integration of P(x) between the analysis points |
+| axial (centroid) shortening (in) (Eriksson P) | 0.179 | 0.179 | +1.11e-16 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.04916 | -0.04916 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1092 | 0.1092 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1299 | 0.1299 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.2883 | 0.2883 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
+
+## DT 50ft lightweight
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 805.0 | 805.0 | +0.0 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
+| Mu/phiMn | 0.911 | 0.911 | +0.000 | ok |
+| fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
+| Vu (kip) | 64.4 | 64.4 | +0.0 | ok |
+| Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
+| vuh (psi) | 17.5 | 17.5 | +0.0 | ok |
+| ft any fibre (psi) | 372 | 372 | +0 | ok |
+| fc total (psi) | 907 | 907 | -0 | ok |
+| fc sustained (psi) | 907 | 907 | -0 | ok |
+| live defl (in) | -0.30 | -0.30 | -0.00 | ok |
+| total defl (in) | 0.00 | 0.00 | +0.00 | ok |
+| losses (%) | 13.2 | 13.2 | -0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.007e+04 | 2.007e+04 | +0.002587 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 1.72e+04 | 1.72e+04 | +0.002217 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| service reaction (lb) | 1.433e+04 | 1.433e+04 | +0.001848 | ok - worst: start, 1.4D |
+| Nu (lb) | 4013 | 4013 | +0.0005173 | ok - worst: start, 1.4D |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.718 | 0.718 | -1.446e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 7.14e+04 | 7.14e+04 | -0.001438 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Utilization | -2.665 | -2.665 | +3.436e-07 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1312 | 0.1312 | +1.691e-08 | ok - worst: start, 1.4D |
+| An (in2) | 0.08919 | 0.08919 | +1.15e-08 | ok - worst: start, 1.4D |
+| Ash (in2) | 0.06481 | 0.06481 | +8.353e-09 | ok - worst: start, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.2558 | 0.2558 | +1.743e-05 | ok |
+| flexure at top (in) | -0.07672 | -0.0767 | -1.869e-05 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.1705 | 0.1705 | +4.154e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.1791 | 0.1791 | -1.261e-06 | ok |
+| total at bottom (in) | 0.4263 | 0.4262 | +5.897e-05 | ok - integration of P(x) between the analysis points |
+| axial (centroid) shortening (in) (Eriksson P) | 0.2558 | 0.2558 | +0 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.0767 | -0.0767 | +8.058e-12 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1705 | 0.1705 | -1.791e-11 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1791 | 0.1791 | +8.058e-12 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.4262 | 0.4262 | -1.791e-11 | ok - same formulas, Eriksson's prestress |
+
+## DT 50ft manual losses
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 859.1 | 859.1 | +0.0 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
+| Mu/phiMn | 0.972 | 0.972 | +0.000 | ok |
+| fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
+| Vu (kip) | 68.7 | 68.7 | +0.0 | ok |
+| Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
+| vuh (psi) | 18.7 | 18.7 | +0.0 | ok |
+| ft any fibre (psi) | 547 | 547 | +0 | ok |
+| fc total (psi) | 980 | 980 | -0 | ok |
+| fc sustained (psi) | 980 | 980 | -0 | ok |
+| live defl (in) | -0.27 | -0.27 | -0.00 | ok |
+| total defl (in) | -0.18 | -0.18 | -0.00 | ok |
+| losses (%) | 12.0 | 12.0 | +0.0 | ok |
+| service class | T | T | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
+| service reaction (lb) | 1.614e+04 | 1.614e+04 | +0.001934 | ok - worst: start, 1.4D |
+| Nu (lb) | 4518 | 4518 | +0.0005414 | ok - worst: start, 1.4D |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.7051 | 0.7051 | -1.236e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 7.012e+04 | 7.012e+04 | -0.00123 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Utilization | -2.368 | -2.368 | +2.837e-07 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1476 | 0.1476 | +1.769e-08 | ok - worst: start, 1.4D |
+| An (in2) | 0.1004 | 0.1004 | +1.203e-08 | ok - worst: start, 1.4D |
+| Ash (in2) | 0.07295 | 0.07295 | +8.742e-09 | ok - worst: start, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.2163 | 0.2162 | +4.776e-05 | ok - integration of P(x) between the analysis points |
+| flexure at top (in) | -0.04897 | -0.04893 | -4.085e-05 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.1088 | 0.1087 | +9.079e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.1673 | 0.1673 | +6.902e-06 | ok |
+| total at bottom (in) | 0.3251 | 0.325 | +0.0001385 | ok - integration of P(x) between the analysis points |
+| axial (centroid) shortening (in) (Eriksson P) | 0.2162 | 0.2162 | +0 | ok - same formulas, Eriksson's prestress |
+| flexure at top (in) (Eriksson P) | -0.04893 | -0.04893 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| flexure at bottom (in) (Eriksson P) | 0.1087 | 0.1087 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
+| total at top (in) (Eriksson P) | 0.1673 | 0.1673 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
+| total at bottom (in) (Eriksson P) | 0.325 | 0.325 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
+
+## DT 50ft mesh
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 859.1 | 859.1 | +0.0 | ok |
+| phiMn (kip-ft) | 906.2 | 906.2 | -0.0 | ok |
+| Mu/phiMn | 0.948 | 0.948 | +0.000 | ok |
+| fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
+| Vu (kip) | 68.7 | 68.7 | +0.0 | ok |
+| Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
+| vuh (psi) | 18.7 | 18.7 | +0.0 | ok |
+| ft any fibre (psi) | 504 | 504 | +0 | ok |
+| fc total (psi) | 942 | 942 | -0 | ok |
+| fc sustained (psi) | 942 | 942 | -0 | ok |
+| live defl (in) | -0.23 | -0.23 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | -0.00 | ok |
+| losses (%) | 9.7 | 9.7 | -0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
+| release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
+| Vu sustained (lb) | 2.259e+04 | 2.259e+04 | +0.002707 | ok - worst: start, 1.4D |
+| service reaction (lb) | 1.614e+04 | 1.614e+04 | +0.001934 | ok - worst: start, 1.4D |
+| Nu (lb) | 4518 | 4518 | +0.0005414 | ok - worst: start, 1.4D |
+| A1 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 36 | 36 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.7051 | 0.7051 | -1.236e-08 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 7.012e+04 | 7.012e+04 | -0.00123 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Utilization | -2.368 | -2.368 | +2.837e-07 | ok - worst: start, 1.4D |
+| Acr vertical crack (in2) | 1462 | 1462 | -4.18e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 877.2 | 877.2 | -1.515e-08 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 0.1476 | 0.1476 | +1.769e-08 | ok - worst: start, 1.4D |
+| An (in2) | 0.1004 | 0.1004 | +1.203e-08 | ok - worst: start, 1.4D |
+| Ash (in2) | 0.07295 | 0.07295 | +8.742e-09 | ok - worst: start, 1.4D |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 5000 | 5000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+| shortening | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| axial (centroid) shortening (in) | 0.2161 | 0.2161 | +1.243e-05 | ok |
+| flexure at top (in) | -0.0492 | -0.04919 | -1.054e-05 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.1093 | 0.1093 | +2.343e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.1669 | 0.1669 | +1.887e-06 | ok |
+| total at bottom (in) | 0.3255 | 0.3254 | +3.586e-05 | ok - integration of P(x) between the analysis points |
 | axial (centroid) shortening (in) (Eriksson P) | 0.2161 | 0.2161 | +5.551e-17 | ok - same formulas, Eriksson's prestress |
 | flexure at top (in) (Eriksson P) | -0.04919 | -0.04919 | +1.683e-11 | ok - same formulas, Eriksson's prestress |
 | flexure at bottom (in) (Eriksson P) | 0.1093 | 0.1093 | -3.74e-11 | ok - same formulas, Eriksson's prestress |
@@ -1530,7 +1548,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.18% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.04% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -1542,8 +1561,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | delta fps (crack-control points) | 0.77% | ok |
 | crack spacing limit | 1.17% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -1575,11 +1594,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.2164 | 0.2167 | -0.0003049 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.04902 | -0.04928 | +0.0002599 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.1089 | 0.1095 | -0.0005775 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.1673 | 0.1674 | -4.506e-05 | ok - construction prestress (README known difference 1) |
-| total at bottom (in) | 0.3253 | 0.3262 | -0.0008824 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) | 0.2167 | 0.2167 | +1.22e-05 | ok |
+| flexure at top (in) | -0.04929 | -0.04928 | -1.05e-05 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.1095 | 0.1095 | +2.334e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.1674 | 0.1674 | +1.694e-06 | ok |
+| total at bottom (in) | 0.3262 | 0.3262 | +3.554e-05 | ok - integration of P(x) between the analysis points |
 | axial (centroid) shortening (in) (Eriksson P) | 0.2167 | 0.2167 | -2.776e-17 | ok - same formulas, Eriksson's prestress |
 | flexure at top (in) (Eriksson P) | -0.04928 | -0.04928 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
 | flexure at bottom (in) (Eriksson P) | 0.1095 | 0.1095 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
@@ -1607,7 +1626,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.18% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.03% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -1617,8 +1637,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -1650,11 +1670,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.2164 | 0.2167 | -0.0003049 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.04902 | -0.04928 | +0.0002599 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.1089 | 0.1095 | -0.0005775 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.1673 | 0.1674 | -4.506e-05 | ok - construction prestress (README known difference 1) |
-| total at bottom (in) | 0.3253 | 0.3262 | -0.0008824 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) | 0.2167 | 0.2167 | +1.22e-05 | ok |
+| flexure at top (in) | -0.04929 | -0.04928 | -1.05e-05 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.1095 | 0.1095 | +2.334e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.1674 | 0.1674 | +1.694e-06 | ok |
+| total at bottom (in) | 0.3262 | 0.3262 | +3.554e-05 | ok - integration of P(x) between the analysis points |
 | axial (centroid) shortening (in) (Eriksson P) | 0.2167 | 0.2167 | -2.776e-17 | ok - same formulas, Eriksson's prestress |
 | flexure at top (in) (Eriksson P) | -0.04928 | -0.04928 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
 | flexure at bottom (in) (Eriksson P) | 0.1095 | 0.1095 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
@@ -1682,7 +1702,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.23% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -1692,8 +1713,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.02% | ok |
-| transfer..construction loss RE | 0.44% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -1725,11 +1746,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.2229 | 0.2233 | -0.0004122 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.05463 | -0.05498 | +0.000351 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.1214 | 0.1222 | -0.0007801 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.1683 | 0.1684 | -6.116e-05 | ok - construction prestress (README known difference 1) |
-| total at bottom (in) | 0.3443 | 0.3455 | -0.001192 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) | 0.2234 | 0.2233 | +5.116e-05 | ok - integration of P(x) between the analysis points |
+| flexure at top (in) | -0.05502 | -0.05498 | -4.387e-05 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.1223 | 0.1222 | +9.75e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.1684 | 0.1684 | +7.284e-06 | ok |
+| total at bottom (in) | 0.3457 | 0.3455 | +0.0001487 | ok - integration of P(x) between the analysis points |
 | axial (centroid) shortening (in) (Eriksson P) | 0.2233 | 0.2233 | -5.551e-17 | ok - same formulas, Eriksson's prestress |
 | flexure at top (in) (Eriksson P) | -0.05498 | -0.05498 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
 | flexure at bottom (in) (Eriksson P) | 0.1222 | 0.1222 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
@@ -1757,9 +1778,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.18% | ok |
+| transfer stresses | 0.00% | ok |
 | release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.13% | ok |
 | phiVn along member | 0.00% | ok |
@@ -1769,8 +1791,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -1802,11 +1824,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.2147 | 0.215 | -0.0002972 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.04727 | -0.04752 | +0.0002509 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.105 | 0.1056 | -0.0005576 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.1674 | 0.1674 | -4.626e-05 | ok - construction prestress (README known difference 1) |
-| total at bottom (in) | 0.3197 | 0.3206 | -0.0008548 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) | 0.215 | 0.215 | +1.6e-05 | ok |
+| flexure at top (in) | -0.04753 | -0.04752 | -1.115e-05 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.1056 | 0.1056 | +2.479e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.1674 | 0.1674 | +4.847e-06 | ok |
+| total at bottom (in) | 0.3206 | 0.3206 | +4.079e-05 | ok - integration of P(x) between the analysis points |
 | axial (centroid) shortening (in) (Eriksson P) | 0.215 | 0.215 | -2.776e-17 | ok - same formulas, Eriksson's prestress |
 | flexure at top (in) (Eriksson P) | -0.04752 | -0.04752 | +1.636e-11 | ok - same formulas, Eriksson's prestress |
 | flexure at bottom (in) (Eriksson P) | 0.1056 | 0.1056 | -3.637e-11 | ok - same formulas, Eriksson's prestress |
@@ -1834,15 +1856,16 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.18% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -1874,11 +1897,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.2164 | 0.2167 | -0.0003049 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.04902 | -0.04928 | +0.0002599 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.1089 | 0.1095 | -0.0005775 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.1673 | 0.1674 | -4.506e-05 | ok - construction prestress (README known difference 1) |
-| total at bottom (in) | 0.3253 | 0.3262 | -0.0008824 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) | 0.2167 | 0.2167 | +1.22e-05 | ok |
+| flexure at top (in) | -0.04929 | -0.04928 | -1.05e-05 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.1095 | 0.1095 | +2.334e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.1674 | 0.1674 | +1.694e-06 | ok |
+| total at bottom (in) | 0.3262 | 0.3262 | +3.554e-05 | ok - integration of P(x) between the analysis points |
 | axial (centroid) shortening (in) (Eriksson P) | 0.2167 | 0.2167 | -2.776e-17 | ok - same formulas, Eriksson's prestress |
 | flexure at top (in) (Eriksson P) | -0.04928 | -0.04928 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
 | flexure at bottom (in) (Eriksson P) | 0.1095 | 0.1095 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
@@ -1906,7 +1929,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.18% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -1916,8 +1940,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -1946,7 +1970,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.18% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -1956,8 +1981,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -1989,11 +2014,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.2164 | 0.2167 | -0.0003049 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.04902 | -0.04928 | +0.0002599 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.1089 | 0.1095 | -0.0005775 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.1673 | 0.1674 | -4.506e-05 | ok - construction prestress (README known difference 1) |
-| total at bottom (in) | 0.3253 | 0.3262 | -0.0008824 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) | 0.2167 | 0.2167 | +1.22e-05 | ok |
+| flexure at top (in) | -0.04929 | -0.04928 | -1.05e-05 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.1095 | 0.1095 | +2.334e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.1674 | 0.1674 | +1.694e-06 | ok |
+| total at bottom (in) | 0.3262 | 0.3262 | +3.554e-05 | ok - integration of P(x) between the analysis points |
 | axial (centroid) shortening (in) (Eriksson P) | 0.2167 | 0.2167 | -2.776e-17 | ok - same formulas, Eriksson's prestress |
 | flexure at top (in) (Eriksson P) | -0.04928 | -0.04928 | +1.691e-11 | ok - same formulas, Eriksson's prestress |
 | flexure at bottom (in) (Eriksson P) | 0.1095 | 0.1095 | -3.757e-11 | ok - same formulas, Eriksson's prestress |
@@ -2021,7 +2046,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.21% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -2031,8 +2057,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -2064,11 +2090,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.2395 | 0.2398 | -0.0003052 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.04565 | -0.04592 | +0.0002707 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.1015 | 0.1021 | -0.0006015 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.1939 | 0.1939 | -3.455e-05 | ok - construction prestress (README known difference 1) |
-| total at bottom (in) | 0.341 | 0.3419 | -0.0009067 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) | 0.2399 | 0.2398 | +5.487e-05 | ok - integration of P(x) between the analysis points |
+| flexure at top (in) | -0.04596 | -0.04592 | -3.663e-05 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.1021 | 0.1021 | +8.14e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.1939 | 0.1939 | +1.824e-05 | ok |
+| total at bottom (in) | 0.342 | 0.3419 | +0.0001363 | ok - integration of P(x) between the analysis points |
 | axial (centroid) shortening (in) (Eriksson P) | 0.2398 | 0.2398 | +0 | ok - same formulas, Eriksson's prestress |
 | flexure at top (in) (Eriksson P) | -0.04592 | -0.04592 | -6.998e-13 | ok - same formulas, Eriksson's prestress |
 | flexure at bottom (in) (Eriksson P) | 0.1021 | 0.1021 | +1.555e-12 | ok - same formulas, Eriksson's prestress |
@@ -2096,7 +2122,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.19% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -2106,8 +2133,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.35% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -2139,11 +2166,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.2682 | 0.2685 | -0.0003516 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.06021 | -0.0605 | +0.0002821 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.1338 | 0.1344 | -0.0006269 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.2079 | 0.208 | -6.95e-05 | ok - construction prestress (README known difference 1) |
-| total at bottom (in) | 0.402 | 0.403 | -0.0009784 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) | 0.2686 | 0.2685 | +7.966e-05 | ok - integration of P(x) between the analysis points |
+| flexure at top (in) | -0.06056 | -0.0605 | -6.138e-05 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.1346 | 0.1344 | +0.0001364 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.208 | 0.208 | +1.827e-05 | ok |
+| total at bottom (in) | 0.4032 | 0.403 | +0.0002161 | ok - integration of P(x) between the analysis points |
 | axial (centroid) shortening (in) (Eriksson P) | 0.2685 | 0.2685 | +0 | ok - same formulas, Eriksson's prestress |
 | flexure at top (in) (Eriksson P) | -0.0605 | -0.0605 | +1.255e-11 | ok - same formulas, Eriksson's prestress |
 | flexure at bottom (in) (Eriksson P) | 0.1344 | 0.1344 | -2.789e-11 | ok - same formulas, Eriksson's prestress |
@@ -2171,9 +2198,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.26% | ok |
+| transfer stresses | 0.00% | ok |
 | release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.55% | ok |
 | phiVn along member | 0.00% | ok |
@@ -2183,8 +2211,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear phiVnh max | 0.03% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -2216,11 +2244,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.2606 | 0.2609 | -0.0003314 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.06745 | -0.06775 | +0.0003054 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.1499 | 0.1506 | -0.0006787 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.1932 | 0.1932 | -2.605e-05 | ok - construction prestress (README known difference 1) |
-| total at bottom (in) | 0.4105 | 0.4115 | -0.00101 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) | 0.261 | 0.2609 | +5.252e-05 | ok - integration of P(x) between the analysis points |
+| flexure at top (in) | -0.06778 | -0.06775 | -2.437e-05 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.1506 | 0.1506 | +5.415e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.1932 | 0.1932 | +2.816e-05 | ok - integration of P(x) between the analysis points |
+| total at bottom (in) | 0.4116 | 0.4115 | +0.0001067 | ok - integration of P(x) between the analysis points |
 | axial (centroid) shortening (in) (Eriksson P) | 0.2609 | 0.2609 | +0 | ok - same formulas, Eriksson's prestress |
 | flexure at top (in) (Eriksson P) | -0.06775 | -0.06775 | +4.778e-08 | ok - same formulas, Eriksson's prestress |
 | flexure at bottom (in) (Eriksson P) | 0.1506 | 0.1506 | -1.062e-07 | ok - same formulas, Eriksson's prestress |
@@ -2248,9 +2276,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.26% | ok |
+| transfer stresses | 0.00% | ok |
 | release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.55% | ok |
 | phiVn along member | 0.00% | ok |
@@ -2260,8 +2289,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear phiVnh max | 0.03% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -2293,11 +2322,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.2606 | 0.2609 | -0.0003314 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.06745 | -0.06775 | +0.0003054 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.1499 | 0.1506 | -0.0006787 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.1932 | 0.1932 | -2.605e-05 | ok - construction prestress (README known difference 1) |
-| total at bottom (in) | 0.4105 | 0.4115 | -0.00101 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) | 0.261 | 0.2609 | +5.252e-05 | ok - integration of P(x) between the analysis points |
+| flexure at top (in) | -0.06778 | -0.06775 | -2.437e-05 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.1506 | 0.1506 | +5.415e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.1932 | 0.1932 | +2.816e-05 | ok - integration of P(x) between the analysis points |
+| total at bottom (in) | 0.4116 | 0.4115 | +0.0001067 | ok - integration of P(x) between the analysis points |
 | axial (centroid) shortening (in) (Eriksson P) | 0.2609 | 0.2609 | +0 | ok - same formulas, Eriksson's prestress |
 | flexure at top (in) (Eriksson P) | -0.06775 | -0.06775 | +4.778e-08 | ok - same formulas, Eriksson's prestress |
 | flexure at bottom (in) (Eriksson P) | 0.1506 | 0.1506 | -1.062e-07 | ok - same formulas, Eriksson's prestress |
@@ -2325,7 +2354,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.30% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -2337,8 +2367,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | delta fps (crack-control points) | 0.21% | ok |
 | crack spacing limit | 0.31% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.02% | ok |
-| transfer..construction loss RE | 0.42% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -2365,7 +2395,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.31% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -2377,8 +2408,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | delta fps (crack-control points) | 0.46% | ok |
 | crack spacing limit | 0.74% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.35% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -2386,11 +2417,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.2044 | 0.2047 | -0.0003339 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.03987 | -0.04019 | +0.0003208 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.08861 | 0.08932 | -0.000713 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.1645 | 0.1645 | -1.308e-05 | ok |
-| total at bottom (in) | 0.293 | 0.294 | -0.001047 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) | 0.2047 | 0.2047 | +4.399e-05 | ok - integration of P(x) between the analysis points |
+| flexure at top (in) | -0.04022 | -0.04019 | -3.02e-05 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.08939 | 0.08932 | +6.712e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.1645 | 0.1645 | +1.379e-05 | ok |
+| total at bottom (in) | 0.2941 | 0.294 | +0.0001111 | ok - integration of P(x) between the analysis points |
 | axial (centroid) shortening (in) (Eriksson P) | 0.2047 | 0.2047 | +8.327e-17 | ok - same formulas, Eriksson's prestress |
 | flexure at top (in) (Eriksson P) | -0.04019 | -0.04019 | +1.966e-12 | ok - same formulas, Eriksson's prestress |
 | flexure at bottom (in) (Eriksson P) | 0.08932 | 0.08932 | -4.369e-12 | ok - same formulas, Eriksson's prestress |
@@ -2418,7 +2449,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.23% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -2430,8 +2462,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | delta fps (crack-control points) | 0.51% | ok |
 | crack spacing limit | 0.73% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -2463,11 +2495,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.2624 | 0.2627 | -0.0003539 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.04818 | -0.04852 | +0.0003405 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.1071 | 0.1078 | -0.0007567 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.2142 | 0.2142 | -1.335e-05 | ok |
-| total at bottom (in) | 0.3694 | 0.3705 | -0.001111 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) | 0.2628 | 0.2627 | +4.435e-05 | ok - integration of P(x) between the analysis points |
+| flexure at top (in) | -0.04854 | -0.04852 | -2.725e-05 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.1079 | 0.1078 | +6.056e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.2142 | 0.2142 | +1.71e-05 | ok |
+| total at bottom (in) | 0.3706 | 0.3705 | +0.0001049 | ok - integration of P(x) between the analysis points |
 | axial (centroid) shortening (in) (Eriksson P) | 0.2627 | 0.2627 | +0 | ok - same formulas, Eriksson's prestress |
 | flexure at top (in) (Eriksson P) | -0.04852 | -0.04852 | +1.957e-12 | ok - same formulas, Eriksson's prestress |
 | flexure at bottom (in) (Eriksson P) | 0.1078 | 0.1078 | -4.349e-12 | ok - same formulas, Eriksson's prestress |
@@ -2495,7 +2527,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.26% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -2507,8 +2540,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | delta fps (crack-control points) | 0.52% | ok |
 | crack spacing limit | 0.73% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -2535,7 +2568,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.26% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -2547,8 +2581,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | delta fps (crack-control points) | 0.52% | ok |
 | crack spacing limit | 0.73% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -2575,7 +2609,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.26% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -2587,8 +2622,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | delta fps (crack-control points) | 0.68% | ok |
 | crack spacing limit | 0.89% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -2615,7 +2650,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.31% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -2627,8 +2663,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | delta fps (crack-control points) | 0.17% | ok |
 | crack spacing limit | 0.23% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.02% | ok |
-| transfer..construction loss RE | 0.42% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -2655,7 +2691,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.31% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -2667,8 +2704,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | delta fps (crack-control points) | 1.13% | ok |
 | crack spacing limit | 1.47% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.02% | ok |
-| transfer..construction loss RE | 0.42% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -2695,7 +2732,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.26% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -2707,8 +2745,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | delta fps (crack-control points) | 0.33% | ok |
 | crack spacing limit | 0.41% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -2740,11 +2778,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.2617 | 0.262 | -0.0003562 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.03717 | -0.03747 | +0.0003033 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.0826 | 0.08327 | -0.0006741 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.2245 | 0.2246 | -5.282e-05 | ok - construction prestress (README known difference 1) |
-| total at bottom (in) | 0.3443 | 0.3453 | -0.00103 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) | 0.2621 | 0.262 | +4.719e-05 | ok - integration of P(x) between the analysis points |
+| flexure at top (in) | -0.0375 | -0.03747 | -2.912e-05 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.08334 | 0.08327 | +6.472e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.2246 | 0.2246 | +1.807e-05 | ok |
+| total at bottom (in) | 0.3454 | 0.3453 | +0.0001119 | ok - integration of P(x) between the analysis points |
 | axial (centroid) shortening (in) (Eriksson P) | 0.262 | 0.262 | -5.551e-17 | ok - same formulas, Eriksson's prestress |
 | flexure at top (in) (Eriksson P) | -0.03747 | -0.03747 | +1.901e-12 | ok - same formulas, Eriksson's prestress |
 | flexure at bottom (in) (Eriksson P) | 0.08327 | 0.08327 | -4.225e-12 | ok - same formulas, Eriksson's prestress |
@@ -2772,7 +2810,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.26% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -2784,8 +2823,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | delta fps (crack-control points) | 0.52% | ok |
 | crack spacing limit | 0.73% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -2812,7 +2851,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.26% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -2824,8 +2864,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | delta fps (crack-control points) | 0.52% | ok |
 | crack spacing limit | 0.73% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -2852,7 +2892,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.26% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -2864,8 +2905,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | delta fps (crack-control points) | 0.52% | ok |
 | crack spacing limit | 0.73% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -2892,7 +2933,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.26% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -2904,8 +2946,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | delta fps (crack-control points) | 0.52% | ok |
 | crack spacing limit | 0.73% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -2932,7 +2974,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.26% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -2944,8 +2987,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | delta fps (crack-control points) | 0.48% | ok |
 | crack spacing limit | 0.70% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -2972,7 +3015,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.26% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -2984,8 +3028,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | delta fps (crack-control points) | 0.48% | ok |
 | crack spacing limit | 0.70% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -3017,11 +3061,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.2628 | 0.2632 | -0.0003582 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.03964 | -0.03995 | +0.0003165 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.08808 | 0.08879 | -0.0007033 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.2232 | 0.2232 | -4.172e-05 | ok - construction prestress (README known difference 1) |
-| total at bottom (in) | 0.3509 | 0.352 | -0.001062 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) | 0.2632 | 0.2632 | +4.726e-05 | ok - integration of P(x) between the analysis points |
+| flexure at top (in) | -0.03998 | -0.03995 | -2.978e-05 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.08885 | 0.08879 | +6.619e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.2233 | 0.2232 | +1.748e-05 | ok |
+| total at bottom (in) | 0.3521 | 0.352 | +0.0001135 | ok - integration of P(x) between the analysis points |
 | axial (centroid) shortening (in) (Eriksson P) | 0.2632 | 0.2632 | +5.551e-17 | ok - same formulas, Eriksson's prestress |
 | flexure at top (in) (Eriksson P) | -0.03995 | -0.03995 | +1.966e-12 | ok - same formulas, Eriksson's prestress |
 | flexure at bottom (in) (Eriksson P) | 0.08879 | 0.08879 | -4.37e-12 | ok - same formulas, Eriksson's prestress |
@@ -3049,7 +3093,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.26% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -3061,8 +3106,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | delta fps (crack-control points) | 0.48% | ok |
 | crack spacing limit | 0.70% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -3094,11 +3139,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.2628 | 0.2632 | -0.0003582 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.03964 | -0.03995 | +0.0003165 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.08808 | 0.08879 | -0.0007033 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.2232 | 0.2232 | -4.172e-05 | ok - construction prestress (README known difference 1) |
-| total at bottom (in) | 0.3509 | 0.352 | -0.001062 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) | 0.2632 | 0.2632 | +4.726e-05 | ok - integration of P(x) between the analysis points |
+| flexure at top (in) | -0.03998 | -0.03995 | -2.978e-05 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.08885 | 0.08879 | +6.619e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.2233 | 0.2232 | +1.748e-05 | ok |
+| total at bottom (in) | 0.3521 | 0.352 | +0.0001135 | ok - integration of P(x) between the analysis points |
 | axial (centroid) shortening (in) (Eriksson P) | 0.2632 | 0.2632 | +5.551e-17 | ok - same formulas, Eriksson's prestress |
 | flexure at top (in) (Eriksson P) | -0.03995 | -0.03995 | +1.966e-12 | ok - same formulas, Eriksson's prestress |
 | flexure at bottom (in) (Eriksson P) | 0.08879 | 0.08879 | -4.37e-12 | ok - same formulas, Eriksson's prestress |
@@ -3126,7 +3171,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.20% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -3136,8 +3182,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.02% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -3169,11 +3215,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | shortening | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
-| axial (centroid) shortening (in) | 0.3575 | 0.3581 | -0.0006166 | ok - construction prestress (README known difference 1) |
-| flexure at top (in) | -0.07449 | -0.07493 | +0.0004366 | ok - construction prestress (README known difference 1) |
-| flexure at bottom (in) | 0.1656 | 0.1665 | -0.0009702 | ok - construction prestress (README known difference 1) |
-| total at top (in) | 0.283 | 0.2831 | -0.00018 | ok - construction prestress (README known difference 1) |
-| total at bottom (in) | 0.523 | 0.5246 | -0.001587 | ok - construction prestress (README known difference 1) |
+| axial (centroid) shortening (in) | 0.3581 | 0.3581 | +3.678e-05 | ok - integration of P(x) between the analysis points |
+| flexure at top (in) | -0.07495 | -0.07493 | -1.812e-05 | ok - integration of P(x) between the analysis points |
+| flexure at bottom (in) | 0.1666 | 0.1665 | +4.027e-05 | ok - integration of P(x) between the analysis points |
+| total at top (in) | 0.2832 | 0.2831 | +1.866e-05 | ok |
+| total at bottom (in) | 0.5247 | 0.5246 | +7.705e-05 | ok - integration of P(x) between the analysis points |
 | axial (centroid) shortening (in) (Eriksson P) | 0.3581 | 0.3581 | +0 | ok - same formulas, Eriksson's prestress |
 | flexure at top (in) (Eriksson P) | -0.07493 | -0.07493 | +3.118e-12 | ok - same formulas, Eriksson's prestress |
 | flexure at bottom (in) (Eriksson P) | 0.1665 | 0.1665 | -6.93e-12 | ok - same formulas, Eriksson's prestress |
@@ -3201,9 +3247,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.13% | ok |
-| release As required | 0.12% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
@@ -3213,8 +3260,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.02% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -3265,7 +3312,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.30% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.01% | ok |
 | in-place stresses | 0.04% | ok |
 | phiMn along member | 0.02% | ok |
 | phiVn along member | 0.00% | ok |
@@ -3277,8 +3325,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | delta fps (crack-control points) | 1.02% | ok |
 | crack spacing limit | 1.31% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.44% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -3329,7 +3377,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.33% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.05% | ok |
 | in-place stresses | 0.04% | ok |
 | phiMn along member | 0.01% | ok |
 | phiVn along member | 0.00% | ok |
@@ -3339,8 +3388,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.43% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -3391,9 +3440,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.10% | ok |
-| release As required | 0.11% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.11% | ok |
 | phiVn along member | 0.02% | ok |
@@ -3406,8 +3456,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.02% | ok |
-| transfer..construction loss RE | 0.34% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.02% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -3436,9 +3486,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.11% | ok |
-| release As required | 0.29% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.11% | ok |
 | phiVn along member | 9.50% | KNOWN |
@@ -3453,8 +3504,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | delta fps (crack-control points) | 7.21% | KNOWN |
 | crack spacing limit | 6.72% | KNOWN |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.34% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 9.50% | KNOWN |
 | Vci along member (every combination) | 9.50% | KNOWN |
@@ -3483,9 +3534,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.10% | ok |
-| release As required | 0.17% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.11% | ok |
 | phiVn along member | 0.07% | ok |
@@ -3498,8 +3550,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.34% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.07% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -3550,9 +3602,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.10% | ok |
-| release As required | 0.17% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.11% | ok |
 | phiVn along member | 0.03% | ok |
@@ -3565,8 +3618,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.34% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.03% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -3682,9 +3735,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.10% | ok |
-| release As required | 0.17% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.11% | ok |
 | phiVn along member | 0.03% | ok |
@@ -3697,8 +3751,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.34% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.03% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -3725,9 +3779,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.10% | ok |
-| release As required | 0.17% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.11% | ok |
 | phiVn along member | 0.03% | ok |
@@ -3740,8 +3795,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.34% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.03% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -3768,9 +3823,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.10% | ok |
-| release As required | 0.17% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.11% | ok |
 | phiVn along member | 0.03% | ok |
@@ -3783,8 +3839,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.34% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.03% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -3811,9 +3867,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.11% | ok |
-| release As required | 0.19% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.11% | ok |
 | phiVn along member | 0.04% | ok |
@@ -3826,8 +3883,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.02% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.04% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -3856,9 +3913,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.10% | ok |
-| release As required | 0.17% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.02% | ok |
 | phiMn along member | 0.11% | ok |
 | phiVn along member | 0.03% | ok |
@@ -3871,8 +3929,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 6 | KNOWN |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.34% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.03% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -3901,9 +3959,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.10% | ok |
-| release As required | 0.17% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.04% | ok |
 | phiVn along member | 0.01% | ok |
@@ -3916,8 +3975,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.34% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.01% | ok |
 | Vci along member (every combination) | 0.01% | ok |
@@ -3944,9 +4003,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.10% | ok |
-| release As required | 0.17% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.04% | ok |
 | phiVn along member | 0.01% | ok |
@@ -3959,8 +4019,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.34% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.01% | ok |
 | Vci along member (every combination) | 0.01% | ok |
@@ -3987,9 +4047,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.10% | ok |
-| release As required | 0.17% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.04% | ok |
 | phiVn along member | 0.01% | ok |
@@ -4002,8 +4063,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.34% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.01% | ok |
 | Vci along member (every combination) | 0.01% | ok |
@@ -4054,9 +4115,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.10% | ok |
-| release As required | 0.17% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.11% | ok |
 | phiVn along member | 0.03% | ok |
@@ -4069,8 +4131,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion TuMax (ACI, Eriksson Ao) | 0.01% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.34% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.03% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -4097,9 +4159,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.10% | ok |
-| release As required | 0.17% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.92% | ok |
 | phiVn along member | 0.02% | ok |
@@ -4109,8 +4172,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.34% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.02% | ok |
 | Vci along member (every combination) | 0.02% | ok |
@@ -4161,9 +4224,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.10% | ok |
-| release As required | 0.17% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.11% | ok |
 | phiVn along member | 0.03% | ok |
@@ -4176,8 +4240,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.34% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.03% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -4206,9 +4270,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.10% | ok |
-| release As required | 0.17% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.11% | ok |
 | phiVn along member | 0.03% | ok |
@@ -4221,8 +4286,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.34% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.03% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -4273,9 +4338,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.10% | ok |
-| release As required | 0.11% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.15% | ok |
 | phiVn along member | 0.01% | ok |
@@ -4288,8 +4354,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.01% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.33% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.01% | ok |
 | Vci along member (every combination) | 0.03% | ok |
@@ -4318,9 +4384,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.11% | ok |
-| release As required | 0.26% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.15% | ok |
 | phiVn along member | 0.00% | ok |
@@ -4333,8 +4400,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.33% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.01% | ok |
@@ -4363,9 +4430,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.11% | ok |
-| release As required | 0.18% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.15% | ok |
 | phiVn along member | 0.01% | ok |
@@ -4378,8 +4446,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.02% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.33% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.01% | ok |
 | Vci along member (every combination) | 0.02% | ok |
@@ -4430,9 +4498,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.11% | ok |
-| release As required | 0.18% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.15% | ok |
 | phiVn along member | 0.00% | ok |
@@ -4445,8 +4514,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.33% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -4531,9 +4600,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.11% | ok |
-| release As required | 0.19% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.15% | ok |
 | phiVn along member | 0.00% | ok |
@@ -4546,8 +4616,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.01% | ok |
@@ -4576,9 +4646,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.11% | ok |
-| release As required | 0.18% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.03% | ok |
 | phiMn along member | 0.15% | ok |
 | phiVn along member | 0.00% | ok |
@@ -4591,8 +4662,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.33% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -4621,9 +4692,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.11% | ok |
-| release As required | 0.18% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.09% | ok |
 | phiVn along member | 0.00% | ok |
@@ -4636,8 +4708,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.33% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -4688,9 +4760,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.11% | ok |
-| release As required | 0.18% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.15% | ok |
 | phiVn along member | 0.01% | ok |
@@ -4703,8 +4776,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion TuMax (ACI, Eriksson Ao) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.33% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.01% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -4731,9 +4804,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.11% | ok |
-| release As required | 0.18% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.23% | ok |
 | phiVn along member | 0.00% | ok |
@@ -4743,8 +4817,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.33% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -4795,9 +4869,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.11% | ok |
-| release As required | 0.18% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.15% | ok |
 | phiVn along member | 0.00% | ok |
@@ -4810,8 +4885,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.33% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -4862,7 +4937,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.13% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.18% | ok |
 | phiVn along member | 0.00% | ok |
@@ -4873,7 +4949,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
-| transfer..construction loss RE | 0.19% | KNOWN |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -4902,7 +4978,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.13% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.01% | ok |
 | phiMn along member | 0.18% | ok |
 | phiVn along member | 0.00% | ok |
@@ -4913,7 +4990,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
-| transfer..construction loss RE | 0.18% | KNOWN |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -4942,7 +5019,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.12% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.18% | ok |
 | phiVn along member | 0.00% | ok |
@@ -4953,7 +5031,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
-| transfer..construction loss RE | 0.19% | KNOWN |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -5004,7 +5082,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.12% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.18% | ok |
 | phiVn along member | 0.00% | ok |
@@ -5015,7 +5094,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
-| transfer..construction loss RE | 0.19% | KNOWN |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -5131,7 +5210,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.13% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.17% | ok |
 | phiVn along member | 0.00% | ok |
@@ -5142,7 +5222,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
-| transfer..construction loss RE | 0.19% | KNOWN |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -5171,7 +5251,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.12% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.18% | ok |
 | phiVn along member | 0.00% | ok |
@@ -5182,7 +5263,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
-| transfer..construction loss RE | 0.19% | KNOWN |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -5209,7 +5290,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.13% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.18% | ok |
 | phiVn along member | 0.00% | ok |
@@ -5220,7 +5302,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
-| transfer..construction loss RE | 0.18% | KNOWN |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -5249,7 +5331,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.12% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.17% | ok |
 | phiVn along member | 0.00% | ok |
@@ -5260,7 +5343,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
-| transfer..construction loss RE | 0.19% | KNOWN |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -5287,7 +5370,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.12% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.18% | ok |
 | phiVn along member | 0.00% | ok |
@@ -5298,7 +5382,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
-| transfer..construction loss RE | 0.19% | KNOWN |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -5325,7 +5409,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.12% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.18% | ok |
 | phiVn along member | 0.00% | ok |
@@ -5336,7 +5421,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
-| transfer..construction loss RE | 0.19% | KNOWN |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -5363,7 +5448,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.12% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.18% | ok |
 | phiVn along member | 0.00% | ok |
@@ -5374,7 +5460,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
-| transfer..construction loss RE | 0.19% | KNOWN |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -5401,7 +5487,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.12% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.18% | ok |
 | phiVn along member | 0.00% | ok |
@@ -5412,7 +5499,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
-| transfer..construction loss RE | 0.19% | KNOWN |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -5439,7 +5526,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.12% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.18% | ok |
 | phiVn along member | 0.00% | ok |
@@ -5450,7 +5538,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
-| transfer..construction loss RE | 0.19% | KNOWN |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -5477,7 +5565,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.12% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.18% | ok |
 | phiVn along member | 0.00% | ok |
@@ -5488,7 +5577,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
-| transfer..construction loss RE | 0.19% | KNOWN |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -5515,7 +5604,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.12% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.18% | ok |
 | phiVn along member | 0.00% | ok |
@@ -5526,7 +5616,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
-| transfer..construction loss RE | 0.19% | KNOWN |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -5553,7 +5643,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.12% | ok |
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.18% | ok |
 | phiVn along member | 0.00% | ok |
@@ -5564,7 +5655,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
-| transfer..construction loss RE | 0.19% | KNOWN |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -5615,17 +5706,18 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.20% | ok |
-| release As required | 0.24% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.04% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.36% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -5676,9 +5768,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.10% | ok |
-| release As required | 0.17% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.11% | ok |
 | phiVn along member | 0.03% | ok |
@@ -5691,8 +5784,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.34% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.03% | ok |
 | Vci along member (every combination) | 0.00% | ok |
@@ -5719,9 +5812,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 
 | Point-by-point (worst over all analysis points) | Difference | Status |
 |---|---:|---|
-| transfer stresses | 0.10% | ok |
-| release As required | 0.17% | ok |
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
 | release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.11% | ok |
 | phiVn along member | 0.03% | ok |
@@ -5734,8 +5828,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.01% | ok |
-| transfer..construction loss RE | 0.34% | KNOWN |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.03% | ok |
 | Vci along member (every combination) | 0.00% | ok |

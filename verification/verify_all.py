@@ -92,6 +92,19 @@ def run_case(ebf, ref):
         pts["release As required"] = worst_rel([(o["As_req"], p.get("Service.RequiredTensionSteel")) for o, p in tr_rows], 0.05)
         pts["release As provided"] = worst_rel([(o["As_prov"], p.get("Service.ProvidedTensionSteel")) for o, p in tr_rows
                                                 if o["As_req"] > 0], 0.05)
+    # every stage before the in-place one (release, stripping, transportation and erection when the case
+    # includes them, construction): compression and tension at every point
+    es = []
+    for stage, key in (("Transfer", "transfer"), ("Stripping", "stripping"), ("Transportation", "transportation"),
+                       ("Erection", "erection"), ("Construction", "construction")):
+        if key in res and ref["stages"].get(stage, {}).get("ServiceResults"):
+            for p in ref["stages"][stage]["ServiceResults"][0]["points"]:
+                if round(p["x"], 9) not in idx:   # handling stages: Eriksson adds the stage's lift points
+                    continue
+                o = res[key].points[idx[round(p["x"], 9)]]
+                es += [(o["compression"], p.get("Service.AllStresses[0].CompressionTotal")),
+                       (o["tension"], p.get("Service.AllStresses[0].Tension"))]
+    pts["transfer..construction stresses"] = worst_rel(es, 50)
     labels = match(ref["stages"]["InPlace"]["ServiceResults"], ip.combos, "M", idx, kf)
     pr = []
     for ci, combo in enumerate(ref["stages"]["InPlace"]["ServiceResults"]):
@@ -221,8 +234,9 @@ def loss_points(s, res, ref, idx):
 
     In place: ES, CR, SH and RE each (the total is their sum; Eriksson's Losses.TL fraction is taken of
     the transfer-weighted mean pull at x, which differs from fpj near the ends of mixed-pull members).
-    Before the in-place stage (transfer, stripping, construction): ES, and RE on its own (README known
-    difference 1: Eriksson's early relaxation time function)."""
+    Before the in-place stage (transfer, stripping, transportation, erection, construction): ES (with CR
+    and SH, zero there unless the stage is 10^5 h or later), and RE on its own (README item 1:
+    Eriksson's relaxation before the in-place stage)."""
     fpj = s.fpj()
     worst = {"in-place losses ES/CR/SH/RE": 0.0, "transfer..construction loss ES": 0.0,
              "transfer..construction loss RE": 0.0}
@@ -236,13 +250,17 @@ def loss_points(s, res, ref, idx):
         o = ip_rows[idx[round(p["x"], 9)]]
         for k in ("ES", "CR", "SH", "RE"):
             acc("in-place losses ES/CR/SH/RE", o.get("loss_" + k), p.get("Losses." + k))
-    for stage, key in (("Transfer", "transfer"), ("Stripping", "stripping"), ("Construction", "construction")):
+    for stage, key in (("Transfer", "transfer"), ("Stripping", "stripping"), ("Transportation", "transportation"),
+                       ("Erection", "erection"), ("Construction", "construction")):
         if key not in res or not ref["stages"].get(stage, {}).get("ServiceResults"):
             continue
         rows = res[key].points
         for p in ref["stages"][stage]["ServiceResults"][0]["points"]:
+            if round(p["x"], 9) not in idx:   # handling stages: Eriksson adds the stage's lift points
+                continue
             o = rows[idx[round(p["x"], 9)]]
-            acc("transfer..construction loss ES", o.get("loss_ES"), p.get("Losses.ES"))
+            for k in ("ES", "CR", "SH"):
+                acc("transfer..construction loss ES", o.get("loss_" + k), p.get("Losses." + k))
             acc("transfer..construction loss RE", o.get("loss_RE"), p.get("Losses.RE"))
     return worst
 
@@ -256,8 +274,11 @@ TOL = {"Mu (kip-ft)": (0.001, 0.2), "phiMn (kip-ft)": (0.005, 1.0), "Mu/phiMn": 
        "Vu (kip)": (0.001, 0.1), "Vs req'd (kip)": (0.01, 0.2), "vuh (psi)": (0.01, 0.2), "ft any fibre (psi)": (0.01, 5),
        "fc total (psi)": (0.01, 5), "fc sustained (psi)": (0.01, 5), "live defl (in)": (0.05, 0.01),
        "total defl (in)": (0.05, 0.02), "losses (%)": (0.01, 0.1)}
-POINT_TOL = {"transfer stresses": 0.01, "in-place stresses": 0.01, "phiMn along member": 0.01,
-             "phiVn along member": 0.01, "final prestress force": 0.01, "release As required": 0.01,
+POINT_TOL = {"in-place stresses": 0.01, "phiMn along member": 0.01,
+             "phiVn along member": 0.01, "final prestress force": 0.01,
+             # stages before in place, with Eriksson's early relaxation (README item 1): seen <= 0.05 %
+             # (hollow core construction tension; transfer compression 0.005 %), release As 1e-7
+             "transfer stresses": 0.001, "transfer..construction stresses": 0.001, "release As required": 0.001,
              "release As provided": 0.01, "horizontal shear vuh": 0.01, "horizontal shear Av required": 0.01,
              "horizontal shear phiVnh max": 0.01,
              "torsion At/s required": 0.01, "torsion Al required": 0.01, "torsion Tc / Tmin": 0.01,
@@ -266,18 +287,17 @@ POINT_TOL = {"transfer stresses": 0.01, "in-place stresses": 0.01, "phiMn along 
              # staged no-tension analysis with Eriksson's prestress Aps fdc and bar shrinkage + creep
              # (README 8): within 1.2 % at the Class C points of every case
              "delta fps (crack-control points)": 0.02, "crack spacing limit": 0.02,
-             # prestress losses, as a fraction of fpj (0.05 % of 189 ksi is ~95 psi; seen: ~2 psi)
+             # prestress losses, as a fraction of fpj (0.05 % of 189 ksi is ~95 psi; seen: ~2 psi in place,
+             # < 0.2 psi before; RE before in place: < 0.01 psi with README item 1's rule)
              "in-place losses ES/CR/SH/RE": 0.0005, "transfer..construction loss ES": 0.0005,
-             "transfer..construction loss RE": 0.0005,
+             "transfer..construction loss RE": 0.0001,
              "Mu along member (every combination)": 0.001, "Vc along member (every combination)": 0.01,
              "Vci along member (every combination)": 0.01, "Vcw along member (every combination)": 0.01,
              "discrete points: Mu, Vc, phiMn": 0.01, "discrete points: final losses": 0.0005}
 # documented differences whose size is bounded: (envelope) beyond the tolerance and within the envelope
 # reports KNOWN in every case, beyond it FAIL
 KNOWN_ENVELOPE = {
-    # README known difference 1: Eriksson's relaxation before the in-place stage is smaller (seen up to
-    # 0.44 % of fpj on double tees and tees, 0.19 % on the mixed-pull spandrels)
-    "transfer..construction loss RE": 0.005,
+    # (README item 1, Eriksson's relaxation before the in-place stage, is matched: no envelope left)
 }
 # documented differences (README "Known differences"): reported as KNOWN, not FAIL
 KNOWN = {
@@ -329,7 +349,8 @@ KNOWN.update({("DT 50ft dapped modified", k): "modify concrete extents: dap sect
                                           "horizontal shear Av required", "horizontal shear phiVnh max",
                                           # Eriksson reports zero loss where it cuts the strands at the daps
                                           "in-place losses ES/CR/SH/RE", "transfer..construction loss ES",
-                                          "transfer..construction loss RE", "Mu along member (every combination)",
+                                          "transfer..construction loss RE", "transfer..construction stresses",
+                                          "Mu along member (every combination)",
                                           "Vc along member (every combination)", "Vci along member (every combination)",
                                           "Vcw along member (every combination)")})
 # README 16: Mcre < 0 (cracked under dead load): Eriksson takes a positive Mcre, dt_solver keeps ACI's sign

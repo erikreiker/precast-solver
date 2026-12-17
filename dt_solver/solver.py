@@ -438,9 +438,13 @@ class DoubleTeeSolver:
         A = self.dt.aps
         return sum(s.area * f for s, f in zip(self.dt.strands, self.fpj_i)) / A if A else 0.0
 
+    def _low_relaxation_constants(self):
+        """Low-relaxation C, Kre and J: the strand's own type, or always (Eriksson, .ebf imports)."""
+        return self.dt.strand_steel.low_relaxation or getattr(self.c.losses, "relaxation_constants", "pci") == "eriksson"
+
     def relaxation_C(self, r=None):
         r = self.dt.strand_steel.pull if r is None else r
-        if self.dt.strand_steel.low_relaxation:
+        if self._low_relaxation_constants():
             return r / 0.21 * (r / 0.9 - 0.55) if r >= 0.54 else r / 4.25
         return r / 0.19 * (r / 0.85 - 0.55) if r >= 0.54 else r / 3.4
 
@@ -509,18 +513,37 @@ class DoubleTeeSolver:
         Mg = Mg_rel if stage == "transfer" else Mg_inplace
         fcir = self.fcir(x, Mg)
         ES = lo.Kes * self.Eps * fcir / self.Eci
-        C = self.relaxation_C()
-        Kre, J = (5000.0, 0.04) if sp.low_relaxation else (20000.0, 0.15)
-        if sp.fpu < 260000:
-            Kre, J = (4630.0, 0.037) if sp.low_relaxation else (18500.0, 0.14)
+        if getattr(lo, "relaxation_constants", "pci") == "eriksson":
+            # Eriksson: the 270 ksi low-relaxation constants whatever the strand type and grade
+            Kre, J = 5000.0, 0.04
+        else:
+            Kre, J = (5000.0, 0.04) if sp.low_relaxation else (20000.0, 0.15)
+            if sp.fpu < 260000:
+                Kre, J = (4630.0, 0.037) if sp.low_relaxation else (18500.0, 0.14)
+        SH_final = 8.2e-6 * lo.Ksh * self.Eps * (1 - 0.06 * self.vs_ratio) * (100 - lo.humidity)
         if stage in ("transfer", "construction"):
             t = lo.time_release_hr if stage == "transfer" else lo.time_erection_hr
-            if lo.relaxation_pull == "average":
+            out = {"ES": ES, "CR": 0.0, "SH": 0.0, "fcir": fcir, "fcds": 0.0}
+            if getattr(lo, "early_relaxation", "magura") == "eriksson":
+                # Eriksson: the PCI relaxation C [Kre - J (SH + CR + ES)] with the losses at the stage -
+                # its ES, a creep term Kcr Eps fcir / E (E = Eci at release, Ec later; no superimposed dead
+                # load) and the final shrinkage - times log10(t) / 5, t in hours (negative below 1 h, as
+                # Eriksson). From 10^5 h on the stage takes the whole relaxation, and its CR and SH too.
+                # Matched point by point (RE exactly linear in ES) at 0.5 h .. 1.2e5 h (README item 1)
+                E_t = self.Eci if stage == "transfer" else self.Ec
+                CR_t = max(0.0, lo.Kcr * self.Eps / E_t * fcir)
+                final = t >= 1e5
+                frac = 1.0 if final else (math.log10(t) / 5.0 if t > 0 else 0.0)
+                base = Kre - J * (SH_final + CR_t + ES)
+                rs = [self._mean_pull(x)] * len(self.pulls) if lo.relaxation_pull == "average" else self.pulls
+                re_i = [max(0.0, base * self.relaxation_C(r)) * frac for r in rs]
+                if final:
+                    out.update({"CR": CR_t, "SH": SH_final})
+            elif lo.relaxation_pull == "average":
                 # Eriksson (mixed pulls): relaxation at the transfer-weighted mean pull at x, as in place
                 re_i = [self._re_time(self._mean_pull(x) * sp.fpu - ES, t)] * len(self.pulls)
             else:
                 re_i = [self._re_time(f - ES, t) for f in self.fpj_i]
-            out = {"ES": ES, "CR": 0.0, "SH": 0.0, "fcir": fcir, "fcds": 0.0}
         else:
             u = getattr(nc, "u", None)
             if u is not None and not self.has_topping:
@@ -534,7 +557,7 @@ class DoubleTeeSolver:
                     fcds += Mds_c * e_nc / nc.I
             ec = self.Ec
             CR = max(0.0, lo.Kcr * self.Eps / ec * (fcir - fcds))
-            SH = 8.2e-6 * lo.Ksh * self.Eps * (1 - 0.06 * self.vs_ratio) * (100 - lo.humidity)
+            SH = SH_final
             if lo.relaxation_pull == "average":
                 r_avg = self._mean_pull(x)
                 re_i = [max(0.0, (Kre - J * (SH + CR + ES)) * self.relaxation_C(r_avg))] * len(self.pulls)
@@ -601,6 +624,10 @@ class DoubleTeeSolver:
         kind = {"transfer": "transfer", "stripping": "transfer", "transportation": "construction",
                 "erection": "construction", "construction": "construction", "camber": "camber"}.get(stage, "final")
         rel_beam = self.beam_for("transfer")
+        if stage in ("transportation", "erection") and getattr(self.c.losses, "handling_losses", "construction") == "release":
+            # Eriksson: the handling stages take the release losses - ES from the stage's own self-weight
+            # moment on its lift points (no dynamic multiplier) and the relaxation at the release time
+            kind, rel_beam = "transfer", self.beam_for(stage)
 
         def loss(x):
             Mg_rel = rel_beam.VM(sw, x)[1]
@@ -1620,6 +1647,9 @@ class DoubleTeeSolver:
             on = [n for n, act in (("cracked_prestress = eriksson", getattr(c, "cracked_prestress", "") == "eriksson"),
                                    ("mixed_pull_fse = proportional", getattr(c, "mixed_pull_fse", "") == "proportional"),
                                    ("losses.relaxation_pull = average", c.losses.relaxation_pull == "average"),
+                                   ("losses.relaxation_constants = eriksson",
+                                    getattr(c.losses, "relaxation_constants", "pci") == "eriksson"
+                                    and not self.dt.strand_steel.low_relaxation),
                                    ("shear_d_hogging = eriksson", getattr(c, "shear_d_hogging", "") == "eriksson"),
                                    ("live_defl_cracked = bilinear", getattr(c, "live_defl_cracked", "") == "bilinear"),
                                    ("crack_control_bars = any", getattr(c, "crack_control_bars", "") == "any"))

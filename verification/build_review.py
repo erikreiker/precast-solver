@@ -32,7 +32,7 @@ DIRECTIVES = [  # (id, priority, title, status, note)
     ("D15", "P2", "Unsymmetric sections: label I_eff, compare Izz", "Applied", "report shows Izz, Iyy, Izy; geometry check 6 of 6"),
     ("D16", "P3", "Erection camber includes non-composite dead load", "Applied", ""),
     ("D17", "P3", "Shear detail notes", "Documented", ""),
-    ("D18", "P3", "Loss details (Kcr lightweight, early relaxation)", "Investigated", "Eriksson keeps Kcr = 2.0 for lightweight (case matches); early relaxation time function still differs"),
+    ("D18", "P3", "Loss details (Kcr lightweight, early relaxation)", "Investigated", "Eriksson keeps Kcr = 2.0 for lightweight (case matches); early relaxation matched on import (README item 1)"),
     ("D19", "P3", "Robustness", "Applied (partly)", "validation covers coincident supports / lifts"),
     ("D20", "P3", "Usability: JSON for all shapes, per-foot note, report details", "Applied", "section.type in JSON; GUI"),
 ]
@@ -156,7 +156,7 @@ ul li {{ margin:3px 0; }}
  <li><b>Flange bar development</b>: Eriksson's development length is about 4 % longer than ACI 25.4.2.3 with (cb + Ktr)/db = 2.5 for flange bars (stem and ledger bars match exactly).</li>
  <li><b>Composite compression block through a haunch and a weaker topping</b> (inverted tee, L beam): φMn up to 1.4 % above Eriksson at midspan, ≈3 % in the development zone. Eriksson's exact rule could not be identified.</li>
  <li><b>Mixed strand pulls</b> (spandrel with 0.11 "dummy" strands): relaxation per strand at its own pull (conservative). Option <code>relaxation_pull = average</code> reproduces Eriksson's midspan losses exactly.</li>
- <li><b>Relaxation before the in-place stage</b>: Magura intrinsic relaxation; Eriksson's time function differs (≈0.1–0.3 % of prestress force).</li>
+ <li><b>Relaxation before the in-place stage</b>: Magura intrinsic relaxation by default; Eriksson takes the PCI relaxation with the stage's losses × log10(t hr)/5, reproduced exactly on .ebf import (option <code>losses.early_relaxation = eriksson</code>).</li>
  <li><b>Release stress limits</b>: dt_solver defaults to ACI 318-14 (0.60 f'ci, 3√f'ci away from the ends); Eriksson's templates use 0.70 / 6√ everywhere. Files keep their own limits, with a warning.</li>
 </ul>
 

@@ -461,7 +461,12 @@ def load_ebf(path):
                            manual_initial=lp.get("ManualInitialLosses", 0.15),
                            manual_final=lp.get("ManualFinalLosses", 0.08),
                            # Eriksson: relaxation of mixed pulls at the mean pull (lower total loss)
-                           relaxation_pull="average"),
+                           relaxation_pull="average",
+                           # Eriksson: relaxation before the in-place stage = PCI relaxation x log10(t) / 5,
+                           # the low-relaxation 270 ksi constants for every strand, and the release losses
+                           # at transportation / erection (README item 1)
+                           early_relaxation="eriksson", relaxation_constants="eriksson",
+                           handling_losses="release"),
         deflection=DeflectionMultipliers(
             erection_camber=m["Erection"]["Camber"], erection_sw=m["Erection"]["SW"],
             inplace_camber=m["Inplace"]["Camber"], inplace_camber_topped=m["Inplace"]["Camber_topped"],

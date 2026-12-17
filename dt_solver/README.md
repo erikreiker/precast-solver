@@ -181,7 +181,7 @@ concrete; 0.75 pull; manual losses; 3-stem and single tee; 2 ft hollow core.
 - Section properties, composite properties, shear sections and strand positions: exact for every case checked.
 - Harped strands: stresses, losses, camber, φMn, Vcw with Vp and φVn exact.
 - Rebar / mesh: transformed stresses, φMn (bars in strain compatibility, development-limited area, φ from the
-  strands), shear d from the tension steel, release As required (≤ 0.25 %) and provided (exact).
+  strands), shear d from the tension steel, release As required and provided (exact; item 1).
 - Stirrup zones: Vs and φVn exact at every point. Point moments, pattern live load: exact.
 - Stem mesh with "use for Av" (Eriksson 'Av provided' mode): cross wires counted as Av/s = Σ wire area /
   cross-wire spacing over the mesh length, φVn exact. Credited only when the sheet runs from about the strand
@@ -193,15 +193,34 @@ concrete; 0.75 pull; manual losses; 3-stem and single tee; 2 ft hollow core.
 - Cantilever: hogging φMn, Vu, live and total deflection at the tip match.
 
 Known differences (small, conservative or Eriksson-specific), each tagged KNOWN in `verify_all.py`:
-1. Relaxation before the in-place stage (transfer, construction): Magura's intrinsic relaxation; Eriksson's
-   time function differs (≈0.1–0.3 % on prestress force). Its RE is 0.73–0.79 × dt_solver's (DT 60 ft, DT 50 ft,
-   inverted tee at 8 h and 720 h) with ES identical; not a constant factor, nor Magura with fsi = fpj, fpy =
-   0.85 fpu or fsi / fpu in place of fsi / fpy (the implied log10 t differs between the cases).
-   With `relaxation_pull = "average"` (mixed pulls, .ebf import) the stage RE, like the in-place RE, is
-   taken at the transfer-weighted mean pull at x (item 3), so it ramps up over the transfer zone as
-   Eriksson's does; the spandrel's RE ratio is then 0.80, as on the tees. `verify_all.py` checks every
-   point: in-place ES / CR / SH / RE within 0.05 % of fpj (seen ≈ 2 psi), stage ES within 0.05 %, stage
-   RE reported KNOWN up to 0.5 % of fpj (seen ≤ 0.44 % on tees, 0.19 % on spandrels).
+1. (Resolved for .ebf imports) Relaxation before the in-place stage (release, stripping, transportation,
+   erection, construction). Found from Eriksson's per-point losses: at every stage its RE is exactly linear in
+   that stage's ES along the member (residual 0 over ~105 points per case), which rules out any Magura form
+   (quadratic in fsi = fpj − ES). Eriksson takes the PCI (Zia et al.) relaxation with the losses of the stage
+   and scales it by the log of the age:
+   RE(t) = C·[Kre − J·(SH + CRt + ES)]·log10(t)/5, t in hours (time at stripping for release, stripping,
+   transportation and erection; time at loading for construction), SH the final shrinkage, ES the stage's,
+   CRt = Kcr·Eps·fcir/E with fcir the stage's (no superimposed dead load) and E = Eci at release and handling,
+   Ec at construction. log10(t)/5 is negative below 1 h (Eriksson then reports a negative RE, reproduced) and
+   reaches 1 at 10^5 h; from 10^5 h on the stage takes the whole relaxation and Eriksson reports its CRt and SH
+   too (99 984 h: CR = SH = 0, RE × 0.99999; 100 000 h and 120 000 h: CR, SH in, RE × 1). Kre = 5000,
+   J = 0.04 and the low-relaxation C whatever the strand type (stress relieved in LossParameters or in
+   StrandSteel: results identical to low relaxation) and grade (250 ksi: in-place RE 3315 psi from 5000 / 0.04,
+   not PCI's 4630 / 0.037). Transportation and erection take ES from the stage's own self weight on its lift
+   points (no dynamic multiplier) and the release-time RE above. With `relaxation_pull = "average"` (item 3) C
+   is taken at the transfer-weighted mean pull at x. The .ebf import sets `losses.early_relaxation =
+   "eriksson"`, `losses.relaxation_constants = "eriksson"`, `losses.handling_losses = "release"`; JSON / GUI
+   defaults are "magura" (intrinsic relaxation fsi·log10(t)/45·(fsi/fpy − 0.55), fsi = fpj − ES, as before),
+   "pci" (PCI table by strand type and grade) and "construction" (handling stages carry the construction-stage
+   losses). Checked on every case (RE ≤ 1e-7 of fpj, was 0.18–0.44 %; ES, CR, SH and the stresses of every
+   stage before in place exact, hollow core ≤ 0.05 %; transfer stresses were 0.10–0.33 % off, release As
+   required 0.11–0.29 %, now ≤ 0.005 % and 1e-7) and on probes built through Eriksson's API: inverted tee with
+   release at 0.5, 0.72, 1.0 and 24 h, loading at 200, 1000, 3000, 4166, 4166.67, 4200 and 5000 days, pull 0.5
+   and 0.8, fpu 250 ksi, stress-relieved strand (either field); L beam at 5000 days and with handling stages and
+   a 24 h release; spandrel (mixed pulls) with a 24 h release, 200 days and handling stages — every RE, ES, CR,
+   SH and stage stress exact. `verify_all.py` checks every point of every stage before in place: ES / CR / SH
+   and RE within 0.05 % / 0.01 % of fpj, compression and tension within 0.1 % ("transfer..construction
+   stresses"); in place ES / CR / SH / RE within 0.05 % (seen ≈ 2 psi).
 2. (Resolved) Live deflection of partly cracked Class T/C members (D7). Found from Eriksson's per-point result
    objects (`ACI318_2014.GetACI318Parameters(point)`: `SectionProperties.CompositeCracked`,
    `Cracking.CrackingMoment`, `Service.Deflections.*.percentCracked`): Eriksson uses the PCI bilinear rule
@@ -288,9 +307,13 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    `cracked_prestress` ("eriksson" on import, "consistent" default; item 8), `mixed_pull_fse` and
    `losses.relaxation_pull` ("proportional" / "average" on import, "absolute" / "strand" default; item 3),
    `live_defl_cracked` ("bilinear" on import, "pci" default; item 2), `crack_control_bars` ("any" on import,
-   "tension_layer" default; item 8). A JSON / GUI design with any of these
-   set to the Eriksson value gets a result message naming them. Criteria option values are validated on JSON
-   load (an unknown value such as "fiber" is an error). The
+   "tension_layer" default; item 8), `losses.relaxation_constants` ("eriksson" on import, "pci" default; item 1:
+   not conservative for stress-relieved strand, flagged then). A JSON / GUI design with any of these
+   set to the Eriksson value gets a result message naming them. `losses.early_relaxation` ("eriksson" / "magura")
+   and `losses.handling_losses` ("release" / "construction") are also set on import only (item 1); they lower
+   the losses before the in-place stage (more prestress at release and handling: the conservative side for the
+   stress checks there), so they are not flagged. Criteria option values are validated on JSON load (an unknown
+   value such as "fiber" is an error). The
    slender-spandrel torsion method of an Eriksson file is used for spandrel sections only (every Eriksson DT file
    carries TorsionMethod 2; other sections use ACI, with a warning when they carry eccentric loads).
 13. ACI torsion maximum: dt_solver checks ACI 22.7.7.1 with Aoh (Eriksson's geometry ratio, matched). Eriksson's
@@ -372,9 +395,10 @@ in the module docstring. Matched black-box against Eriksson Beam v5.3's deflecti
 - Flexure = 2 yb tan(theta) at the bottom, -2 (h - yb) tan(theta) at the top, theta = half the curvature
   integrated over the member (construction prestress about the transformed section, self weight only on the
   in-place bearings, cantilevers included); with manual losses the prestress is fpj (1 - initial / 2).
-- With Eriksson's own construction prestress the formulas reproduce its values to 1e-6; end to end the
-  construction-stage relaxation (known difference 1) leaves ~0.15 % on the axial and ~0.5 % on the (small)
-  flexure terms. "Modify concrete extents" daps are not cut from the section (KNOWN, up to 4 % on flexure).
+- With Eriksson's own construction prestress the formulas reproduce its values to 1e-6; end to end (with the
+  construction-stage relaxation of item 1) within 0.03 % on the axial and 0.1 % (≤ 0.0002 in) on the small
+  flexure terms, the integration of P(x) along the member between the analysis points.
+  "Modify concrete extents" daps are not cut from the section (KNOWN, up to 4 % on flexure).
 - Verification: `verification\cases_shortening.py` builds humidity / age cases through Eriksson's API,
   `extract_shortening.py` saves Eriksson's results (one case per .venv32 process), `check_shortening.py`
   compares (also inside `python -m dt_solver verify`).

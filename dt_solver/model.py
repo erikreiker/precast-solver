@@ -180,6 +180,18 @@ class LossOptions:
     # the main strands); "average" = one relaxation from the mean pull of the strands transferred at
     # each point (area x transferred fraction), as Eriksson does (.ebf imports)
     relaxation_pull: str = "strand"
+    # relaxation before the in-place stage (release, stripping, construction): "magura" = intrinsic
+    # relaxation of the strand at fpj - ES up to time t (default); "eriksson" = the PCI (Zia et al.)
+    # relaxation C [Kre - J (SH + CR + ES)] with the stage's ES and creep Kcr Eps fcir / E (E = Eci at
+    # release, Ec later) and the final SH, times log10(t_hr) / 5, as Eriksson does (.ebf imports)
+    early_relaxation: str = "magura"
+    # relaxation constants Kre, J, C: "pci" = PCI Design Handbook values for the strand type and grade
+    # (default); "eriksson" = the 270 ksi low-relaxation values whatever the type and grade (.ebf imports)
+    relaxation_constants: str = "pci"
+    # losses at the transportation / erection stages: "construction" = as at the construction stage
+    # (default); "release" = ES from the stage's own self weight on its lift points and the relaxation
+    # at the release time, as Eriksson does (.ebf imports)
+    handling_losses: str = "construction"
 
 
 @dataclass
