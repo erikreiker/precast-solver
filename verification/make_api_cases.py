@@ -471,6 +471,15 @@ def strand_group(i, left=None, right=None, cols=None, rows=None, bottom=None, sp
     return f
 
 
+def strand_diameter(i, name):
+    """Strand group i's diameter: Eriksson's StrandDiameter enum member ("_500", "_520", "_600", ...)."""
+    def f(p):
+        g = p.Reinforcement.StrandGroups[i]
+        g.StrandDiameter = getattr(type(g.StrandDiameter), name)
+        print("   strand group", g.ID, "diameter", g.StrandDiameter)
+    return f
+
+
 def typical_section(stem_side=None, **dims):
     """Typical-section dimensions (setp) and, for a spandrel, the stem side ("Left" / "Right")."""
     def f(p):
@@ -787,6 +796,17 @@ CASES = {
     "T-Inverted T side strands debonded": ("T-Inverted T.ebf", combine(
         length(720), scale_loads(1.3), strand_group(0, left=1.0, right=1.0, spacing=3.5),
         debond([1, 2, 3, 4], 216.0, 216.0))),
+    # mixed pulls in the deflections (README 3 (c)): the camber's proportional loss is a fraction of the mean
+    # pull of the strands present at x, weighted by area alone, not of the transferred mean of the stresses.
+    # 55 ft L beam (f'c 7000 / 5000), its 11-strand bottom row of 0.5 in strands at 0.55 (shorter lt than the
+    # 0.6 in strands at 0.70; four of those debonded 96 in): total deflection where it is near zero 1.06 % off
+    # with the transferred mean; a count-weighted mean puts the camber 1.1e-3 off
+    "T-L Beam bottom row 0.5in pull 0.55": ("T-L Beam.ebf", combine(
+        strand_group(1, pull=0.55), strand_diameter(1, "_500"), length(660), concrete(7000, 5000))),
+    # the untopped inverted tee with its two top strands at 0.15 (lt 7 in against 33 in): 0.157 % off near the
+    # ends under 1.0D with the transferred mean (README 3 (c))
+    "T-Inverted T untopped top strands 0.15": ("T-Inverted T untopped.ebf", combine(
+        strand_group(3, pull=0.15), analysis_points(150.0, 250.0, 300.0, 420.0))),
 }
 
 

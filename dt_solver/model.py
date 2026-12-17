@@ -251,7 +251,8 @@ class Criteria:
     # effective stress of each strand with mixed pulls (e.g. 0.11 "dummy" strands): "absolute" = its
     # jacking stress minus the loss (psi); "proportional" = Eriksson Beam: fpj_i (1 - TL / mean fpj),
     # the same total force but more of it in the high-pull strands and a higher development stress for
-    # the low-pull ones (not conservative near the ends; .ebf imports)
+    # the low-pull ones (not conservative near the ends; .ebf imports); the deflections' prestress (camber)
+    # takes its fraction of the mean of the strands present at x, not of the transferred mean (README 3 (c))
     mixed_pull_fse: str = "absolute"
     # shear where the moment is hogging (overhangs, interior supports): "conservative" = d = max(tension-
     # steel depth, 0.8h) and Mcre at the (tensile) top fibre; "eriksson" = Eriksson Beam's d = h + depth of

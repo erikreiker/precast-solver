@@ -715,6 +715,16 @@ class DoubleTeeSolver:
             return sum(s.area * r for s, r in zip(self.dt.strands, self.pulls)) / self.dt.aps
         return sum(wi * r for wi, r in zip(w, self.pulls)) / sum(w)
 
+    def _present_pull(self, x):
+        """Mean jacking ratio fpj / fpu of the strands present at x (past their debonding), weighted by
+        area alone - not by the transferred fraction. With mixed pulls Eriksson's prestress for the
+        deflections (the camber of every stage) takes its proportional loss as a fraction of this mean
+        (README item 3 (c))."""
+        w = [s.area if self.present(s, x) else 0.0 for s in self.dt.strands]
+        if sum(w) <= 0:
+            return sum(s.area * r for s, r in zip(self.dt.strands, self.pulls)) / self.dt.aps
+        return sum(wi * r for wi, r in zip(w, self.pulls)) / sum(w)
+
     def losses_at(self, x, stage, Mg_rel, Mg_inplace, Mds_nc, Mds_c):
         """Loss components (psi) at x for 'transfer', 'construction' or 'final'."""
         lo = self.c.losses
@@ -875,13 +885,13 @@ class DoubleTeeSolver:
         A = self.dt.aps
         proportional = getattr(self.c, "mixed_pull_fse", "absolute") == "proportional" and len(set(self.fpj_i)) > 1
 
-        def fse_of(lo, x):
+        def fse_of(lo, x, mean_pull=self._mean_pull):
             if proportional:
                 # Eriksson: the loss as a fraction of the mean jacking stress at x (weighted by the
                 # transferred area, _mean_pull), applied to every strand: the same force as an absolute
                 # loss, but more of it in the high-pull strands and a longer lt for the low-pull ones
                 tl = sum(s.area * t for s, t in zip(self.dt.strands, lo["TL_i"])) / A
-                fref = self._mean_pull(x) * self.dt.strand_steel.fpu
+                fref = mean_pull(x) * self.dt.strand_steel.fpu
                 return [max(f * (1.0 - tl / fref), 0.0) for f in self.fpj_i]
             return [max(f - t, 0.0) for f, t in zip(self.fpj_i, lo["TL_i"])]
 
@@ -902,8 +912,14 @@ class DoubleTeeSolver:
             fse_i = fse_of(lo, x)
             fse = sum(s.area * f for s, f in zip(self.dt.strands, fse_i)) / A
             P, ycg = self.strand_force(x, fse_i, lt)
-            out.append({"x": x, "losses": lo, "fse": fse, "fse_i": fse_i, "P": P, "ycg": ycg, "lt": lt,
-                        "lt_mean": sum(lt) / len(lt)})
+            # the prestress of the deflections (camber of every stage, _ps_curvature): with mixed pulls
+            # Eriksson takes the proportional loss as a fraction of the mean pull of the strands present at
+            # x, weighted by area alone (_present_pull), not of the transferred mean its stresses use - the
+            # two differ only where strands of different pulls are part-way through their transfer length
+            # (README item 3 (c))
+            fse_d = fse_of(lo, x, self._present_pull) if proportional else fse_i
+            out.append({"x": x, "losses": lo, "fse": fse, "fse_i": fse_i, "fse_defl_i": fse_d, "P": P,
+                        "ycg": ycg, "lt": lt, "lt_mean": sum(lt) / len(lt)})
         return out
 
     # ------------------------------------------------------------ stresses
@@ -1047,9 +1063,9 @@ class DoubleTeeSolver:
     def _ps_curvature(self, ps, E):
         def k(x):
             j = self._nearest(x)
-            # recompute force exactly at x with the stage's fse/lt
+            # recompute force exactly at x with the stage's fse/lt (the deflections' fse: prestress_state)
             st = ps[j]
-            P, ycg = self.strand_force(x, st["fse_i"], st["lt"])
+            P, ycg = self.strand_force(x, st.get("fse_defl_i", st["fse_i"]), st["lt"])
             nc = self.section_at(x)[0]
             u = getattr(nc, "u", None)
             if u is not None and P:
