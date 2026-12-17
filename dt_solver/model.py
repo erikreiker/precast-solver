@@ -361,7 +361,8 @@ class Criteria:
     stirrup_credit: str = "spacing"
     # Class U / T / C (ACI 24.5.2.1): "bottom" = from the tension in the precompressed tension zone (the
     # bottom); "any" = Eriksson Beam: from the largest tension in any fibre of the precast - also the top over
-    # an overhang's bearing or under the prestress alone (conservative; .ebf imports)
+    # an overhang's bearing or under the prestress alone - or at the top of a composite topping, whichever is the
+    # larger fraction of its own concrete's limit (conservative; .ebf imports; README 28, 31)
     service_class_fibre: str = "bottom"
     # slender spandrels (torsion_method "Slender"): "none" = the transition-region design wherever the end
     # regions end; "eriksson" = Eriksson Beam's flexure region, 3h or more from both bearing centrelines, with

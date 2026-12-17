@@ -14,6 +14,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
 | vuh (psi) | 20.4 | 20.4 | +0.0 | ok |
 | ft any fibre (psi) | 556 | 556 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 847 | 847 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 847 | 847 | -0 | ok |
@@ -29,6 +31,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -84,6 +87,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 165.5 | 165.5 | -0.0 | ok |
 | vuh (psi) | 396.4 | 396.4 | -0.0 | ok |
 | ft any fibre (psi) | 362 | 362 | +0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 1723 | 1723 | -0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 1691 | 1691 | +0 | ok |
@@ -101,6 +106,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -138,6 +144,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
 | vuh (psi) | 12.8 | 12.8 | -0.0 | ok |
 | ft any fibre (psi) | 55 | 55 | -0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 1005 | 1005 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 1005 | 1005 | -0 | ok |
@@ -153,6 +161,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -219,6 +228,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
 | vuh (psi) | 14.4 | 14.4 | +0.0 | ok |
 | ft any fibre (psi) | 45 | 45 | -0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 960 | 960 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 960 | 960 | -0 | ok |
@@ -234,6 +245,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -300,6 +312,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
 | vuh (psi) | 15.3 | 15.3 | +0.0 | ok |
 | ft any fibre (psi) | 275 | 275 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 1083 | 1083 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 1083 | 1083 | -0 | ok |
@@ -315,6 +329,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -383,6 +398,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
 | vuh (psi) | 18.7 | 18.7 | +0.0 | ok |
 | ft any fibre (psi) | 253 | 253 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 1017 | 1017 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 1017 | 1017 | -0 | ok |
@@ -398,6 +415,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -465,6 +483,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
 | vuh (psi) | 18.7 | 18.7 | +0.0 | ok |
 | ft any fibre (psi) | 506 | 506 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 944 | 944 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 944 | 944 | -0 | ok |
@@ -480,6 +500,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -548,6 +569,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 2.6 | 2.6 | -0.0 | ok |
 | vuh (psi) | 18.7 | 18.7 | -0.0 | ok |
 | ft any fibre (psi) | 506 | 506 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 944 | 944 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 944 | 944 | -0 | ok |
@@ -563,6 +586,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -631,6 +655,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 110.3 | 110.3 | +0.0 | ok |
 | vuh (psi) | 22.5 | 22.5 | +0.0 | ok |
 | ft any fibre (psi) | 829 | 829 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 944 | 944 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 944 | 944 | -0 | ok |
@@ -646,6 +672,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -779,6 +806,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 2.6 | 61.3 | -58.7 (-95.7%) | KNOWN |
 | vuh (psi) | 18.7 | 33.2 | -14.5 (-43.6%) | KNOWN |
 | ft any fibre (psi) | 506 | 506 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 944 | 881 | +63 (+7.2%) | KNOWN |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 944 | 881 | +63 (+7.2%) | KNOWN |
@@ -794,6 +823,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 557.77% | KNOWN |
 | in-place stresses | 709.71% | KNOWN |
 | topping compression (every combination) | 39.06% | KNOWN |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 1252.87% | KNOWN |
 | phiVn along member | 211.90% | KNOWN |
 | final prestress force | 5995.12% | KNOWN |
@@ -927,6 +957,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
 | vuh (psi) | 18.7 | 18.7 | +0.0 | ok |
 | ft any fibre (psi) | 506 | 506 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 944 | 944 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 944 | 944 | -0 | ok |
@@ -942,6 +974,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -1044,6 +1077,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
 | vuh (psi) | 18.7 | 18.7 | +0.0 | ok |
 | ft any fibre (psi) | 506 | 506 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 944 | 944 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 944 | 944 | -0 | ok |
@@ -1059,6 +1094,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -1192,6 +1228,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
 | vuh (psi) | 18.7 | 18.7 | +0.0 | ok |
 | ft any fibre (psi) | 506 | 506 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 944 | 944 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 944 | 944 | -0 | ok |
@@ -1207,6 +1245,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -1275,6 +1314,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
 | vuh (psi) | 18.7 | 18.7 | +0.0 | ok |
 | ft any fibre (psi) | 411 | 411 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 954 | 954 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 954 | 954 | -0 | ok |
@@ -1290,6 +1331,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -1358,6 +1400,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
 | vuh (psi) | 18.7 | 18.7 | +0.0 | ok |
 | ft any fibre (psi) | 506 | 506 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 944 | 944 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 944 | 944 | -0 | ok |
@@ -1373,6 +1417,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -1404,6 +1449,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
 | vuh (psi) | 18.7 | 18.7 | +0.0 | ok |
 | ft any fibre (psi) | 466 | 466 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 976 | 976 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 976 | 976 | -0 | ok |
@@ -1419,6 +1466,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -1463,6 +1511,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
 | vuh (psi) | 17.5 | 17.5 | +0.0 | ok |
 | ft any fibre (psi) | 372 | 372 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 907 | 907 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 907 | 907 | -0 | ok |
@@ -1478,6 +1528,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -1546,6 +1597,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
 | vuh (psi) | 18.7 | 18.7 | +0.0 | ok |
 | ft any fibre (psi) | 547 | 547 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 980 | 980 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 980 | 980 | -0 | ok |
@@ -1561,6 +1614,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -1629,6 +1683,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
 | vuh (psi) | 18.7 | 18.7 | +0.0 | ok |
 | ft any fibre (psi) | 504 | 504 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 942 | 942 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 942 | 942 | -0 | ok |
@@ -1646,6 +1702,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -1714,6 +1771,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 20.2 | 20.2 | -0.0 | ok |
 | vuh (psi) | 22.3 | 22.3 | -0.0 | ok |
 | ft any fibre (psi) | 935 | 935 | -0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 930 | 930 | +0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 930 | 930 | +0 | ok |
@@ -1729,6 +1788,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.04% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -1799,6 +1859,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 3.6 | 3.6 | -0.0 | ok |
 | vuh (psi) | 18.9 | 18.9 | -0.0 | ok |
 | ft any fibre (psi) | 470 | 470 | -0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 945 | 945 | +0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 945 | 945 | +0 | ok |
@@ -1814,6 +1876,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.03% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -1882,6 +1945,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
 | vuh (psi) | 18.7 | 18.7 | +0.0 | ok |
 | ft any fibre (psi) | 406 | 406 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 1021 | 1021 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 1021 | 1021 | -0 | ok |
@@ -1897,6 +1962,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -1965,6 +2031,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
 | vuh (psi) | 18.7 | 18.7 | +0.0 | ok |
 | ft any fibre (psi) | 488 | 488 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 918 | 918 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 918 | 918 | -0 | ok |
@@ -1982,6 +2050,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -2050,6 +2119,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
 | ft any fibre (psi) | 75 | 75 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 1054 | 1054 | +0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 1054 | 1054 | +0 | ok |
@@ -2127,6 +2198,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
 | vuh (psi) | 18.7 | 18.7 | +0.0 | ok |
 | ft any fibre (psi) | 506 | 506 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 944 | 944 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 944 | 944 | -0 | ok |
@@ -2142,6 +2215,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -2175,6 +2249,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
 | vuh (psi) | 18.7 | 18.7 | +0.0 | ok |
 | ft any fibre (psi) | 506 | 506 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 944 | 944 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 944 | 944 | -0 | ok |
@@ -2190,6 +2266,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -2258,6 +2335,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
 | vuh (psi) | 17.6 | 17.6 | +0.0 | ok |
 | ft any fibre (psi) | 640 | 640 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 891 | 891 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 891 | 891 | -0 | ok |
@@ -2273,6 +2352,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -2341,6 +2421,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
 | vuh (psi) | 17.7 | 17.7 | +0.0 | ok |
 | ft any fibre (psi) | 449 | 449 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 1124 | 1124 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 1124 | 1124 | -0 | ok |
@@ -2356,6 +2438,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -2424,6 +2507,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
 | vuh (psi) | 16.4 | 16.4 | +0.0 | ok |
 | ft any fibre (psi) | 352 | 352 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 1538 | 1538 | +0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 1491 | 1491 | +0 | ok |
@@ -2441,6 +2526,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -2497,6 +2583,104 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | total at top (in) (Eriksson P) | 0.1932 | 0.1932 | +4.778e-08 | ok - same formulas, Eriksson's prestress |
 | total at bottom (in) (Eriksson P) | 0.4115 | 0.4115 | -1.062e-07 | ok - same formulas, Eriksson's prestress |
 
+## DT 60ft cantilever topping fc8000 tip62
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 496.6 | 496.6 | +0.0 | ok |
+| phiMn (kip-ft) | -287.0 | -287.0 | -0.0 | ok |
+| Mu/phiMn | 2.596 | 2.596 | -0.000 | ok |
+| fps (ksi) | 237.3 | 113.8 | +123.5 (+108.6%) | KNOWN |
+| Vu (kip) | 101.3 | 101.3 | +0.0 | ok |
+| Vs req'd (kip) | 36.3 | 36.3 | +0.0 | ok |
+| vuh (psi) | 15.7 | 15.7 | +0.0 | ok |
+| ft any fibre (psi) | 485 | 485 | -0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
+| fc total (psi) | 2816 | 2816 | -0 | ok |
+| fc total limit (psi) | 3000 | 3000 | +0 | ok |
+| fc sustained (psi) | 2770 | 2770 | +0 | ok |
+| fc sustained limit (psi) | 2250 | 2250 | +0 | ok |
+| live defl (in) | -0.16 | -0.16 | -0.00 | ok |
+| total defl (in) | -1.29 | -1.29 | -0.00 | ok |
+| losses (%) | 14.1 | 14.1 | -0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
+| release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
+| Mu along member (every combination) | 0.01% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.01% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+
+## DT 60ft cantilever topping5 fc3000 tip80
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 541.2 | 541.2 | +0.0 | ok |
+| phiMn (kip-ft) | -286.5 | -286.5 | -0.0 | ok |
+| Mu/phiMn | 3.344 | 3.344 | -0.000 | ok |
+| fps (ksi) | 237.0 | 111.1 | +125.8 (+113.2%) | KNOWN |
+| Vu (kip) | 129.8 | 129.8 | -0.0 | ok |
+| Vs req'd (kip) | 65.6 | 65.6 | -0.0 | ok |
+| vuh (psi) | 20.3 | 20.3 | -0.0 | ok |
+| ft any fibre (psi) | 471 | 471 | -0 | ok |
+| ft Class U limit (psi) | 411 | 411 | +0 | ok |
+| ft Class T limit (psi) | 657 | 657 | +0 | ok |
+| fc total (psi) | 3123 | 3123 | +0 | ok |
+| fc total limit (psi) | 3000 | 3000 | +0 | ok |
+| fc sustained (psi) | 3080 | 3080 | -0 | ok |
+| fc sustained limit (psi) | 2250 | 2250 | +0 | ok |
+| live defl (in) | -0.15 | -0.15 | -0.00 | ok |
+| total defl (in) | -1.30 | -1.30 | -0.00 | ok |
+| losses (%) | 13.4 | 13.4 | +0.0 | ok |
+| service class | T | T | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
+| release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
+| Mu along member (every combination) | 0.01% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.03% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+
 ## DT 60ft cantilever
 
 | Quantity | dt_solver | Eriksson | Diff | Status |
@@ -2509,6 +2693,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
 | vuh (psi) | 16.2 | 16.2 | +0.0 | ok |
 | ft any fibre (psi) | 329 | 329 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 1538 | 1538 | +0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 1491 | 1491 | +0 | ok |
@@ -2526,6 +2712,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -2594,6 +2781,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 9.6 | 9.6 | +0.0 | ok |
 | vuh (psi) | 20.1 | 20.1 | -0.0 | ok |
 | ft any fibre (psi) | 945 | 945 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 986 | 986 | +0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 986 | 986 | +0 | ok |
@@ -2609,6 +2798,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -2642,6 +2832,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 5.5 | 5.5 | +0.0 | ok |
 | vuh (psi) | 19.2 | 19.2 | +0.0 | ok |
 | ft any fibre (psi) | 1138 | 1138 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 874 | 874 | +0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 848 | 848 | -0 | ok |
@@ -2657,6 +2849,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -2703,6 +2896,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
 | vuh (psi) | 19.2 | 19.2 | +0.0 | ok |
 | ft any fibre (psi) | 879 | 879 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 904 | 904 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 904 | 904 | -0 | ok |
@@ -2718,6 +2913,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -2788,6 +2984,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
 | vuh (psi) | 19.2 | 19.2 | +0.0 | ok |
 | ft any fibre (psi) | 1064 | 1064 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 881 | 881 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 881 | 881 | -0 | ok |
@@ -2803,6 +3001,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -2836,6 +3035,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
 | vuh (psi) | 19.2 | 19.2 | +0.0 | ok |
 | ft any fibre (psi) | 1064 | 1064 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 881 | 881 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 881 | 881 | -0 | ok |
@@ -2851,6 +3052,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -2884,6 +3086,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 9.6 | 9.6 | +0.0 | ok |
 | vuh (psi) | 20.1 | 20.1 | -0.0 | ok |
 | ft any fibre (psi) | 851 | 851 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 994 | 994 | +0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 994 | 994 | +0 | ok |
@@ -2899,6 +3103,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -2932,6 +3137,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 9.6 | 9.6 | +0.0 | ok |
 | vuh (psi) | 20.1 | 20.1 | -0.0 | ok |
 | ft any fibre (psi) | 908 | 908 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 949 | 949 | +0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 949 | 949 | +0 | ok |
@@ -2947,6 +3154,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -2980,6 +3188,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
 | vuh (psi) | 19.2 | 19.2 | +0.0 | ok |
 | ft any fibre (psi) | 1085 | 1085 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 868 | 868 | +0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 824 | 824 | -0 | ok |
@@ -2995,6 +3205,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -3028,6 +3239,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
 | vuh (psi) | 19.2 | 19.2 | +0.0 | ok |
 | ft any fibre (psi) | 1028 | 1028 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 861 | 861 | +0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 851 | 851 | -0 | ok |
@@ -3043,6 +3256,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -3113,6 +3327,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
 | vuh (psi) | 19.2 | 19.2 | +0.0 | ok |
 | ft any fibre (psi) | 1064 | 1064 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 881 | 881 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 881 | 881 | -0 | ok |
@@ -3128,6 +3344,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -3161,6 +3378,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
 | vuh (psi) | 19.2 | 19.2 | +0.0 | ok |
 | ft any fibre (psi) | 1064 | 1064 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 881 | 881 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 881 | 881 | -0 | ok |
@@ -3176,6 +3395,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -3209,6 +3429,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
 | vuh (psi) | 19.2 | 19.2 | +0.0 | ok |
 | ft any fibre (psi) | 1064 | 1064 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 881 | 881 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 881 | 881 | -0 | ok |
@@ -3224,6 +3446,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -3257,6 +3480,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
 | vuh (psi) | 19.2 | 19.2 | +0.0 | ok |
 | ft any fibre (psi) | 1064 | 1064 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 881 | 881 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 881 | 881 | -0 | ok |
@@ -3272,6 +3497,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -3305,6 +3531,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
 | vuh (psi) | 19.2 | 19.2 | +0.0 | ok |
 | ft any fibre (psi) | 1068 | 1068 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 885 | 885 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 885 | 885 | -0 | ok |
@@ -3320,6 +3548,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -3353,6 +3582,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
 | vuh (psi) | 19.2 | 19.2 | +0.0 | ok |
 | ft any fibre (psi) | 1068 | 1068 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 885 | 885 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 885 | 885 | -0 | ok |
@@ -3368,6 +3599,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -3438,6 +3670,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
 | vuh (psi) | 19.2 | 19.2 | +0.0 | ok |
 | ft any fibre (psi) | 1068 | 1068 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 885 | 885 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 885 | 885 | -0 | ok |
@@ -3453,6 +3687,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -3523,6 +3758,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 1.5 | 1.5 | +0.0 | ok |
 | vuh (psi) | 18.5 | 18.5 | +0.0 | ok |
 | ft any fibre (psi) | 575 | 575 | +0 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 1608 | 1608 | -0 | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 1608 | 1608 | -0 | ok |
@@ -3538,6 +3775,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -3606,6 +3844,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 23.7 | 23.7 | +0.0 | ok |
 | vuh (psi) | 27.8 | 27.8 | +0.0 | ok |
 | ft any fibre (psi) | 206 | 206 | +1 | ok |
+| ft Class U limit (psi) | 530 | 530 | +0 | ok |
+| ft Class T limit (psi) | 849 | 849 | +0 | ok |
 | fc total (psi) | 2146 | 2140 | +7 (+0.3%) | ok |
 | fc total limit (psi) | 3000 | 3000 | +0 | ok |
 | fc sustained (psi) | 2146 | 2140 | +7 (+0.3%) | ok |
@@ -3623,6 +3863,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -3676,6 +3917,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
 | vuh (psi) | 91.1 | 91.1 | +0.0 | ok |
 | ft any fibre (psi) | 1529 | 1529 | +0 | ok |
+| ft Class U limit (psi) | 581 | 581 | +0 | ok |
+| ft Class T limit (psi) | 930 | 930 | +0 | ok |
 | fc total (psi) | 2038 | 2038 | +0 | ok |
 | fc total limit (psi) | 3600 | 3600 | +0 | ok |
 | fc sustained (psi) | 1307 | 1307 | +0 | ok |
@@ -3691,6 +3934,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.01% | ok |
 | in-place stresses | 0.04% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -3748,6 +3992,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
 | vuh (psi) | 43.0 | 43.0 | +0.0 | ok |
 | ft any fibre (psi) | 652 | 652 | +0 | ok |
+| ft Class U limit (psi) | 581 | 581 | +0 | ok |
+| ft Class T limit (psi) | 930 | 930 | +0 | ok |
 | fc total (psi) | 1333 | 1333 | +0 | ok |
 | fc total limit (psi) | 3600 | 3600 | +0 | ok |
 | fc sustained (psi) | 1150 | 1150 | +0 | ok |
@@ -3763,6 +4009,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.05% | ok |
 | in-place stresses | 0.04% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -3818,6 +4065,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 207.0 | 207.0 | -0.0 | ok |
 | vuh (psi) | 437.0 | 437.0 | -0.0 | ok |
 | ft any fibre (psi) | 263 | 263 | +0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 2243 | 2243 | -0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 1716 | 1716 | -0 | ok |
@@ -3835,6 +4084,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -3872,6 +4122,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 267.6 | 267.6 | +0.0 | ok |
 | vuh (psi) | 480.9 | 480.9 | +0.0 | ok |
 | ft any fibre (psi) | 2310 | 2310 | +0 | ok |
+| ft Class U limit (psi) | 627 | 627 | +0 | ok |
+| ft Class T limit (psi) | 1004 | 1004 | +0 | ok |
 | fc total (psi) | 4835 | 4835 | +0 | ok |
 | fc total limit (psi) | 4200 | 4200 | +0 | ok |
 | fc sustained (psi) | 3950 | 3950 | +0 | ok |
@@ -3889,6 +4141,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -3930,6 +4183,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 294.5 | 294.5 | +0.0 | ok |
 | vuh (psi) | 507.2 | 507.2 | +0.0 | ok |
 | ft any fibre (psi) | 1790 | 1790 | +0 | ok |
+| ft Class U limit (psi) | 627 | 627 | +0 | ok |
+| ft Class T limit (psi) | 1004 | 1004 | +0 | ok |
 | fc total (psi) | 2961 | 2961 | +0 | ok |
 | fc total limit (psi) | 2400 | 2400 | +0 | ok |
 | fc sustained (psi) | 2115 | 2115 | +0 | ok |
@@ -3947,6 +4202,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -3988,6 +4244,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 265.2 | 265.2 | +0.0 | ok |
 | vuh (psi) | 478.6 | 478.6 | +0.0 | ok |
 | ft any fibre (psi) | 1254 | 1254 | +0 | ok |
+| ft Class U limit (psi) | 627 | 627 | +0 | ok |
+| ft Class T limit (psi) | 1004 | 1004 | +0 | ok |
 | fc total (psi) | 2326 | 2326 | +0 | ok |
 | fc total limit (psi) | 2400 | 2400 | +0 | ok |
 | fc sustained (psi) | 1809 | 1809 | -0 | ok |
@@ -4005,6 +4263,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -4046,6 +4305,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 45.7 | 45.7 | -0.0 | ok |
 | vuh (psi) | 316.6 | 316.6 | -0.0 | ok |
 | ft any fibre (psi) | 941 | 941 | +0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 2135 | 2135 | +0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 2065 | 2065 | +0 | ok |
@@ -4063,6 +4324,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.02% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -4124,6 +4386,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 256.7 | 256.7 | +0.0 | ok |
 | vuh (psi) | 485.5 | 485.5 | +0.0 | ok |
 | ft any fibre (psi) | 811 | 811 | +0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 2955 | 2955 | +0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 2304 | 2304 | +0 | ok |
@@ -4141,6 +4405,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -4269,6 +4534,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 161.6 | 161.6 | +0.0 | ok |
 | vuh (psi) | 392.6 | 392.6 | +0.0 | ok |
 | ft any fibre (psi) | 794 | 794 | +0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 2971 | 2971 | +0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 2361 | 2361 | +0 | ok |
@@ -4286,6 +4553,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -4346,6 +4614,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
 | vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
 | ft any fibre (psi) | 917 | 917 | +0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
@@ -4363,6 +4633,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -4488,6 +4759,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 170.0 | 170.0 | -0.0 | ok |
 | vuh (psi) | 400.8 | 400.8 | -0.0 | ok |
 | ft any fibre (psi) | 917 | 917 | +0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
@@ -4505,6 +4778,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -4544,6 +4818,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
 | vuh (psi) | 124.7 | 124.7 | +0.0 | ok |
 | ft any fibre (psi) | 917 | 917 | +0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
@@ -4561,6 +4837,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -4597,6 +4874,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
 | vuh (psi) | 150.9 | 150.9 | -0.0 | ok |
 | ft any fibre (psi) | 917 | 917 | +0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
@@ -4614,6 +4893,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -4650,6 +4930,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
 | vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
 | ft any fibre (psi) | 917 | 917 | +0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
@@ -4667,6 +4949,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -4703,6 +4986,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 170.0 | 170.0 | -0.0 | ok |
 | vuh (psi) | 400.8 | 400.8 | -0.0 | ok |
 | ft any fibre (psi) | 972 | 972 | -0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 3150 | 3150 | -0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 2513 | 2513 | -0 | ok |
@@ -4720,6 +5005,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -4759,6 +5045,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 251.1 | 251.1 | -0.0 | ok |
 | vuh (psi) | 480.0 | 480.0 | -0.0 | ok |
 | ft any fibre (psi) | 1411 | 1412 | -0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 3591 | 3591 | -0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 2642 | 2642 | -0 | ok |
@@ -4776,6 +5064,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.02% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -4815,6 +5104,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 206.0 | 206.0 | +0.0 | ok |
 | vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
 | ft any fibre (psi) | 888 | 888 | +0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 3058 | 3058 | +0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 2429 | 2429 | +0 | ok |
@@ -4832,6 +5123,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -4869,6 +5161,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 39.2 | 39.2 | +0.0 | ok |
 | vuh (psi) | 302.7 | 302.7 | +0.0 | ok |
 | ft any fibre (psi) | 566 | 566 | -0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 1814 | 1814 | -0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 1814 | 1814 | -0 | ok |
@@ -4886,6 +5180,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -4923,6 +5218,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
 | vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
 | ft any fibre (psi) | 894 | 894 | +0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 3060 | 3060 | +0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 2431 | 2431 | +0 | ok |
@@ -4940,6 +5237,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -4977,6 +5275,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
 | vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
 | ft any fibre (psi) | 894 | 894 | +0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 3060 | 3060 | +0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 2431 | 2431 | +0 | ok |
@@ -4994,6 +5294,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -5031,6 +5332,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
 | vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
 | ft any fibre (psi) | 894 | 894 | +0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 3060 | 3060 | +0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 2431 | 2431 | +0 | ok |
@@ -5048,6 +5351,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -5108,6 +5412,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 165.9 | 165.9 | +0.0 | ok |
 | vuh (psi) | 396.8 | 396.8 | +0.0 | ok |
 | ft any fibre (psi) | 959 | 959 | +0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 3264 | 3264 | -0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 2479 | 2479 | +0 | ok |
@@ -5125,6 +5431,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.01% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -5162,6 +5469,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
 | vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
 | ft any fibre (psi) | 917 | 917 | +0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
@@ -5179,6 +5488,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -5216,6 +5526,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 159.0 | 159.0 | +0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
 | ft any fibre (psi) | 1128 | 1128 | -0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 3735 | 3735 | -0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 2505 | 2505 | -0 | ok |
@@ -5289,6 +5601,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 170.0 | 170.0 | -0.0 | ok |
 | vuh (psi) | 400.8 | 400.8 | -0.0 | ok |
 | ft any fibre (psi) | 917 | 917 | -0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 3129 | 3129 | -0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | -0 | ok |
@@ -5306,6 +5620,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -5345,6 +5660,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
 | vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
 | ft any fibre (psi) | 917 | 917 | +0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
@@ -5362,6 +5679,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -5423,6 +5741,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 159.1 | 159.1 | -0.0 | ok |
 | vuh (psi) | 236.6 | 236.6 | -0.0 | ok |
 | ft any fibre (psi) | 361 | 361 | -0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 1648 | 1648 | -0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 1648 | 1648 | -0 | ok |
@@ -5440,6 +5760,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.01% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -5477,6 +5798,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 254.5 | 254.5 | -0.0 | ok |
 | vuh (psi) | 326.7 | 326.7 | -0.0 | ok |
 | ft any fibre (psi) | 1598 | 1598 | +0 | ok |
+| ft Class U limit (psi) | 627 | 627 | +0 | ok |
+| ft Class T limit (psi) | 1004 | 1004 | +0 | ok |
 | fc total (psi) | 3676 | 3676 | -0 | ok |
 | fc total limit (psi) | 4200 | 4200 | +0 | ok |
 | fc sustained (psi) | 3098 | 3098 | +0 | ok |
@@ -5494,6 +5817,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.01% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -5535,6 +5859,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 191.4 | 191.4 | -0.0 | ok |
 | vuh (psi) | 268.9 | 268.9 | -0.0 | ok |
 | ft any fibre (psi) | 823 | 823 | +0 | ok |
+| ft Class U limit (psi) | 627 | 627 | +0 | ok |
+| ft Class T limit (psi) | 1004 | 1004 | +0 | ok |
 | fc total (psi) | 2746 | 2746 | +0 | ok |
 | fc total limit (psi) | 4200 | 4200 | +0 | ok |
 | fc sustained (psi) | 2168 | 2168 | +0 | ok |
@@ -5552,6 +5878,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.01% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -5590,6 +5917,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 169.9 | 169.9 | +0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
 | ft any fibre (psi) | 357 | 357 | -0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 2151 | 2151 | -0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 1668 | 1668 | -0 | ok |
@@ -5664,6 +5993,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 137.4 | 137.4 | +0.0 | ok |
 | vuh (psi) | 221.8 | 221.8 | +0.0 | ok |
 | ft any fibre (psi) | 390 | 390 | -0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 1675 | 1675 | -0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 1675 | 1675 | -0 | ok |
@@ -5681,6 +6012,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -5739,6 +6071,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 139.7 | 139.7 | +0.0 | ok |
 | vuh (psi) | 224.1 | 224.1 | +0.0 | ok |
 | ft any fibre (psi) | 343 | 343 | -0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 1703 | 1703 | +0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 1640 | 1640 | -0 | ok |
@@ -5756,6 +6090,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.01% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -5848,6 +6183,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 139.7 | 139.7 | +0.0 | ok |
 | vuh (psi) | 224.1 | 224.1 | +0.0 | ok |
 | ft any fibre (psi) | 340 | 340 | -0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 1721 | 1721 | +0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 1596 | 1596 | -0 | ok |
@@ -5865,6 +6202,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.01% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -5902,6 +6240,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 92.2 | 92.2 | +0.0 | ok |
 | vuh (psi) | 196.7 | 196.7 | +0.0 | ok |
 | ft any fibre (psi) | 612 | 612 | -0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 1848 | 1848 | -0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 1844 | 1844 | -0 | ok |
@@ -5919,6 +6259,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -5956,6 +6297,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 195.6 | 195.6 | -0.0 | ok |
 | vuh (psi) | 303.3 | 303.3 | -0.0 | ok |
 | ft any fibre (psi) | 572 | 572 | -0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 2286 | 2286 | -0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 1624 | 1624 | +0 | ok |
@@ -5973,6 +6316,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.03% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.01% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -6011,6 +6355,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 139.7 | 139.7 | +0.0 | ok |
 | vuh (psi) | 224.1 | 224.1 | +0.0 | ok |
 | ft any fibre (psi) | 442 | 442 | -0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 1629 | 1629 | +0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 1606 | 1606 | -0 | ok |
@@ -6028,6 +6374,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -6063,6 +6410,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 139.7 | 139.7 | +0.0 | ok |
 | vuh (psi) | 224.1 | 224.1 | +0.0 | ok |
 | ft any fibre (psi) | 339 | 339 | -0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 1682 | 1682 | +0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 1639 | 1639 | -0 | ok |
@@ -6080,6 +6429,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.01% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -6138,6 +6488,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
 | vuh (psi) | 224.1 | 224.1 | +0.0 | ok |
 | ft any fibre (psi) | 343 | 343 | -0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 1703 | 1703 | +0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 1640 | 1640 | -0 | ok |
@@ -6155,6 +6507,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.01% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -6190,6 +6543,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 134.9 | 134.9 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
 | ft any fibre (psi) | 347 | 347 | +0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 1929 | 1929 | -0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 1646 | 1646 | +0 | ok |
@@ -6261,6 +6616,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 139.7 | 139.7 | +0.0 | ok |
 | vuh (psi) | 224.1 | 224.1 | +0.0 | ok |
 | ft any fibre (psi) | 343 | 343 | -0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 1703 | 1703 | +0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 1640 | 1640 | -0 | ok |
@@ -6278,6 +6635,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.01% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -6337,6 +6695,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 110.9 | 110.9 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
 | ft any fibre (psi) | 97 | 97 | -0 | ok |
+| ft Class U limit (psi) | 581 | 581 | +0 | ok |
+| ft Class T limit (psi) | 930 | 930 | +0 | ok |
 | fc total (psi) | 923 | 923 | -0 | ok |
 | fc total limit (psi) | 3600 | 3600 | +0 | ok |
 | fc sustained (psi) | 450 | 450 | -0 | ok |
@@ -6385,6 +6745,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 238.4 | 238.4 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
 | ft any fibre (psi) | 1219 | 1219 | -0 | ok |
+| ft Class U limit (psi) | 627 | 627 | +0 | ok |
+| ft Class T limit (psi) | 1004 | 1004 | +0 | ok |
 | fc total (psi) | 2331 | 2331 | -0 | ok |
 | fc total limit (psi) | 4200 | 4200 | +0 | ok |
 | fc sustained (psi) | 970 | 970 | -0 | ok |
@@ -6437,6 +6799,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 422.5 | 422.5 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
 | ft any fibre (psi) | 1707 | 1707 | -0 | ok |
+| ft Class U limit (psi) | 581 | 581 | +0 | ok |
+| ft Class T limit (psi) | 930 | 930 | +0 | ok |
 | fc total (psi) | 2969 | 2969 | -0 | ok |
 | fc total limit (psi) | 3600 | 3600 | +0 | ok |
 | fc sustained (psi) | 1235 | 1235 | -0 | ok |
@@ -6489,6 +6853,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 122.0 | 122.0 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
 | ft any fibre (psi) | 561 | 561 | -0 | ok |
+| ft Class U limit (psi) | 581 | 581 | +0 | ok |
+| ft Class T limit (psi) | 930 | 930 | +0 | ok |
 | fc total (psi) | 1513 | 1513 | -0 | ok |
 | fc total limit (psi) | 3600 | 3600 | +0 | ok |
 | fc sustained (psi) | 725 | 725 | -0 | ok |
@@ -6539,6 +6905,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
 | ft any fibre (psi) | 266 | 266 | +0 | ok |
+| ft Class U limit (psi) | 581 | 581 | +0 | ok |
+| ft Class T limit (psi) | 930 | 930 | +0 | ok |
 | fc total (psi) | 1138 | 1138 | +0 | ok |
 | fc total limit (psi) | 3600 | 3600 | +0 | ok |
 | fc sustained (psi) | 547 | 547 | +0 | ok |
@@ -6610,6 +6978,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
 | ft any fibre (psi) | 266 | 266 | -0 | ok |
+| ft Class U limit (psi) | 581 | 581 | +0 | ok |
+| ft Class T limit (psi) | 930 | 930 | +0 | ok |
 | fc total (psi) | 1138 | 1138 | -0 | ok |
 | fc total limit (psi) | 3600 | 3600 | +0 | ok |
 | fc sustained (psi) | 547 | 547 | -0 | ok |
@@ -6746,6 +7116,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 216.1 | 216.1 | +0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
 | ft any fibre (psi) | 624 | 624 | +0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 1597 | 1597 | +0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 708 | 708 | +0 | ok |
@@ -6796,6 +7168,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
 | ft any fibre (psi) | 266 | 266 | -0 | ok |
+| ft Class U limit (psi) | 581 | 581 | +0 | ok |
+| ft Class T limit (psi) | 930 | 930 | +0 | ok |
 | fc total (psi) | 1138 | 1138 | -0 | ok |
 | fc total limit (psi) | 3600 | 3600 | +0 | ok |
 | fc sustained (psi) | 547 | 547 | -0 | ok |
@@ -6844,6 +7218,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 115.0 | 115.0 | +0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
 | ft any fibre (psi) | 279 | 279 | +0 | ok |
+| ft Class U limit (psi) | 581 | 581 | +0 | ok |
+| ft Class T limit (psi) | 930 | 930 | +0 | ok |
 | fc total (psi) | 1135 | 1135 | +0 | ok |
 | fc total limit (psi) | 3600 | 3600 | +0 | ok |
 | fc sustained (psi) | 544 | 544 | +0 | ok |
@@ -6894,6 +7270,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 64.7 | 64.7 | +0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
 | ft any fibre (psi) | 54 | 54 | +0 | ok |
+| ft Class U limit (psi) | 581 | 581 | +0 | ok |
+| ft Class T limit (psi) | 930 | 930 | +0 | ok |
 | fc total (psi) | 868 | 868 | +0 | ok |
 | fc total limit (psi) | 3600 | 3600 | +0 | ok |
 | fc sustained (psi) | 536 | 536 | +0 | ok |
@@ -6942,6 +7320,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 90.9 | 90.9 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
 | ft any fibre (psi) | 266 | 266 | -0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 1138 | 1138 | -0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 547 | 547 | -0 | ok |
@@ -6990,6 +7370,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
 | ft any fibre (psi) | 266 | 266 | -0 | ok |
+| ft Class U limit (psi) | 581 | 581 | +0 | ok |
+| ft Class T limit (psi) | 930 | 930 | +0 | ok |
 | fc total (psi) | 1138 | 1138 | -0 | ok |
 | fc total limit (psi) | 3600 | 3600 | +0 | ok |
 | fc sustained (psi) | 547 | 547 | -0 | ok |
@@ -7038,6 +7420,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
 | ft any fibre (psi) | 266 | 266 | -0 | ok |
+| ft Class U limit (psi) | 581 | 581 | +0 | ok |
+| ft Class T limit (psi) | 930 | 930 | +0 | ok |
 | fc total (psi) | 1138 | 1138 | -0 | ok |
 | fc total limit (psi) | 3600 | 3600 | +0 | ok |
 | fc sustained (psi) | 547 | 547 | -0 | ok |
@@ -7086,6 +7470,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
 | ft any fibre (psi) | 266 | 266 | -0 | ok |
+| ft Class U limit (psi) | 581 | 581 | +0 | ok |
+| ft Class T limit (psi) | 930 | 930 | +0 | ok |
 | fc total (psi) | 1138 | 1138 | -0 | ok |
 | fc total limit (psi) | 3600 | 3600 | +0 | ok |
 | fc sustained (psi) | 547 | 547 | -0 | ok |
@@ -7134,6 +7520,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
 | ft any fibre (psi) | 266 | 266 | -0 | ok |
+| ft Class U limit (psi) | 581 | 581 | +0 | ok |
+| ft Class T limit (psi) | 930 | 930 | +0 | ok |
 | fc total (psi) | 1138 | 1138 | -0 | ok |
 | fc total limit (psi) | 3600 | 3600 | +0 | ok |
 | fc sustained (psi) | 547 | 547 | -0 | ok |
@@ -7182,6 +7570,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
 | ft any fibre (psi) | 266 | 266 | -0 | ok |
+| ft Class U limit (psi) | 581 | 581 | +0 | ok |
+| ft Class T limit (psi) | 930 | 930 | +0 | ok |
 | fc total (psi) | 1138 | 1138 | -0 | ok |
 | fc total limit (psi) | 3600 | 3600 | +0 | ok |
 | fc sustained (psi) | 547 | 547 | -0 | ok |
@@ -7230,6 +7620,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
 | ft any fibre (psi) | 266 | 266 | -0 | ok |
+| ft Class U limit (psi) | 581 | 581 | +0 | ok |
+| ft Class T limit (psi) | 930 | 930 | +0 | ok |
 | fc total (psi) | 1138 | 1138 | -0 | ok |
 | fc total limit (psi) | 3600 | 3600 | +0 | ok |
 | fc sustained (psi) | 547 | 547 | -0 | ok |
@@ -7278,6 +7670,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 271.2 | 271.2 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
 | ft any fibre (psi) | 266 | 266 | -0 | ok |
+| ft Class U limit (psi) | 581 | 581 | +0 | ok |
+| ft Class T limit (psi) | 930 | 930 | +0 | ok |
 | fc total (psi) | 1138 | 1138 | -0 | ok |
 | fc total limit (psi) | 3600 | 3600 | +0 | ok |
 | fc sustained (psi) | 547 | 547 | -0 | ok |
@@ -7326,6 +7720,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
 | ft any fibre (psi) | 266 | 266 | -0 | ok |
+| ft Class U limit (psi) | 581 | 581 | +0 | ok |
+| ft Class T limit (psi) | 930 | 930 | +0 | ok |
 | fc total (psi) | 1138 | 1138 | -0 | ok |
 | fc total limit (psi) | 3600 | 3600 | +0 | ok |
 | fc sustained (psi) | 547 | 547 | -0 | ok |
@@ -7398,6 +7794,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
 | ft any fibre (psi) | 377 | 377 | -0 | ok |
+| ft Class U limit (psi) | 581 | 581 | +0 | ok |
+| ft Class T limit (psi) | 930 | 930 | +0 | ok |
 | fc total (psi) | 748 | 748 | +0 | ok |
 | fc total limit (psi) | 3600 | 3600 | +0 | ok |
 | fc sustained (psi) | 748 | 748 | +0 | ok |
@@ -7466,6 +7864,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
 | vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
 | ft any fibre (psi) | 917 | 917 | +0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
@@ -7483,6 +7883,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
@@ -7520,6 +7921,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
 | vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
 | ft any fibre (psi) | 917 | 917 | +0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc total limit (psi) | 4800 | 4800 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
@@ -7537,6 +7940,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
 | phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |

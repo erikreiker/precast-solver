@@ -117,6 +117,7 @@ def main():
         row_cmp(f"[{tag}] comp total", [(p["x"], ours(rows, p["x"])["comp_total"], p.get("Service.AllStresses[0].CompressionTotal")) for p in rp], out=report, tol_abs=5)
         row_cmp(f"[{tag}] comp sustained", [(p["x"], ours(rows, p["x"])["comp_sustained"], p.get("Service.AllStresses[0].CompressionSustained")) for p in rp], out=report, tol_abs=5)
         row_cmp(f"[{tag}] topping comp", [(p["x"], ours(rows, p["x"])["topping_comp_total"], p.get("Service.AllStresses[1].CompressionTotal")) for p in rp], out=report, tol_abs=5)
+        row_cmp(f"[{tag}] topping tension", [(p["x"], ours(rows, p["x"]).get("topping_tension", 0.0), p.get("Service.AllStresses[1].Tension")) for p in rp], out=report, tol_abs=5)
 
     print("-- In-place strength")
     slabels = match(ip_ref["StrengthResults"], res["inplace"].strength, "Mu")
@@ -161,7 +162,7 @@ def main():
              ("Vu kip", s["Vu_max_pos"] * kf / 1000, rs["vu_k"]),
              ("Vs req max kip", s["Vs_req_max"] * kf / 1000, rs["vs_req_k"]),
              ("vuh psi", s["vuh_max"], rs["vuh_psi"]),
-             ("ft (any fibre) psi", s["ft_any_psi"], rs["ft_psi"]),
+             ("ft (controlling) psi", s["ft_ctrl_psi"], rs["ft_psi"]),
              ("fc total psi", s["fc_total_psi"], rs["fc_total_psi"]),
              ("fc sustained psi", s["fc_sust_psi"], rs["fc_sust_psi"]),
              ("defl total in", s["defl_total_down_in"], rs["defl_total_in"]),

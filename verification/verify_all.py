@@ -27,7 +27,12 @@ SUMMARY = [  # label, ours(summary), eriksson(summary key), scale, decimals
     # largest Vs but, with its deeper d (item 5), less Av/s
     ("Vs req'd (kip)", lambda s: s["Vs_req_at_av_max"] * s["_kf"] / 1000, "vs_req_k", 1),
     ("vuh (psi)", lambda s: s["vuh_max"], "vuh_psi", 1),
-    ("ft any fibre (psi)", lambda s: s["ft_any_psi"], "ft_psi", 0),
+    # Eriksson's summary tension is the controlling one of the precast (any fibre) and the composite topping (the
+    # larger fraction of its own Class U limit; README 31), reported with that concrete's limits: dt_solver's
+    # ft_ctrl_* (the label is kept from when only the precast was compared)
+    ("ft any fibre (psi)", lambda s: s["ft_ctrl_psi"], "ft_psi", 0),
+    ("ft Class U limit (psi)", lambda s: s["ft_ctrl_u_limit_psi"], "class_u_limit_psi", 0),
+    ("ft Class T limit (psi)", lambda s: s["ft_ctrl_t_limit_psi"], "class_t_limit_psi", 0),
     # Eriksson's summary compression is the controlling one of the precast and the composite topping (the
     # larger fraction of its own limit; README 26): dt_solver reports the same (fc_*_ctrl_*), and its limit
     ("fc total (psi)", lambda s: s["fc_total_ctrl_psi"], "fc_total_psi", 0),
@@ -138,14 +143,17 @@ def run_case(ebf, ref):
     pts["in-place stresses"] = worst_rel(pr, 50)
     if s.has_topping:
         # composite topping (Eriksson's AllStresses[1]): compression at its top, total and sustained (README 26)
-        tp = []
+        tp, tt = [], []
         for ci, combo in enumerate(ref["stages"]["InPlace"]["ServiceResults"]):
             rows_o = ip.combos[labels[ci]]
             for p in combo["points"]:
                 o = rows_o[idx[round(p["x"], 9)]]
                 tp += [(o["topping_comp_total"], p.get("Service.AllStresses[1].CompressionTotal")),
                        (o["topping_comp_sustained"], p.get("Service.AllStresses[1].CompressionSustained"))]
+                # and its tension there under a hogging composite moment (README 31)
+                tt.append((o["topping_tension"], p.get("Service.AllStresses[1].Tension")))
         pts["topping compression (every combination)"] = worst_rel(tp, 50)
+        pts["topping tension (every combination)"] = worst_rel(tt, 50)
     sl = match(ref["stages"]["InPlace"]["StrengthResults"], ip.strength, "Mu", idx, kf, tkey="Tu")
     st0 = ref["stages"]["InPlace"]["StrengthResults"][0]["points"]
     pts["phiMn along member"] = worst_rel([(ip.capacity[idx[round(p['x'], 9)]]["phiMn"] * kf, p.get("Strength.Flexure.PhiMnz")) for p in st0 if inspan(p["x"])], 1e5)
@@ -377,7 +385,8 @@ def fmt(v, dec):
 TOL = {"Mu (kip-ft)": (0.001, 0.2), "phiMn (kip-ft)": (0.001, 0.0), "Mu/phiMn": (0.001, 0.0), "fps (ksi)": (0.001, 0.0),
        "Vu (kip)": (0.001, 0.1), "Vs req'd (kip)": (0.01, 0.2), "vuh (psi)": (0.01, 0.2), "ft any fibre (psi)": (0.01, 5),
        "fc total (psi)": (0.01, 5), "fc sustained (psi)": (0.01, 5), "fc total limit (psi)": (0.0, 0.5),
-       "fc sustained limit (psi)": (0.0, 0.5), "live defl (in)": (0.05, 0.01),
+       "fc sustained limit (psi)": (0.0, 0.5), "ft Class U limit (psi)": (0.0, 0.5),
+       "ft Class T limit (psi)": (0.0, 0.5), "live defl (in)": (0.05, 0.01),
        "total defl (in)": (0.05, 0.02), "losses (%)": (0.01, 0.1)}
 # members uncracked in service (Eriksson Class U): the long-term deflections match to 0.1 % (README 22;
 # seen: within 0.03 %); Class T / C keep the looser tolerance above (cracked live load, README 2)
@@ -386,6 +395,8 @@ TOL_UNCRACKED = {"live defl (in)": (0.001, 0.00005), "total defl (in)": (0.001, 
 POINT_TOL = {"in-place stresses": 0.01, "phiMn along member": 0.001,
              # composite topping: the top of the topping under the composite loads (README 26; seen 1e-7)
              "topping compression (every combination)": 0.001,
+             # and its tension under a hogging composite moment (README 31; seen <= 3e-5, a 50 psi floor)
+             "topping tension (every combination)": 0.001,
              "phiVn along member": 0.001, "final prestress force": 0.01,
              # stages before in place, with Eriksson's early relaxation (README item 1): seen <= 0.05 %
              # (hollow core construction tension; transfer compression 0.005 %), release As 1e-7
@@ -479,6 +490,11 @@ KNOWN.update({("DT 50ft dapped modified", k): "modify concrete extents: dap sect
                                           "Vcw along member (every combination)",
                                           "delta fps (all Class C points)", "Icr (cracked points)",
                                           "cracking moment Mcr (sagging points)")})
+# README 31's two cases (the topping's tension over a cantilever's bearing) control flexure at that bearing
+# (Mu/phiMn 3.34 / 2.60, matched): Eriksson's summary Fps at a hogging flexure point (111 / 114 ksi) is not the
+# strands' fps of dt_solver's hogging analysis there (237 ksi) - open, outside README 31
+KNOWN.update({(c, "fps (ksi)"): "summary fps where flexure controls at a hogging point (open)"
+              for c in ("DT 60ft cantilever topping5 fc3000 tip80", "DT 60ft cantilever topping fc8000 tip62")})
 # no cracked analysis of unsymmetric (untopped laterally unrestrained) sections: delta fps and Icr not computed;
 # Eriksson's cracking moment of such a section is not found (its Class U cracked fraction, 0, is matched by the
 # biaxial first-vertex rule of README 18)

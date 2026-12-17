@@ -87,6 +87,12 @@ def text_report(dt, solver, res, tenth_points=True):
     w("IN-PLACE SERVICE")
     w(f"  Bottom tension {s['ft_psi']:.0f} psi ({s['ft_combo']}, x/L {s['ft_at_xr']:.2f}) -> Class {s['service_class']}"
       f"  (U <= {s['class_u_limit_psi']:.0f}, T <= {s['class_t_limit_psi']:.0f}); max tension any fibre {s['ft_any_psi']:.0f} psi")
+    if "topping_ft_psi" in s:
+        w(f"  Topping tension {s['topping_ft_psi']:.0f} psi ({s['topping_ft_combo']}, x/L {s['topping_ft_at_xr']:.2f}; "
+          f"U <= {s['topping_class_u_limit_psi']:.0f}, T <= {s['topping_class_t_limit_psi']:.0f})")
+    if s.get("service_class_from", "precast, bottom") != "precast, bottom":
+        w(f"  Class {s['service_class']} from the {s['service_class_from']} tension {s['service_class_ft_psi']:.0f} psi "
+          f"(U <= {s['service_class_u_limit_psi']:.0f}, T <= {s['service_class_t_limit_psi']:.0f})")
     w(f"  Compression total {s['fc_total_psi']:.0f} / {s['fc_total_limit_psi']:.0f} psi, sustained {s['fc_sust_psi']:.0f} / {s['fc_sust_limit_psi']:.0f} psi")
     if "topping_fc_total_psi" in s:
         w(f"  Topping compression total {s['topping_fc_total_psi']:.0f} / {s['topping_fc_total_limit_psi']:.0f} psi, "

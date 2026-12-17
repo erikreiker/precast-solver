@@ -129,7 +129,14 @@ def check_rows(res, dt=None):
                 util, label = _ratio(s.get("delta_fps_psi", 0.0), 36000.0), "Δfps / 36 ksi (Class C)"
             else:
                 util, label = _ratio(max(s["ft_psi"], 0.0), s["class_t_limit_psi"]), "ft / Class T limit"
-            detail += f" (ft {s['ft_psi']:.0f} psi; U ≤ {s['class_u_limit_psi']:.0f}, T ≤ {s['class_t_limit_psi']:.0f})"
+            if s.get("service_class_from") == "topping":
+                # the class comes from the composite topping's tension, against its own limits (README 31)
+                if s["service_class"] != "C":
+                    util = _ratio(max(s["service_class_ft_psi"], 0.0), s["service_class_t_limit_psi"])
+                detail += (f" (ft {s['service_class_ft_psi']:.0f} psi in the topping; "
+                           f"U ≤ {s['service_class_u_limit_psi']:.0f}, T ≤ {s['service_class_t_limit_psi']:.0f})")
+            else:
+                detail += f" (ft {s['ft_psi']:.0f} psi; U ≤ {s['class_u_limit_psi']:.0f}, T ≤ {s['class_t_limit_psi']:.0f})"
         elif name == "compression":
             util = max(_ratio(s["fc_total_psi"], s["fc_total_limit_psi"]) or 0.0,
                        _ratio(s["fc_sust_psi"], s["fc_sust_limit_psi"]) or 0.0)
@@ -257,10 +264,15 @@ def highlight(key, dt, solver, res):
                    "warn" if u > 1 else "pass", u)
     if key == "service":
         cls = s["service_class"]
+        # the composite topping's tension when the class comes from it (README 31), else the bottom's
+        top = s.get("service_class_from") == "topping"
+        f_ = s["service_class_ft_psi"] if top else s["ft_psi"]
+        lu = s["service_class_u_limit_psi"] if top else s["class_u_limit_psi"]
+        lt = s["service_class_t_limit_psi"] if top else s["class_t_limit_psi"]
         return _hl(key, "Service tension", f"Class {cls}",
-                   f"bottom {s['ft_psi']:.0f} psi (U ≤ {s['class_u_limit_psi']:.0f}, T ≤ {s['class_t_limit_psi']:.0f})",
+                   f"{'topping' if top else 'bottom'} {f_:.0f} psi (U ≤ {lu:.0f}, T ≤ {lt:.0f})",
                    "pass" if cls in ("U", "T") else ("fail" if s.get("delta_fps_psi", 0) > 36000 else "warn"),
-                   _ratio(max(s["ft_psi"], 0.0), s["class_t_limit_psi"]))
+                   _ratio(max(f_, 0.0), lt))
     if key == "camber":
         return _hl(key, "Camber at release", _defl(s["release_camber_in"]),
                    f"erection {_defl(s['erection_camber_in'])}, long-term {_defl(s['defl_dead_longterm_in'])}",

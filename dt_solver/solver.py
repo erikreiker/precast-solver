@@ -1453,7 +1453,9 @@ class DoubleTeeSolver:
                              "tension": max(0.0, fb, ft), "tension_bottom": max(0.0, fb),
                              "comp_total": max(0.0, -ft, -fb),
                              "comp_sustained": max(0.0, -fts, -fbs),
-                             "topping_comp_total": max(0.0, -ftt), "topping_comp_sustained": max(0.0, -ftts)})
+                             "topping_comp_total": max(0.0, -ftt), "topping_comp_sustained": max(0.0, -ftts),
+                             # tension at the top of the topping (a hogging composite moment; README 31)
+                             "topping_tension": max(0.0, ftt)})
             res.combos[combo.label] = rows
         # ---- strength combinations (torsion: torque diagram from eccentric loads, both ends restrained;
         # torque on an overhang beyond a bearing goes to that bearing in full, as Eriksson)
@@ -1968,21 +1970,50 @@ class DoubleTeeSolver:
                 if worst is None or r["tension_bottom"] > worst[1]["tension_bottom"]:
                     worst = (label, r)
         ft = worst[1]["tension_bottom"]  # precompressed tensile zone
-        ft_any = max(r["tension"] for rows in res.combos.values() for r in rows)
+        any_ = max(((r["tension"], l, r) for l, rows in res.combos.items() for r in rows), key=lambda t: t[0])
+        ft_any = any_[0]
         lim_u = c.class_u * self.lam_limit() * sq
         lim_t = c.class_t * self.lam_limit() * sq
-        # criteria.service_class_fibre = "any" (Eriksson Beam, .ebf imports): the class from the largest tension
-        # in any fibre (found on "T-Inverted T D4 50ft overhang bars pattern": top 941 psi over the overhang's
-        # bearing; "T-Inverted T P2 30ft unloaded fc5000": top 603 psi under the prestress alone - both Class T
-        # in Eriksson with the bottom in Class U)
-        f_cls = ft_any if getattr(c, "service_class_fibre", "bottom") == "any" else ft
-        cls = "U" if f_cls <= lim_u else ("T" if f_cls <= lim_t else "C")
+        # the controlling tension (Eriksson Beam's summary tension; README 31): the precast's largest tension in
+        # any fibre or, on a composite topping, the largest tension at the top of the topping (a hogging composite
+        # moment), whichever is the larger fraction of its own concrete's Class U limit; reported with that
+        # concrete's limits
+        ctrl = {"ft_ctrl_psi": ft_any, "ft_ctrl_in": "precast", "ft_ctrl_at_xr": any_[2]["xr"],
+                "ft_ctrl_combo": any_[1], "ft_ctrl_u_limit_psi": lim_u, "ft_ctrl_t_limit_psi": lim_t}
+        if self.has_topping:
+            tcon = self.dt.topping.concrete
+            lam_t = 1.0 if getattr(c, "lambda_rules", "conservative") == "eriksson" else tcon.lightweight_lambda
+            tlu, tlt = c.class_u * lam_t * math.sqrt(tcon.fc), c.class_t * lam_t * math.sqrt(tcon.fc)
+            tt = max(((r.get("topping_tension", 0.0), l, r) for l, rows in res.combos.items() for r in rows),
+                     key=lambda t: t[0])
+            res.summary.update({"topping_ft_psi": tt[0], "topping_ft_at_xr": tt[2]["xr"], "topping_ft_combo": tt[1],
+                                "topping_class_u_limit_psi": tlu, "topping_class_t_limit_psi": tlt})
+            if tlu > 0 and tt[0] > 0 and (lim_u <= 0 or tt[0] / tlu > ft_any / lim_u):
+                ctrl = {"ft_ctrl_psi": tt[0], "ft_ctrl_in": "topping", "ft_ctrl_at_xr": tt[2]["xr"],
+                        "ft_ctrl_combo": tt[1], "ft_ctrl_u_limit_psi": tlu, "ft_ctrl_t_limit_psi": tlt}
+        res.summary.update(ctrl)
+        # criteria.service_class_fibre = "any" (Eriksson Beam, .ebf imports): the class from the controlling
+        # tension above, against its own concrete's limits - the largest tension in any fibre of the precast (found
+        # on "T-Inverted T D4 50ft overhang bars pattern": top 941 psi over the overhang's bearing; "T-Inverted T
+        # P2 30ft unloaded fc5000": top 603 psi under the prestress alone - both Class T in Eriksson with the
+        # bottom in Class U; README 28) or the composite topping's (README 31: "DT 60ft cantilever topping5 fc3000
+        # tip80" is Class T from its topping, 471 psi > 7.5 sqrt(3000), with its precast at 516 psi < 7.5
+        # sqrt(5000)). Default "bottom": the precompressed tensile zone (ACI 24.5.2.1), the precast's limits
+        if getattr(c, "service_class_fibre", "bottom") == "any":
+            f_cls, cu, ct, cfrom = ctrl["ft_ctrl_psi"], ctrl["ft_ctrl_u_limit_psi"], ctrl["ft_ctrl_t_limit_psi"], (
+                "topping" if ctrl["ft_ctrl_in"] == "topping" else "precast, any fibre")
+        else:
+            f_cls, cu, ct, cfrom = ft, lim_u, lim_t, "precast, bottom"
+        cls = "U" if f_cls <= cu else ("T" if f_cls <= ct else "C")
         comp = near_max(((r["comp_total"], l, r) for l, rows in res.combos.items() for r in rows), key=lambda t: t[0])
         sust = near_max(((r["comp_sustained"], l, r) for l, rows in res.combos.items() for r in rows), key=lambda t: t[0])
         res.summary.update({
             "ft_any_psi": ft_any,
             "service_class": cls, "ft_psi": ft, "ft_at_xr": worst[1]["xr"], "ft_combo": worst[0],
             "class_u_limit_psi": lim_u, "class_t_limit_psi": lim_t,
+            # the tension the class comes from, and its limits
+            "service_class_ft_psi": f_cls, "service_class_from": cfrom,
+            "service_class_u_limit_psi": cu, "service_class_t_limit_psi": ct,
             "fc_total_psi": comp[0], "fc_total_limit_psi": c.service_comp_total * fc, "fc_total_at_xr": comp[2]["xr"],
             "fc_sust_psi": sust[0], "fc_sust_limit_psi": c.service_comp_sustained * fc,
         })
