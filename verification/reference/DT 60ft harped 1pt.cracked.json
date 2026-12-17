@@ -1,0 +1,3873 @@
+{
+"file": "verification/cases/DT 60ft harped 1pt.ebf",
+"combos": [
+{
+"points": [
+{
+"x": 0.0,
+"Mz": 1.0365408438309243e-05,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03716568739504,
+"CompositeCracked.Izz": 36686.43324627872,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.00017361111111111112,
+"Mz": 4839.784045787235,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.037158915762436,
+"CompositeCracked.Izz": 104818.62872426675,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.004166666666666667,
+"Mz": 115690.92406234134,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.037003168212536,
+"CompositeCracked.Izz": 104824.34185849015,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.01,
+"Mz": 276031.7679480922,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.036775641357025,
+"CompositeCracked.Izz": 104832.71783838727,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.02,
+"Mz": 546487.1365283804,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.036385595319015,
+"CompositeCracked.Izz": 104847.1590752666,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.02638888888888889,
+"Mz": 716358.6320700676,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03613639923917,
+"CompositeCracked.Izz": 104856.43992205817,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.03,
+"Mz": 811366.1057553526,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.035995549280994,
+"CompositeCracked.Izz": 104861.70441429153,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.04,
+"Mz": 1070668.6757783678,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03560550324298,
+"CompositeCracked.Izz": 104876.35385546193,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.05,
+"Mz": 1324394.8464505312,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03521545720497,
+"CompositeCracked.Izz": 104891.10739877788,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.06,
+"Mz": 1572544.617772111,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.034825411166956,
+"CompositeCracked.Izz": 104905.96504423945,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.07,
+"Mz": 1815117.9897460353,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.034435365128935,
+"CompositeCracked.Izz": 104920.92679184658,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.08,
+"Mz": 2052114.962377445,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.034045319090925,
+"CompositeCracked.Izz": 104935.9926415992,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.09,
+"Mz": 2283535.5356500754,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.997904458558395,
+"CompositeCracked.Izz": 105806.19285111013,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.1,
+"Mz": 2509379.7095622057,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99751504539148,
+"CompositeCracked.Izz": 105821.4366334437,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.11,
+"Mz": 2729647.4841201315,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.997125632224556,
+"CompositeCracked.Izz": 105836.78451845882,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.12,
+"Mz": 2944338.859320135,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.996736219057638,
+"CompositeCracked.Izz": 105852.2365061553,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.13,
+"Mz": 3153453.8351596976,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.996346805890724,
+"CompositeCracked.Izz": 105867.79259653323,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.14,
+"Mz": 3356992.4116426418,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.9959573927238,
+"CompositeCracked.Izz": 105883.45278959261,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.15,
+"Mz": 3554954.5887731323,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.995567979556878,
+"CompositeCracked.Izz": 105899.21708533345,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.16,
+"Mz": 3747340.3665535385,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.995178566389967,
+"CompositeCracked.Izz": 105915.08548375568,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.17,
+"Mz": 3934149.744978131,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.994789153223046,
+"CompositeCracked.Izz": 105931.05798485938,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.18,
+"Mz": 4115382.72404416,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.994399740056128,
+"CompositeCracked.Izz": 105947.1345886445,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.19,
+"Mz": 4291039.303745025,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.994010326889207,
+"CompositeCracked.Izz": 105963.315295111,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.2,
+"Mz": 4461119.484102272,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99362091372229,
+"CompositeCracked.Izz": 105979.60010425904,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.21,
+"Mz": 4625623.265103151,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99323150055537,
+"CompositeCracked.Izz": 105995.9890160884,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.22,
+"Mz": 4784550.646747814,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99284208738845,
+"CompositeCracked.Izz": 106012.48203059926,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.23,
+"Mz": 4937901.62901507,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99245267422153,
+"CompositeCracked.Izz": 106029.07914779158,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.24,
+"Mz": 5085676.211933394,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99206326105461,
+"CompositeCracked.Izz": 106045.78036766523,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.25,
+"Mz": 5227874.39550246,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99167384788769,
+"CompositeCracked.Izz": 106062.58569022045,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.26,
+"Mz": 5364496.179716752,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99128443472077,
+"CompositeCracked.Izz": 106079.49511545702,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.27,
+"Mz": 5495541.564556182,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99089502155385,
+"CompositeCracked.Izz": 106096.508643375,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.28,
+"Mz": 5621010.55004621,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.990505608386933,
+"CompositeCracked.Izz": 106113.62627397444,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.29,
+"Mz": 5740903.1361946585,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99011619522001,
+"CompositeCracked.Izz": 106130.84800725535,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.3,
+"Mz": 5855219.322996379,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.989726782053094,
+"CompositeCracked.Izz": 106148.1738432177,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.31,
+"Mz": 5963959.110427369,
+"Service.DeltaFps": -492.9141909866774,
+"CompositeCracked.Area": 1086.4255416369206,
+"CompositeCracked.Cy": 26.008125848410945,
+"CompositeCracked.Izz": 105635.41600096508,
+"CompositeCracked.Height": 34.93164162304687
+},
+{
+"x": 0.32,
+"Mz": 6067122.498505731,
+"Service.DeltaFps": -346.03385056962594,
+"CompositeCracked.Area": 1069.7662813605011,
+"CompositeCracked.Cy": 26.400476503126892,
+"CompositeCracked.Izz": 94889.31388887376,
+"CompositeCracked.Height": 33.49609470703125
+},
+{
+"x": 0.33,
+"Mz": 6164709.487228845,
+"Service.DeltaFps": -188.93929562621364,
+"CompositeCracked.Area": 1053.1382484243359,
+"CompositeCracked.Cy": 26.781738649794008,
+"CompositeCracked.Izz": 85035.20798310771,
+"CompositeCracked.Height": 32.06054779101562
+},
+{
+"x": 0.34,
+"Mz": 6256720.076569528,
+"Service.DeltaFps": -0.9698288404403577,
+"CompositeCracked.Area": 1036.235442828427,
+"CompositeCracked.Cy": 27.158600661677397,
+"CompositeCracked.Izz": 75861.54269025751,
+"CompositeCracked.Height": 30.625000874999998
+},
+{
+"x": 0.35,
+"Mz": 6343154.266587605,
+"Service.DeltaFps": 197.4174993341272,
+"CompositeCracked.Area": 1021.0408055416456,
+"CompositeCracked.Cy": 27.48741795447828,
+"CompositeCracked.Izz": 68330.81564149707,
+"CompositeCracked.Height": 29.326172712890624
+},
+{
+"x": 0.36,
+"Mz": 6424012.057284425,
+"Service.DeltaFps": 403.9994036565509,
+"CompositeCracked.Area": 1007.0133662311364,
+"CompositeCracked.Cy": 27.78259362804956,
+"CompositeCracked.Izz": 61944.23190603308,
+"CompositeCracked.Height": 28.1640633046875
+},
+{
+"x": 0.37,
+"Mz": 6499293.448592826,
+"Service.DeltaFps": 616.5352569771559,
+"CompositeCracked.Area": 993.3585806539886,
+"CompositeCracked.Cy": 28.062495857476062,
+"CompositeCracked.Izz": 56206.15567635067,
+"CompositeCracked.Height": 27.0703132734375
+},
+{
+"x": 0.38,
+"Mz": 6568998.440576791,
+"Service.DeltaFps": 831.8023498732673,
+"CompositeCracked.Area": 980.4123560384717,
+"CompositeCracked.Cy": 28.321058075687375,
+"CompositeCracked.Izz": 51179.683520389044,
+"CompositeCracked.Height": 26.04492261914062
+},
+{
+"x": 0.39,
+"Mz": 6633127.03315623,
+"Service.DeltaFps": 1045.9272759164846,
+"CompositeCracked.Area": 969.0788964644948,
+"CompositeCracked.Cy": 28.5418275843373,
+"CompositeCracked.Izz": 47098.048403991714,
+"CompositeCracked.Height": 25.156250718749998
+},
+{
+"x": 0.4,
+"Mz": 6691679.226381264,
+"Service.DeltaFps": 1254.6578292886331,
+"CompositeCracked.Area": 959.406801177998,
+"CompositeCracked.Cy": 28.726015944281542,
+"CompositeCracked.Izz": 43842.39357666533,
+"CompositeCracked.Height": 24.40429757226562
+},
+{
+"x": 0.41,
+"Mz": 6744655.020250958,
+"Service.DeltaFps": 1453.4137238245542,
+"CompositeCracked.Area": 950.548565219339,
+"CompositeCracked.Cy": 28.891262109002927,
+"CompositeCracked.Izz": 41037.593842881484,
+"CompositeCracked.Height": 23.720703802734377
+},
+{
+"x": 0.42,
+"Mz": 6792054.414777062,
+"Service.DeltaFps": 1637.575719676921,
+"CompositeCracked.Area": 943.4171156100051,
+"CompositeCracked.Cy": 29.02179843328765,
+"CompositeCracked.Izz": 38902.199508539794,
+"CompositeCracked.Height": 23.17382878710937
+},
+{
+"x": 0.43,
+"Mz": 6833877.40993868,
+"Service.DeltaFps": 1802.6168717913727,
+"CompositeCracked.Area": 937.1443861709151,
+"CompositeCracked.Cy": 29.134763607826056,
+"CompositeCracked.Izz": 37111.573679279056,
+"CompositeCracked.Height": 22.6953131484375
+},
+{
+"x": 0.44,
+"Mz": 6870124.005721278,
+"Service.DeltaFps": 1944.3392428804636,
+"CompositeCracked.Area": 931.7434613144399,
+"CompositeCracked.Cy": 29.23059769230733,
+"CompositeCracked.Izz": 35635.373301059626,
+"CompositeCracked.Height": 22.285156886718745
+},
+{
+"x": 0.45,
+"Mz": 6900794.202157069,
+"Service.DeltaFps": 2059.0628724933777,
+"CompositeCracked.Area": 928.1303833983429,
+"CompositeCracked.Cy": 29.293823385852924,
+"CompositeCracked.Izz": 34687.74705587528,
+"CompositeCracked.Height": 22.01171937890625
+},
+{
+"x": 0.46,
+"Mz": 6925887.999246284,
+"Service.DeltaFps": 2143.7720407816123,
+"CompositeCracked.Area": 925.4140327550854,
+"CompositeCracked.Cy": 29.340846798908164,
+"CompositeCracked.Izz": 33998.125860076085,
+"CompositeCracked.Height": 21.806641248046873
+},
+{
+"x": 0.47,
+"Mz": 6945405.396951277,
+"Service.DeltaFps": 2196.253849439825,
+"CompositeCracked.Area": 923.6000169899687,
+"CompositeCracked.Cy": 29.371889401222703,
+"CompositeCracked.Izz": 33553.985411237205,
+"CompositeCracked.Height": 21.66992249414062
+},
+{
+"x": 0.48,
+"Mz": 6959346.395316906,
+"Service.DeltaFps": 2215.246011991023,
+"CompositeCracked.Area": 923.6000169899687,
+"CompositeCracked.Cy": 29.371351490164404,
+"CompositeCracked.Izz": 33579.882657622264,
+"CompositeCracked.Height": 21.66992249414062
+},
+{
+"x": 0.49,
+"Mz": 6967710.994323548,
+"Service.DeltaFps": 2200.346407660593,
+"CompositeCracked.Area": 924.5073364061554,
+"CompositeCracked.Cy": 29.355037523954206,
+"CompositeCracked.Izz": 33840.12601574043,
+"CompositeCracked.Height": 21.738281871093747
+},
+{
+"x": 0.5,
+"Mz": 6970499.1939762,
+"Service.DeltaFps": 2152.1516616603094,
+"CompositeCracked.Area": 926.3201060367599,
+"CompositeCracked.Cy": 29.32287349694225,
+"CompositeCracked.Izz": 34338.79060143908,
+"CompositeCracked.Height": 21.875000625
+},
+{
+"x": 0.51,
+"Mz": 6967710.994266186,
+"Service.DeltaFps": 2200.346407312697,
+"CompositeCracked.Area": 924.5073364061554,
+"CompositeCracked.Cy": 29.355037523954206,
+"CompositeCracked.Izz": 33840.12601574043,
+"CompositeCracked.Height": 21.738281871093747
+},
+{
+"x": 0.52,
+"Mz": 6959346.395209989,
+"Service.DeltaFps": 2215.2460113344623,
+"CompositeCracked.Area": 923.6000169899687,
+"CompositeCracked.Cy": 29.371351490164404,
+"CompositeCracked.Izz": 33579.882657622264,
+"CompositeCracked.Height": 21.66992249414062
+},
+{
+"x": 0.53,
+"Mz": 6945405.3967621885,
+"Service.DeltaFps": 2196.253848286341,
+"CompositeCracked.Area": 923.6000169899687,
+"CompositeCracked.Cy": 29.371889401222703,
+"CompositeCracked.Izz": 33553.985411237205,
+"CompositeCracked.Height": 21.66992249414062
+},
+{
+"x": 0.54,
+"Mz": 6925887.998961015,
+"Service.DeltaFps": 2143.7720390718114,
+"CompositeCracked.Area": 925.4140327550854,
+"CompositeCracked.Cy": 29.340846798908164,
+"CompositeCracked.Izz": 33998.125860076085,
+"CompositeCracked.Height": 21.806641248046873
+},
+{
+"x": 0.55,
+"Mz": 6900794.201811364,
+"Service.DeltaFps": 2059.062870464454,
+"CompositeCracked.Area": 928.1303833983429,
+"CompositeCracked.Cy": 29.293823385852924,
+"CompositeCracked.Izz": 34687.74705587528,
+"CompositeCracked.Height": 22.01171937890625
+},
+{
+"x": 0.56,
+"Mz": 6870124.005263031,
+"Service.DeltaFps": 1944.3392402753843,
+"CompositeCracked.Area": 931.7434613144399,
+"CompositeCracked.Cy": 29.23059769230733,
+"CompositeCracked.Izz": 35635.373301059626,
+"CompositeCracked.Height": 22.285156886718745
+},
+{
+"x": 0.57,
+"Mz": 6833877.409379254,
+"Service.DeltaFps": 1802.6168687520342,
+"CompositeCracked.Area": 937.1443861709151,
+"CompositeCracked.Cy": 29.134763607826056,
+"CompositeCracked.Izz": 37111.573679279056,
+"CompositeCracked.Height": 22.6953131484375
+},
+{
+"x": 0.58,
+"Mz": 6792054.414176135,
+"Service.DeltaFps": 1637.5757165767518,
+"CompositeCracked.Area": 943.4171156100051,
+"CompositeCracked.Cy": 29.02179843328765,
+"CompositeCracked.Izz": 38902.199508539794,
+"CompositeCracked.Height": 23.17382878710937
+},
+{
+"x": 0.59,
+"Mz": 6744655.019635846,
+"Service.DeltaFps": 1453.4137208324587,
+"CompositeCracked.Area": 950.548565219339,
+"CompositeCracked.Cy": 28.891262109002927,
+"CompositeCracked.Izz": 41037.593842881484,
+"CompositeCracked.Height": 23.720703802734377
+},
+{
+"x": 0.6,
+"Mz": 6691679.225721815,
+"Service.DeltaFps": 1254.6578263055767,
+"CompositeCracked.Area": 959.406801177998,
+"CompositeCracked.Cy": 28.726015944281542,
+"CompositeCracked.Izz": 43842.39357666533,
+"CompositeCracked.Height": 24.40429757226562
+},
+{
+"x": 0.61,
+"Mz": 6633127.03244366,
+"Service.DeltaFps": 1045.9272729375782,
+"CompositeCracked.Area": 969.0788964644948,
+"CompositeCracked.Cy": 28.5418275843373,
+"CompositeCracked.Izz": 47098.048403991714,
+"CompositeCracked.Height": 25.156250718749998
+},
+{
+"x": 0.62,
+"Mz": 6568998.439795145,
+"Service.DeltaFps": 831.802346893937,
+"CompositeCracked.Area": 980.4123560384717,
+"CompositeCracked.Cy": 28.321058075687375,
+"CompositeCracked.Izz": 51179.683520389044,
+"CompositeCracked.Height": 26.04492261914062
+},
+{
+"x": 0.63,
+"Mz": 6499293.447815725,
+"Service.DeltaFps": 616.535254309341,
+"CompositeCracked.Area": 993.3585806539886,
+"CompositeCracked.Cy": 28.062495857476062,
+"CompositeCracked.Izz": 56206.15567635067,
+"CompositeCracked.Height": 27.0703132734375
+},
+{
+"x": 0.64,
+"Mz": 6424012.056470637,
+"Service.DeltaFps": 403.9994011524568,
+"CompositeCracked.Area": 1007.0133662311364,
+"CompositeCracked.Cy": 27.78259362804956,
+"CompositeCracked.Izz": 61944.23190603308,
+"CompositeCracked.Height": 28.1640633046875
+},
+{
+"x": 0.65,
+"Mz": 6343154.265754935,
+"Service.DeltaFps": 197.41749704199788,
+"CompositeCracked.Area": 1021.0408055416456,
+"CompositeCracked.Cy": 27.48741795447828,
+"CompositeCracked.Izz": 68330.81564149707,
+"CompositeCracked.Height": 29.326172712890624
+},
+{
+"x": 0.66,
+"Mz": 6256720.075669528,
+"Service.DeltaFps": -0.9698310355839977,
+"CompositeCracked.Area": 1036.235442828427,
+"CompositeCracked.Cy": 27.158600661677397,
+"CompositeCracked.Izz": 75861.54269025751,
+"CompositeCracked.Height": 30.625000874999998
+},
+{
+"x": 0.67,
+"Mz": 6164709.486231209,
+"Service.DeltaFps": -188.93929775502446,
+"CompositeCracked.Area": 1053.1382484243359,
+"CompositeCracked.Cy": 26.781738649794008,
+"CompositeCracked.Izz": 85035.20798310771,
+"CompositeCracked.Height": 32.06054779101562
+},
+{
+"x": 0.68,
+"Mz": 6067122.497428239,
+"Service.DeltaFps": -346.03385236369627,
+"CompositeCracked.Area": 1069.7662813605011,
+"CompositeCracked.Cy": 26.400476503126892,
+"CompositeCracked.Izz": 94889.31388887376,
+"CompositeCracked.Height": 33.49609470703125
+},
+{
+"x": 0.69,
+"Mz": 5963959.109277581,
+"Service.DeltaFps": -492.9141926642313,
+"CompositeCracked.Area": 1086.4255416369206,
+"CompositeCracked.Cy": 26.008125848410945,
+"CompositeCracked.Izz": 105635.41600096508,
+"CompositeCracked.Height": 34.93164162304687
+},
+{
+"x": 0.7,
+"Mz": 5855219.321792935,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.989726782053094,
+"CompositeCracked.Izz": 106148.1738432177,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.71,
+"Mz": 5740903.134965875,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99011619522001,
+"CompositeCracked.Izz": 106130.84800725535,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.72,
+"Mz": 5621010.54875821,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.990505608386933,
+"CompositeCracked.Izz": 106113.62627397444,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.73,
+"Mz": 5495541.5631906735,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99089502155385,
+"CompositeCracked.Izz": 106096.508643375,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.74,
+"Mz": 5364496.178286937,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99128443472077,
+"CompositeCracked.Izz": 106079.49511545702,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.75,
+"Mz": 5227874.394051761,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99167384788769,
+"CompositeCracked.Izz": 106062.58569022045,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.76,
+"Mz": 5085676.210464512,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99206326105461,
+"CompositeCracked.Izz": 106045.78036766523,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.77,
+"Mz": 4937901.627531228,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99245267422153,
+"CompositeCracked.Izz": 106029.07914779158,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.78,
+"Mz": 4784550.645253033,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99284208738845,
+"CompositeCracked.Izz": 106012.48203059926,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.79,
+"Mz": 4625623.263617129,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99323150055537,
+"CompositeCracked.Izz": 105995.9890160884,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.8,
+"Mz": 4461119.4826432625,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99362091372229,
+"CompositeCracked.Izz": 105979.60010425904,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.81,
+"Mz": 4291039.302317546,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.994010326889207,
+"CompositeCracked.Izz": 105963.315295111,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.82,
+"Mz": 4115382.722640791,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.994399740056128,
+"CompositeCracked.Izz": 105947.1345886445,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.83,
+"Mz": 3934149.7436161498,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.994789153223046,
+"CompositeCracked.Izz": 105931.05798485938,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.84,
+"Mz": 3747340.3652442405,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.995178566389967,
+"CompositeCracked.Izz": 105915.08548375568,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.85,
+"Mz": 3554954.587514193,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.995567979556878,
+"CompositeCracked.Izz": 105899.21708533345,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.86,
+"Mz": 3356992.4104417646,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.9959573927238,
+"CompositeCracked.Izz": 105883.45278959261,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.87,
+"Mz": 3153453.834031143,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.996346805890724,
+"CompositeCracked.Izz": 105867.79259653323,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.88,
+"Mz": 2944338.8582587996,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.996736219057638,
+"CompositeCracked.Izz": 105852.2365061553,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.89,
+"Mz": 2729647.4831468323,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.997125632224556,
+"CompositeCracked.Izz": 105836.78451845882,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.9,
+"Mz": 2509379.708687068,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99751504539148,
+"CompositeCracked.Izz": 105821.4366334437,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.91,
+"Mz": 2283535.5348735983,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.997904458558395,
+"CompositeCracked.Izz": 105806.19285111013,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.92,
+"Mz": 2052114.9617231798,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.034045319090925,
+"CompositeCracked.Izz": 104935.9926415992,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.93,
+"Mz": 1815117.9892185193,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.034435365128935,
+"CompositeCracked.Izz": 104920.92679184658,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.94,
+"Mz": 1572544.617366643,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.034825411166956,
+"CompositeCracked.Izz": 104905.96504423945,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.95,
+"Mz": 1324394.846163289,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03521545720497,
+"CompositeCracked.Izz": 104891.10739877788,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.96,
+"Mz": 1070668.675607891,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03560550324298,
+"CompositeCracked.Izz": 104876.35385546193,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.97,
+"Mz": 811366.1056987524,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.035995549280994,
+"CompositeCracked.Izz": 104861.70441429153,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.9736111111111111,
+"Mz": 716358.632014029,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03613639923917,
+"CompositeCracked.Izz": 104856.43992205817,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.98,
+"Mz": 546487.1364879991,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.036385595319015,
+"CompositeCracked.Izz": 104847.1590752666,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.99,
+"Mz": 276031.7679334878,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.036775641357025,
+"CompositeCracked.Izz": 104832.71783838727,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.9958333333333333,
+"Mz": 115690.92407792964,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.037003168212536,
+"CompositeCracked.Izz": 104824.34185849015,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.9998263888888889,
+"Mz": 4839.784058922689,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.037158915762436,
+"CompositeCracked.Izz": 104818.62872426675,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 1.0,
+"Mz": 1.0365408657384001e-05,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03716568739504,
+"CompositeCracked.Izz": 36686.43324627872,
+"CompositeCracked.Height": 35.000001
+}
+]
+},
+{
+"points": [
+{
+"x": 0.0,
+"Mz": 1.714709246626589e-05,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03716568739504,
+"CompositeCracked.Izz": 36686.43324627872,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.00017361111111111112,
+"Mz": 6714.458522973703,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.037158915762436,
+"CompositeCracked.Izz": 104818.62872426675,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.004166666666666667,
+"Mz": 160503.4240682422,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.037003168212536,
+"CompositeCracked.Izz": 104824.34185849015,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.01,
+"Mz": 382951.767966212,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.036775641357025,
+"CompositeCracked.Izz": 104832.71783838727,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.02,
+"Mz": 758167.1365573946,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.036385595319015,
+"CompositeCracked.Izz": 104847.1590752666,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.02638888888888889,
+"Mz": 993837.7987698214,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03613639923917,
+"CompositeCracked.Izz": 104856.43992205817,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.03,
+"Mz": 1125646.10579496,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.035995549280994,
+"CompositeCracked.Izz": 104861.70441429153,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.04,
+"Mz": 1485388.6758761194,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03560550324298,
+"CompositeCracked.Izz": 104876.35385546193,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.05,
+"Mz": 1837394.8466057417,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03521545720497,
+"CompositeCracked.Izz": 104891.10739877788,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.06,
+"Mz": 2181664.617986449,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.034825411166956,
+"CompositeCracked.Izz": 104905.96504423945,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.07,
+"Mz": 2518197.990020753,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.034435365128935,
+"CompositeCracked.Izz": 104920.92679184658,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.08,
+"Mz": 2846994.962716774,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.034045319090925,
+"CompositeCracked.Izz": 104935.9926415992,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.09,
+"Mz": 3168055.5360519895,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.997904458558395,
+"CompositeCracked.Izz": 105806.19285111013,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.1,
+"Mz": 3481379.7100239033,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99751504539148,
+"CompositeCracked.Izz": 105821.4366334437,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.11,
+"Mz": 3786967.4846385727,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.997125632224556,
+"CompositeCracked.Izz": 105836.78451845882,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.12,
+"Mz": 4084818.859897108,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.996736219057638,
+"CompositeCracked.Izz": 105852.2365061553,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.13,
+"Mz": 4374933.835792252,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.996346805890724,
+"CompositeCracked.Izz": 105867.79259653323,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.14,
+"Mz": 4657312.412328304,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.9959573927238,
+"CompositeCracked.Izz": 105883.45278959261,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.15,
+"Mz": 4931954.589509369,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.995567979556878,
+"CompositeCracked.Izz": 105899.21708533345,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.16,
+"Mz": 5198860.367341124,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.995178566389967,
+"CompositeCracked.Izz": 105915.08548375568,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.17,
+"Mz": 5458029.7458114335,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.994789153223046,
+"CompositeCracked.Izz": 105931.05798485938,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.18,
+"Mz": 5709462.724925653,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.994399740056128,
+"CompositeCracked.Izz": 105947.1345886445,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.19,
+"Mz": 5953159.3046725625,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.994010326889207,
+"CompositeCracked.Izz": 105963.315295111,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.2,
+"Mz": 6189119.485070162,
+"Service.DeltaFps": -112.77630904821892,
+"CompositeCracked.Area": 1040.8742824537624,
+"CompositeCracked.Cy": 27.06189274299524,
+"CompositeCracked.Izz": 78048.2128581814,
+"CompositeCracked.Height": 31.035157136718748
+},
+{
+"x": 0.21,
+"Mz": 6417343.266116013,
+"Service.DeltaFps": 425.3984389073717,
+"CompositeCracked.Area": 990.7805509414868,
+"CompositeCracked.Cy": 28.122637901556192,
+"CompositeCracked.Izz": 54810.96183866298,
+"CompositeCracked.Height": 26.865235142578122
+},
+{
+"x": 0.22,
+"Mz": 6637830.6478018025,
+"Service.DeltaFps": 1200.81483825732,
+"CompositeCracked.Area": 940.7325413967858,
+"CompositeCracked.Cy": 29.08113927243434,
+"CompositeCracked.Izz": 37641.51565421389,
+"CompositeCracked.Height": 22.96875065625
+},
+{
+"x": 0.23,
+"Mz": 6850581.630103272,
+"Service.DeltaFps": 2313.1568731256457,
+"CompositeCracked.Area": 893.3089355254073,
+"CompositeCracked.Cy": 29.890806843166484,
+"CompositeCracked.Izz": 25982.163266356478,
+"CompositeCracked.Height": 19.4140630546875
+},
+{
+"x": 0.24,
+"Mz": 7055596.213055213,
+"Service.DeltaFps": 3855.2766167671184,
+"CompositeCracked.Area": 850.9094323127842,
+"CompositeCracked.Cy": 30.52599195379705,
+"CompositeCracked.Izz": 18726.424100751232,
+"CompositeCracked.Height": 16.337891091796873
+},
+{
+"x": 0.25,
+"Mz": 7252874.396654409,
+"Service.DeltaFps": 5848.955451279367,
+"CompositeCracked.Area": 816.081397683939,
+"CompositeCracked.Cy": 30.978984108801626,
+"CompositeCracked.Izz": 14631.145251414497,
+"CompositeCracked.Height": 13.87695352148437
+},
+{
+"x": 0.26,
+"Mz": 7442416.18090424,
+"Service.DeltaFps": 8204.936055794044,
+"CompositeCracked.Area": 788.434658044881,
+"CompositeCracked.Cy": 31.290298415368117,
+"CompositeCracked.Izz": 12383.117678915509,
+"CompositeCracked.Height": 11.962890966796873
+},
+{
+"x": 0.27,
+"Mz": 7624221.565770195,
+"Service.DeltaFps": 10774.340674456425,
+"CompositeCracked.Area": 768.3879145914094,
+"CompositeCracked.Cy": 31.487100718891018,
+"CompositeCracked.Izz": 11227.241000801572,
+"CompositeCracked.Height": 10.595703427734374
+},
+{
+"x": 0.28,
+"Mz": 7798290.551287075,
+"Service.DeltaFps": 13424.259735417016,
+"CompositeCracked.Area": 753.1893018466965,
+"CompositeCracked.Cy": 31.619003456218046,
+"CompositeCracked.Izz": 10582.442652167421,
+"CompositeCracked.Height": 9.570312773437497
+},
+{
+"x": 0.29,
+"Mz": 7964623.137464789,
+"Service.DeltaFps": 16064.50764782516,
+"CompositeCracked.Area": 741.954553883015,
+"CompositeCracked.Cy": 31.70635362532693,
+"CompositeCracked.Izz": 10222.431704192759,
+"CompositeCracked.Height": 8.818359626953121
+},
+{
+"x": 0.3,
+"Mz": 8123219.324301855,
+"Service.DeltaFps": 18640.3888838234,
+"CompositeCracked.Area": 733.4790174759846,
+"CompositeCracked.Cy": 31.7662546432744,
+"CompositeCracked.Izz": 10012.64696531718,
+"CompositeCracked.Height": 8.254394767089842
+},
+{
+"x": 0.31,
+"Mz": 8274079.111765568,
+"Service.DeltaFps": 21119.614048246272,
+"CompositeCracked.Area": 726.7714538384222,
+"CompositeCracked.Cy": 31.809856140425072,
+"CompositeCracked.Izz": 9882.913185612877,
+"CompositeCracked.Height": 7.810058816894532
+},
+{
+"x": 0.32,
+"Mz": 8417202.49987008,
+"Service.DeltaFps": 23482.957917727064,
+"CompositeCracked.Area": 721.5938763182365,
+"CompositeCracked.Cy": 31.841089587828645,
+"CompositeCracked.Izz": 9806.038360941853,
+"CompositeCracked.Height": 7.468261932128904
+},
+{
+"x": 0.33,
+"Mz": 8552589.488619361,
+"Service.DeltaFps": 25720.66082505934,
+"CompositeCracked.Area": 717.3106485436231,
+"CompositeCracked.Cy": 31.86528687054534,
+"CompositeCracked.Izz": 9757.682812182487,
+"CompositeCracked.Height": 7.186279502197262
+},
+{
+"x": 0.34,
+"Mz": 8680240.077973217,
+"Service.DeltaFps": 28040.454655167567,
+"CompositeCracked.Area": 713.5378477453488,
+"CompositeCracked.Cy": 31.885357719192292,
+"CompositeCracked.Izz": 9725.835473735127,
+"CompositeCracked.Height": 6.938476760742187
+},
+{
+"x": 0.35,
+"Mz": 8800154.268006716,
+"Service.DeltaFps": 30209.637541874417,
+"CompositeCracked.Area": 710.2788618516149,
+"CompositeCracked.Cy": 31.90171298436492,
+"CompositeCracked.Izz": 9707.408768953735,
+"CompositeCracked.Height": 6.724853707763668
+},
+{
+"x": 0.36,
+"Mz": 8912332.058742922,
+"Service.DeltaFps": 32224.181246407436,
+"CompositeCracked.Area": 707.7979631643642,
+"CompositeCracked.Cy": 31.913437924202782,
+"CompositeCracked.Izz": 9703.0626444917,
+"CompositeCracked.Height": 6.5625001874999995
+},
+{
+"x": 0.37,
+"Mz": 9016773.450077258,
+"Service.DeltaFps": 34081.50889197946,
+"CompositeCracked.Area": 705.5752326670345,
+"CompositeCracked.Cy": 31.923454973235973,
+"CompositeCracked.Izz": 9704.318269787902,
+"CompositeCracked.Height": 6.417236511474609
+},
+{
+"x": 0.38,
+"Mz": 9113478.442097314,
+"Service.DeltaFps": 35779.95965817615,
+"CompositeCracked.Area": 703.7426361406432,
+"CompositeCracked.Cy": 31.9312926230352,
+"CompositeCracked.Izz": 9711.753987514403,
+"CompositeCracked.Height": 6.297607601806643
+},
+{
+"x": 0.39,
+"Mz": 9202447.034695283,
+"Service.DeltaFps": 37318.5060508184,
+"CompositeCracked.Area": 702.3014002488495,
+"CompositeCracked.Cy": 31.93711497750629,
+"CompositeCracked.Izz": 9724.47506574424,
+"CompositeCracked.Height": 6.203613458496093
+},
+{
+"x": 0.4,
+"Mz": 9283679.227938414,
+"Service.DeltaFps": 38696.53377066023,
+"CompositeCracked.Area": 701.1213310581454,
+"CompositeCracked.Cy": 31.94162786226701,
+"CompositeCracked.Izz": 9740.56913441635,
+"CompositeCracked.Height": 6.126709159423829
+},
+{
+"x": 0.41,
+"Mz": 9357175.021816973,
+"Service.DeltaFps": 39913.73859866963,
+"CompositeCracked.Area": 700.0717186574493,
+"CompositeCracked.Cy": 31.945467283042632,
+"CompositeCracked.Izz": 9758.488633550285,
+"CompositeCracked.Height": 6.058349782470703
+},
+{
+"x": 0.42,
+"Mz": 9422934.41635222,
+"Service.DeltaFps": 40970.02466612599,
+"CompositeCracked.Area": 699.2184497999393,
+"CompositeCracked.Cy": 31.94838847313681,
+"CompositeCracked.Izz": 9778.644599855636,
+"CompositeCracked.Height": 6.002807788696291
+},
+{
+"x": 0.43,
+"Mz": 9480957.411523262,
+"Service.DeltaFps": 41865.45909350513,
+"CompositeCracked.Area": 698.4961318052999,
+"CompositeCracked.Cy": 31.950704752552557,
+"CompositeCracked.Izz": 9800.294304375435,
+"CompositeCracked.Height": 5.955810717041022
+},
+{
+"x": 0.44,
+"Mz": 9531244.007306617,
+"Service.DeltaFps": 42600.23831538382,
+"CompositeCracked.Area": 698.0363215666628,
+"CompositeCracked.Cy": 31.951897748248697,
+"CompositeCracked.Izz": 9824.418457560958,
+"CompositeCracked.Height": 5.92590348962403
+},
+{
+"x": 0.45,
+"Mz": 9573794.203740202,
+"Service.DeltaFps": 43174.64314639606,
+"CompositeCracked.Area": 697.7078126662283,
+"CompositeCracked.Cy": 31.95253563614263,
+"CompositeCracked.Izz": 9849.811139203317,
+"CompositeCracked.Height": 5.904541184326174
+},
+{
+"x": 0.46,
+"Mz": 9608608.000830777,
+"Service.DeltaFps": 43589.04299158295,
+"CompositeCracked.Area": 697.4449617364645,
+"CompositeCracked.Cy": 31.95289684640418,
+"CompositeCracked.Izz": 9875.894860132372,
+"CompositeCracked.Height": 5.887451340087896
+},
+{
+"x": 0.47,
+"Mz": 9635685.398531128,
+"Service.DeltaFps": 43843.86599405973,
+"CompositeCracked.Area": 697.3135216684437,
+"CompositeCracked.Cy": 31.952718962553025,
+"CompositeCracked.Izz": 9903.177153495219,
+"CompositeCracked.Height": 5.878906417968754
+},
+{
+"x": 0.48,
+"Mz": 9655026.396894442,
+"Service.DeltaFps": 43939.599370849515,
+"CompositeCracked.Area": 697.3135216684437,
+"CompositeCracked.Cy": 31.952006492986403,
+"CompositeCracked.Izz": 9931.638701092439,
+"CompositeCracked.Height": 5.878906417968754
+},
+{
+"x": 0.49,
+"Mz": 9666630.995891692,
+"Service.DeltaFps": 43876.78185351171,
+"CompositeCracked.Area": 697.4449617364645,
+"CompositeCracked.Cy": 31.9507598405191,
+"CompositeCracked.Izz": 9961.277909984272,
+"CompositeCracked.Height": 5.887451340087896
+},
+{
+"x": 0.5,
+"Mz": 9670499.195529824,
+"Service.DeltaFps": 43656.00260183197,
+"CompositeCracked.Area": 697.5763920690595,
+"CompositeCracked.Cy": 31.94951208743495,
+"CompositeCracked.Izz": 9991.043793504607,
+"CompositeCracked.Height": 5.895996262207035
+},
+{
+"x": 0.51,
+"Mz": 9666630.995802613,
+"Service.DeltaFps": 43876.78185170385,
+"CompositeCracked.Area": 697.4449617364645,
+"CompositeCracked.Cy": 31.9507598405191,
+"CompositeCracked.Izz": 9961.277909984272,
+"CompositeCracked.Height": 5.887451340087896
+},
+{
+"x": 0.52,
+"Mz": 9655026.396723421,
+"Service.DeltaFps": 43939.59936736363,
+"CompositeCracked.Area": 697.3135216684437,
+"CompositeCracked.Cy": 31.952006492986403,
+"CompositeCracked.Izz": 9931.638701092439,
+"CompositeCracked.Height": 5.878906417968754
+},
+{
+"x": 0.53,
+"Mz": 9635685.398243822,
+"Service.DeltaFps": 43843.865988197664,
+"CompositeCracked.Area": 697.3135216684437,
+"CompositeCracked.Cy": 31.952718962553025,
+"CompositeCracked.Izz": 9903.177153495219,
+"CompositeCracked.Height": 5.878906417968754
+},
+{
+"x": 0.54,
+"Mz": 9608608.000416594,
+"Service.DeltaFps": 43589.04298311144,
+"CompositeCracked.Area": 697.4449617364645,
+"CompositeCracked.Cy": 31.95289684640418,
+"CompositeCracked.Izz": 9875.894860132372,
+"CompositeCracked.Height": 5.887451340087896
+},
+{
+"x": 0.55,
+"Mz": 9573794.203239517,
+"Service.DeltaFps": 43174.64313613185,
+"CompositeCracked.Area": 697.7078126662283,
+"CompositeCracked.Cy": 31.95253563614263,
+"CompositeCracked.Izz": 9849.811139203317,
+"CompositeCracked.Height": 5.904541184326174
+},
+{
+"x": 0.56,
+"Mz": 9531244.006653063,
+"Service.DeltaFps": 42600.23830197955,
+"CompositeCracked.Area": 698.0363215666628,
+"CompositeCracked.Cy": 31.951897748248697,
+"CompositeCracked.Izz": 9824.418457560958,
+"CompositeCracked.Height": 5.92590348962403
+},
+{
+"x": 0.57,
+"Mz": 9480957.410731722,
+"Service.DeltaFps": 41865.459077257045,
+"CompositeCracked.Area": 698.4961318052999,
+"CompositeCracked.Cy": 31.950704752552557,
+"CompositeCracked.Izz": 9800.294304375435,
+"CompositeCracked.Height": 5.955810717041022
+},
+{
+"x": 0.58,
+"Mz": 9422934.415495552,
+"Service.DeltaFps": 40970.02464853887,
+"CompositeCracked.Area": 699.2184497999393,
+"CompositeCracked.Cy": 31.94838847313681,
+"CompositeCracked.Izz": 9778.644599855637,
+"CompositeCracked.Height": 6.002807788696291
+},
+{
+"x": 0.59,
+"Mz": 9357175.020936463,
+"Service.DeltaFps": 39913.73858058761,
+"CompositeCracked.Area": 700.0717186574493,
+"CompositeCracked.Cy": 31.945467283042632,
+"CompositeCracked.Izz": 9758.488633550285,
+"CompositeCracked.Height": 6.058349782470703
+},
+{
+"x": 0.6,
+"Mz": 9283679.226999618,
+"Service.DeltaFps": 38696.533751372604,
+"CompositeCracked.Area": 701.1213310581454,
+"CompositeCracked.Cy": 31.94162786226701,
+"CompositeCracked.Izz": 9740.56913441635,
+"CompositeCracked.Height": 6.126709159423829
+},
+{
+"x": 0.61,
+"Mz": 9202447.033684205,
+"Service.DeltaFps": 37318.506030043725,
+"CompositeCracked.Area": 702.3014002488495,
+"CompositeCracked.Cy": 31.93711497750629,
+"CompositeCracked.Izz": 9724.47506574424,
+"CompositeCracked.Height": 6.203613458496093
+},
+{
+"x": 0.62,
+"Mz": 9113478.441004045,
+"Service.DeltaFps": 35779.95963571273,
+"CompositeCracked.Area": 703.7426361406432,
+"CompositeCracked.Cy": 31.9312926230352,
+"CompositeCracked.Izz": 9711.753987514403,
+"CompositeCracked.Height": 6.297607601806643
+},
+{
+"x": 0.63,
+"Mz": 9016773.44899901,
+"Service.DeltaFps": 34081.50886983681,
+"CompositeCracked.Area": 705.5752326670345,
+"CompositeCracked.Cy": 31.923454973235973,
+"CompositeCracked.Izz": 9704.318269787902,
+"CompositeCracked.Height": 6.417236511474609
+},
+{
+"x": 0.64,
+"Mz": 8912332.05761819,
+"Service.DeltaFps": 32224.181223343392,
+"CompositeCracked.Area": 707.7979631643642,
+"CompositeCracked.Cy": 31.913437924202782,
+"CompositeCracked.Izz": 9703.0626444917,
+"CompositeCracked.Height": 6.5625001874999995
+},
+{
+"x": 0.65,
+"Mz": 8800154.266858798,
+"Service.DeltaFps": 30209.637518373176,
+"CompositeCracked.Area": 710.2788618516149,
+"CompositeCracked.Cy": 31.90171298436492,
+"CompositeCracked.Izz": 9707.408768953735,
+"CompositeCracked.Height": 6.724853707763668
+},
+{
+"x": 0.66,
+"Mz": 8680240.076728553,
+"Service.DeltaFps": 28040.454629791202,
+"CompositeCracked.Area": 713.5378477453488,
+"CompositeCracked.Cy": 31.885357719192292,
+"CompositeCracked.Izz": 9725.835473735127,
+"CompositeCracked.Height": 6.938476760742187
+},
+{
+"x": 0.67,
+"Mz": 8552589.48723428,
+"Service.DeltaFps": 25720.660796963777,
+"CompositeCracked.Area": 717.3106485436231,
+"CompositeCracked.Cy": 31.86528687054534,
+"CompositeCracked.Izz": 9757.682812182487,
+"CompositeCracked.Height": 7.186279502197262
+},
+{
+"x": 0.68,
+"Mz": 8417202.498376891,
+"Service.DeltaFps": 23482.957890409954,
+"CompositeCracked.Area": 721.5938763182365,
+"CompositeCracked.Cy": 31.841089587828645,
+"CompositeCracked.Izz": 9806.038360941853,
+"CompositeCracked.Height": 7.468261932128904
+},
+{
+"x": 0.69,
+"Mz": 8274079.110168477,
+"Service.DeltaFps": 21119.614019296474,
+"CompositeCracked.Area": 726.7714538384222,
+"CompositeCracked.Cy": 31.809856140425072,
+"CompositeCracked.Izz": 9882.913185612877,
+"CompositeCracked.Height": 7.810058816894532
+},
+{
+"x": 0.7,
+"Mz": 8123219.322639649,
+"Service.DeltaFps": 18640.38885413053,
+"CompositeCracked.Area": 733.4790174759846,
+"CompositeCracked.Cy": 31.7662546432744,
+"CompositeCracked.Izz": 10012.64696531718,
+"CompositeCracked.Height": 8.254394767089842
+},
+{
+"x": 0.71,
+"Mz": 7964623.135771268,
+"Service.DeltaFps": 16064.507618228512,
+"CompositeCracked.Area": 741.954553883015,
+"CompositeCracked.Cy": 31.70635362532693,
+"CompositeCracked.Izz": 10222.431704192759,
+"CompositeCracked.Height": 8.818359626953121
+},
+{
+"x": 0.72,
+"Mz": 7798290.549506665,
+"Service.DeltaFps": 13424.259705402026,
+"CompositeCracked.Area": 753.1893018466965,
+"CompositeCracked.Cy": 31.619003456218046,
+"CompositeCracked.Izz": 10582.442652167421,
+"CompositeCracked.Height": 9.570312773437497
+},
+{
+"x": 0.73,
+"Mz": 7624221.563884129,
+"Service.DeltaFps": 10774.340644544987,
+"CompositeCracked.Area": 768.3879145914094,
+"CompositeCracked.Cy": 31.487100718891018,
+"CompositeCracked.Izz": 11227.241000801572,
+"CompositeCracked.Height": 10.595703427734374
+},
+{
+"x": 0.74,
+"Mz": 7442416.17893402,
+"Service.DeltaFps": 8204.936027541473,
+"CompositeCracked.Area": 788.434658044881,
+"CompositeCracked.Cy": 31.290298415368117,
+"CompositeCracked.Izz": 12383.117678915509,
+"CompositeCracked.Height": 11.962890966796873
+},
+{
+"x": 0.75,
+"Mz": 7252874.394657777,
+"Service.DeltaFps": 5848.955427153416,
+"CompositeCracked.Area": 816.081397683939,
+"CompositeCracked.Cy": 30.978984108801626,
+"CompositeCracked.Izz": 14631.145251414497,
+"CompositeCracked.Height": 13.87695352148437
+},
+{
+"x": 0.76,
+"Mz": 7055596.211021383,
+"Service.DeltaFps": 3855.2765977072017,
+"CompositeCracked.Area": 850.9094323127842,
+"CompositeCracked.Cy": 30.52599195379705,
+"CompositeCracked.Izz": 18726.424100751232,
+"CompositeCracked.Height": 16.337891091796873
+},
+{
+"x": 0.77,
+"Mz": 6850581.628052262,
+"Service.DeltaFps": 2313.1568594549467,
+"CompositeCracked.Area": 893.3089355254073,
+"CompositeCracked.Cy": 29.890806843166484,
+"CompositeCracked.Izz": 25982.163266356478,
+"CompositeCracked.Height": 19.4140630546875
+},
+{
+"x": 0.78,
+"Mz": 6637830.645732821,
+"Service.DeltaFps": 1200.8148289447975,
+"CompositeCracked.Area": 940.7325413967858,
+"CompositeCracked.Cy": 29.08113927243434,
+"CompositeCracked.Izz": 37641.51565421389,
+"CompositeCracked.Height": 22.96875065625
+},
+{
+"x": 0.79,
+"Mz": 6417343.264061839,
+"Service.DeltaFps": 425.39843276552773,
+"CompositeCracked.Area": 990.7805509414868,
+"CompositeCracked.Cy": 28.122637901556192,
+"CompositeCracked.Izz": 54810.96183866298,
+"CompositeCracked.Height": 26.865235142578122
+},
+{
+"x": 0.8,
+"Mz": 6189119.483054117,
+"Service.DeltaFps": -112.77631308703862,
+"CompositeCracked.Area": 1040.8742824537624,
+"CompositeCracked.Cy": 27.06189274299524,
+"CompositeCracked.Izz": 78048.2128581814,
+"CompositeCracked.Height": 31.035157136718748
+},
+{
+"x": 0.81,
+"Mz": 5953159.302690313,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.994010326889207,
+"CompositeCracked.Izz": 105963.315295111,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.82,
+"Mz": 5709462.7229808355,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.994399740056128,
+"CompositeCracked.Izz": 105947.1345886445,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.83,
+"Mz": 5458029.743921385,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.994789153223046,
+"CompositeCracked.Izz": 105931.05798485938,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.84,
+"Mz": 5198860.365516276,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.995178566389967,
+"CompositeCracked.Izz": 105915.08548375568,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.85,
+"Mz": 4931954.587753148,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.995567979556878,
+"CompositeCracked.Izz": 105899.21708533345,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.86,
+"Mz": 4657312.410651662,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.9959573927238,
+"CompositeCracked.Izz": 105883.45278959261,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.87,
+"Mz": 4374933.834213384,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.996346805890724,
+"CompositeCracked.Izz": 105867.79259653323,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.88,
+"Mz": 4084818.8584138015,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.996736219057638,
+"CompositeCracked.Izz": 105852.2365061553,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.89,
+"Mz": 3786967.483278648,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.997125632224556,
+"CompositeCracked.Izz": 105836.78451845882,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.9,
+"Mz": 3481379.7087950716,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99751504539148,
+"CompositeCracked.Izz": 105821.4366334437,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.91,
+"Mz": 3168055.5349621708,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.997904458558395,
+"CompositeCracked.Izz": 105806.19285111013,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.92,
+"Mz": 2846994.961793185,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.034045319090925,
+"CompositeCracked.Izz": 104935.9926415992,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.93,
+"Mz": 2518197.989270375,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.034435365128935,
+"CompositeCracked.Izz": 104920.92679184658,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.94,
+"Mz": 2181664.617402614,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.034825411166956,
+"CompositeCracked.Izz": 104905.96504423945,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.95,
+"Mz": 1837394.8461835545,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03521545720497,
+"CompositeCracked.Izz": 104891.10739877788,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.96,
+"Mz": 1485388.6756129873,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03560550324298,
+"CompositeCracked.Izz": 104876.35385546193,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.97,
+"Mz": 1125646.1056869375,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.035995549280994,
+"CompositeCracked.Izz": 104861.70441429153,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.9736111111111111,
+"Mz": 993837.798668066,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03613639923917,
+"CompositeCracked.Izz": 104856.43992205817,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.98,
+"Mz": 758167.1364798035,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.036385595319015,
+"CompositeCracked.Izz": 104847.1590752666,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.99,
+"Mz": 382951.76793211687,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.036775641357025,
+"CompositeCracked.Izz": 104832.71783838727,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.9958333333333333,
+"Mz": 160503.4240815324,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.037003168212536,
+"CompositeCracked.Izz": 104824.34185849015,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.9998263888888889,
+"Mz": 6714.458548049954,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.037158915762436,
+"CompositeCracked.Izz": 104818.62872426675,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 1.0,
+"Mz": 5.7030009730646425e-06,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03716568739504,
+"CompositeCracked.Izz": 36686.43324627872,
+"CompositeCracked.Height": 35.000001
+}
+]
+},
+{
+"points": [
+{
+"x": 0.0,
+"Mz": 1.0365408438309243e-05,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03716568739504,
+"CompositeCracked.Izz": 36686.43324627872,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.00017361111111111112,
+"Mz": 4839.784045787235,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.037158915762436,
+"CompositeCracked.Izz": 104818.62872426675,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.004166666666666667,
+"Mz": 115690.92406234134,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.037003168212536,
+"CompositeCracked.Izz": 104824.34185849015,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.01,
+"Mz": 276031.7679480922,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.036775641357025,
+"CompositeCracked.Izz": 104832.71783838727,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.02,
+"Mz": 546487.1365283804,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.036385595319015,
+"CompositeCracked.Izz": 104847.1590752666,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.02638888888888889,
+"Mz": 716358.6320700676,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03613639923917,
+"CompositeCracked.Izz": 104856.43992205817,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.03,
+"Mz": 811366.1057553526,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.035995549280994,
+"CompositeCracked.Izz": 104861.70441429153,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.04,
+"Mz": 1070668.6757783678,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03560550324298,
+"CompositeCracked.Izz": 104876.35385546193,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.05,
+"Mz": 1324394.8464505312,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03521545720497,
+"CompositeCracked.Izz": 104891.10739877788,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.06,
+"Mz": 1572544.617772111,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.034825411166956,
+"CompositeCracked.Izz": 104905.96504423945,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.07,
+"Mz": 1815117.9897460353,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.034435365128935,
+"CompositeCracked.Izz": 104920.92679184658,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.08,
+"Mz": 2052114.962377445,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.034045319090925,
+"CompositeCracked.Izz": 104935.9926415992,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.09,
+"Mz": 2283535.5356500754,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.997904458558395,
+"CompositeCracked.Izz": 105806.19285111013,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.1,
+"Mz": 2509379.7095622057,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99751504539148,
+"CompositeCracked.Izz": 105821.4366334437,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.11,
+"Mz": 2729647.4841201315,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.997125632224556,
+"CompositeCracked.Izz": 105836.78451845882,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.12,
+"Mz": 2944338.859320135,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.996736219057638,
+"CompositeCracked.Izz": 105852.2365061553,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.13,
+"Mz": 3153453.8351596976,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.996346805890724,
+"CompositeCracked.Izz": 105867.79259653323,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.14,
+"Mz": 3356992.4116426418,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.9959573927238,
+"CompositeCracked.Izz": 105883.45278959261,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.15,
+"Mz": 3554954.5887731323,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.995567979556878,
+"CompositeCracked.Izz": 105899.21708533345,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.16,
+"Mz": 3747340.3665535385,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.995178566389967,
+"CompositeCracked.Izz": 105915.08548375568,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.17,
+"Mz": 3934149.744978131,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.994789153223046,
+"CompositeCracked.Izz": 105931.05798485938,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.18,
+"Mz": 4115382.72404416,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.994399740056128,
+"CompositeCracked.Izz": 105947.1345886445,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.19,
+"Mz": 4291039.303745025,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.994010326889207,
+"CompositeCracked.Izz": 105963.315295111,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.2,
+"Mz": 4461119.484102272,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99362091372229,
+"CompositeCracked.Izz": 105979.60010425904,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.21,
+"Mz": 4625623.265103151,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99323150055537,
+"CompositeCracked.Izz": 105995.9890160884,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.22,
+"Mz": 4784550.646747814,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99284208738845,
+"CompositeCracked.Izz": 106012.48203059926,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.23,
+"Mz": 4937901.62901507,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99245267422153,
+"CompositeCracked.Izz": 106029.07914779158,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.24,
+"Mz": 5085676.211933394,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99206326105461,
+"CompositeCracked.Izz": 106045.78036766523,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.25,
+"Mz": 5227874.39550246,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99167384788769,
+"CompositeCracked.Izz": 106062.58569022045,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.26,
+"Mz": 5364496.179716752,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99128443472077,
+"CompositeCracked.Izz": 106079.49511545702,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.27,
+"Mz": 5495541.564556182,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99089502155385,
+"CompositeCracked.Izz": 106096.508643375,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.28,
+"Mz": 5621010.55004621,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.990505608386933,
+"CompositeCracked.Izz": 106113.62627397444,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.29,
+"Mz": 5740903.1361946585,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99011619522001,
+"CompositeCracked.Izz": 106130.84800725535,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.3,
+"Mz": 5855219.322996379,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.989726782053094,
+"CompositeCracked.Izz": 106148.1738432177,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.31,
+"Mz": 5963959.110427369,
+"Service.DeltaFps": -492.9141909866774,
+"CompositeCracked.Area": 1086.4255416369206,
+"CompositeCracked.Cy": 26.008125848410945,
+"CompositeCracked.Izz": 105635.41600096508,
+"CompositeCracked.Height": 34.93164162304687
+},
+{
+"x": 0.32,
+"Mz": 6067122.498505731,
+"Service.DeltaFps": -346.03385056962594,
+"CompositeCracked.Area": 1069.7662813605011,
+"CompositeCracked.Cy": 26.400476503126892,
+"CompositeCracked.Izz": 94889.31388887376,
+"CompositeCracked.Height": 33.49609470703125
+},
+{
+"x": 0.33,
+"Mz": 6164709.487228845,
+"Service.DeltaFps": -188.93929562621364,
+"CompositeCracked.Area": 1053.1382484243359,
+"CompositeCracked.Cy": 26.781738649794008,
+"CompositeCracked.Izz": 85035.20798310771,
+"CompositeCracked.Height": 32.06054779101562
+},
+{
+"x": 0.34,
+"Mz": 6256720.076569528,
+"Service.DeltaFps": -0.9698288404403577,
+"CompositeCracked.Area": 1036.235442828427,
+"CompositeCracked.Cy": 27.158600661677397,
+"CompositeCracked.Izz": 75861.54269025751,
+"CompositeCracked.Height": 30.625000874999998
+},
+{
+"x": 0.35,
+"Mz": 6343154.266587605,
+"Service.DeltaFps": 197.4174993341272,
+"CompositeCracked.Area": 1021.0408055416456,
+"CompositeCracked.Cy": 27.48741795447828,
+"CompositeCracked.Izz": 68330.81564149707,
+"CompositeCracked.Height": 29.326172712890624
+},
+{
+"x": 0.36,
+"Mz": 6424012.057284425,
+"Service.DeltaFps": 403.9994036565509,
+"CompositeCracked.Area": 1007.0133662311364,
+"CompositeCracked.Cy": 27.78259362804956,
+"CompositeCracked.Izz": 61944.23190603308,
+"CompositeCracked.Height": 28.1640633046875
+},
+{
+"x": 0.37,
+"Mz": 6499293.448592826,
+"Service.DeltaFps": 616.5352569771559,
+"CompositeCracked.Area": 993.3585806539886,
+"CompositeCracked.Cy": 28.062495857476062,
+"CompositeCracked.Izz": 56206.15567635067,
+"CompositeCracked.Height": 27.0703132734375
+},
+{
+"x": 0.38,
+"Mz": 6568998.440576791,
+"Service.DeltaFps": 831.8023498732673,
+"CompositeCracked.Area": 980.4123560384717,
+"CompositeCracked.Cy": 28.321058075687375,
+"CompositeCracked.Izz": 51179.683520389044,
+"CompositeCracked.Height": 26.04492261914062
+},
+{
+"x": 0.39,
+"Mz": 6633127.03315623,
+"Service.DeltaFps": 1045.9272759164846,
+"CompositeCracked.Area": 969.0788964644948,
+"CompositeCracked.Cy": 28.5418275843373,
+"CompositeCracked.Izz": 47098.048403991714,
+"CompositeCracked.Height": 25.156250718749998
+},
+{
+"x": 0.4,
+"Mz": 6691679.226381264,
+"Service.DeltaFps": 1254.6578292886331,
+"CompositeCracked.Area": 959.406801177998,
+"CompositeCracked.Cy": 28.726015944281542,
+"CompositeCracked.Izz": 43842.39357666533,
+"CompositeCracked.Height": 24.40429757226562
+},
+{
+"x": 0.41,
+"Mz": 6744655.020250958,
+"Service.DeltaFps": 1453.4137238245542,
+"CompositeCracked.Area": 950.548565219339,
+"CompositeCracked.Cy": 28.891262109002927,
+"CompositeCracked.Izz": 41037.593842881484,
+"CompositeCracked.Height": 23.720703802734377
+},
+{
+"x": 0.42,
+"Mz": 6792054.414777062,
+"Service.DeltaFps": 1637.575719676921,
+"CompositeCracked.Area": 943.4171156100051,
+"CompositeCracked.Cy": 29.02179843328765,
+"CompositeCracked.Izz": 38902.199508539794,
+"CompositeCracked.Height": 23.17382878710937
+},
+{
+"x": 0.43,
+"Mz": 6833877.40993868,
+"Service.DeltaFps": 1802.6168717913727,
+"CompositeCracked.Area": 937.1443861709151,
+"CompositeCracked.Cy": 29.134763607826056,
+"CompositeCracked.Izz": 37111.573679279056,
+"CompositeCracked.Height": 22.6953131484375
+},
+{
+"x": 0.44,
+"Mz": 6870124.005721278,
+"Service.DeltaFps": 1944.3392428804636,
+"CompositeCracked.Area": 931.7434613144399,
+"CompositeCracked.Cy": 29.23059769230733,
+"CompositeCracked.Izz": 35635.373301059626,
+"CompositeCracked.Height": 22.285156886718745
+},
+{
+"x": 0.45,
+"Mz": 6900794.202157069,
+"Service.DeltaFps": 2059.0628724933777,
+"CompositeCracked.Area": 928.1303833983429,
+"CompositeCracked.Cy": 29.293823385852924,
+"CompositeCracked.Izz": 34687.74705587528,
+"CompositeCracked.Height": 22.01171937890625
+},
+{
+"x": 0.46,
+"Mz": 6925887.999246284,
+"Service.DeltaFps": 2143.7720407816123,
+"CompositeCracked.Area": 925.4140327550854,
+"CompositeCracked.Cy": 29.340846798908164,
+"CompositeCracked.Izz": 33998.125860076085,
+"CompositeCracked.Height": 21.806641248046873
+},
+{
+"x": 0.47,
+"Mz": 6945405.396951277,
+"Service.DeltaFps": 2196.253849439825,
+"CompositeCracked.Area": 923.6000169899687,
+"CompositeCracked.Cy": 29.371889401222703,
+"CompositeCracked.Izz": 33553.985411237205,
+"CompositeCracked.Height": 21.66992249414062
+},
+{
+"x": 0.48,
+"Mz": 6959346.395316906,
+"Service.DeltaFps": 2215.246011991023,
+"CompositeCracked.Area": 923.6000169899687,
+"CompositeCracked.Cy": 29.371351490164404,
+"CompositeCracked.Izz": 33579.882657622264,
+"CompositeCracked.Height": 21.66992249414062
+},
+{
+"x": 0.49,
+"Mz": 6967710.994323548,
+"Service.DeltaFps": 2200.346407660593,
+"CompositeCracked.Area": 924.5073364061554,
+"CompositeCracked.Cy": 29.355037523954206,
+"CompositeCracked.Izz": 33840.12601574043,
+"CompositeCracked.Height": 21.738281871093747
+},
+{
+"x": 0.5,
+"Mz": 6970499.1939762,
+"Service.DeltaFps": 2152.1516616603094,
+"CompositeCracked.Area": 926.3201060367599,
+"CompositeCracked.Cy": 29.32287349694225,
+"CompositeCracked.Izz": 34338.79060143908,
+"CompositeCracked.Height": 21.875000625
+},
+{
+"x": 0.51,
+"Mz": 6967710.994266186,
+"Service.DeltaFps": 2200.346407312697,
+"CompositeCracked.Area": 924.5073364061554,
+"CompositeCracked.Cy": 29.355037523954206,
+"CompositeCracked.Izz": 33840.12601574043,
+"CompositeCracked.Height": 21.738281871093747
+},
+{
+"x": 0.52,
+"Mz": 6959346.395209989,
+"Service.DeltaFps": 2215.2460113344623,
+"CompositeCracked.Area": 923.6000169899687,
+"CompositeCracked.Cy": 29.371351490164404,
+"CompositeCracked.Izz": 33579.882657622264,
+"CompositeCracked.Height": 21.66992249414062
+},
+{
+"x": 0.53,
+"Mz": 6945405.3967621885,
+"Service.DeltaFps": 2196.253848286341,
+"CompositeCracked.Area": 923.6000169899687,
+"CompositeCracked.Cy": 29.371889401222703,
+"CompositeCracked.Izz": 33553.985411237205,
+"CompositeCracked.Height": 21.66992249414062
+},
+{
+"x": 0.54,
+"Mz": 6925887.998961015,
+"Service.DeltaFps": 2143.7720390718114,
+"CompositeCracked.Area": 925.4140327550854,
+"CompositeCracked.Cy": 29.340846798908164,
+"CompositeCracked.Izz": 33998.125860076085,
+"CompositeCracked.Height": 21.806641248046873
+},
+{
+"x": 0.55,
+"Mz": 6900794.201811364,
+"Service.DeltaFps": 2059.062870464454,
+"CompositeCracked.Area": 928.1303833983429,
+"CompositeCracked.Cy": 29.293823385852924,
+"CompositeCracked.Izz": 34687.74705587528,
+"CompositeCracked.Height": 22.01171937890625
+},
+{
+"x": 0.56,
+"Mz": 6870124.005263031,
+"Service.DeltaFps": 1944.3392402753843,
+"CompositeCracked.Area": 931.7434613144399,
+"CompositeCracked.Cy": 29.23059769230733,
+"CompositeCracked.Izz": 35635.373301059626,
+"CompositeCracked.Height": 22.285156886718745
+},
+{
+"x": 0.57,
+"Mz": 6833877.409379254,
+"Service.DeltaFps": 1802.6168687520342,
+"CompositeCracked.Area": 937.1443861709151,
+"CompositeCracked.Cy": 29.134763607826056,
+"CompositeCracked.Izz": 37111.573679279056,
+"CompositeCracked.Height": 22.6953131484375
+},
+{
+"x": 0.58,
+"Mz": 6792054.414176135,
+"Service.DeltaFps": 1637.5757165767518,
+"CompositeCracked.Area": 943.4171156100051,
+"CompositeCracked.Cy": 29.02179843328765,
+"CompositeCracked.Izz": 38902.199508539794,
+"CompositeCracked.Height": 23.17382878710937
+},
+{
+"x": 0.59,
+"Mz": 6744655.019635846,
+"Service.DeltaFps": 1453.4137208324587,
+"CompositeCracked.Area": 950.548565219339,
+"CompositeCracked.Cy": 28.891262109002927,
+"CompositeCracked.Izz": 41037.593842881484,
+"CompositeCracked.Height": 23.720703802734377
+},
+{
+"x": 0.6,
+"Mz": 6691679.225721815,
+"Service.DeltaFps": 1254.6578263055767,
+"CompositeCracked.Area": 959.406801177998,
+"CompositeCracked.Cy": 28.726015944281542,
+"CompositeCracked.Izz": 43842.39357666533,
+"CompositeCracked.Height": 24.40429757226562
+},
+{
+"x": 0.61,
+"Mz": 6633127.03244366,
+"Service.DeltaFps": 1045.9272729375782,
+"CompositeCracked.Area": 969.0788964644948,
+"CompositeCracked.Cy": 28.5418275843373,
+"CompositeCracked.Izz": 47098.048403991714,
+"CompositeCracked.Height": 25.156250718749998
+},
+{
+"x": 0.62,
+"Mz": 6568998.439795145,
+"Service.DeltaFps": 831.802346893937,
+"CompositeCracked.Area": 980.4123560384717,
+"CompositeCracked.Cy": 28.321058075687375,
+"CompositeCracked.Izz": 51179.683520389044,
+"CompositeCracked.Height": 26.04492261914062
+},
+{
+"x": 0.63,
+"Mz": 6499293.447815725,
+"Service.DeltaFps": 616.535254309341,
+"CompositeCracked.Area": 993.3585806539886,
+"CompositeCracked.Cy": 28.062495857476062,
+"CompositeCracked.Izz": 56206.15567635067,
+"CompositeCracked.Height": 27.0703132734375
+},
+{
+"x": 0.64,
+"Mz": 6424012.056470637,
+"Service.DeltaFps": 403.9994011524568,
+"CompositeCracked.Area": 1007.0133662311364,
+"CompositeCracked.Cy": 27.78259362804956,
+"CompositeCracked.Izz": 61944.23190603308,
+"CompositeCracked.Height": 28.1640633046875
+},
+{
+"x": 0.65,
+"Mz": 6343154.265754935,
+"Service.DeltaFps": 197.41749704199788,
+"CompositeCracked.Area": 1021.0408055416456,
+"CompositeCracked.Cy": 27.48741795447828,
+"CompositeCracked.Izz": 68330.81564149707,
+"CompositeCracked.Height": 29.326172712890624
+},
+{
+"x": 0.66,
+"Mz": 6256720.075669528,
+"Service.DeltaFps": -0.9698310355839977,
+"CompositeCracked.Area": 1036.235442828427,
+"CompositeCracked.Cy": 27.158600661677397,
+"CompositeCracked.Izz": 75861.54269025751,
+"CompositeCracked.Height": 30.625000874999998
+},
+{
+"x": 0.67,
+"Mz": 6164709.486231209,
+"Service.DeltaFps": -188.93929775502446,
+"CompositeCracked.Area": 1053.1382484243359,
+"CompositeCracked.Cy": 26.781738649794008,
+"CompositeCracked.Izz": 85035.20798310771,
+"CompositeCracked.Height": 32.06054779101562
+},
+{
+"x": 0.68,
+"Mz": 6067122.497428239,
+"Service.DeltaFps": -346.03385236369627,
+"CompositeCracked.Area": 1069.7662813605011,
+"CompositeCracked.Cy": 26.400476503126892,
+"CompositeCracked.Izz": 94889.31388887376,
+"CompositeCracked.Height": 33.49609470703125
+},
+{
+"x": 0.69,
+"Mz": 5963959.109277581,
+"Service.DeltaFps": -492.9141926642313,
+"CompositeCracked.Area": 1086.4255416369206,
+"CompositeCracked.Cy": 26.008125848410945,
+"CompositeCracked.Izz": 105635.41600096508,
+"CompositeCracked.Height": 34.93164162304687
+},
+{
+"x": 0.7,
+"Mz": 5855219.321792935,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.989726782053094,
+"CompositeCracked.Izz": 106148.1738432177,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.71,
+"Mz": 5740903.134965875,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99011619522001,
+"CompositeCracked.Izz": 106130.84800725535,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.72,
+"Mz": 5621010.54875821,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.990505608386933,
+"CompositeCracked.Izz": 106113.62627397444,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.73,
+"Mz": 5495541.5631906735,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99089502155385,
+"CompositeCracked.Izz": 106096.508643375,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.74,
+"Mz": 5364496.178286937,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99128443472077,
+"CompositeCracked.Izz": 106079.49511545702,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.75,
+"Mz": 5227874.394051761,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99167384788769,
+"CompositeCracked.Izz": 106062.58569022045,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.76,
+"Mz": 5085676.210464512,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99206326105461,
+"CompositeCracked.Izz": 106045.78036766523,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.77,
+"Mz": 4937901.627531228,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99245267422153,
+"CompositeCracked.Izz": 106029.07914779158,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.78,
+"Mz": 4784550.645253033,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99284208738845,
+"CompositeCracked.Izz": 106012.48203059926,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.79,
+"Mz": 4625623.263617129,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99323150055537,
+"CompositeCracked.Izz": 105995.9890160884,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.8,
+"Mz": 4461119.4826432625,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99362091372229,
+"CompositeCracked.Izz": 105979.60010425904,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.81,
+"Mz": 4291039.302317546,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.994010326889207,
+"CompositeCracked.Izz": 105963.315295111,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.82,
+"Mz": 4115382.722640791,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.994399740056128,
+"CompositeCracked.Izz": 105947.1345886445,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.83,
+"Mz": 3934149.7436161498,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.994789153223046,
+"CompositeCracked.Izz": 105931.05798485938,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.84,
+"Mz": 3747340.3652442405,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.995178566389967,
+"CompositeCracked.Izz": 105915.08548375568,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.85,
+"Mz": 3554954.587514193,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.995567979556878,
+"CompositeCracked.Izz": 105899.21708533345,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.86,
+"Mz": 3356992.4104417646,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.9959573927238,
+"CompositeCracked.Izz": 105883.45278959261,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.87,
+"Mz": 3153453.834031143,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.996346805890724,
+"CompositeCracked.Izz": 105867.79259653323,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.88,
+"Mz": 2944338.8582587996,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.996736219057638,
+"CompositeCracked.Izz": 105852.2365061553,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.89,
+"Mz": 2729647.4831468323,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.997125632224556,
+"CompositeCracked.Izz": 105836.78451845882,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.9,
+"Mz": 2509379.708687068,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99751504539148,
+"CompositeCracked.Izz": 105821.4366334437,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.91,
+"Mz": 2283535.5348735983,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.997904458558395,
+"CompositeCracked.Izz": 105806.19285111013,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.92,
+"Mz": 2052114.9617231798,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.034045319090925,
+"CompositeCracked.Izz": 104935.9926415992,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.93,
+"Mz": 1815117.9892185193,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.034435365128935,
+"CompositeCracked.Izz": 104920.92679184658,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.94,
+"Mz": 1572544.617366643,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.034825411166956,
+"CompositeCracked.Izz": 104905.96504423945,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.95,
+"Mz": 1324394.846163289,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03521545720497,
+"CompositeCracked.Izz": 104891.10739877788,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.96,
+"Mz": 1070668.675607891,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03560550324298,
+"CompositeCracked.Izz": 104876.35385546193,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.97,
+"Mz": 811366.1056987524,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.035995549280994,
+"CompositeCracked.Izz": 104861.70441429153,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.9736111111111111,
+"Mz": 716358.632014029,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03613639923917,
+"CompositeCracked.Izz": 104856.43992205817,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.98,
+"Mz": 546487.1364879991,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.036385595319015,
+"CompositeCracked.Izz": 104847.1590752666,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.99,
+"Mz": 276031.7679334878,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.036775641357025,
+"CompositeCracked.Izz": 104832.71783838727,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.9958333333333333,
+"Mz": 115690.92407792964,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.037003168212536,
+"CompositeCracked.Izz": 104824.34185849015,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.9998263888888889,
+"Mz": 4839.784058922689,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.037158915762436,
+"CompositeCracked.Izz": 104818.62872426675,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 1.0,
+"Mz": 1.0365408657384001e-05,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03716568739504,
+"CompositeCracked.Izz": 36686.43324627872,
+"CompositeCracked.Height": 35.000001
+}
+]
+},
+{
+"points": [
+{
+"x": 0.0,
+"Mz": 1.5451671459276728e-05,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03716568739504,
+"CompositeCracked.Izz": 36686.43324627872,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.00017361111111111112,
+"Mz": 6245.789903677086,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.037158915762436,
+"CompositeCracked.Izz": 104818.62872426675,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.004166666666666667,
+"Mz": 149300.29906676698,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.037003168212536,
+"CompositeCracked.Izz": 104824.34185849015,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.01,
+"Mz": 356221.76796168205,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.036775641357025,
+"CompositeCracked.Izz": 104832.71783838727,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.02,
+"Mz": 705247.1365501411,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.036385595319015,
+"CompositeCracked.Izz": 104847.1590752666,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.02638888888888889,
+"Mz": 924468.0070948829,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03613639923917,
+"CompositeCracked.Izz": 104856.43992205817,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.03,
+"Mz": 1047076.1057850581,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.035995549280994,
+"CompositeCracked.Izz": 104861.70441429153,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.04,
+"Mz": 1381708.6758516815,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03560550324298,
+"CompositeCracked.Izz": 104876.35385546193,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.05,
+"Mz": 1709144.846566939,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03521545720497,
+"CompositeCracked.Izz": 104891.10739877788,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.06,
+"Mz": 2029384.6179328647,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.034825411166956,
+"CompositeCracked.Izz": 104905.96504423945,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.07,
+"Mz": 2342427.9899520734,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.034435365128935,
+"CompositeCracked.Izz": 104920.92679184658,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.08,
+"Mz": 2648274.962631942,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.034045319090925,
+"CompositeCracked.Izz": 104935.9926415992,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.09,
+"Mz": 2946925.535951511,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.997904458558395,
+"CompositeCracked.Izz": 105806.19285111013,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.1,
+"Mz": 3238379.709908479,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99751504539148,
+"CompositeCracked.Izz": 105821.4366334437,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.11,
+"Mz": 3522637.4845089624,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.997125632224556,
+"CompositeCracked.Izz": 105836.78451845882,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.12,
+"Mz": 3799698.8597528646,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.996736219057638,
+"CompositeCracked.Izz": 105852.2365061553,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.13,
+"Mz": 4069563.8356341133,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.996346805890724,
+"CompositeCracked.Izz": 105867.79259653323,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.14,
+"Mz": 4332232.412156888,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.9959573927238,
+"CompositeCracked.Izz": 105883.45278959261,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.15,
+"Mz": 4587704.58932531,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.995567979556878,
+"CompositeCracked.Izz": 105899.21708533345,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.16,
+"Mz": 4835980.367144228,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.995178566389967,
+"CompositeCracked.Izz": 105915.08548375568,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.17,
+"Mz": 5077059.745603108,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.994789153223046,
+"CompositeCracked.Izz": 105931.05798485938,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.18,
+"Mz": 5310942.72470528,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.994399740056128,
+"CompositeCracked.Izz": 105947.1345886445,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.19,
+"Mz": 5537629.304440678,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.994010326889207,
+"CompositeCracked.Izz": 105963.315295111,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.2,
+"Mz": 5757119.48482819,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99362091372229,
+"CompositeCracked.Izz": 105979.60010425904,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.21,
+"Mz": 5969413.265862797,
+"Service.DeltaFps": -464.6183408927133,
+"CompositeCracked.Area": 1085.6384742010778,
+"CompositeCracked.Cy": 26.030806683168443,
+"CompositeCracked.Izz": 104936.89952873638,
+"CompositeCracked.Height": 34.863282246093746
+},
+{
+"x": 0.22,
+"Mz": 6174510.647538305,
+"Service.DeltaFps": -136.68461932964107,
+"CompositeCracked.Area": 1044.1583808588734,
+"CompositeCracked.Cy": 26.988006919915357,
+"CompositeCracked.Izz": 79849.99674236942,
+"CompositeCracked.Height": 31.308594644531247
+},
+{
+"x": 0.23,
+"Mz": 6372411.629831222,
+"Service.DeltaFps": 301.2924415063157,
+"CompositeCracked.Area": 1003.6146234509854,
+"CompositeCracked.Cy": 27.85950162180734,
+"CompositeCracked.Izz": 60178.98424434541,
+"CompositeCracked.Height": 27.890625796875
+},
+{
+"x": 0.24,
+"Mz": 6563116.212774758,
+"Service.DeltaFps": 882.9135076657836,
+"CompositeCracked.Area": 962.0521221541103,
+"CompositeCracked.Cy": 28.684144393476654,
+"CompositeCracked.Izz": 44346.4146330089,
+"CompositeCracked.Height": 24.609375703124996
+},
+{
+"x": 0.25,
+"Mz": 6746624.396366422,
+"Service.DeltaFps": 1653.340864758676,
+"CompositeCracked.Area": 923.6000169899687,
+"CompositeCracked.Cy": 29.38372344450525,
+"CompositeCracked.Izz": 33015.115313305876,
+"CompositeCracked.Height": 21.66992249414062
+},
+{
+"x": 0.26,
+"Mz": 6922936.180607368,
+"Service.DeltaFps": 2657.154387029751,
+"CompositeCracked.Area": 887.7285672993027,
+"CompositeCracked.Cy": 29.97776001396862,
+"CompositeCracked.Izz": 24936.778177768505,
+"CompositeCracked.Height": 19.00390679296875
+},
+{
+"x": 0.27,
+"Mz": 7092051.565466692,
+"Service.DeltaFps": 3923.9245397746495,
+"CompositeCracked.Area": 854.729368557759,
+"CompositeCracked.Cy": 30.470615657480998,
+"CompositeCracked.Izz": 19346.99194220606,
+"CompositeCracked.Height": 16.611328599609376
+},
+{
+"x": 0.28,
+"Mz": 7253970.5509768585,
+"Service.DeltaFps": 5447.506472120124,
+"CompositeCracked.Area": 827.2947944566829,
+"CompositeCracked.Cy": 30.83827104700905,
+"CompositeCracked.Izz": 15867.872466269295,
+"CompositeCracked.Height": 14.663086356445316
+},
+{
+"x": 0.29,
+"Mz": 7408693.137147256,
+"Service.DeltaFps": 7179.093818455275,
+"CompositeCracked.Area": 804.292609438028,
+"CompositeCracked.Cy": 31.11495565862111,
+"CompositeCracked.Izz": 13663.830349352857,
+"CompositeCracked.Height": 13.056640998046877
+},
+{
+"x": 0.3,
+"Mz": 7556219.323975486,
+"Service.DeltaFps": 9044.048316816481,
+"CompositeCracked.Area": 785.9424447094141,
+"CompositeCracked.Cy": 31.313669636087823,
+"CompositeCracked.Izz": 12318.07887283019,
+"CompositeCracked.Height": 11.79199252441406
+},
+{
+"x": 0.31,
+"Mz": 7696549.111431018,
+"Service.DeltaFps": 10967.274068158347,
+"CompositeCracked.Area": 771.6624695144642,
+"CompositeCracked.Cy": 31.45399827274747,
+"CompositeCracked.Izz": 11498.80043146312,
+"CompositeCracked.Height": 10.817871402832033
+},
+{
+"x": 0.32,
+"Mz": 7829682.499528994,
+"Service.DeltaFps": 12888.263139993645,
+"CompositeCracked.Area": 760.2994336773879,
+"CompositeCracked.Cy": 31.556272851716734,
+"CompositeCracked.Izz": 10977.350938699425,
+"CompositeCracked.Height": 10.048828412109376
+},
+{
+"x": 0.33,
+"Mz": 7955619.488271733,
+"Service.DeltaFps": 14765.518574679527,
+"CompositeCracked.Area": 751.4069985303479,
+"CompositeCracked.Cy": 31.63023643280687,
+"CompositeCracked.Izz": 10645.618434926339,
+"CompositeCracked.Height": 9.450683863769527
+},
+{
+"x": 0.34,
+"Mz": 8074360.077622295,
+"Service.DeltaFps": 16768.695693939462,
+"CompositeCracked.Area": 743.491004323168,
+"CompositeCracked.Cy": 31.69148958401729,
+"CompositeCracked.Izz": 10401.321030292886,
+"CompositeCracked.Height": 8.92089869238281
+},
+{
+"x": 0.35,
+"Mz": 8185904.267651939,
+"Service.DeltaFps": 18673.268217097084,
+"CompositeCracked.Area": 737.0798788346204,
+"CompositeCracked.Cy": 31.737772863062126,
+"CompositeCracked.Izz": 10239.400287349663,
+"CompositeCracked.Height": 8.493652586425782
+},
+{
+"x": 0.36,
+"Mz": 8290252.058378297,
+"Service.DeltaFps": 20462.61448447569,
+"CompositeCracked.Area": 732.1911458312711,
+"CompositeCracked.Cy": 31.770939256060192,
+"CompositeCracked.Izz": 10139.715184910992,
+"CompositeCracked.Height": 8.168945545898442
+},
+{
+"x": 0.37,
+"Mz": 8387403.449706149,
+"Service.DeltaFps": 22125.8647528492,
+"CompositeCracked.Area": 728.0634143620017,
+"CompositeCracked.Cy": 31.79748795129351,
+"CompositeCracked.Izz": 10070.883348093936,
+"CompositeCracked.Height": 7.895508038085939
+},
+{
+"x": 0.38,
+"Mz": 8477358.441717181,
+"Service.DeltaFps": 23655.850684903544,
+"CompositeCracked.Area": 724.572886668101,
+"CompositeCracked.Cy": 31.818854225510538,
+"CompositeCracked.Izz": 10024.477296270117,
+"CompositeCracked.Height": 7.664795140869142
+},
+{
+"x": 0.39,
+"Mz": 8560117.03431052,
+"Service.DeltaFps": 25047.76693895778,
+"CompositeCracked.Area": 721.8531251404287,
+"CompositeCracked.Cy": 31.834721101317733,
+"CompositeCracked.Izz": 9999.005466062732,
+"CompositeCracked.Height": 7.485351776367185
+},
+{
+"x": 0.4,
+"Mz": 8635679.227549125,
+"Service.DeltaFps": 26298.399002493035,
+"CompositeCracked.Area": 719.518483839373,
+"CompositeCracked.Cy": 31.847798484867273,
+"CompositeCracked.Izz": 9984.208448669882,
+"CompositeCracked.Height": 7.331543178222653
+},
+{
+"x": 0.41,
+"Mz": 8704045.02142547,
+"Service.DeltaFps": 27405.584995297777,
+"CompositeCracked.Area": 717.7004709809335,
+"CompositeCracked.Cy": 31.857541432259705,
+"CompositeCracked.Izz": 9980.785545429946,
+"CompositeCracked.Height": 7.211914268554683
+},
+{
+"x": 0.42,
+"Mz": 8765214.41595843,
+"Service.DeltaFps": 28367.90162679167,
+"CompositeCracked.Area": 716.140655518694,
+"CompositeCracked.Cy": 31.865599626790534,
+"CompositeCracked.Izz": 9983.185330170432,
+"CompositeCracked.Height": 7.109375203124998
+},
+{
+"x": 0.43,
+"Mz": 8819187.411127117,
+"Service.DeltaFps": 29184.44717533866,
+"CompositeCracked.Area": 714.9698739242688,
+"CompositeCracked.Cy": 31.871350900463927,
+"CompositeCracked.Izz": 9992.781073733106,
+"CompositeCracked.Height": 7.032470904052733
+},
+{
+"x": 0.44,
+"Mz": 8865964.006910281,
+"Service.DeltaFps": 29854.698009668842,
+"CompositeCracked.Area": 714.058720833646,
+"CompositeCracked.Cy": 31.875598326060302,
+"CompositeCracked.Izz": 10006.984937340296,
+"CompositeCracked.Height": 6.97265644921875
+},
+{
+"x": 0.45,
+"Mz": 8905544.20334442,
+"Service.DeltaFps": 30378.416788785977,
+"CompositeCracked.Area": 713.4076051347096,
+"CompositeCracked.Cy": 31.878394670773698,
+"CompositeCracked.Izz": 10025.46124236086,
+"CompositeCracked.Height": 6.929931838623045
+},
+{
+"x": 0.46,
+"Mz": 8937928.000434654,
+"Service.DeltaFps": 30755.588588192088,
+"CompositeCracked.Area": 712.8865373378956,
+"CompositeCracked.Cy": 31.880468879825962,
+"CompositeCracked.Izz": 10046.111532212268,
+"CompositeCracked.Height": 6.895752150146482
+},
+{
+"x": 0.47,
+"Mz": 8963115.398136165,
+"Service.DeltaFps": 30986.37310358681,
+"CompositeCracked.Area": 712.756246050127,
+"CompositeCracked.Cy": 31.880461355846492,
+"CompositeCracked.Izz": 10072.52536475391,
+"CompositeCracked.Height": 6.887207228027343
+},
+{
+"x": 0.48,
+"Mz": 8981106.396500058,
+"Service.DeltaFps": 31071.09042628669,
+"CompositeCracked.Area": 712.6259450269324,
+"CompositeCracked.Cy": 31.88045231823797,
+"CompositeCracked.Izz": 10099.069996235541,
+"CompositeCracked.Height": 6.878662305908204
+},
+{
+"x": 0.49,
+"Mz": 8991900.995499656,
+"Service.DeltaFps": 31010.18009959528,
+"CompositeCracked.Area": 712.756246050127,
+"CompositeCracked.Cy": 31.879067289739496,
+"CompositeCracked.Izz": 10129.426735756831,
+"CompositeCracked.Height": 6.887207228027343
+},
+{
+"x": 0.5,
+"Mz": 8995499.195141418,
+"Service.DeltaFps": 30804.223481056368,
+"CompositeCracked.Area": 713.2773527886451,
+"CompositeCracked.Cy": 31.87560671391796,
+"CompositeCracked.Izz": 10165.511093159417,
+"CompositeCracked.Height": 6.921386916503906
+},
+{
+"x": 0.51,
+"Mz": 8991900.995418506,
+"Service.DeltaFps": 31010.18009796704,
+"CompositeCracked.Area": 712.756246050127,
+"CompositeCracked.Cy": 31.879067289739496,
+"CompositeCracked.Izz": 10129.426735756831,
+"CompositeCracked.Height": 6.887207228027343
+},
+{
+"x": 0.52,
+"Mz": 8981106.396345064,
+"Service.DeltaFps": 31071.09042316169,
+"CompositeCracked.Area": 712.6259450269324,
+"CompositeCracked.Cy": 31.88045231823797,
+"CompositeCracked.Izz": 10099.069996235541,
+"CompositeCracked.Height": 6.878662305908204
+},
+{
+"x": 0.53,
+"Mz": 8963115.397873413,
+"Service.DeltaFps": 30986.373098287702,
+"CompositeCracked.Area": 712.756246050127,
+"CompositeCracked.Cy": 31.880461355846492,
+"CompositeCracked.Izz": 10072.52536475391,
+"CompositeCracked.Height": 6.887207228027343
+},
+{
+"x": 0.54,
+"Mz": 8937928.000052698,
+"Service.DeltaFps": 30755.588580473446,
+"CompositeCracked.Area": 712.8865373378956,
+"CompositeCracked.Cy": 31.880468879825962,
+"CompositeCracked.Izz": 10046.111532212268,
+"CompositeCracked.Height": 6.895752150146482
+},
+{
+"x": 0.55,
+"Mz": 8905544.20288248,
+"Service.DeltaFps": 30378.416779434276,
+"CompositeCracked.Area": 713.4076051347096,
+"CompositeCracked.Cy": 31.878394670773698,
+"CompositeCracked.Izz": 10025.46124236086,
+"CompositeCracked.Height": 6.929931838623045
+},
+{
+"x": 0.56,
+"Mz": 8865964.006305557,
+"Service.DeltaFps": 29854.697997432024,
+"CompositeCracked.Area": 714.058720833646,
+"CompositeCracked.Cy": 31.875598326060302,
+"CompositeCracked.Izz": 10006.984937340296,
+"CompositeCracked.Height": 6.97265644921875
+},
+{
+"x": 0.57,
+"Mz": 8819187.410393603,
+"Service.DeltaFps": 29184.447160499727,
+"CompositeCracked.Area": 714.9698739242688,
+"CompositeCracked.Cy": 31.871350900463927,
+"CompositeCracked.Izz": 9992.781073733106,
+"CompositeCracked.Height": 7.032470904052733
+},
+{
+"x": 0.58,
+"Mz": 8765214.415165696,
+"Service.DeltaFps": 28367.901610772144,
+"CompositeCracked.Area": 716.140655518694,
+"CompositeCracked.Cy": 31.865599626790534,
+"CompositeCracked.Izz": 9983.185330170432,
+"CompositeCracked.Height": 7.109375203124998
+},
+{
+"x": 0.59,
+"Mz": 8704045.020611309,
+"Service.DeltaFps": 27405.584978869985,
+"CompositeCracked.Area": 717.7004709809335,
+"CompositeCracked.Cy": 31.857541432259705,
+"CompositeCracked.Izz": 9980.785545429946,
+"CompositeCracked.Height": 7.211914268554683
+},
+{
+"x": 0.6,
+"Mz": 8635679.226680167,
+"Service.DeltaFps": 26298.398984990574,
+"CompositeCracked.Area": 719.518483839373,
+"CompositeCracked.Cy": 31.847798484867273,
+"CompositeCracked.Izz": 9984.208448669882,
+"CompositeCracked.Height": 7.331543178222653
+},
+{
+"x": 0.61,
+"Mz": 8560117.033374067,
+"Service.DeltaFps": 25047.76692015344,
+"CompositeCracked.Area": 721.8531251404287,
+"CompositeCracked.Cy": 31.834721101317733,
+"CompositeCracked.Izz": 9999.005466062732,
+"CompositeCracked.Height": 7.485351776367185
+},
+{
+"x": 0.62,
+"Mz": 8477358.44070182,
+"Service.DeltaFps": 23655.850664595222,
+"CompositeCracked.Area": 724.572886668101,
+"CompositeCracked.Cy": 31.818854225510538,
+"CompositeCracked.Izz": 10024.477296270117,
+"CompositeCracked.Height": 7.664795140869142
+},
+{
+"x": 0.63,
+"Mz": 8387403.448703189,
+"Service.DeltaFps": 22125.864732908984,
+"CompositeCracked.Area": 728.0634143620017,
+"CompositeCracked.Cy": 31.79748795129351,
+"CompositeCracked.Izz": 10070.883348093936,
+"CompositeCracked.Height": 7.895508038085939
+},
+{
+"x": 0.64,
+"Mz": 8290252.057331302,
+"Service.DeltaFps": 20462.614463834827,
+"CompositeCracked.Area": 732.1911458312711,
+"CompositeCracked.Cy": 31.770939256060192,
+"CompositeCracked.Izz": 10139.715184910992,
+"CompositeCracked.Height": 8.168945545898442
+},
+{
+"x": 0.65,
+"Mz": 8185904.266582833,
+"Service.DeltaFps": 18673.268196251043,
+"CompositeCracked.Area": 737.0798788346204,
+"CompositeCracked.Cy": 31.737772863062126,
+"CompositeCracked.Izz": 10239.400287349663,
+"CompositeCracked.Height": 8.493652586425782
+},
+{
+"x": 0.66,
+"Mz": 8074360.076463797,
+"Service.DeltaFps": 16768.695671754478,
+"CompositeCracked.Area": 743.491004323168,
+"CompositeCracked.Cy": 31.691489584017294,
+"CompositeCracked.Izz": 10401.321030292886,
+"CompositeCracked.Height": 8.92089869238281
+},
+{
+"x": 0.67,
+"Mz": 7955619.4869835125,
+"Service.DeltaFps": 14765.518550624616,
+"CompositeCracked.Area": 751.4069985303479,
+"CompositeCracked.Cy": 31.63023643280687,
+"CompositeCracked.Izz": 10645.618434926339,
+"CompositeCracked.Height": 9.450683863769527
+},
+{
+"x": 0.68,
+"Mz": 7829682.498139729,
+"Service.DeltaFps": 12888.263117325303,
+"CompositeCracked.Area": 760.2994336773879,
+"CompositeCracked.Cy": 31.556272851716734,
+"CompositeCracked.Izz": 10977.350938699425,
+"CompositeCracked.Height": 10.048828412109376
+},
+{
+"x": 0.69,
+"Mz": 7696549.109945753,
+"Service.DeltaFps": 10967.274045060602,
+"CompositeCracked.Area": 771.6624695144642,
+"CompositeCracked.Cy": 31.45399827274747,
+"CompositeCracked.Izz": 11498.80043146312,
+"CompositeCracked.Height": 10.817871402832033
+},
+{
+"x": 0.7,
+"Mz": 7556219.32242797,
+"Service.DeltaFps": 9044.048294394992,
+"CompositeCracked.Area": 785.9424447094141,
+"CompositeCracked.Cy": 31.313669636087823,
+"CompositeCracked.Izz": 12318.07887283019,
+"CompositeCracked.Height": 11.79199252441406
+},
+{
+"x": 0.71,
+"Mz": 7408693.13556992,
+"Service.DeltaFps": 7179.093797898073,
+"CompositeCracked.Area": 804.292609438028,
+"CompositeCracked.Cy": 31.11495565862111,
+"CompositeCracked.Izz": 13663.830349352857,
+"CompositeCracked.Height": 13.056640998046877
+},
+{
+"x": 0.72,
+"Mz": 7253970.549319551,
+"Service.DeltaFps": 5447.50645358879,
+"CompositeCracked.Area": 827.2947944566829,
+"CompositeCracked.Cy": 30.83827104700905,
+"CompositeCracked.Izz": 15867.872466269295,
+"CompositeCracked.Height": 14.663086356445316
+},
+{
+"x": 0.73,
+"Mz": 7092051.563710765,
+"Service.DeltaFps": 3923.9245237672762,
+"CompositeCracked.Area": 854.729368557759,
+"CompositeCracked.Cy": 30.470615657480998,
+"CompositeCracked.Izz": 19346.99194220606,
+"CompositeCracked.Height": 16.611328599609376
+},
+{
+"x": 0.74,
+"Mz": 6922936.178772249,
+"Service.DeltaFps": 2657.1543741758665,
+"CompositeCracked.Area": 887.7285672993027,
+"CompositeCracked.Cy": 29.97776001396862,
+"CompositeCracked.Izz": 24936.778177768505,
+"CompositeCracked.Height": 19.00390679296875
+},
+{
+"x": 0.75,
+"Mz": 6746624.394506273,
+"Service.DeltaFps": 1653.3408550606,
+"CompositeCracked.Area": 923.6000169899687,
+"CompositeCracked.Cy": 29.38372344450525,
+"CompositeCracked.Izz": 33015.115313305876,
+"CompositeCracked.Height": 21.66992249414062
+},
+{
+"x": 0.76,
+"Mz": 6563116.2108821655,
+"Service.DeltaFps": 882.9135004747267,
+"CompositeCracked.Area": 962.0521221541103,
+"CompositeCracked.Cy": 28.684144393476654,
+"CompositeCracked.Izz": 44346.4146330089,
+"CompositeCracked.Height": 24.609375703124996
+},
+{
+"x": 0.77,
+"Mz": 6372411.627922003,
+"Service.DeltaFps": 301.2924363218218,
+"CompositeCracked.Area": 1003.6146234509854,
+"CompositeCracked.Cy": 27.85950162180734,
+"CompositeCracked.Izz": 60178.98424434541,
+"CompositeCracked.Height": 27.890625796875
+},
+{
+"x": 0.78,
+"Mz": 6174510.645612874,
+"Service.DeltaFps": -136.68462311577852,
+"CompositeCracked.Area": 1044.1583808588734,
+"CompositeCracked.Cy": 26.988006919915357,
+"CompositeCracked.Izz": 79849.99674236942,
+"CompositeCracked.Height": 31.308594644531247
+},
+{
+"x": 0.79,
+"Mz": 5969413.263950662,
+"Service.DeltaFps": -464.6183436051918,
+"CompositeCracked.Area": 1085.6384742010778,
+"CompositeCracked.Cy": 26.030806683168443,
+"CompositeCracked.Izz": 104936.89952873638,
+"CompositeCracked.Height": 34.863282246093746
+},
+{
+"x": 0.8,
+"Mz": 5757119.482951404,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99362091372229,
+"CompositeCracked.Izz": 105979.60010425904,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.81,
+"Mz": 5537629.302597121,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.994010326889207,
+"CompositeCracked.Izz": 105963.315295111,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.82,
+"Mz": 5310942.722895824,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.994399740056128,
+"CompositeCracked.Izz": 105947.1345886445,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.83,
+"Mz": 5077059.743845076,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.994789153223046,
+"CompositeCracked.Izz": 105931.05798485938,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.84,
+"Mz": 4835980.365448267,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.995178566389967,
+"CompositeCracked.Izz": 105915.08548375568,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.85,
+"Mz": 4587704.587693409,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.995567979556878,
+"CompositeCracked.Izz": 105899.21708533345,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.86,
+"Mz": 4332232.410599188,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.9959573927238,
+"CompositeCracked.Izz": 105883.45278959261,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.87,
+"Mz": 4069563.834167824,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.996346805890724,
+"CompositeCracked.Izz": 105867.79259653323,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.88,
+"Mz": 3799698.858375051,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.996736219057638,
+"CompositeCracked.Izz": 105852.2365061553,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.89,
+"Mz": 3522637.483245694,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.997125632224556,
+"CompositeCracked.Izz": 105836.78451845882,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.9,
+"Mz": 3238379.7087680707,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.99751504539148,
+"CompositeCracked.Izz": 105821.4366334437,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.91,
+"Mz": 2946925.5349400276,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1087.2119860055102,
+"CompositeCracked.Cy": 25.997904458558395,
+"CompositeCracked.Izz": 105806.19285111013,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.92,
+"Mz": 2648274.961775684,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.034045319090925,
+"CompositeCracked.Izz": 104935.9926415992,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.93,
+"Mz": 2342427.989257411,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.034435365128935,
+"CompositeCracked.Izz": 104920.92679184658,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.94,
+"Mz": 2029384.6173936215,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.034825411166956,
+"CompositeCracked.Izz": 104905.96504423945,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.95,
+"Mz": 1709144.846178488,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03521545720497,
+"CompositeCracked.Izz": 104891.10739877788,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.96,
+"Mz": 1381708.6756117132,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03560550324298,
+"CompositeCracked.Izz": 104876.35385546193,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.97,
+"Mz": 1047076.1056898911,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.035995549280994,
+"CompositeCracked.Izz": 104861.70441429153,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.9736111111111111,
+"Mz": 924468.0070045567,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03613639923917,
+"CompositeCracked.Izz": 104856.43992205817,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.98,
+"Mz": 705247.1364818524,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.036385595319015,
+"CompositeCracked.Izz": 104847.1590752666,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.99,
+"Mz": 356221.7679324596,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.036775641357025,
+"CompositeCracked.Izz": 104832.71783838727,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.9958333333333333,
+"Mz": 149300.29908063172,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.037003168212536,
+"CompositeCracked.Izz": 104824.34185849015,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 0.9998263888888889,
+"Mz": 6245.789925768137,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.037158915762436,
+"CompositeCracked.Izz": 104818.62872426675,
+"CompositeCracked.Height": 35.000001
+},
+{
+"x": 1.0,
+"Mz": 6.868602894144482e-06,
+"Service.DeltaFps": 0.0,
+"CompositeCracked.Area": 1085.4479249114152,
+"CompositeCracked.Cy": 26.03716568739504,
+"CompositeCracked.Izz": 36686.43324627872,
+"CompositeCracked.Height": 35.000001
+}
+]
+}
+]
+}

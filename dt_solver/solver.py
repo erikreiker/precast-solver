@@ -1681,16 +1681,20 @@ class DoubleTeeSolver:
         con = self.dt.concrete
         lim_t = self.c.class_t * con.lightweight_lambda * math.sqrt(con.fc)
         unsym = getattr(self.nc, "u", None) is not None
+        # Eriksson's analysis (cracked_prestress = "eriksson") runs at every point and decides cracking
+        # itself: delta fps is reported wherever its cracked section has tension at the bottom
+        own = getattr(self.c, "cracked_prestress", "consistent") == "eriksson"
         ymin = self.geom.ymin
         worst = None
         for label, rows in res.combos.items():
             for i, row in enumerate(rows):
-                row.update({"delta_fps": 0.0, "crack_control": False, "crack_spacing_max": None})
-                if row["f_bot"] <= 0 or unsym or row["P"] <= 0:
+                row.update({"delta_fps": 0.0, "crack_control": False, "crack_spacing_max": None, "Icr": None})
+                if (row["f_bot"] <= 0 and not own) or unsym or row["P"] <= 0:
                     continue
                 st = ps[i]
                 _, dfps, cracked = self.cracked_point(i, st, row["M_nc"], 0.0, row["M"] - row["M_nc"], fr=0.0)
                 row["delta_fps"] = dfps
+                row["Icr"] = self._last_Icr if cracked else None   # transformed I of the cracked section
                 if row["f_bot"] <= lim_t or dfps <= 20000.0:
                     continue   # Class U / T, or delta fps <= 20 ksi (ACI 24.3.2.2): no spacing limit
                 row["crack_control"] = True
@@ -2169,13 +2173,13 @@ class DoubleTeeSolver:
         (strain compatibility, no concrete tension once the bottom fibre exceeds fr; fr = 0 gives
         Eriksson's delta fps, computed with a no-tension section wherever the bottom is in tension).
 
-        Stage 1 (precast, elastic): the prestress and Mnc. Bonded bars carry, besides their elastic
-        share, the compression they pick up from the concrete's shrinkage and creep, (SH + CR) Es / Eps
-        (the strands' loss components); it relieves the concrete precompression. With
-        criteria.cracked_prestress = "eriksson" (.ebf imports) the stage-1 prestress force is Aps fdc,
-        fdc = fse + n |fc| at the strand centroid under the prestress and all sustained loads, as
-        Eriksson Beam's cracked analysis (matched black-box on its Service.DeltaFps and
-        SectionProperties.CompositeCracked); "consistent" (default) takes Aps min(fse, fdc)."""
+        Stage 1 (precast, elastic): the prestress Aps min(fse, fdc), fdc = fse + n |fc| at the strand
+        centroid under the prestress and all sustained loads, and Mnc. Bonded bars carry, besides their
+        elastic share, the compression they pick up from the concrete's shrinkage and creep,
+        (SH + CR) Es / Eps (the strands' loss components); it relieves the concrete precompression.
+        With criteria.cracked_prestress = "eriksson" (.ebf imports) the point is analysed instead as
+        Eriksson Beam does (_eriksson_cracked: one strain profile, decompression from the loss
+        stresses, a fictitious topping force, its neutral-axis bisection; README item 17)."""
         x = st["x"]
         nc, cp = self.section_at(x)
         P, ycg = st["P"], st["ycg"]
@@ -2184,22 +2188,25 @@ class DoubleTeeSolver:
             fr = self.c.fr * self.dt.concrete.lightweight_lambda * math.sqrt(self.dt.concrete.fc)
         fb = -P / nc.A - P * e / nc.Sb + Mnc / nc.Sb + Mc_total / cp.Sb
         self._last_fb = fb
-        # unsymmetric sections stay elastic (I_eff); the fibre model assumes symmetric bending
-        cracked = fb > fr and P > 0 and getattr(nc, "u", None) is None
+        eriksson = getattr(self.c, "cracked_prestress", "consistent") == "eriksson"
+        # unsymmetric sections stay elastic (I_eff); the fibre model assumes symmetric bending.
+        # Eriksson's analysis decides cracking itself (fr = 0: no gross-section test)
+        cracked = (fb > fr or (eriksson and fr <= 0)) and P > 0 and getattr(nc, "u", None) is None
         self._last_bar_stress = []
         self._last_Icr = cp.I
         if not cracked:
             return Mc_total / (self.Ec * cp.I), 0.0, False
+        if eriksson:
+            return self._eriksson_cracked(st, nc, cp, Mnc, Mc_total)
         fs = self._fibre_section()
         n = self.Eps / self.Ec
-        # Eriksson: the precast carries Aps fdc (decompression stress of the strands under the
-        # prestress, the non-composite loads and the sustained composite loads); "consistent" takes
-        # Aps min(fse, fdc), never less cracked than "eriksson"
+        # the precast carries Aps min(fse, fdc) (fdc: decompression stress of the strands under the
+        # prestress, the non-composite loads and the sustained composite loads)
         Ms = self._sustained_composite_moment(x)
         f_cg = -P / nc.A + (P * e - Mnc) * (ycg - nc.yb) / nc.I - Ms * (ycg - cp.yb) / cp.I
         Aps = sum(s.area * self.bond_fraction(s, x, lt_s) for s, lt_s in zip(self.dt.strands, st["lt"]))
         P_dc = P - Aps * n * f_cg
-        P = P_dc if getattr(self.c, "cracked_prestress", "consistent") == "eriksson" else min(P, P_dc)
+        P = min(P, P_dc)
         # bonded bars: compression from the concrete's shrinkage and creep (an external force on the concrete)
         L = st.get("losses", {})
         long_term = L.get("SH", 0.0) + L.get("CR", 0.0)
@@ -2225,6 +2232,80 @@ class DoubleTeeSolver:
         fdc = f1_cg + n * (-sig1(ycg))
         return k, f_cg - fdc, True
 
+    def _eriksson_section(self):
+        if not hasattr(self, "_eri_section"):
+            from .cracked import TransformedCrackedSection
+            g = self.geom
+            regions = [(g.solids, g.voids, 1.0)]
+            if self.has_topping and self.top_polys:
+                regions.append((self.top_polys, [], self.n_top))
+            self._eri_section = TransformedCrackedSection(regions, g.ymin, self.Hc if self.has_topping else self.H)
+        return self._eri_section
+
+    def _eriksson_cracked(self, st, nc, cp, Mnc, Mc_total):
+        """Eriksson Beam's cracked analysis (criteria.cracked_prestress = "eriksson"; found black-box
+        on Service.DeltaFps and SectionProperties.CompositeCracked, README item 17):
+
+        - one linear strain profile over the whole height (precast and topping), concrete in compression
+          only, under the total moment Mnc + Mc; strain zero at decompression;
+        - each bonded strand at its decompression stress f (fse_i + n (fcir + fcds)), f the transferred
+          fraction, fcir / fcds the loss calculation's concrete stresses at the strand centroid (manual
+          losses: the stress n (fcir - fcds) = CR / Kcr implied by the manual creep loss); bonded bars
+          prestrained by the concrete's shrinkage and creep, -(SH + CR) Es / Eps x developed fraction;
+        - a topped member also carries a fictitious axial force R and moment R ym + n_top k I_own for
+          the topping, which the single profile would load with the precast's stage-1 stresses: the
+          topping as a rectangle over its full depth T (thickness + haunch) with its true area A_top,
+          ym its mid-depth, sigma1(y) the stress on the transformed precast under the effective
+          prestress and Mnc, k = d sigma1 / dy, R = n_top A_top sigma1(ym), I_own = A_top T^2 / 12;
+        - the neutral axis by bisection on its depth until the concrete stress there is below 1 psi
+          (TransformedCrackedSection); delta fps = n x the concrete stress at the strand centroid.
+        The point is cracked when the uncracked transformed section has tension at the bottom.
+        Returns (curvature of Mc_total, delta fps, cracked)."""
+        x = st["x"]
+        Ec, Eps = self.Ec, self.Eps
+        n = Eps / Ec
+        P, ycg = st["P"], st["ycg"]
+        L = st.get("losses", {})
+        lo = self.c.losses
+        if lo.method.upper() == "MANUAL":
+            sl = L.get("CR", 0.0) * Ec / (lo.Kcr * Eps) if lo.Kcr else 0.0
+        else:
+            sl = L.get("fcir", 0.0) + L.get("fcds", 0.0)
+        steel = []
+        for s, fse, lt_s in zip(self.dt.strands, st["fse_i"], self._each(st["lt"])):
+            f = self.bond_fraction(s, x, lt_s)
+            if f > 0:
+                steel.append((s.y_at(x), s.area, n, f * (fse + n * sl), 1.0))
+        ns = len(steel)
+        long_term = L.get("SH", 0.0) + L.get("CR", 0.0)
+        bar_list = [self.dt.bars[j] for j in self.bars_at(x)]
+        for b in bar_list:
+            Es_b = self.bar_steel(b).Es
+            dv = self.bar_developed(b, x, self.dt.concrete.fc)
+            wd = self.n_top if self.has_topping and b.y > self.H else 1.0
+            steel.append((b.y, b.area, Es_b / Ec, -long_term * Es_b / Eps * dv, wd))
+        N, M = 0.0, Mnc + Mc_total
+        if self.has_topping and self.top_polys:
+            A_top = sum(sec.polygon_terms(p)[0] for p in self.top_polys)
+            T = self.Hc - self.H
+            ym = self.H + T / 2
+            e = nc.yb - ycg
+            k = (P * e - Mnc) / nc.I
+            sig1 = -P / nc.A + k * (ym - nc.yb)
+            R = self.n_top * A_top * sig1
+            N, M = R, M - (R * ym + self.n_top * k * A_top * T * T / 12.0)
+        cracked, c, A, cy, I, sig = self._eriksson_section().analyse(steel, N, M)
+        self._last_cracked_props = (A, cy, I, c)
+        if not cracked:
+            return Mc_total / (Ec * cp.I), 0.0, False
+        self._last_Icr = I
+        self._last_bar_stress = [(b, f0 + nb * sig(y)) for b, (y, a, nb, f0, wd) in zip(bar_list, steel[ns:])]
+        # curvature of the composite moment: the profile's curvature less that of the uncracked section
+        # without it (the profile is counted from decompression, the stage-2 curvature from Mc = 0)
+        tcs = self._eriksson_section()
+        sig0 = tcs.state(tcs.ybot - 1e-6, steel, N, M - Mc_total)[3]
+        return (sig(0.0) - sig(1.0) - sig0(0.0) + sig0(1.0)) / Ec, n * sig(ycg), True
+
     def _live_deflection(self, beam, ld, ps, loads):
         """Live-load deflection of the combination's live load ld.
 
@@ -2237,8 +2318,9 @@ class DoubleTeeSolver:
         Ml the live moment), and
             delta = (1 - f) * delta(Ml / Ec I) + f * delta(Ml / Ec Icr(x)),
         both integrated along the member; I = uncracked transformed composite I, Icr(x) = transformed I
-        of the cracked section (concrete in compression + steel) from the staged no-tension analysis
-        under the combination's total moment wherever the bottom fibre is in tension (I elsewhere).
+        of the cracked section (concrete in compression + steel) from the cracked analysis
+        (cracked_point: Eriksson's or the staged one, criteria.cracked_prestress) under the
+        combination's total moment wherever the section has tension at the bottom (I elsewhere).
         "fibre": stage-2 curvatures from the staged strain-compatibility analysis (no concrete tension
         where the bottom fibre exceeds fr), live = (D + L) - D."""
         mid = self.L / 2

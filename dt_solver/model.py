@@ -260,10 +260,12 @@ class Criteria:
     # stage's lt, from fse after all losses (ACI 25.4.8.1), as Eriksson Beam (.ebf imports; a shorter lt,
     # slightly more camber)
     camber_lt: str = "camber"
-    # prestress on the precast in the staged cracked analysis (delta fps, Icr): "eriksson" = Aps fdc,
-    # fdc = fse + n |fc at the strand centroid under the prestress and all sustained loads| (Eriksson
-    # Beam's cracked analysis; .ebf imports); "consistent" = Aps min(fse, fdc), the more cracked of the
-    # two, i.e. never less conservative than "eriksson"
+    # cracked-section analysis (delta fps, crack control, Icr): "consistent" = staged (precast elastic
+    # under Aps min(fse, fdc), fdc = fse + n |fc at the strand centroid under the prestress and all
+    # sustained loads|, then the composite no-tension section), the more cracked of the two prestress
+    # forces; "eriksson" = Eriksson Beam's own analysis (one strain profile from decompression at
+    # f (fse_i + n (fcir + fcds)), a fictitious topping force, its 1 psi neutral-axis bisection;
+    # README item 17; .ebf imports)
     cracked_prestress: str = "consistent"
     # crack-control spacing (Table 24.3.2) with bars: the 5/6 factor applies when "tension_layer" =
     # developed deformed bars (not mesh) in tension at or below the strand centroid, else 2/3; "any" =
