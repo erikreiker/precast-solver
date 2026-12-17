@@ -1275,7 +1275,8 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    at release too, where the haunch bars count as neighbours though they are not yet cast - the precast-only
    solver of the early stages takes the member's whole bar list for the neighbours, `_neighbour_bars`): 11 of
    its rows over 0.1 % before (release As provided 33 %, horizontal shear Av required 25.6 %, Vcw / φVn /
-   φVnh 1.39 %, φMn 0.24 %), 2 with it - the summary Vs req'd (4.8 %) and vuh (2.7 %), unchanged, open.
+   φVnh 1.39 %, φMn 0.24 %), 2 with it - the summary Vs req'd (4.8 %) and vuh (2.7 %), item 31's round-off
+   end moment of this member (KNOWN on its verification cases), not the bars.
    The girders discovery of round 4 found the same rule independently (item 39: its probes and holdouts,
    the verification cases "T-Inverted T bars neighbour spacing" and "T-Inverted T bars clear spacing table"),
    and that a mesh wire is developed on its cover alone (no neighbour), while it counts as a neighbour of the
