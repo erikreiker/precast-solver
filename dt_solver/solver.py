@@ -1298,9 +1298,10 @@ class DoubleTeeSolver:
                              "comp_sustained": max(0.0, -fts, -fbs),
                              "topping_comp_total": max(0.0, -ftt), "topping_comp_sustained": max(0.0, -ftts)})
             res.combos[combo.label] = rows
-        # ---- strength combinations (torsion: torque diagram from eccentric loads, both ends restrained)
+        # ---- strength combinations (torsion: torque diagram from eccentric loads, both ends restrained;
+        # torque on an overhang beyond a bearing goes to that bearing in full, as Eriksson)
         torques = {k: self.case_torque(k) for k in cases}
-        TQ = {k: [beam.VM(torques[k], r * self.L, self._side(r * self.L))[0] for r in self.xr]
+        TQ = {k: [beam.torque(torques[k], r * self.L, self._side(r * self.L)) for r in self.xr]
               for k in cases if torques[k].segments or torques[k].points}
         strength = {}
         for combo in self.combos("strength"):
@@ -1472,12 +1473,16 @@ class DoubleTeeSolver:
                     x1 = cores[0][0] if cores else 1.0
                     Dw = x1 + c.torsion_cover
                     loc, s_t = c.torsion_support_location, c.torsion_support_spacing
-                    # end region: h from the bearing centreline (bearing location + half its length;
-                    # Eriksson, probed on 24 / 30 / 40 ft spandrels and a bearing moved 6 in). At the start
-                    # x = h + Lb/2 exactly is past it; at the far end Eriksson's own x carries it inside
-                    reach = h + dt.bearing_length / 2
-                    if (x - dt.bearing_start < reach - 1e-6
-                            or self.L - x - dt.bearing_end <= reach + 1e-6):
+                    # end region: within h of a bearing centreline, inclusive (bearing location + half its
+                    # length; Eriksson, probed on 24 / 30 / 40 ft spandrels, bearings set back 0 to 15 in
+                    # and analysis points placed on the boundary). Distances are taken from the absolute
+                    # centreline positions in this float order, which reproduces 7 of 8 boundary points:
+                    # x = 93.00000000000001 with the centreline at 3 is past it, 97.99999999999999 with it
+                    # at 8 inside; only 262.8 against a far centreline at 352.8 (computes to exactly h)
+                    # Eriksson puts just outside (README item 10)
+                    lb2 = dt.bearing_length / 2
+                    xa_c, xb_c = dt.bearing_start + lb2, (self.L - dt.bearing_end) - lb2
+                    if x - xa_c <= h or xb_c - x <= h:
                         L_t = h if loc + s_t > 2 * h / 3 + 1e-9 else h - loc
                         k_t, region = 2.4, "end"
                     else:

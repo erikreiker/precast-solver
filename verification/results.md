@@ -588,11 +588,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | start: As development (in) | 27.58 | 27.58 | +0 | ok |
 | start: Ah development (in) | 10.61 | 10.61 | +1.776e-15 | ok |
 | start: Ash development (in) | 10.61 | 10.61 | +1.776e-15 | ok |
-| start: As utilization | 0.9982 | 1 | -0.001759 | ok - Eriksson rounds to 0.01 |
-| start: Ah utilization | 0.1307 | 0.13 | +0.0006604 | ok - Eriksson rounds to 0.01 |
-| start: Ash utilization | 1.532 | 1.53 | +0.001944 | ok - Eriksson rounds to 0.01 |
-| start: Av utilization | 1.066 | 1.07 | -0.004146 | ok - Eriksson rounds to 0.01 |
-| start: shear utilization | 1.423 | 1.42 | +0.003205 | ok - Eriksson rounds to 0.01 |
+| start: As utilization | 0.9982 | 0.9982 | +1.166e-07 | ok - Eriksson's unrounded required / provided (shown 1.00) |
+| start: Ah utilization | 0.1307 | 0.1307 | +1.507e-08 | ok - Eriksson's unrounded required / provided (shown 0.13) |
+| start: Ash utilization | 1.532 | 1.532 | +8.835e-08 | ok - Eriksson's unrounded required / provided (shown 1.53) |
+| start: Av utilization | 1.066 | 1.066 | +8.55e-08 | ok - Eriksson's unrounded required / provided (shown 1.07) |
+| start: shear utilization | 1.423 | 1.423 | +8.208e-08 | ok - Eriksson's unrounded required / provided (shown 1.42) |
 | end: Vu (lb) | 4.136e+04 | 4.136e+04 | +0.00216 | ok |
 | end: Nu (lb) | 4518 | 4518 | +0.0005115 | ok |
 | end: nib h (in) | 14 | 14 | +0 | ok |
@@ -619,11 +619,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | end: As development (in) | 27.58 | 27.58 | +0 | ok |
 | end: Ah development (in) | 10.61 | 10.61 | +1.776e-15 | ok |
 | end: Ash development (in) | 10.61 | 10.61 | +1.776e-15 | ok |
-| end: As utilization | 1.088 | 1.09 | -0.002474 | ok - Eriksson rounds to 0.01 |
-| end: Ah utilization | 0.148 | 0.15 | -0.002041 | ok - Eriksson rounds to 0.01 |
-| end: Ash utilization | 1.532 | 1.53 | +0.001944 | ok - Eriksson rounds to 0.01 |
-| end: Av utilization | 1.117 | 1.12 | -0.002618 | ok - Eriksson rounds to 0.01 |
-| end: shear utilization | 1.624 | 1.62 | +0.004044 | ok - Eriksson rounds to 0.01 |
+| end: As utilization | 1.088 | 1.088 | +1.164e-07 | ok - Eriksson's unrounded required / provided (shown 1.09) |
+| end: Ah utilization | 0.148 | 0.148 | +1.545e-08 | ok - Eriksson's unrounded required / provided (shown 0.15) |
+| end: Ash utilization | 1.532 | 1.532 | +7.998e-08 | ok - Eriksson's unrounded required / provided (shown 1.53) |
+| end: Av utilization | 1.117 | 1.117 | +7.74e-08 | ok - Eriksson's unrounded required / provided (shown 1.12) |
+| end: shear utilization | 1.624 | 1.624 | +8.479e-08 | ok - Eriksson's unrounded required / provided (shown 1.62) |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -729,11 +729,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | start: As development (in) | 12 | 12 | +0 | ok |
 | start: Ah development (in) | 6 | 6 | +0 | ok |
 | start: Ash development (in) | 6 | 6 | +0 | ok |
-| start: As utilization | 0.8046 | 0.8 | +0.004625 | ok - Eriksson rounds to 0.01 |
-| start: Ah utilization | 0.09338 | 0.09 | +0.003382 | ok - Eriksson rounds to 0.01 |
-| start: Ash utilization | 1.27 | 1.27 | -1.029e-06 | ok - Eriksson rounds to 0.01 |
-| start: Av utilization | 0.7489 | 0.75 | -0.001085 | ok - Eriksson rounds to 0.01 |
-| start: shear utilization | 1.26 | 1.26 | +0.000458 | ok - Eriksson rounds to 0.01 |
+| start: As utilization | 0.8046 | 0.8046 | -5.184e-10 | ok - Eriksson's unrounded required / provided (shown 0.80) |
+| start: Ah utilization | 0.09338 | 0.09338 | -4.586e-11 | ok - Eriksson's unrounded required / provided (shown 0.09) |
+| start: Ash utilization | 1.27 | 1.27 | -6.237e-10 | ok - Eriksson's unrounded required / provided (shown 1.27) |
+| start: Av utilization | 0.7489 | 0.7489 | -6.036e-10 | ok - Eriksson's unrounded required / provided (shown 0.75) |
+| start: shear utilization | 1.26 | 1.26 | -1.524e-10 | ok - Eriksson's unrounded required / provided (shown 1.26) |
 | end: Vu (lb) | 3.429e+04 | 3.429e+04 | -3.363e-05 | ok |
 | end: Nu (lb) | 4501 | 4501 | -4.998e-06 | ok |
 | end: nib h (in) | 18 | 18 | +0 | ok |
@@ -760,11 +760,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | end: As development (in) | 12 | 12 | +0 | ok |
 | end: Ah development (in) | 6 | 6 | +0 | ok |
 | end: Ash development (in) | 6 | 6 | +0 | ok |
-| end: As utilization | 0.8046 | 0.8 | +0.004625 | ok - Eriksson rounds to 0.01 |
-| end: Ah utilization | 0.09338 | 0.09 | +0.003382 | ok - Eriksson rounds to 0.01 |
-| end: Ash utilization | 1.27 | 1.27 | -1.029e-06 | ok - Eriksson rounds to 0.01 |
-| end: Av utilization | 0.7489 | 0.75 | -0.001085 | ok - Eriksson rounds to 0.01 |
-| end: shear utilization | 1.26 | 1.26 | +0.000458 | ok - Eriksson rounds to 0.01 |
+| end: As utilization | 0.8046 | 0.8046 | -8.309e-10 | ok - Eriksson's unrounded required / provided (shown 0.80) |
+| end: Ah utilization | 0.09338 | 0.09338 | -9.157e-11 | ok - Eriksson's unrounded required / provided (shown 0.09) |
+| end: Ash utilization | 1.27 | 1.27 | -1.245e-09 | ok - Eriksson's unrounded required / provided (shown 1.27) |
+| end: Av utilization | 0.7489 | 0.7489 | -1.205e-09 | ok - Eriksson's unrounded required / provided (shown 0.75) |
+| end: shear utilization | 1.26 | 1.26 | -3.043e-10 | ok - Eriksson's unrounded required / provided (shown 1.26) |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -870,11 +870,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | start: As development (in) | 33.09 | 33.09 | -7.105e-15 | ok |
 | start: Ah development (in) | 12.73 | 12.73 | +1.776e-15 | ok |
 | start: Ash development (in) | 12.73 | 12.73 | +1.776e-15 | ok |
-| start: As utilization | 0.8878 | 0.89 | -0.002176 | ok - Eriksson rounds to 0.01 |
-| start: Ah utilization | 0.09358 | 0.09 | +0.00358 | ok - Eriksson rounds to 0.01 |
-| start: Ash utilization | 1.273 | 1.27 | +0.002685 | ok - Eriksson rounds to 0.01 |
-| start: Av utilization | 0.7118 | 0.71 | +0.001779 | ok - Eriksson rounds to 0.01 |
-| start: shear utilization | 1.236 | 1.24 | -0.00403 | ok - Eriksson rounds to 0.01 |
+| start: As utilization | 0.8878 | 0.8878 | +8.216e-08 | ok - Eriksson's unrounded required / provided (shown 0.89) |
+| start: Ah utilization | 0.09358 | 0.09358 | +6.518e-09 | ok - Eriksson's unrounded required / provided (shown 0.09) |
+| start: Ash utilization | 1.273 | 1.273 | +8.865e-08 | ok - Eriksson's unrounded required / provided (shown 1.27) |
+| start: Av utilization | 0.7118 | 0.7118 | +8.579e-08 | ok - Eriksson's unrounded required / provided (shown 0.71) |
+| start: shear utilization | 1.236 | 1.236 | +2.246e-08 | ok - Eriksson's unrounded required / provided (shown 1.24) |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -980,11 +980,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | start: As development (in) | 12 | 12 | +0 | ok |
 | start: Ah development (in) | 6 | 6 | +0 | ok |
 | start: Ash development (in) | 6 | 6 | +0 | ok |
-| start: As utilization | 0.8069 | 0.81 | -0.003143 | ok - Eriksson rounds to 0.01 |
-| start: Ah utilization | 0.09358 | 0.09 | +0.00358 | ok - Eriksson rounds to 0.01 |
-| start: Ash utilization | 1.273 | 1.27 | +0.002685 | ok - Eriksson rounds to 0.01 |
-| start: Av utilization | 0.7515 | 0.75 | +0.001514 | ok - Eriksson rounds to 0.01 |
-| start: shear utilization | 1.261 | 1.26 | +0.001113 | ok - Eriksson rounds to 0.01 |
+| start: As utilization | 0.8069 | 0.8069 | +7.245e-08 | ok - Eriksson's unrounded required / provided (shown 0.81) |
+| start: Ah utilization | 0.09358 | 0.09358 | +6.518e-09 | ok - Eriksson's unrounded required / provided (shown 0.09) |
+| start: Ash utilization | 1.273 | 1.273 | +8.865e-08 | ok - Eriksson's unrounded required / provided (shown 1.27) |
+| start: Av utilization | 0.7515 | 0.7515 | +8.579e-08 | ok - Eriksson's unrounded required / provided (shown 0.75) |
+| start: shear utilization | 1.261 | 1.261 | +2.159e-08 | ok - Eriksson's unrounded required / provided (shown 1.26) |
 | end: Vu (lb) | 3.436e+04 | 3.436e+04 | +0.002217 | ok |
 | end: Nu (lb) | 4518 | 4518 | +0.0005115 | ok |
 | end: nib h (in) | 18 | 18 | +0 | ok |
@@ -1011,11 +1011,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | end: As development (in) | 12 | 12 | +0 | ok |
 | end: Ah development (in) | 6 | 6 | +0 | ok |
 | end: Ash development (in) | 6 | 6 | +0 | ok |
-| end: As utilization | 0.8069 | 0.81 | -0.003143 | ok - Eriksson rounds to 0.01 |
-| end: Ah utilization | 0.09358 | 0.09 | +0.00358 | ok - Eriksson rounds to 0.01 |
-| end: Ash utilization | 1.273 | 1.27 | +0.002685 | ok - Eriksson rounds to 0.01 |
-| end: Av utilization | 0.7515 | 0.75 | +0.001514 | ok - Eriksson rounds to 0.01 |
-| end: shear utilization | 1.261 | 1.26 | +0.001113 | ok - Eriksson rounds to 0.01 |
+| end: As utilization | 0.8069 | 0.8069 | +6.782e-08 | ok - Eriksson's unrounded required / provided (shown 0.81) |
+| end: Ah utilization | 0.09358 | 0.09358 | +6.036e-09 | ok - Eriksson's unrounded required / provided (shown 0.09) |
+| end: Ash utilization | 1.273 | 1.273 | +8.209e-08 | ok - Eriksson's unrounded required / provided (shown 1.27) |
+| end: Av utilization | 0.7515 | 0.7515 | +7.945e-08 | ok - Eriksson's unrounded required / provided (shown 0.75) |
+| end: shear utilization | 1.261 | 1.261 | +2e-08 | ok - Eriksson's unrounded required / provided (shown 1.26) |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -3454,6 +3454,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
@@ -3500,6 +3501,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 4 | KNOWN |
 | delta fps (crack-control points) | 7.21% | KNOWN |
 | crack spacing limit | 6.72% | KNOWN |
@@ -3653,11 +3655,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | start: As development (in) | 43.6 | 43.6 | +0 | ok |
 | start: Ah development (in) | 13.42 | 13.42 | +0 | ok |
 | start: Ash development (in) | 13.42 | 13.42 | +0 | ok |
-| start: As utilization | 11 | 11 | +0.002065 | ok - Eriksson rounds to 0.01 |
-| start: Ah utilization | 1.45 | 1.45 | +0.0004464 | ok - Eriksson rounds to 0.01 |
-| start: Ash utilization | 11.4 | 11.4 | +0 | ok - Eriksson rounds to 0.01 |
-| start: Av utilization | 8.378 | 8.38 | -0.002171 | ok - Eriksson rounds to 0.01 |
-| start: shear utilization | 1.266 | 1.27 | -0.004091 | ok - Eriksson rounds to 0.01 |
+| start: As utilization | 11 | 11 | +7.164e-08 | ok - Eriksson's unrounded required / provided (shown 11.00) |
+| start: Ah utilization | 1.45 | 1.45 | +1.065e-08 | ok - Eriksson's unrounded required / provided (shown 1.45) |
+| start: Ash utilization | 11.4 | 11.4 | +4.184e-08 | ok - Eriksson's unrounded required / provided (shown 11.40) |
+| start: Av utilization | 8.378 | 8.378 | +4.049e-08 | ok - Eriksson's unrounded required / provided (shown 8.38) |
+| start: shear utilization | 1.266 | 1.266 | -2.902e-10 | ok - Eriksson's unrounded required / provided (shown 1.27) |
 | end: Vu (lb) | 3.078e+05 | 3.078e+05 | +0.0005464 | ok |
 | end: Nu (lb) | 4.905e+04 | 4.905e+04 | +0.0001465 | ok |
 | end: nib h (in) | 24 | 24 | +0 | ok |
@@ -3684,11 +3686,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | end: As development (in) | 43.6 | 43.6 | +0 | ok |
 | end: Ah development (in) | 13.42 | 13.42 | +0 | ok |
 | end: Ash development (in) | 13.42 | 13.42 | +0 | ok |
-| end: As utilization | 11 | 11 | +0.002065 | ok - Eriksson rounds to 0.01 |
-| end: Ah utilization | 1.45 | 1.45 | +0.0004464 | ok - Eriksson rounds to 0.01 |
-| end: Ash utilization | 11.4 | 11.4 | +0 | ok - Eriksson rounds to 0.01 |
-| end: Av utilization | 8.378 | 8.38 | -0.002171 | ok - Eriksson rounds to 0.01 |
-| end: shear utilization | 1.266 | 1.27 | -0.004091 | ok - Eriksson rounds to 0.01 |
+| end: As utilization | 11 | 11 | +3.708e-08 | ok - Eriksson's unrounded required / provided (shown 11.00) |
+| end: Ah utilization | 1.45 | 1.45 | +5.15e-09 | ok - Eriksson's unrounded required / provided (shown 1.45) |
+| end: Ash utilization | 11.4 | 11.4 | +2.024e-08 | ok - Eriksson's unrounded required / provided (shown 11.40) |
+| end: Av utilization | 8.378 | 8.378 | +1.958e-08 | ok - Eriksson's unrounded required / provided (shown 8.38) |
+| end: shear utilization | 1.266 | 1.266 | -1.404e-10 | ok - Eriksson's unrounded required / provided (shown 1.27) |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -3881,6 +3883,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
@@ -3927,6 +3930,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 6 | KNOWN |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
@@ -3973,6 +3977,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
@@ -4017,6 +4022,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
@@ -4128,6 +4134,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear phiVnh max | 0.03% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | torsion TuMax (ACI, Eriksson Ao) | 0.01% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -4238,6 +4245,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
@@ -4284,6 +4292,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
@@ -4352,6 +4361,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion At/s required | 0.05% | ok |
 | torsion Al required | 0.04% | ok |
 | torsion Tc / Tmin | 0.01% | ok |
+| torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
@@ -4398,6 +4408,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion At/s required | 0.10% | ok |
 | torsion Al required | 0.02% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
@@ -4418,7 +4429,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Mu/phiMn | 0.550 | 0.550 | +0.001 | ok |
 | fps (ksi) | 250.4 | 250.7 | -0.3 (-0.1%) | ok |
 | Vu (kip) | 170.4 | 170.4 | +0.0 | ok |
-| Vs req'd (kip) | 137.4 | 137.4 | -0.0 | ok |
+| Vs req'd (kip) | 137.4 | 137.4 | +0.0 | ok |
 | vuh (psi) | 221.8 | 221.8 | +0.0 | ok |
 | ft any fibre (psi) | 390 | 390 | -0 | ok |
 | fc total (psi) | 1675 | 1675 | -0 | ok |
@@ -4436,22 +4447,22 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
 | phiMn along member | 0.15% | ok |
-| phiVn along member | 0.01% | ok |
+| phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | horizontal shear vuh | 0.01% | ok |
 | horizontal shear Av required | 0.01% | ok |
 | horizontal shear phiVnh max | 0.01% | ok |
-| torsion At/s required | 0.76% | ok |
-| torsion Al required | 0.02% | ok |
-| torsion Tc / Tmin | 0.02% | ok |
+| torsion At/s required | 0.15% | ok |
+| torsion Al required | 0.01% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.01% | ok |
-| Vci along member (every combination) | 0.02% | ok |
-| Vcw along member (every combination) | 0.01% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.01% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -4549,11 +4560,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | start: As development (in) | 38.15 | 38.15 | -7.105e-15 | ok |
 | start: Ah development (in) | 11.74 | 11.74 | +0 | ok |
 | start: Ash development (in) | 11.74 | 11.74 | +0 | ok |
-| start: As utilization | 4.455 | 4.45 | +0.004992 | ok - Eriksson rounds to 0.01 |
-| start: Ah utilization | 0.4687 | 0.47 | -0.001284 | ok - Eriksson rounds to 0.01 |
-| start: Ash utilization | 6.375 | 6.37 | +0.004537 | ok - Eriksson rounds to 0.01 |
-| start: Av utilization | 3.276 | 3.28 | -0.003555 | ok - Eriksson rounds to 0.01 |
-| start: shear utilization | 1.201 | 1.2 | +0.001233 | ok - Eriksson rounds to 0.01 |
+| start: As utilization | 4.455 | 4.455 | +1.328e-08 | ok - Eriksson's unrounded required / provided (shown 4.45) |
+| start: Ah utilization | 0.4687 | 0.4687 | +1.112e-09 | ok - Eriksson's unrounded required / provided (shown 0.47) |
+| start: Ash utilization | 6.375 | 6.375 | +1.512e-08 | ok - Eriksson's unrounded required / provided (shown 6.37) |
+| start: Av utilization | 3.276 | 3.276 | +1.463e-08 | ok - Eriksson's unrounded required / provided (shown 3.28) |
+| start: shear utilization | 1.201 | 1.201 | +8.023e-10 | ok - Eriksson's unrounded required / provided (shown 1.20) |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -4614,6 +4625,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion At/s required | 0.02% | ok |
 | torsion Al required | 0.01% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
@@ -4660,6 +4672,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion At/s required | 0.03% | ok |
 | torsion Al required | 0.01% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
@@ -4773,6 +4786,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear phiVnh max | 0.01% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | torsion TuMax (ACI, Eriksson Ao) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -4883,6 +4897,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion At/s required | 0.02% | ok |
 | torsion Al required | 0.01% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
@@ -4945,6 +4960,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -4986,6 +5002,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -5128,11 +5145,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | start: As development (in) | 20.14 | 20.14 | +0 | ok |
 | start: Ah development (in) | 7.746 | 7.746 | +0 | ok |
 | start: Ash development (in) | 7.746 | 7.746 | +0 | ok |
-| start: As utilization | 5.109 | 5.11 | -0.001288 | ok - Eriksson rounds to 0.01 |
-| start: Ah utilization | 0.6515 | 0.65 | +0.00148 | ok - Eriksson rounds to 0.01 |
-| start: Ash utilization | 7.533 | 7.53 | +0.003333 | ok - Eriksson rounds to 0.01 |
-| start: Av utilization | 4.983 | 4.98 | +0.003191 | ok - Eriksson rounds to 0.01 |
-| start: shear utilization | 1.293 | 1.29 | +0.00276 | ok - Eriksson rounds to 0.01 |
+| start: As utilization | 5.109 | 5.109 | +5.038e-06 | ok - Eriksson's unrounded required / provided (shown 5.11) |
+| start: Ah utilization | 0.6515 | 0.6515 | +7.706e-07 | ok - Eriksson's unrounded required / provided (shown 0.65) |
+| start: Ash utilization | 7.533 | 7.533 | +4.456e-06 | ok - Eriksson's unrounded required / provided (shown 7.53) |
+| start: Av utilization | 4.983 | 4.983 | +4.312e-06 | ok - Eriksson's unrounded required / provided (shown 4.98) |
+| start: shear utilization | 1.293 | 1.293 | +4.243e-08 | ok - Eriksson's unrounded required / provided (shown 1.29) |
 | end: Vu (lb) | 2.034e+05 | 2.034e+05 | -0.02076 | ok |
 | end: Nu (lb) | 2.436e+04 | 2.436e+04 | -0.002486 | ok |
 | end: nib h (in) | 72 | 72 | +0 | ok |
@@ -5159,11 +5176,11 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | end: As development (in) | 20.14 | 20.14 | +0 | ok |
 | end: Ah development (in) | 7.746 | 7.746 | +0 | ok |
 | end: Ash development (in) | 7.746 | 7.746 | +0 | ok |
-| end: As utilization | 5.015 | 5.02 | -0.00469 | ok - Eriksson rounds to 0.01 |
-| end: Ah utilization | 0.6334 | 0.63 | +0.003383 | ok - Eriksson rounds to 0.01 |
-| end: Ash utilization | 7.533 | 7.53 | +0.003333 | ok - Eriksson rounds to 0.01 |
-| end: Av utilization | 4.917 | 4.92 | -0.003441 | ok - Eriksson rounds to 0.01 |
-| end: shear utilization | 1.29 | 1.29 | +0.0004798 | ok - Eriksson rounds to 0.01 |
+| end: As utilization | 5.015 | 5.015 | -8.453e-07 | ok - Eriksson's unrounded required / provided (shown 5.02) |
+| end: Ah utilization | 0.6334 | 0.6334 | -1.293e-07 | ok - Eriksson's unrounded required / provided (shown 0.63) |
+| end: Ash utilization | 7.533 | 7.533 | -7.687e-07 | ok - Eriksson's unrounded required / provided (shown 7.53) |
+| end: Av utilization | 4.917 | 4.917 | -7.439e-07 | ok - Eriksson's unrounded required / provided (shown 4.92) |
+| end: shear utilization | 1.29 | 1.29 | -8.616e-09 | ok - Eriksson's unrounded required / provided (shown 1.29) |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -5218,6 +5235,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -5259,6 +5277,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -5298,6 +5317,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -5339,6 +5359,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -5378,6 +5399,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -5417,6 +5439,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -5456,6 +5479,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -5495,6 +5519,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -5534,6 +5559,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -5573,6 +5599,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | torsion TuMax (ACI, Eriksson Ao) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -5613,6 +5640,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
@@ -5651,6 +5679,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -5782,6 +5811,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
@@ -5826,6 +5856,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |

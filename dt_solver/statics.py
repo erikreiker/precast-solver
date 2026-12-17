@@ -102,6 +102,27 @@ class SimpleBeam:
             M += Rb * (x - self.xb)
         return V, M
 
+    def torque(self, load, x, side=+1):
+        """Internal torque at x (just right of x when side=+1) from distributed / concentrated torques
+        (the load's segments and points), the member restrained against twist at both supports with
+        uniform GJ: a torque between the supports divides between them in inverse proportion to its
+        distance from each, and a torque on an overhang goes to the support next to it in full (no
+        lever arm, unlike a force: VM would hand the far support (x - xa)/(xb - xa) of it, in the
+        opposite sense). Same as VM's shear when there are no overhang torques."""
+        F, _ = load.total(self.L)
+        F_left = load._left(self.xa)[0]                     # torque applied before the first support
+        inner = load.clip(self.xa, self.xb, inside=True)    # between the supports (inclusive)
+        Fi, Mi = inner.total(self.L)
+        Rb = (F - F_left - Fi) + (Mi - Fi * self.xa) / (self.xb - self.xa)
+        Ra = F - Rb
+        xe = x + side * 1e-9
+        T = -load._left(xe)[0]
+        if self.xa < xe:
+            T += Ra
+        if self.xb < xe:
+            T += Rb
+        return T
+
     def deflection(self, curvature, x, n=400):
         """Deflection at x (upward positive) from a curvature function kappa(x) (1/in, sagging +),
         by integrating twice and enforcing zero deflection at the two supports."""

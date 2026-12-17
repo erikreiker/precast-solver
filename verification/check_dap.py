@@ -48,6 +48,26 @@ UTILS = [("As utilization", "util_As", "AsUtilization"), ("Ah utilization", "uti
          ("shear utilization", "util_shear", "ShearUtilization")]
 
 
+def eriksson_utilization(e, ekey):
+    """Eriksson's utilization unrounded: its Results.*Utilization are its own required / provided ratios
+    rounded to 2 decimals (all 7 dap references: round(ratio, 2) == the value shown, e.g. Ah 0.521183 /
+    0.8 = 0.651479 shown 0.65), so the ratio of its unrounded Reinforcement.<bar>.AsReq / AsProv (As:
+    the governing of As_Flexure and As_Shear) and Loads.Vu / PhiVn is compared instead. None where
+    the ratio is undefined or does not round to the value shown."""
+    r, ld = e["Reinforcement"], e["Loads"]
+    if ekey == "ShearUtilization":
+        num, den = ld["Vu"], ld["PhiVn"] * 1000.0       # PhiVn in kip, Vu in lb
+    elif ekey == "AsUtilization":
+        num, den = max(r["As_Flexure"]["AsReq"], r["As_Shear"]["AsReq"]), r["As_Shear"]["AsProv"]
+    else:
+        bar = r[{"AhUtilization": "Ah", "AshUtilization": "Ash", "AvUtilization": "Av"}[ekey]]
+        num, den = bar["AsReq"], bar["AsProv"]
+    if den <= 0:
+        return None
+    u = num / den
+    return u if abs(u - e["Results"][ekey]) <= 0.005 + 1e-9 else None
+
+
 def compare(ebf_path, ref_path):
     from dt_solver.ebf_import import load_ebf
     from dt_solver.solver import DoubleTeeSolver
@@ -69,13 +89,18 @@ def compare(ebf_path, ref_path):
             ok = abs(a - b) <= REL * max(abs(b), 1e-3) + 1e-9
             rows.append((f"{side}: {label}", a, b, ok, ""))
         for label, key, ekey in UTILS:
-            a, b = o[key], e["Results"][ekey]
-            rows.append((f"{side}: {label}", a, b, abs(a - b) <= UTIL_ABS, "Eriksson rounds to 0.01"))
+            a, shown = o[key], e["Results"][ekey]
+            b = eriksson_utilization(e, ekey)
+            if b is None:   # no unrounded ratio: the value shown, to its rounding
+                rows.append((f"{side}: {label}", a, shown, abs(a - shown) <= UTIL_ABS, "Eriksson rounds to 0.01"))
+            else:
+                rows.append((f"{side}: {label}", a, b, abs(a - b) <= REL * max(abs(b), 1e-3) + 1e-9,
+                             f"Eriksson's unrounded required / provided (shown {shown:.2f})"))
     return rows
 
 
 def main():
-    for f in sys.argv[1:]:
+    for f in [a for a in sys.argv[1:] if not a.startswith("-")]:
         name = os.path.splitext(os.path.basename(f))[0]
         ref = os.path.join(ROOT, "verification", "reference", name + ".dap.json")
         rows = compare(f, ref)
