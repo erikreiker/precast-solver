@@ -4679,7 +4679,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | cracked fraction f_k (every stage and combination) | 0.00% | ok |
-| live deflection along member (every combination) | 0.01% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
 | total deflection along member (every combination) | 0.00% | ok |
 | cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
@@ -6105,6 +6105,62 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vci along member (every combination) | 0.09% | ok |
 | Vcw along member (every combination) | 0.00% | ok |
 
+## T-Inverted T untopped overhang96 dnc31
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 4869.2 | 4869.2 | +0.0 | ok |
+| phiMn (kip-ft) | -435.6 | -435.6 | +0.0 | ok |
+| Mu/phiMn | 1.793 | 1.793 | +0.000 | ok |
+| fps (ksi) | 130.2 | 130.2 | -0.0 | ok |
+| Vu (kip) | 525.2 | 525.2 | +0.0 | ok |
+| Vs req'd (kip) | 343.7 | 343.7 | -0.0 | ok |
+| vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
+| ft any fibre (psi) | 2385 | 2385 | +0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
+| fc total (psi) | 5389 | 5389 | +0 | ok |
+| fc total limit (psi) | 4800 | 4800 | +0 | ok |
+| fc sustained (psi) | 4603 | 4603 | +0 | ok |
+| fc sustained limit (psi) | 3600 | 3600 | +0 | ok |
+| live defl (in) | -0.71 | -0.71 | +0.00 | ok |
+| total defl (in) | -3.79 | -3.79 | -0.00 | ok |
+| losses (%) | 11.0 | 11.0 | -0.0 | ok |
+| service class | C | C | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
+| release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| delta fps (crack-control points) | 0.00% | ok |
+| crack spacing limit | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
+| delta fps (hogging points) | 0.00% | ok |
+| Icr (hogging points) | 0.00% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+
 ## T-Inverted T untopped
 
 | Quantity | dt_solver | Eriksson | Diff | Status |
@@ -6430,6 +6486,69 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.01% | ok |
 | Vcw along member (every combination) | 0.00% | ok |
+
+## T-L Beam 60ft dnc15 overhang72 dnc14
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 3535.9 | 3535.9 | -0.0 | ok |
+| phiMn (kip-ft) | 3820.2 | 3820.2 | +0.0 | ok |
+| Mu/phiMn | 0.926 | 0.926 | -0.000 | ok |
+| fps (ksi) | 251.1 | 251.1 | +0.0 | ok |
+| Vu (kip) | 274.6 | 274.6 | -0.0 | ok |
+| Vs req'd (kip) | 264.2 | 264.2 | -0.0 | ok |
+| vuh (psi) | 330.8 | 330.8 | -0.0 | ok |
+| ft any fibre (psi) | 1445 | 1445 | -0 | ok |
+| ft Class U limit (psi) | 627 | 627 | +0 | ok |
+| ft Class T limit (psi) | 1004 | 1004 | +0 | ok |
+| fc total (psi) | 3537 | 3537 | -0 | ok |
+| fc total limit (psi) | 4200 | 4200 | +0 | ok |
+| fc sustained (psi) | 3090 | 3090 | -0 | ok |
+| fc sustained limit (psi) | 3150 | 3150 | +0 | ok |
+| live defl (in) | -0.64 | -0.64 | -0.00 | ok |
+| total defl (in) | -3.34 | -3.34 | -0.00 | ok |
+| losses (%) | 9.5 | 9.5 | +0.0 | ok |
+| service class | C | C | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
+| release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| delta fps (crack-control points) | 0.00% | ok |
+| crack spacing limit | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
+| delta fps (hogging points) | 0.00% | ok |
+| Icr (hogging points) | 0.00% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+| discrete points: Mu, Vc, phiMn | 0.00% | ok |
+| discrete points: final losses | 0.00% | ok |
 
 ## T-L Beam 60ft fc7000 dnc15 suction -1400
 

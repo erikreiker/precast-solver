@@ -189,6 +189,7 @@ CRITERIA_ENUMS = {
     "live_defl_cracked": ("pci", "bilinear", "fibre"),
     "camber_lt": ("camber", "final"),
     "cracked_prestress": ("consistent", "eriksson"),
+    "hogging_defl_icr": ("uncracked", "eriksson"),
     "crack_control_bars": ("tension_layer", "any"),
     "crack_control_cover": ("tension_face", "nearest"),
     "crack_spacing_negative": ("zero", "eriksson"),

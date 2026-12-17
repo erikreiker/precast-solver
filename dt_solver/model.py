@@ -293,6 +293,16 @@ class Criteria:
     # f (fse_i + n (fcir + fcds)), a fictitious topping force, its 1 psi neutral-axis bisection;
     # README item 17; .ebf imports)
     cracked_prestress: str = "consistent"
+    # cracked I at hogging points (negative total moment: overhangs, set-back bearings) in the cracked
+    # live / total deflection with cracked_prestress = "eriksson" and live_defl_cracked = "bilinear":
+    # "uncracked" = the uncracked transformed I there (a top cracked in a hogging zone is reported by a
+    # message only); "eriksson" = Eriksson Beam: the mirror image of its cracked analysis - the precast's
+    # concrete in compression below the neutral axis, no topping, every bonded strand and bar at its
+    # prestrain - under the combination's total moment (its CompositeCracked; the precast-alone analysis
+    # under the non-composite moment for the Dnc / topping-weight stages of a topped member, its
+    # NonCompositeCracked), each stage's cracked increment at the member's fraction f_k, which the bottom
+    # fibre of the sagging span sets (README item 17; .ebf imports)
+    hogging_defl_icr: str = "uncracked"
     # crack-control spacing (Table 24.3.2) with bars: the 5/6 factor applies when "tension_layer" =
     # developed deformed bars (not mesh) in tension at or below the strand centroid, else 2/3; "any" =
     # any bar or mesh wire in the section, in tension or compression; its cover counts in cc (Eriksson

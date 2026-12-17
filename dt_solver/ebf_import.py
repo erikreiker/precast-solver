@@ -697,6 +697,9 @@ def load_ebf(path):
         cracked_prestress="eriksson",
         # Eriksson's live deflection: PCI bilinear with Icr(x) along the member
         live_defl_cracked="bilinear",
+        # ... and its top-cracked section at hogging points (overhangs), with the member's cracked fraction
+        # (README item 17; JSON / GUI default "uncracked")
+        hogging_defl_icr="eriksson",
         # Eriksson's crack-control 5/6 factor: any bar or mesh wire in the section, in tension or not
         crack_control_bars="any",
         # ... cc of every bonded strand and bar to its nearest precast surface (README item 30)
