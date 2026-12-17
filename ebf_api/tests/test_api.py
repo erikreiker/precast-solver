@@ -562,6 +562,10 @@ class ReviewFixes(TempDirCase):
             b.set_section({"stem_eccentricity_in": 3.0})      # derived, not an input
         with self.assertRaises(EbfError):
             b.set_section({"stem_location_in": 20.0})         # stem off the flange
+        with self.assertRaises(EbfError):
+            # centred: StemEccentricity 0, which Eriksson re-derives as 6 + 6 = 12 on opening (README 31)
+            b.set_section({"stem_location_in": 6.0})
+        self.assertEqual(b.doc.get("ConcreteExtents.TypicalSection.StemEccentricity"), 4.0)
         b.set_section({"center_stem": True})
         self.assertEqual(b.doc.get("ConcreteExtents.TypicalSection.StemEccentricity"), 0.0)
 

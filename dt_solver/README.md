@@ -49,7 +49,7 @@ Input format: `json_input.py` docstring, `samples\*.json` (ft, in, psi, plf/psf)
 | Type (`section.type`) | Shape class | Eriksson equivalent | Notes |
 |---|---|---|---|
 | double tee / single tee | `DoubleTeeShape` | TBeamSection | any stem count, tapered stems |
-| inverted tee, l beam | `LedgerShape` | InvertedTSection | ledges, topping on a haunch; Eriksson's StemHeight is above the thinner ledge (item 31) |
+| inverted tee, l beam | `LedgerShape` | InvertedTSection | ledges, topping on a haunch; Eriksson's StemHeight is above the thinner ledge, its stem centred at W/2 + StemEccentricity (item 31) |
 | spandrel | `SpandrelShape` | SpandrelSection | release and stripping checked in the flat casting position |
 | hollow core | `HollowCoreShape` | HollowCoreSection | elliptical or rectangular cores; Eriksson reports forces per foot of width |
 | stadium riser | `RiserShape` | StadiumRiserSection | unsymmetric (biaxial) bending, inclined neutral axis at ultimate |
@@ -1191,7 +1191,8 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    1.5 in below the top over the whole length, in compression: 5/6 and cc 1.19 in; negative limits at 80 of
    its 168 crack-control points) pins the bars' rule and the sign. The eight corpus rows (17.5 % to 100 % off)
    are now within 0.0001 %; no other corpus row changed.
-31. (Resolved for .ebf imports) Inverted tees and L beams with unequal ledges. Eriksson measures `StemHeight` from
+31. (Resolved for .ebf imports) Inverted tees and L beams with unequal ledges, and where the stem sits across
+   the flange (below). Eriksson measures `StemHeight` from
    the top of the THINNER ledge: H = StemHeight + min(left, right ledge thickness), the deeper ledge standing up
    beside the stem from the bottom. An L beam's right ledge has no width but keeps its thickness in the file
    (11.5 in in every sample) and counts: a 16 in ledge gives H = 28.5 + 11.5 = 40 in, a 10 in ledge 38.5 in.
@@ -1221,6 +1222,42 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    stresses, Icr, Δfps, Vc and deflections off); and its ledge strands at 9.5 in, 0.2 in clear below the 10 in
    ledge's top, which Eriksson's crack-control cc takes (item 30's nearest-surface cover of the strands:
    spacing 11.4 % off on the corpus case with the top strands at 32 in without it, within 0.1 % with it).
+   Where the stem sits across the flange (an L beam's, or an inverted tee's off centre): Eriksson centres the
+   stem at W/2 + `StemEccentricity` as it has it once it has opened the file. `stemLocation` changes nothing
+   while e is not 0, and `centerStem` does not centre a stem whose e is not 0; but when it opens a file whose
+   uncentred (L beam) stem has e exactly 0, Eriksson re-derives it as e = (W − bw)/2 + stemLocation (e 1e-9 is
+   kept). Ledges fill the flange on both sides of the stem (left thickness on the left, right on the right); a
+   stem standing out beyond the flange widens the member, with no ledge on that side (item 31's H still takes
+   the hidden ledge's thickness). The importer read `stemLocation` (the stem's right face from the right edge)
+   and centred every `centerStem` stem; they agree with e in every suite and corpus file save one: the holdout
+   "HO LB stemloc4 ledges14-10" (W 32, bw 24, e 0 and stemLocation 4 saved through the API), which Eriksson
+   opens with e = 4 + 4 = 8 in - the stem 12..36 standing 4 in out, its NonCompositeGross 36 in wide, A 1092 in²,
+   Cx 21.23 in, against the import's 32 in flange with a 4 in right ledge (A 1020 in², Cx 15.78 in) and 41 rows
+   0.33 % to 220 % off (release As, in-place tension, torsion Tc / At/s / Aℓ 100 %, live deflection 70 %, Δfps
+   63 %, Vcw 35 %). Probed (29 typical sections written field by field, Eriksson's typical section after it
+   opens them and its section properties; `ebf_api` / Eriksson's own API leave e and stemLocation as written):
+   stemLocation 0 / 2 / 4 / 8 / 0.5 / −2 under e 4 change nothing; e 0 under stemLocation 0 / 2 / 4 / 10 / −2 →
+   4 / 6 / 8 / 14 / 2; e 0 with W 40 → 8, with bw 16 → 8, W 40 and bw 16 with stemLocation 4 → 16; centerStem
+   with e 0 stays centred, with e 4 or −3 is offset by it (an inverted tee with stemLocation 24 and e 0 left
+   uncentred: e 32, stem 40..64 beside the 40 in flange); e 6 / −4 / 2 place the stem by it (34 in wide; a right
+   ledge 8 in wide; ledges 6 and 2 in). Every probe's area, width, height, Cx, Cy, Izz and Iyy now within 2e-15.
+   Width datums: Eriksson measures strand, bar and mesh positions across the width from the flange's left edge,
+   the right datum the member's width further on - the member's own edges, except where the stem stands out
+   beyond the flange's LEFT edge, by d: both datums then lie d to the right of the member's edges (probe W 32,
+   bw 24, e −6, stem 2 in out on the left: Eriksson's strand list has every strand 2 in right of where the
+   member's edges put it, and drops the four that land on its right face, item 24; its Cx is from the flange's
+   left edge). dt_solver models the member by its own outline (a stem standing out makes it a wider flange,
+   the stem at its edge) and shifts the datums so (`ebf_import.stem_eccentricity`, `datum_shift`); the import
+   warns when the file's stemLocation, centerStem or zero e say otherwise. `ebf_api` refuses a
+   `stem_location_in` that centres an L beam's stem (its derived e would be 0, which Eriksson re-derives) and
+   its `section_width_in` is the member's width. Confirmed on five new cases built through Eriksson's API, every
+   row within 0.1 % (before: 31 to 41 rows over, up to 11,911 % on torsion Aℓ): an L beam saved with e 0 and
+   stemLocation 2 (point loads; e 6 on opening, the stem 2 in out on the right), the L beam widened to 36 in
+   through the API with e left at 4 (ACI torsion; the stem 10..34, a 2 in right ledge, stemLocation 0 stale), an
+   inverted tee with centerStem and e 3, an L beam with ledges 14 / 10 and e 2 (ledges 6 and 2 in wide), and
+   the L beam with e −6 (the stem out on the left; 4 strands dropped as Eriksson drops them); the holdout's 41
+   rows are within 0.1 % too. Suite cases "T-L Beam stem eccentricity 0 location 2" and "T-L Beam flange36
+   stale eccentricity" (the first two, `make_api_cases.stem_placement`).
 32. (Resolved) Calculated Σx²y of ledger beams and spandrels (PCI Zia-Hsu torsion: Tmin = φ 0.5λ√f'c γ Σx²y,
    T'c, Ct = bw d / Σx²y, φTn,max, and through them Tc, the Vc reduction, At/s and Aℓ). A section that is a
    stem on a wider bottom flange - inverted tee, L beam, spandrel - is divided into rectangles both ways and
@@ -1252,8 +1289,7 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    "T-Spandrel ZiaHsu xxy" (8000, not 5760: Tc / Tmin 28 % → 2e-6, At/s 870 % → 4e-5, Aℓ 25 % → 3e-6, Vc 25.6 %
    → 3e-6, φVn 24.7 % → 3e-6, Vs req'd 6.8 % → 1e-6). Two observations: Eriksson places an L beam's stem by
    `StemEccentricity` (stem centre W/2 + e; its Cx 21.705 in on a 40 in flange, stem 16 in, e = 4 in), not by
-   `stemLocation`, which the importer reads - they agree in every suite and corpus file, but a file saved
-   through the API after a width change keeps the old eccentricity; and Eriksson's transfer-stage Xxy stays the
+   `stemLocation` - now the importer's rule too (item 31); and Eriksson's transfer-stage Xxy stays the
    file's stored TorsionXXY (24512 on "HX IT ledge24") - only in-place torsion is compared. A protrusion
    without thickness (an inverted tee entered with one ledge 0 in thick) is no ledge in either partition: the
    bottom flange of (2) is the stem plus the ledges that have a thickness (W 40, stem 24 centred, ledges 20 /

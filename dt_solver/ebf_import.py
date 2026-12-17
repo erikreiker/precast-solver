@@ -103,8 +103,53 @@ def _g(d, *names, default=None):
     return default
 
 
-def shape_from(ts):
-    """Eriksson typical section -> dt_solver shape (fillets/chamfers ignored, as in Eriksson's properties)."""
+def stem_eccentricity(ts):
+    """(e, note): the offset of an inverted tee's / L beam's stem centre from the flange centre (+ right) as
+    Eriksson Beam places the stem once it has opened the file, and a warning when the file's own fields say
+    otherwise (README 31). Probed on 29 files written field by field: the outline follows `StemEccentricity`
+    alone - `stemLocation` changes nothing while e is not 0, and `centerStem` does not centre a stem whose e
+    is not 0 - except that on opening a file whose uncentred (L beam) stem has e exactly 0, Eriksson
+    re-derives it as (W - bw) / 2 + stemLocation (W 32, bw 24: stemLocation 0 -> 4, 2 -> 6, 4 -> 8, 10 ->
+    14, -2 -> 2; W 40 -> 8; bw 16 -> 8; e 1e-9 is kept)."""
+    W, bw = float(ts["FlangeWidth"]), float(ts["StemWidth"])
+    centred = bool(_g(ts, "centerStem", "CenterStem", default=True))
+    loc = _g(ts, "stemLocation", "StemLocation", default=None)
+    e = float(_g(ts, "StemEccentricity", "_stemEccentricity", default=0.0) or 0.0)
+    half = (W - bw) / 2.0
+    if not centred and e == 0.0:
+        e = half + float(loc or 0.0)
+        if loc:
+            return e, (f"StemEccentricity 0 with stemLocation {float(loc):g} in: Eriksson Beam re-derives the eccentricity"
+                       f" as (W - bw) / 2 + stemLocation = {e:g} in when it opens the file - the stem's right face"
+                       f" {-(half - e):g} in {'beyond' if e > half else 'inside'} the right edge of the {W:g} in"
+                       " flange; analysed as Eriksson places it")
+        return e, None
+    if centred and e != 0.0:
+        return e, (f"the stem is set centred but StemEccentricity is {e:g} in: Eriksson Beam offsets it by that much;"
+                   " analysed as Eriksson places it")
+    if not centred and loc is not None and abs((half - e) - float(loc)) > 1e-6:
+        return e, (f"stemLocation {float(loc):g} in (the stem's right face from the right edge) disagrees with "
+                   f"StemEccentricity {e:g} in (right face {half - e:g} in from it): Eriksson Beam places the stem by "
+                   "StemEccentricity; analysed as Eriksson places it")
+    return e, None
+
+
+def datum_shift(ts):
+    """How far right of the member's own left edge Eriksson's width datums lie (README 31). Eriksson lays strand,
+    bar and mesh positions across the width from the flange's left edge, the right datum the member's width
+    further on: the member's own edges, except where an inverted tee's / L beam's stem stands out beyond the
+    flange's LEFT edge, by d - then both datums lie d to the right of them (probe: W 32, bw 24, e -6, stem 2 in
+    out on the left: the strands 2 in right of their datums' positions, those 2 in from the right datum on the
+    member's right face and dropped, README 24). 0 for every other section."""
+    if ts.get("_type", "TBeamSection") != "InvertedTSection":
+        return 0.0
+    e = stem_eccentricity(ts)[0]
+    return max(0.0, -(float(ts["FlangeWidth"]) / 2.0 + e - float(ts["StemWidth"]) / 2.0))
+
+
+def shape_from(ts, warn=None):
+    """Eriksson typical section -> dt_solver shape (fillets/chamfers ignored, as in Eriksson's properties).
+    Import notes (e.g. an L beam's stem placed otherwise than its stemLocation says) go to `warn`."""
     t = ts.get("_type", "TBeamSection")
     if t == "TBeamSection":
         return DoubleTeeShape(
@@ -122,9 +167,21 @@ def shape_from(ts):
         # H = 34 in, A = 1024 in2, Izz = 99,537 in4; the L beam's 16 in ledge with its hidden 11.5 in right
         # ledge 40 in, its 10 in ledge 38.5 in). LedgerShape's stem height is above the deeper of the two.
         hs = ts["StemHeight"] + min(tl, tr) - max(tl, tr)
-        shape = LedgerShape(flange_width=ts["FlangeWidth"], flange_left_thickness=tl, flange_right_thickness=tr,
-                            stem_height=hs, stem_width=ts["StemWidth"],
-                            stem_from_right=None if centred else _g(ts, "stemLocation", "StemLocation", default=0.0),
+        # the stem's centre is at W / 2 + StemEccentricity, as Eriksson has it once it has opened the file
+        # (stem_eccentricity: not stemLocation, nor centerStem). A stem standing out beyond the flange widens the
+        # member, with no ledge on that side (W 32, bw 24, e 8: stem 12..36, Eriksson's NonCompositeGross 36 in
+        # wide, A 1092 in2); the member is then modelled by its own width, the stem at its edge
+        W, bw = float(ts["FlangeWidth"]), float(ts["StemWidth"])
+        e, note = stem_eccentricity(ts)
+        if note and warn is not None:
+            warn.append(note)
+        s0 = W / 2.0 + e - bw / 2.0
+        s1 = s0 + bw
+        if s0 > W + 1e-9 or s1 < -1e-9:
+            raise NotImplementedError(f"StemEccentricity {e:g} in puts the {bw:g} in stem off the {W:g} in flange")
+        x_lo, x_hi = min(0.0, s0), max(W, s1)
+        shape = LedgerShape(flange_width=x_hi - x_lo, flange_left_thickness=tl, flange_right_thickness=tr,
+                            stem_height=hs, stem_width=bw, stem_from_right=None if centred and e == 0.0 else x_hi - s1,
                             kind="inverted tee" if centred else "L beam")
         s0, s1 = shape.stem_x()
         if (s0 > 1e-9 and tl > shape.height + 1e-9) or (s1 < shape.flange_width - 1e-9 and tr > shape.height + 1e-9):
@@ -163,12 +220,13 @@ def group_first_id(g):
     return int(m.group(1)) if m else None
 
 
-def strands_from(groups, shape):
+def strands_from(groups, shape, shift=0.0):
     """Strand groups -> strands, in order (row by row, column by column, group by group). Strand.id is
-    Eriksson's number, counted from the group's ID text (group_first_id); 0 when the group has none."""
+    Eriksson's number, counted from the group's ID text (group_first_id); 0 when the group has none. The
+    width datums are the member's edges moved `shift` to the right (datum_shift)."""
     strands = []
     geom = shape.geometry()
-    x_left, x_right = geom.xmin, geom.xmax
+    x_left, x_right = geom.xmin + shift, geom.xmax + shift
     for g in groups:
         rows, cols = int(g["RowQuantity"]), int(g.get("ColumnQuantity", 1))
         dia = g["Diameter"]
@@ -302,12 +360,13 @@ def _wires(a, b, spacing):
     return [a + off + k * spacing for k in range(n + 1)]
 
 
-def bars_from(reinf, shape, L):
+def bars_from(reinf, shape, L, shift=0.0):
     """Rebar groups and mesh -> MildBar list. Rows (columns) are spaced evenly between the bottom and
-    top row (left and right column) locations, one row sits midway; bars outside the concrete are dropped."""
+    top row (left and right column) locations, one row sits midway; bars outside the concrete are dropped.
+    Width datums (and a vertical mesh's x) are moved `shift` to the right, as the strands' (datum_shift)."""
     from .validate import _inside
     geom = shape.geometry()
-    H, x0, x1 = geom.ymax, geom.xmin, geom.xmax
+    H, x0, x1 = geom.ymax, geom.xmin + shift, geom.xmax + shift
     inside = lambda x, y: any(_inside(p, x, y) for p in geom.solids) and not any(_inside(v, x, y) for v in geom.voids)
     out = []
     for g in reinf.get("Rebar", []) or []:
@@ -332,7 +391,7 @@ def bars_from(reinf, shape, L):
         if m.get("Orientation", 1) == 1:      # horizontal: wires across the width at an elevation
             pts = [(x, m.get("Elevation", 0.0)) for x in _wires(x0 + a0, x1 - a1, w.get("Spacing", 0.0))]
         else:                                 # vertical: wires up a stem at x = elevation
-            pts = [(m.get("Elevation", 0.0), y) for y in _wires(a0, H - a1, w.get("Spacing", 0.0))]
+            pts = [(m.get("Elevation", 0.0) + shift, y) for y in _wires(a0, H - a1, w.get("Spacing", 0.0))]
         s, e = m.get("StartPositionDownLength", 0.0), L - m.get("EndPositionDownLength", 0.0)
         for x, y in pts:
             if inside(x, y):
@@ -467,7 +526,7 @@ def load_ebf(path):
                            "ConcreteFinal/ConcreteInitial/ConcreteTopper blocks (normal weight, lambda 1.0)"
                            + ("; defaults used: " + ", ".join(dflt) if dflt else "; no defaults needed"))
     pre = dc["Concrete"]["Precast"]
-    shape = shape_from(ts)
+    shape = shape_from(ts, legacy_warn)
     lam, lam_i, kcr, kcr_i = _lambdas(pre)
     concrete = Concrete(fc=pre["Fc"], fci=pre["Fci"], unit_weight=pre["Wc"], Ec=pre.get("Ec") or None,
                         Eci=pre.get("Eci") or None, lightweight_lambda=lam,
@@ -485,7 +544,8 @@ def load_ebf(path):
     ss = dc["StrandSteel"]
     reinf = p["Reinforcement"]
     groups = reinf.get("StrandGroups", [])
-    strands = strands_from(groups, shape)
+    shift = datum_shift(ts)
+    strands = strands_from(groups, shape, shift)
     pull = groups[0].get("PercentPull", 0.75) if groups else 0.75
     # debonding / draping name strands by Eriksson's numbers, which count from each group's ID text (README
     # item 24): a stale text after a group was resized moves them to other strands, or to strands of two groups
@@ -694,7 +754,7 @@ def load_ebf(path):
         strand_steel=StrandSteel(fpu=ss["Ultimate"], Eps=ss["ElasticModulus"], pull=pull,
                                  low_relaxation=lp.get("StrandType", 0) == 0),
         mild=MildSteel(fy=dc["TransverseSteel"]["Yield"], Es=dc["TransverseSteel"]["ElasticModulus"]),
-        bars=bars_from(reinf, shape, L),
+        bars=bars_from(reinf, shape, L, shift),
         stirrup_zones=zones,
         rebar_steel=_steel(dc.get("RebarSteel") or dc["TransverseSteel"]),
         mesh_steel=_steel(dc.get("MeshSteel") or dc["TransverseSteel"]),
