@@ -266,10 +266,19 @@ class DoubleTeeSolver:
         points the service stress alone already cracks (fb > fr), but not to its service stresses or
         cracking moment, and not on spandrels (their percentCracked stays 0 where this term would crack
         them). 0 for symmetric strand patterns, other section types and unsymmetric-bending sections."""
+        lat = self._lateral_ps_term(x, st)
+        if lat is None:
+            return 0.0
+        ymin = self.geom.ymin
+        return max(lat(vx) for poly in self.geom.solids for vx, vy in poly if vy <= ymin + 1e-9)
+
+    def _lateral_ps_term(self, x, st):
+        """lateral_ps_tension's stress as a function of the fibre's horizontal position, P (xc - xcg)
+        (xv - xc) / Iyy; None where there is none (see lateral_ps_tension)."""
         P = st["P"]
         nc = self.section_at(x)[0]
         if P <= 0 or getattr(nc, "u", None) is not None or not isinstance(self.dt.shape, shp.LedgerShape):
-            return 0.0
+            return None
         key = self._bonded_key(x)
         cache = self.__dict__.setdefault("_lat_cache", {})
         ck = (key, round(x, 9))
@@ -278,9 +287,8 @@ class DoubleTeeSolver:
         u = cache[ck]
         dx = self.strand_xcg(x, st["lt"]) - u.xc
         if abs(dx) < 1e-9 or u.Iyy <= 0:
-            return 0.0
-        ymin = min(v[1] for v in u.verts)
-        return max(-P * dx * (vx - u.xc) / u.Iyy for vx, vy in u.verts if vy <= ymin + 1e-9)
+            return None
+        return lambda xv: -P * dx * (xv - u.xc) / u.Iyy
 
     def interface_width(self):
         """Contact width between the precast and the topping (bv for horizontal shear)."""
@@ -1869,9 +1877,14 @@ class DoubleTeeSolver:
                if r.get("f_bot_sustained", 0.0) > fr + 1e-6]
         if sus:
             f, xr = max(sus)
-            res.messages.append(f"Bottom cracks under sustained load alone (f_bot {f:.0f} psi > fr {fr:.0f} psi at "
-                                f"x/L = {xr:.3f}): the dead / long-term deflection uses the uncracked section "
-                                "(ACI 24.2.3.9 requires the cracked section)")
+            if self._staged_cracking():
+                res.messages.append(f"Bottom cracks under sustained load alone (f_bot {f:.0f} psi > fr {fr:.0f} psi at "
+                                    f"x/L = {xr:.3f}): the dead-load deflection takes Eriksson's stage-wise cracked "
+                                    "fractions; the long-term multipliers stay on the uncracked deflections")
+            else:
+                res.messages.append(f"Bottom cracks under sustained load alone (f_bot {f:.0f} psi > fr {fr:.0f} psi at "
+                                    f"x/L = {xr:.3f}): the dead / long-term deflection uses the uncracked section "
+                                    "(ACI 24.2.3.9 requires the cracked section)")
 
     def _strength_summary(self, res):
         best = None
@@ -2058,7 +2071,11 @@ class DoubleTeeSolver:
         return abs(x - sa) >= dcrit - 1e-6 and abs(x - sb) >= dcrit - 1e-6
 
     def cracking_moment(self, i, res):
-        """Total moment at first cracking of the bottom fibre (composite), lb-in."""
+        """Total moment at first cracking of the bottom fibre (composite), lb-in:
+        Mnc + Sb,c (fr + fpe - Mnc / Sb,nc). With criteria.cracked_prestress = "eriksson" (.ebf imports)
+        it is staged, as Eriksson Beam's Cracking.CrackingMoment (README 17): where the non-composite
+        load alone cracks the precast (Mnc > Sb,nc (fr + fpe)) it is the moment that cracks it,
+        Sb,nc (fr + fpe) - the larger of the two."""
         rows = next(iter(res.combos.values()))
         r = rows[i]
         P = r["P"]
@@ -2084,7 +2101,10 @@ class DoubleTeeSolver:
             # hogging: first cracking of the top fibre of the composite section (negative moment)
             ps_top = -P / nc.A + P * e / nc.St - Mnc / nc.St      # tension + at the top of the precast
             return Mnc - (fr - ps_top) * cp.I / (self.Hc - cp.yb)
-        return Mnc + cp.Sb * (fr + fpe - Mnc / nc.Sb)
+        mcr = Mnc + cp.Sb * (fr + fpe - Mnc / nc.Sb)
+        if getattr(self.c, "cracked_prestress", "consistent") == "eriksson":
+            mcr = max(mcr, nc.Sb * (fr + fpe))
+        return mcr
 
     # ------------------------------------------------------------ long-term deflections (PCI multipliers)
 
@@ -2136,6 +2156,11 @@ class DoubleTeeSolver:
         # the floor live load L alone (its patterns included); roof, wind and seismic loads of the combination
         # count in the total deflection only. "all" (default): every transient load in both.
         only_l = getattr(self.c, "live_defl_cases", "all") == "L"
+        # Eriksson's stage-wise cracking of the dead-load deflection (.ebf imports; README 17): each
+        # combination's dead-load profile takes the cracked share of its Dnc, topping-weight and composite
+        # dead-load stages
+        staged = self._staged_cracking() and bool(dead_c)
+        sfrac = {}       # cracked fraction of every loading stage (Dnc, topping weight, composite dead, transient)
         for combo in self.combos("service"):
             ld, ld_l, other = Loading(), Loading(), False
             for k in self.live_cases:
@@ -2152,6 +2177,12 @@ class DoubleTeeSolver:
             trans_p[combo.label] = self._live_deflection(beam, ld, ps, loads, combo=combo)
             dfps[combo.label] = self._last_dfps
             cfrac[combo.label] = self._last_cracked_fraction
+            loaded = any(abs(beam.VM(ld, st["x"])[1]) > 1e-6 for st in ps)
+            sfrac[combo.label] = [None, None, None, cfrac[combo.label] if loaded else None]
+            if staged:
+                fk, d_cr = self._dead_stage_cracking(beam, ps, loads, combo, self._last_icr_points)
+                sfrac[combo.label][:3] = fk
+                dead_c[combo.label] = [a + b for a, b in zip(dead_c[combo.label], d_cr)]
             # the floor live load's share, in the cracked state of the combination's whole transient load
             live_p[combo.label] = (self._live_deflection(beam, ld, ps, loads, part=ld_l, combo=combo)
                                    if only_l and other else trans_p[combo.label])
@@ -2163,6 +2194,10 @@ class DoubleTeeSolver:
                 "erection_net_in": erect["camber"] + erect["sw"],
                 "dead_longterm_in": dead, "live_in": live, "delta_fps": dfps,
                 "cracked_fraction": cfrac,   # f of the bilinear live deflection, per combination
+                # per combination, the cracked fraction of each loading stage: Dnc, topping weight,
+                # composite dead load (Eriksson's staged rule only, else None) and the transient loads
+                # (cracked_fraction); None where the stage has no load
+                "stage_cracked_fraction": sfrac,
                 "profile_x": self._defl_x[1:], "dead_profile_in": dead_p[1:],
                 "live_profile_in": {k: v[1:] for k, v in live_p.items()},
                 "transient_profile_in": {k: v[1:] for k, v in trans_p.items()},
@@ -2280,29 +2315,11 @@ class DoubleTeeSolver:
           (TransformedCrackedSection); delta fps = n x the concrete stress at the strand centroid.
         The point is cracked when the uncracked transformed section has tension at the bottom.
         Returns (curvature of Mc_total, delta fps, cracked)."""
-        x = st["x"]
-        Ec, Eps = self.Ec, self.Eps
-        n = Eps / Ec
+        Ec = self.Ec
+        n = self.Eps / Ec
         P, ycg = st["P"], st["ycg"]
-        L = st.get("losses", {})
-        lo = self.c.losses
-        if lo.method.upper() == "MANUAL":
-            sl = L.get("CR", 0.0) * Ec / (lo.Kcr * Eps) if lo.Kcr else 0.0
-        else:
-            sl = L.get("fcir", 0.0) + L.get("fcds", 0.0)
-        steel = []
-        for s, fse, lt_s in zip(self.dt.strands, st["fse_i"], self._each(st["lt"])):
-            f = self.bond_fraction(s, x, lt_s)
-            if f > 0:
-                steel.append((s.y_at(x), s.area, n, f * (fse + n * sl), 1.0))
-        ns = len(steel)
-        long_term = L.get("SH", 0.0) + L.get("CR", 0.0)
-        bar_list = [self.dt.bars[j] for j in self.bars_at(x)]
-        for b in bar_list:
-            Es_b = self.bar_steel(b).Es
-            dv = self.bar_developed(b, x, self.dt.concrete.fc)
-            wd = self.n_top if self.has_topping and b.y > self.H else 1.0
-            steel.append((b.y, b.area, Es_b / Ec, -long_term * Es_b / Eps * dv, wd))
+        steel, bar_list = self._eriksson_steel(st)
+        ns = len(steel) - len(bar_list)
         N, M = 0.0, Mnc + Mc_total
         if self.has_topping and self.top_polys:
             A_top = sum(sec.polygon_terms(p)[0] for p in self.top_polys)
@@ -2325,6 +2342,165 @@ class DoubleTeeSolver:
         sig0 = tcs.state(tcs.ybot - 1e-6, steel, N, M - Mc_total)[3]
         return (sig(0.0) - sig(1.0) - sig0(0.0) + sig0(1.0)) / Ec, n * sig(ycg), True
 
+    def _eriksson_steel(self, st, precast_only=False):
+        """Steel of Eriksson's cracked analysis at st["x"] (_eriksson_cracked): (y, area, modular ratio,
+        stress at zero strain, weight of the concrete it displaces) of every bonded strand, then of every
+        bonded bar (precast_only: the bars in the precast only); and the bars' list."""
+        x = st["x"]
+        Ec, Eps = self.Ec, self.Eps
+        n = Eps / Ec
+        L = st.get("losses", {})
+        lo = self.c.losses
+        if lo.method.upper() == "MANUAL":
+            sl = L.get("CR", 0.0) * Ec / (lo.Kcr * Eps) if lo.Kcr else 0.0
+        else:
+            sl = L.get("fcir", 0.0) + L.get("fcds", 0.0)
+        steel = []
+        for s, fse, lt_s in zip(self.dt.strands, st["fse_i"], self._each(st["lt"])):
+            f = self.bond_fraction(s, x, lt_s)
+            if f > 0:
+                steel.append((s.y_at(x), s.area, n, f * (fse + n * sl), 1.0))
+        long_term = L.get("SH", 0.0) + L.get("CR", 0.0)
+        bar_list = [self.dt.bars[j] for j in self.bars_at(x)]
+        if precast_only:
+            bar_list = [b for b in bar_list if b.y <= self.H]
+        for b in bar_list:
+            Es_b = self.bar_steel(b).Es
+            dv = self.bar_developed(b, x, self.dt.concrete.fc)
+            wd = self.n_top if self.has_topping and b.y > self.H else 1.0
+            steel.append((b.y, b.area, Es_b / Ec, -long_term * Es_b / Eps * dv, wd))
+        return steel, bar_list
+
+    def _staged_cracking(self):
+        """Eriksson Beam's stage-wise cracked dead-load deflection (README 17) is on with its cracked
+        analysis (cracked_prestress = "eriksson"), its bilinear live rule (live_defl_cracked =
+        "bilinear") and each combination's own dead load (total_defl_dead = "combination"): the .ebf
+        import's options."""
+        c = self.c
+        return (getattr(c, "cracked_prestress", "") == "eriksson" and getattr(c, "live_defl_cracked", "") == "bilinear"
+                and getattr(c, "total_defl_dead", "") == "combination")
+
+    def _nc_cracked_I(self, st, Mnc):
+        """Eriksson's NonCompositeCracked Izz at st["x"] (README 17): its cracked analysis
+        (_eriksson_cracked) of the precast alone - the same strand and precast-bar prestrains, no
+        topping force - under the non-composite moment Mnc; the uncracked transformed precast I where
+        the precast stays uncracked, has no prestress or no sagging moment."""
+        nc = self.section_at(st["x"])[0]
+        if st["P"] <= 0 or Mnc <= 0 or getattr(nc, "u", None) is not None:
+            return nc.I
+        if not hasattr(self, "_eri_nc_section"):
+            from .cracked import TransformedCrackedSection
+            g = self.geom
+            self._eri_nc_section = TransformedCrackedSection([(g.solids, g.voids, 1.0)], g.ymin, self.H)
+        steel, _ = self._eriksson_steel(st, precast_only=True)
+        cracked, _c, _A, _cy, I, _sig = self._eri_nc_section.analyse(steel, 0.0, Mnc)
+        return I if cracked and I > 0 else nc.I
+
+    def _stage_crack_ratio(self, st, start, end, fr):
+        """Eriksson Beam's cracked fraction of one loading stage at st["x"] before its max over the
+        member and the 0..1 clamp (percentCracked, README 17):
+
+            (se - fr) / (se - ss),
+
+        se the bottom-fibre stress at the end of the stage, ss the stress at its start, the largest over
+        the vertices of the precast's outline below the centroid of the transformed precast section -
+        the bottom, or on an inverted tee / L beam the ledge top where the stage starts hogging (the
+        prestress bending the precast up). Stresses staged: the non-composite moment on the transformed
+        precast, the composite moment on the composite section, the prestress P at its eccentricity.
+        On an inverted tee / L beam whose bottom fibre the stage's end stress cracks, the prestress's
+        lateral bending (lateral_ps_tension, README 18) is added at every vertex (se at the worst bottom
+        corner). With the start at the bottom this is (Ma - Mcr) / M_stage.
+        start, end: (non-composite, composite) moments. None where the stage does not raise the stress
+        (se <= ss) or there is no prestress."""
+        P = st["P"]
+        if P <= 0:
+            return None
+        x = st["x"]
+        nc, cp = self.section_at(x)
+        e = nc.yb - st["ycg"]
+        y0 = self.geom.ymin
+
+        def sv(y, m):
+            return -P / nc.A + (m[0] - P * e) * (nc.yb - (y - y0)) / nc.I + m[1] * (cp.yb - (y - y0)) / cp.I
+        if getattr(nc, "u", None) is not None:
+            verts = [(0.0, y0)]        # unsymmetric sections: the bottom fibre (biaxial elsewhere)
+        else:
+            verts = [(vx, vy) for poly in self.geom.solids for vx, vy in poly if vy - y0 < nc.yb - 1e-9]
+        se = sv(y0, end)
+        lat = self._lateral_ps_term(x, st) if se > fr else None
+        if lat is not None:
+            se += max(lat(vx) for vx, vy in verts if vy <= y0 + 1e-9)
+            ss = max(sv(vy, start) + lat(vx) for vx, vy in verts)
+        else:
+            ss = max(sv(vy, start) for vx, vy in verts)
+        if se <= ss:
+            return None
+        return (se - fr) / (se - ss)
+
+    def _deflect_points(self, beam, xs, ks):
+        """Deflections at self._defl_x from curvatures ks at the points xs (stations or interpolated)."""
+        at = getattr(self, "_defl_x", [self.L / 2])
+        if getattr(self.c, "deflection_integration", "exact") == "stations":
+            return beam.deflection_stations(xs, ks, at)
+
+        def curv(x):
+            for j in range(1, len(xs)):
+                if x <= xs[j]:
+                    t = (x - xs[j - 1]) / (xs[j] - xs[j - 1]) if xs[j] > xs[j - 1] else 0.0
+                    return ks[j - 1] + t * (ks[j] - ks[j - 1])
+            return ks[-1]
+        return self._deflect(beam, curv, at)
+
+    def _dead_stage_cracking(self, beam, ps, loads, combo, icr_c):
+        """Eriksson Beam's cracked share of the dead-load deflection of one service combination
+        (criteria: _staged_cracking; README 17). Its loading stages after the prestress and self weight
+        - 1 the non-composite dead load Dnc, 2 the topping weight, 3 the sustained composite loads (Dc;
+        R where sustained) - each crack by their own fraction f_k (_stage_crack_ratio, max over the
+        member, 0..1; the combination's dead-load factor on every moment, 0.6D: 0.6), and add
+        f_k (delta(M_k / Ec Icr,k) - delta(M_k / Ec I)), not scaled by the long-term multipliers:
+        Icr,k the precast's own cracked I under the whole non-composite moment (_nc_cracked_I,
+        Eriksson's NonCompositeCracked) for stages 1 and 2 against the transformed precast I, the
+        combination's cracked section (icr_c, per point: its CompositeCracked under the total moment)
+        for stage 3 against the composite I. Returns ([f1, f2, f3] - None for a stage without load -,
+        deflections at self._defl_x)."""
+        fr = self.c.fr * self.dt.concrete.lightweight_lambda * math.sqrt(self.dt.concrete.fc)
+        fd = self.combo_factor(combo, "Dc")
+        fsus = {k: self.combo_factor(combo, k) for k in self.sustained}
+        pts, frac = [], [None, None, None]
+        for i, st in enumerate(ps):
+            x = st["x"]
+            m = [fd * beam.VM(loads[k], x)[1] for k in ("SW", "Dnc", "Dt")]
+            m.append(sum(fsus[k] * beam.VM(loads[k], x)[1] for k in self.sustained))
+            Mnc = m[0] + m[1] + m[2]
+            pts.append((st, m, Mnc))
+            tiny = 1e-6 * max(1.0, abs(Mnc) + abs(m[3]))
+            for k in (1, 2, 3):
+                if m[k] <= tiny:
+                    continue
+                frac[k - 1] = frac[k - 1] or 0.0
+                a = sum(m[:k])
+                r = (self._stage_crack_ratio(st, (a, 0.0), (a + m[k], 0.0), fr) if k < 3
+                     else self._stage_crack_ratio(st, (Mnc, 0.0), (Mnc, m[3]), fr))
+                if r is not None:
+                    frac[k - 1] = max(frac[k - 1], r)
+        frac = [None if f is None else min(1.0, max(0.0, f)) for f in frac]
+        f1, f2, f3 = (f or 0.0 for f in frac)
+        if not (f1 or f2 or f3):
+            return frac, [0.0] * len(getattr(self, "_defl_x", [0.0]))
+        Ec = self.Ec
+        xs, ks = [], []
+        for (st, m, Mnc), icr in zip(pts, icr_c):
+            nc, cp = self.section_at(st["x"])
+            k = 0.0
+            if f1 or f2:
+                inc = self._nc_cracked_I(st, Mnc)
+                k += (f1 * m[1] + f2 * m[2]) * (1.0 / inc - 1.0 / nc.I) / Ec
+            if f3 and icr:
+                k += f3 * m[3] * (1.0 / icr - 1.0 / cp.I) / Ec
+            xs.append(st["x"])
+            ks.append(k)
+        return frac, self._deflect_points(beam, xs, ks)
+
     def _live_deflection(self, beam, ld, ps, loads, part=None, combo=None):
         """Live-load deflection of the combination's live load ld.
 
@@ -2342,7 +2518,8 @@ class DoubleTeeSolver:
         PCI bilinear with the cracked fraction f = max over the member of (Ma - Mcr) / Ml, clamped to
         0..1 (Ma total service moment, Mcr total moment cracking the bottom fibre at fr - on an L beam
         with the prestress's lateral bending at the worst bottom corner added, lateral_ps_tension -
-        Ml the live moment), and
+        Ml the live moment; Eriksson's stage rule, _stage_crack_ratio: on an inverted tee / L beam
+        whose dead-load state is hogging the stage starts from the ledge top), and
             delta = (1 - f) * delta(Ml / Ec I) + f * delta(Ml / Ec Icr(x)),
         both integrated along the member; I = uncracked transformed composite I, Icr(x) = transformed I
         of the cracked section (concrete in compression + steel) from the cracked analysis
@@ -2350,7 +2527,6 @@ class DoubleTeeSolver:
         combination's total moment wherever the section has tension at the bottom (I elsewhere).
         "fibre": stage-2 curvatures from the staged strain-compatibility analysis (no concrete tension
         where the bottom fibre exceeds fr), live = (D + L) - D."""
-        mid = self.L / 2
         fr = self.c.fr * self.dt.concrete.lightweight_lambda * math.sqrt(self.dt.concrete.fc)
         mode = getattr(self.c, "live_defl_cracked", "pci")
         bilinear = mode != "fibre"
@@ -2383,11 +2559,16 @@ class DoubleTeeSolver:
                 mas.append(Mnc + Mdc + Ml)
                 icrs.append(self._last_Icr if 0 < self._last_Icr < cp.I - 1e-9 else None)
                 if Ml > 1e-6 * max(1.0, abs(Mnc) + abs(Mdc)):
-                    # Eriksson's cracked fraction counts the prestress's lateral bending at the worst
-                    # bottom corner of an L beam, at points cracked by the service stress alone
-                    # ("bilinear" only)
-                    f_lat = self.lateral_ps_tension(x, st) if mode == "bilinear" and fb > fr else 0.0
-                    frac = max(frac, (fb + f_lat - fr) * cp.Sb / Ml)
+                    if mode == "bilinear":
+                        # Eriksson's cracked fraction of its live-load stage (_stage_crack_ratio): from
+                        # the start of the stage - the bottom, or an inverted tee's ledge top where the
+                        # dead-load state is hogging -, with an L beam's lateral prestress bending at
+                        # points cracked by the service stress alone (README 17, 18)
+                        r = self._stage_crack_ratio(st, (Mnc, Mdc), (Mnc, Mdc + Ml), fr)
+                        if r is not None:
+                            frac = max(frac, r)
+                    else:
+                        frac = max(frac, (fb - fr) * cp.Sb / Ml)
                 dfps.append((d_fps, x) if cracked else (0.0, x))
                 continue
             k_d = Mdc / (self.Ec * cp.I)
@@ -2398,6 +2579,9 @@ class DoubleTeeSolver:
         if bilinear:
             frac = min(1.0, max(0.0, frac))
             self._last_cracked_fraction = frac
+            # the combination's cracked I per point (its CompositeCracked; None where uncracked) for the
+            # cracked composite dead-load stage (_dead_stage_cracking)
+            self._last_icr_points = icrs
             if mode == "pci" and frac > 0:
                 # PCI Design Handbook: one Icr, the cracked section at the point of maximum moment,
                 # over the whole member
@@ -2406,16 +2590,7 @@ class DoubleTeeSolver:
                 if icr:
                     kc = [m / (self.Ec * icr) for m in mps]
             ks = [(1 - frac) * a + frac * b for a, b in zip(ke, kc)]
-        if getattr(self.c, "deflection_integration", "exact") == "stations":
-            return beam.deflection_stations(xs, ks, getattr(self, "_defl_x", [mid]))
-
-        def curv(x):
-            for j in range(1, len(xs)):
-                if x <= xs[j]:
-                    t = (x - xs[j - 1]) / (xs[j] - xs[j - 1]) if xs[j] > xs[j - 1] else 0.0
-                    return ks[j - 1] + t * (ks[j] - ks[j - 1])
-            return ks[-1]
-        return self._deflect(beam, curv, getattr(self, "_defl_x", [mid]))
+        return self._deflect_points(beam, xs, ks)
 
     def _deflection_summary(self, res):
         d = res.deflection
