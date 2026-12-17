@@ -441,7 +441,13 @@ class DoubleTeeSolver:
             s0, s1 = shp.stem_x()
             W, H, bw = shp.flange_width, shp.height, shp.stem_width
             sides = ((s0, shp.flange_left_thickness), (W - s1, shp.flange_right_thickness))
-            ledges = [(a, t) for a, t in sides if a > 1e-9 and t > 1e-9]
+            own = getattr(self.c, "torsion_xxy_ledges", None)
+            if own:
+                # Eriksson's ledges on the file's flange (.ebf imports, README 31): signed, a stem standing out
+                # beyond the flange leaves a ledge of negative width on that side, still a ledge with a thickness
+                sides = tuple((float(a), float(t)) for a, t in own)
+                W = bw + sum(a for a, _ in sides)
+            ledges = [(a, t) for a, t in sides if abs(a) > 1e-9 and t > 1e-9]
             # a protrusion without thickness is no ledge: not in the bottom flange of split (2) either
             W -= sum(a for a, t in sides if a > 1e-9 and t <= 1e-9)
         elif kind == "SpandrelShape":
@@ -450,8 +456,9 @@ class DoubleTeeSolver:
         else:
             return xxy, cores
         if ledges:
-            # (1) the full-height stem (above) and each ledge's protrusion
-            split_stem = xxy + sum(rect(a, t) for a, t in ledges)
+            # (1) the full-height stem (above) and each ledge's protrusion; a negative one (torsion_xxy_ledges)
+            # by Eriksson's min(a, t)^2 max(a, t) = a^2 t
+            split_stem = xxy + sum(rect(a, t) if a > 0 else a * a * t for a, t in ledges)
             # (2) the bottom flange over the full width up to the (thinner) ledge's top and the stem above it;
             # with unequal ledges the rest of the taller one is a rectangle of its own - left out by Eriksson
             t0 = min(t for _, t in ledges)
@@ -2170,7 +2177,9 @@ class DoubleTeeSolver:
                                    ("crack_control_cover = nearest", getattr(c, "crack_control_cover", "") == "nearest"),
                                    ("slender_flexure_region = eriksson",
                                     getattr(c, "slender_flexure_region", "") == "eriksson"
-                                    and c.torsion_method == "Slender"))
+                                    and c.torsion_method == "Slender"),
+                                   ("torsion_xxy_ledges", bool(getattr(c, "torsion_xxy_ledges", None))
+                                    and c.torsion_method == "PCI" and c.torsion_xxy is None))
                   if act]
             if on:
                 res.messages.append("Eriksson-matching option(s) active, less conservative than the defaults: "

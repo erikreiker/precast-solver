@@ -6981,6 +6981,65 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | discrete points: Mu, Vc, phiMn | 0.00% | ok |
 | discrete points: final losses | 0.00% | ok |
 
+## T-L Beam stem standing out xxy
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 2281.1 | 2281.1 | -0.0 | ok |
+| phiMn (kip-ft) | 2858.6 | 2858.6 | +0.0 | ok |
+| Mu/phiMn | 0.798 | 0.798 | -0.000 | ok |
+| fps (ksi) | 242.0 | 242.0 | -0.0 | ok |
+| Vu (kip) | 182.5 | 182.5 | -0.0 | ok |
+| Vs req'd (kip) | 131.7 | 131.7 | -0.0 | ok |
+| vuh (psi) | 375.2 | 375.2 | -0.0 | ok |
+| ft any fibre (psi) | 488 | 488 | -0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
+| fc total (psi) | 2431 | 2431 | -0 | ok |
+| fc total limit (psi) | 4800 | 4800 | +0 | ok |
+| fc sustained (psi) | 1906 | 1906 | -0 | ok |
+| fc sustained limit (psi) | 3600 | 3600 | +0 | ok |
+| live defl (in) | -0.17 | -0.17 | -0.00 | ok |
+| total defl (in) | -1.03 | -1.03 | -0.00 | ok |
+| losses (%) | 8.4 | 8.4 | +0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
+| release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
+| phiMn along member | 0.01% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+| discrete points: Mu, Vc, phiMn | 0.00% | ok |
+| discrete points: final losses | 0.00% | ok |
+
 ## T-L Beam strands near faces
 
 | Quantity | dt_solver | Eriksson | Diff | Status |

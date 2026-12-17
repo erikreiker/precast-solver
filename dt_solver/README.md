@@ -484,8 +484,9 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    ("interpolate" on import, "min" default; item 19: a lower φ), `deflection_integration` ("stations" on
    import, "exact" default; item 22: a numerical choice), `per_foot_width` ("topping" on import, "slab"
    default; item 25: hollow-core reporting only) and `torsion_xxy_split` ("eriksson" on import, "max" default;
-   item 32: a smaller Σx²y with unequal ledges). Criteria option values are validated on JSON load
-   (an unknown value such as "fiber" is an error). The
+   item 32: a smaller Σx²y with unequal ledges). `torsion_xxy_ledges` (set on import where an inverted tee's / L
+   beam's stem stands out beyond its flange, None default; item 31: a larger Σx²y) is flagged. Criteria option
+   values are validated on JSON load (an unknown value such as "fiber" is an error). The
    slender-spandrel torsion method of an Eriksson file is used for spandrel sections only (every Eriksson DT file
    carries TorsionMethod 2; other sections use ACI, with a warning when they carry eccentric loads).
 13. ACI torsion maximum: dt_solver checks ACI 22.7.7.1 with Aoh (Eriksson's geometry ratio, matched). Eriksson's
@@ -1258,6 +1259,26 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    the L beam with e −6 (the stem out on the left; 4 strands dropped as Eriksson drops them); the holdout's 41
    rows are within 0.1 % too. Suite cases "T-L Beam stem eccentricity 0 location 2" and "T-L Beam flange36
    stale eccentricity" (the first two, `make_api_cases.stem_placement`).
+   The one exception to the member's own outline is Eriksson's Calculated Σx²y (item 32: Zia-Hsu torsion,
+   XXYCalculationMethod Calculated; every case above has a user-defined XXY), which keeps the file's flange: the
+   side where the stem stands out by d is a ledge of negative width −d that keeps its thickness t. It adds
+   Eriksson's min(a, t)² max(a, t) of a = −d, i.e. d²·t (also where d > t), to the stem partition (1); it is a
+   ledge "with a thickness" for the bottom-flange partition (2), whose depth is the thinner ledge's - this side's
+   too - and whose width is the flange W only. Found by the holdout checker on Eriksson's `Strength.Torsion.Xxy`
+   of five new cases: girder template uncentred, e 0, stemLocation −17.25 (e −9.25, 1.25 in out on the left):
+   25339.28 = 24²·40 + 11.5²·17.25 + 1.25²·11.5, the outline's 25321.31 (Tmin 0.071 % off at every point);
+   girder template centred, e 14, a 4 in right ledge (6 in out on the right, d > t): 21773.5 = 18720 + 2909.5 +
+   6²·4 (not 4²·6; Tmin 0.66 %); "T-L Beam tall ledge xxy" with e 0, stemLocation 2 (2 in out): 30464 = 32·22² +
+   24·26² by (2) over the 32 in flange, the outline's 31432 over 34 in (torsion design required in Eriksson, not
+   in dt_solver: At/s, Aℓ, Tc 100 %, Vc 83 %); the same with a 12 in right ledge: 24136 = 24²·38 + 10²·22 + 2²·12;
+   W 48, stem 16, StemHeight 18, ledges 24 / 20, 2 in out on the right: 29392 = 16²·38 + 24²·34 + 2²·20 by (1) -
+   (2) to the 20 in out side's top is 23808 (to the 24 in ledge's 30784, over the member's 50 in 31936: torsion
+   Tc / At/s / Aℓ 100 %, Vc 30 %). `criteria.torsion_xxy_ledges` (signed (protrusion, thickness) of each side,
+   `ebf_import.xxy_ledges`, set by .ebf imports where the stem stands out; JSON / GUI default None, the member's
+   outline): not conservative (the larger stem partition), named in the result messages when set in a JSON /
+   GUI design. All five cases' rows within 0.1 % with it (29 rows over before; two README 17 Icr points within
+   the KNOWN envelope); no suite or corpus row moved (the corpus's stem standing out has a user-defined XXY).
+   Suite case "T-L Beam stem standing out xxy" (the last; `python verification\test_torsion.py`).
 32. (Resolved) Calculated Σx²y of ledger beams and spandrels (PCI Zia-Hsu torsion: Tmin = φ 0.5λ√f'c γ Σx²y,
    T'c, Ct = bw d / Σx²y, φTn,max, and through them Tc, the Vc reduction, At/s and Aℓ). A section that is a
    stem on a wider bottom flange - inverted tee, L beam, spandrel - is divided into rectangles both ways and

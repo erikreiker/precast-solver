@@ -147,6 +147,23 @@ def datum_shift(ts):
     return max(0.0, -(float(ts["FlangeWidth"]) / 2.0 + e - float(ts["StemWidth"]) / 2.0))
 
 
+def xxy_ledges(ts):
+    """Eriksson's ledges for its Calculated sum(x^2 y) where an inverted tee's / L beam's stem stands out beyond the
+    flange (README 31; criteria.torsion_xxy_ledges): ((left protrusion, thickness), (right protrusion, thickness))
+    on the file's flange, the stem placed by stem_eccentricity - signed, negative on the side where the stem stands
+    out (Eriksson's Xxy: W 40, stem 24, e -9.25, ledges 11.5: 25339.28 = 24^2 x 40 + 11.5^2 x 17.25 + 1.25^2 x
+    11.5; e 14 with a 4 in right ledge: + 6^2 x 4; W 32, ledges 22, stem 2 in out: the bottom flange 32 in wide,
+    30464). None when the stem is within the flange (the shape's own ledges are Eriksson's then)."""
+    if ts.get("_type", "TBeamSection") != "InvertedTSection":
+        return None
+    W, bw = float(ts["FlangeWidth"]), float(ts["StemWidth"])
+    s0 = W / 2.0 + stem_eccentricity(ts)[0] - bw / 2.0
+    a_left, a_right = s0, W - s0 - bw
+    if a_left >= -1e-9 and a_right >= -1e-9:
+        return None
+    return ((a_left, float(ts["FlangeLeftThickness"])), (a_right, float(ts["FlangeRightThickness"])))
+
+
 def shape_from(ts, warn=None):
     """Eriksson typical section -> dt_solver shape (fillets/chamfers ignored, as in Eriksson's properties).
     Import notes (e.g. an L beam's stem placed otherwise than its stemLocation says) go to `warn`."""
@@ -666,6 +683,9 @@ def load_ebf(path):
         # Eriksson's calculated sum(x^2 y) with unequal ledges: the bottom-flange partition leaves the rest
         # of the taller ledge out (README item 32; JSON / GUI default "max")
         torsion_xxy_split="eriksson",
+        # ... and a stem standing out beyond the flange: a ledge of negative width on that side (README item 31;
+        # JSON / GUI default None, the member's own outline)
+        torsion_xxy_ledges=xxy_ledges(ts),
         # Eriksson's Vci where the dead load alone cracks the bottom fibre: Mcre = |Mcr - Md| instead of
         # ACI's negative value (not conservative; .ebf imports only, JSON / GUI default "aci")
         vci_mcre="eriksson",

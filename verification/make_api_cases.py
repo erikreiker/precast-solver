@@ -746,6 +746,15 @@ CASES = {
     # 2 in ledge on its right, though stemLocation 0 (the stem at the right edge) says otherwise; ACI torsion
     "T-L Beam flange36 stale eccentricity": ("T-L Beam torsion ACI.ebf", combine(
         typical_section(FlangeWidth=36.0), strand_group(3, left=12.0, right=4.0))),
+    # ... and Eriksson's Calculated sum(x^2 y) where the stem stands out (README 31, criteria.torsion_xxy_ledges):
+    # the out side is a ledge of negative width. W 48, stem 16, StemHeight 18, ledges 24 / 20, e 0 with stemLocation
+    # 2 -> e 18, the stem 34..50 standing 2 in out on the right: (1) 16^2 x 38 + 24^2 x 34 + 2^2 x 20 = 29392
+    # (Eriksson's Xxy) beats the bottom flange up to the 20 in out side's top (23808; to the 24 in ledge's 30784,
+    # over the member's 50 in 31936 - the member outline's); Zia-Hsu torsion near the supports
+    "T-L Beam stem standing out xxy": ("T-L Beam tall ledge xxy.ebf", combine(
+        typical_section(FlangeWidth=48.0, StemWidth=16.0, StemHeight=18.0, FlangeLeftThickness=24.0,
+                        FlangeRightThickness=20.0),
+        stem_placement(ecc=0.0, location=2.0), strand_group(3, left=38.0, right=4.0, bottom=36.0))),
     # calculated sum(x^2 y) (README 32): the larger of the two rectangle partitions. L beam with a 22 in
     # ledge, 48 in deep (stem 24 in, ledge 8 in): the full-height stem + ledge give 27648 + 1408 = 29056 in^4,
     # the bottom flange 32 x 22 + the stem above 24 x 26 give 15488 + 14976 = 30464 (Eriksson's Xxy); the
