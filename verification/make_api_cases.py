@@ -578,6 +578,16 @@ CASES = {
     "CK IT 40ft wind point": ("T-Inverted T.ebf", combine(
         length(480), no_line_wind, wind_point_loads((60.0, 100000.0)),
         analysis_points(66.0, 100.0, 150.0, 190.0, 212.0, 218.0, 220.0, 220.8, 222.0, 224.0, 226.0, 228.0))),
+    # hogging governs flexure (README 19): 50 ft inverted tee, end bearing 126 in in (a 10.5 ft overhang carrying
+    # the ledge loads), superimposed loads x 0.5. Mu/phiMn ~0.94 at the end bearing (x = 474) in hogging, where
+    # the 4 strands debonded 96 in are 30 in into their doubled transfer length and the other 28 are fully
+    # developed: Eriksson's summary Fps and Strength.Flexure.Ap there come from its hogging analysis, Ap =
+    # sum A f_dev/fpu over every bonded strand (6.32 of 6.94 in2). (With a 120 in overhang the uniform loads'
+    # inflection point falls on the analysis point x = 450, where the sign of a zero moment decides the
+    # reported capacity.)
+    "T-Inverted T overhang hogging": ("T-Inverted T.ebf", combine(
+        bearings(0.0, 126.0), scale_loads(0.5),
+        analysis_points(464.0, 470.0, 473.0, 475.0, 478.0, 484.0, 494.0, 503.0, 505.0, 530.0, 570.0))),
 }
 
 

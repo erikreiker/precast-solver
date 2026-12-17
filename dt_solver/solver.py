@@ -1198,11 +1198,14 @@ class DoubleTeeSolver:
         dt_ext = max([dp for _, _, dp, _ in strands] + [d for b, d, k in bars if k > 0 and d > c])
         eps_t = self.c.ecu * (dt_ext - c) / c
         phi = self._phi_transition(phi, eps_t)
-        # fps reported as T / Aps of the strands present (as Eriksson); fps_max = most-strained strand
+        # fps reported as T / Aps of the strands present; fps_max = most-strained strand; fps_dev = T over
+        # the developed area (Eriksson's Strength.Flexure.Fps and Ap)
         aps = sum(s.area for _, s, _, _ in strands)
+        ap_dev = self._developed_area(strands, fse_dev, lt)
         As_t = sum(b.area * k for b, d, k in bars if d > c)
         As_c = sum(b.area * k for b, d, k in bars if d <= c)
         return phi * Mn, {"Mn": Mn, "fps": T / aps, "fps_max": fps_max, "c": c, "a": a, "phi": phi, "dp": dp, "T": T,
+                          "Ap_dev": ap_dev, "fps_dev": T / ap_dev if ap_dev > 0 else 0.0,
                           "As": As_t, "As_comp": As_c, "Fs": F, "d_tension": d_t, "fps_tension": fps_t}
 
     def _displaced_stress(self, y, eps, hogging=False):
@@ -1226,6 +1229,32 @@ class DoubleTeeSolver:
         if getattr(self.c, "phi_dev_transition", "min") == "interpolate":
             return pc + (phi_dev - pc) * t
         return min(phi_dev, pc + (self.c.phi_flexure - pc) * t)
+
+    def _developed_area(self, strands, fse_dev, lt):
+        """Developed strand area at a section, strands: (index, strand, d, d_end). With the area model
+        (criteria.dev_area_model) sum A min(1, f_dev/fpu), f_dev the ACI 25.4.8.3 ramp to fpu that the flexure
+        analyses use (fse_dev d/lt up to the transfer length, then rising to fpu at ld; debonded strands: both
+        lengths x debond_dev_multiplier), over every bonded strand whatever its strain; else the strands' whole
+        area. Eriksson's Strength.Flexure.Ap in sagging and in hogging alike (README 19): its Fps is the strand
+        force over this area."""
+        if not self.c.dev_area_model:
+            return sum(s.area for _, s, _, _ in strands)
+        fpu = self.dt.strand_steel.fpu
+        a = 0.0
+        for i, s, _, d_end in strands:
+            fd = fse_dev[i]
+            debonded = s.debond_start > 0 or s.debond_end > 0
+            mult = self.c.debond_dev_multiplier if debonded else self.c.strand_dev_multiplier
+            lt_s = lt[i] * (self.c.debond_dev_multiplier if debonded else 1.0)
+            ld = mult * (fd / 3000.0 + max(fpu - fd, 0.0) / 1000.0) * s.diameter
+            if d_end < lt_s:
+                f = fd * d_end / lt_s
+            elif d_end < ld:
+                f = fd + (fpu - fd) * (d_end - lt_s) / max(ld - lt_s, 1e-9)
+            else:
+                f = fpu
+            a += s.area * min(1.0, f / fpu)
+        return a
 
     def flexural_capacity_negative(self, x, fse_x, lt, fse_dev=None):
         """Hogging phi*Mn (returned negative, lb-in): 0.85 f'c block from the bottom of the precast,
@@ -1292,7 +1321,12 @@ class DoubleTeeSolver:
         d_t = (Tm + sum(f * d for f, d in tb)) / (T + Ft) if T + Ft else 0.0
         eps_t = self.c.ecu * (max([d for _, _, d, _ in strands] + [d for b, d, k in bars]) - c) / c
         phi = self._phi_transition(phi, eps_t)
-        return -phi * Mn, {"Mn": -Mn, "c": c, "phi": phi, "dp": Tm / T if T else 0.0, "d_tension": d_t,
+        # strand stress at the hogging capacity (README 19): T / Aps of the strands present, and T over the
+        # developed area (Eriksson's Fps and Ap in hogging)
+        aps = sum(s.area for _, s, _, _ in strands)
+        ap_dev = self._developed_area(strands, fse_dev, lt)
+        return -phi * Mn, {"Mn": -Mn, "c": c, "phi": phi, "dp": Tm / T if T else 0.0, "d_tension": d_t, "T": T,
+                           "fps": T / aps if aps else 0.0, "Ap_dev": ap_dev, "fps_dev": T / ap_dev if ap_dev > 0 else 0.0,
                            "As": sum(b.area * k for b, d, k in bars if d > c)}
 
     def _strand_developed(self, s, fl, fd, lt_i, d_end, eps):
@@ -1411,7 +1445,9 @@ class DoubleTeeSolver:
         xT = sum(dt.strands[i].x * dt.strands[i].area for i, _, _ in strands) / sum(dt.strands[i].area for i, _, _ in strands)
         dp = max(s_all) - (nx * xT + ny * yT)
         aps = sum(dt.strands[i].area for i, _, _ in strands)
+        ap_dev = self._developed_area([(i, s, 0.0, d_end) for i, s, d_end in strands], fse_dev, lt)
         return phi * Mn, {"Mn": Mn, "fps": Tu / aps, "fps_max": fps_max, "c": c, "a": beta1(fc) * c, "phi": phi, "dp": dp, "T": Tu,
+                          "Ap_dev": ap_dev, "fps_dev": Tu / ap_dev if ap_dev > 0 else 0.0,
                           "h": max(s_all) - min(s_all), "theta": m}
 
     # ------------------------------------------------------------ in-place analysis
@@ -2123,12 +2159,17 @@ class DoubleTeeSolver:
         res.summary.update({"Vs_req_at_av_max": res.strength[av[2]][av[3]]["Vs_req"],
                             "Vs_req_av_max_at_xr": self.xr[av[3]]})
         mid = min(range(len(self.xr)), key=lambda j: abs(self.xr[j] - 0.5))
+        # strand stress at the controlling flexure point (Eriksson's summary Fps is taken there), from the
+        # analysis that governs it: the hogging one where the controlling Mu is negative (README 19)
+        ci = res.capacity[i]
+        fx = "neg_" if rows[i]["Mu"] < -1e-6 and "phiMn_neg" in ci else "flex_"
         res.summary.update({
             "flexure_util": u, "flexure_combo": label, "flexure_at_xr": self.xr[i],
             "Mu_max": mu_max[0], "phiMn_mid": res.capacity[mid]["phiMn"], "phiMn_at_util": rows[i]["phiMn"],
             "fps_mid": res.capacity[mid]["flex_fps"], "c_mid": res.capacity[mid]["flex_c"],
-            # strand stress at the controlling flexure point (Eriksson's summary Fps is taken there)
-            "fps_at_util": res.capacity[i].get("flex_fps", 0.0),
+            # T / Aps of the strands present, and T over the developed area Ap_dev (Eriksson's Fps and Ap)
+            "fps_at_util": ci.get(fx + "fps", 0.0), "Ap_dev_at_util": ci.get(fx + "Ap_dev", 0.0),
+            "fps_dev_at_util": ci.get(fx + "fps_dev", 0.0), "flexure_hogging": fx == "neg_",
             "Vu_max": vu_max[0],
             # Eriksson's summary shear: the largest positive value (its "controlling" ShearY)
             "Vu_max_pos": max(r["Vu"] for rr in res.strength.values() for r in rr),
