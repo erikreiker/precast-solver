@@ -7,8 +7,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 938.6 | 938.6 | +0.0 | ok |
-| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
-| Mu/phiMn | 1.062 | 1.062 | +0.000 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | +0.0 | ok |
+| Mu/phiMn | 1.062 | 1.062 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 75.1 | 75.1 | +0.0 | ok |
 | Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
@@ -17,7 +17,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 847 | 847 | -0 | ok |
 | fc sustained (psi) | 847 | 847 | -0 | ok |
 | live defl (in) | -0.28 | -0.28 | +0.00 | ok |
-| total defl (in) | -0.48 | -0.48 | -0.00 | ok |
+| total defl (in) | -0.48 | -0.48 | +0.00 | ok |
 | losses (%) | 6.7 | 6.7 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -70,7 +70,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 469.8 | 469.8 | +0.0 | ok |
-| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | +0.0 | ok |
 | Mu/phiMn | 0.532 | 0.532 | +0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 47.0 | 47.0 | +0.0 | ok |
@@ -146,8 +146,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 594.6 | 594.6 | +0.0 | ok |
-| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
-| Mu/phiMn | 0.673 | 0.673 | +0.000 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | +0.0 | ok |
+| Mu/phiMn | 0.673 | 0.673 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 52.9 | 52.9 | +0.0 | ok |
 | Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
@@ -222,8 +222,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 676.5 | 676.5 | +0.0 | ok |
-| phiMn (kip-ft) | 734.2 | 734.2 | -0.0 | ok |
-| Mu/phiMn | 0.921 | 0.921 | +0.000 | ok |
+| phiMn (kip-ft) | 734.2 | 734.2 | +0.0 | ok |
+| Mu/phiMn | 0.921 | 0.921 | -0.000 | ok |
 | fps (ksi) | 269.6 | 269.6 | -0.0 | ok |
 | Vu (kip) | 56.4 | 56.4 | +0.0 | ok |
 | Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
@@ -232,7 +232,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 1083 | 1083 | -0 | ok |
 | fc sustained (psi) | 1083 | 1083 | -0 | ok |
 | live defl (in) | -0.13 | -0.13 | -0.00 | ok |
-| total defl (in) | -0.09 | -0.09 | -0.00 | ok |
+| total defl (in) | -0.09 | -0.09 | +0.00 | ok |
 | losses (%) | 8.7 | 8.7 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -298,8 +298,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 859.1 | 859.1 | +0.0 | ok |
-| phiMn (kip-ft) | 1035.8 | 1035.8 | -0.0 | ok |
-| Mu/phiMn | 0.829 | 0.829 | +0.000 | ok |
+| phiMn (kip-ft) | 1035.8 | 1035.8 | +0.0 | ok |
+| Mu/phiMn | 0.829 | 0.829 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 68.7 | 68.7 | +0.0 | ok |
 | Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
@@ -308,7 +308,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 1017 | 1017 | -0 | ok |
 | fc sustained (psi) | 1017 | 1017 | -0 | ok |
 | live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.00 | 0.00 | -0.00 | ok |
+| total defl (in) | 0.00 | 0.00 | +0.00 | ok |
 | losses (%) | 12.5 | 12.5 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -374,8 +374,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 859.1 | 859.1 | +0.0 | ok |
-| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
-| Mu/phiMn | 0.972 | 0.972 | +0.000 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | +0.0 | ok |
+| Mu/phiMn | 0.972 | 0.972 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 68.7 | 68.7 | +0.0 | ok |
 | Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
@@ -384,7 +384,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 944 | 944 | -0 | ok |
 | fc sustained (psi) | 944 | 944 | -0 | ok |
 | live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.12 | -0.12 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | +0.00 | ok |
 | losses (%) | 9.7 | 9.7 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -450,8 +450,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 859.1 | 859.1 | -0.0 | ok |
-| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
-| Mu/phiMn | 0.972 | 0.972 | +0.000 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | +0.0 | ok |
+| Mu/phiMn | 0.972 | 0.972 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 68.7 | 68.7 | +0.0 | ok |
 | Vs req'd (kip) | 2.6 | 2.6 | -0.0 | ok |
@@ -460,7 +460,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 944 | 944 | -0 | ok |
 | fc sustained (psi) | 944 | 944 | -0 | ok |
 | live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.12 | -0.12 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | +0.00 | ok |
 | losses (%) | 9.7 | 9.7 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -526,8 +526,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1034.1 | 1034.1 | +0.0 | ok |
-| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
-| Mu/phiMn | 1.170 | 1.170 | +0.000 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | +0.0 | ok |
+| Mu/phiMn | 1.170 | 1.170 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 82.7 | 82.7 | +0.0 | ok |
 | Vs req'd (kip) | 110.3 | 110.3 | +0.0 | ok |
@@ -536,7 +536,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 944 | 944 | -0 | ok |
 | fc sustained (psi) | 944 | 944 | -0 | ok |
 | live defl (in) | -1.27 | -1.27 | +0.00 | ok |
-| total defl (in) | -1.16 | -1.16 | -0.00 | ok |
+| total defl (in) | -1.16 | -1.16 | +0.00 | ok |
 | losses (%) | 9.7 | 9.7 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -677,7 +677,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 944 | 881 | +63 (+7.2%) | KNOWN |
 | fc sustained (psi) | 944 | 881 | +63 (+7.2%) | KNOWN |
 | live defl (in) | -0.23 | -0.23 | +0.00 | ok |
-| total defl (in) | -0.12 | -0.13 | +0.00 | ok |
+| total defl (in) | -0.12 | -0.13 | +0.00 | KNOWN |
 | losses (%) | 9.7 | 9.7 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -808,8 +808,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 859.1 | 859.1 | +0.0 | ok |
-| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
-| Mu/phiMn | 0.972 | 0.972 | +0.000 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | +0.0 | ok |
+| Mu/phiMn | 0.972 | 0.972 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 68.7 | 68.7 | +0.0 | ok |
 | Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
@@ -818,7 +818,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 944 | 944 | -0 | ok |
 | fc sustained (psi) | 944 | 944 | -0 | ok |
 | live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.12 | -0.12 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | +0.00 | ok |
 | losses (%) | 9.7 | 9.7 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -918,8 +918,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 859.1 | 859.1 | +0.0 | ok |
-| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
-| Mu/phiMn | 0.972 | 0.972 | +0.000 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | +0.0 | ok |
+| Mu/phiMn | 0.972 | 0.972 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 68.7 | 68.7 | +0.0 | ok |
 | Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
@@ -928,7 +928,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 944 | 944 | -0 | ok |
 | fc sustained (psi) | 944 | 944 | -0 | ok |
 | live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.12 | -0.12 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | +0.00 | ok |
 | losses (%) | 9.7 | 9.7 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -1059,8 +1059,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 859.1 | 859.1 | +0.0 | ok |
-| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
-| Mu/phiMn | 0.972 | 0.972 | +0.000 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | +0.0 | ok |
+| Mu/phiMn | 0.972 | 0.972 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 68.7 | 68.7 | +0.0 | ok |
 | Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
@@ -1069,7 +1069,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 944 | 944 | -0 | ok |
 | fc sustained (psi) | 944 | 944 | -0 | ok |
 | live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.12 | -0.12 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | +0.00 | ok |
 | losses (%) | 9.7 | 9.7 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -1145,7 +1145,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 954 | 954 | -0 | ok |
 | fc sustained (psi) | 954 | 954 | -0 | ok |
 | live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.02 | -0.01 | -0.00 | ok |
+| total defl (in) | -0.01 | -0.01 | +0.00 | ok |
 | losses (%) | 10.7 | 10.7 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -1211,8 +1211,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 859.1 | 859.1 | +0.0 | ok |
-| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
-| Mu/phiMn | 0.972 | 0.972 | +0.000 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | +0.0 | ok |
+| Mu/phiMn | 0.972 | 0.972 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 68.7 | 68.7 | +0.0 | ok |
 | Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
@@ -1221,7 +1221,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 944 | 944 | -0 | ok |
 | fc sustained (psi) | 944 | 944 | -0 | ok |
 | live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.12 | -0.12 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | +0.00 | ok |
 | losses (%) | 9.7 | 9.7 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -1250,8 +1250,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 859.1 | 859.1 | +0.0 | ok |
-| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
-| Mu/phiMn | 0.972 | 0.972 | +0.000 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | +0.0 | ok |
+| Mu/phiMn | 0.972 | 0.972 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 68.7 | 68.7 | +0.0 | ok |
 | Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
@@ -1260,7 +1260,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 976 | 976 | -0 | ok |
 | fc sustained (psi) | 976 | 976 | -0 | ok |
 | live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.13 | -0.12 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | +0.00 | ok |
 | losses (%) | 7.5 | 7.5 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -1302,8 +1302,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 805.0 | 805.0 | +0.0 | ok |
-| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
-| Mu/phiMn | 0.911 | 0.911 | +0.000 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | +0.0 | ok |
+| Mu/phiMn | 0.911 | 0.911 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 64.4 | 64.4 | +0.0 | ok |
 | Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
@@ -1454,8 +1454,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 859.1 | 859.1 | +0.0 | ok |
-| phiMn (kip-ft) | 906.2 | 906.2 | -0.0 | ok |
-| Mu/phiMn | 0.948 | 0.948 | +0.000 | ok |
+| phiMn (kip-ft) | 906.2 | 906.2 | +0.0 | ok |
+| Mu/phiMn | 0.948 | 0.948 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 68.7 | 68.7 | +0.0 | ok |
 | Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
@@ -1464,7 +1464,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 942 | 942 | -0 | ok |
 | fc sustained (psi) | 942 | 942 | -0 | ok |
 | live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.12 | -0.12 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | +0.00 | ok |
 | losses (%) | 9.7 | 9.7 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -1532,7 +1532,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1079.1 | 1079.1 | -0.0 | ok |
-| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | +0.0 | ok |
 | Mu/phiMn | 1.221 | 1.221 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 81.9 | 81.9 | -0.0 | ok |
@@ -1542,7 +1542,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 930 | 930 | +0 | ok |
 | fc sustained (psi) | 930 | 930 | +0 | ok |
 | live defl (in) | -1.55 | -1.56 | +0.00 | ok |
-| total defl (in) | -1.58 | -1.58 | +0.00 | ok |
+| total defl (in) | -1.57 | -1.58 | +0.00 | ok |
 | losses (%) | 8.9 | 8.9 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -1610,7 +1610,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 840.8 | 840.8 | -0.0 | ok |
-| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | +0.0 | ok |
 | Mu/phiMn | 0.951 | 0.951 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 69.5 | 69.5 | -0.0 | ok |
@@ -1620,7 +1620,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 945 | 945 | +0 | ok |
 | fc sustained (psi) | 945 | 945 | +0 | ok |
 | live defl (in) | -0.23 | -0.23 | +0.00 | ok |
-| total defl (in) | -0.11 | -0.11 | -0.00 | ok |
+| total defl (in) | -0.11 | -0.11 | +0.00 | ok |
 | losses (%) | 9.8 | 9.8 | +0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -1686,8 +1686,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 859.1 | 859.1 | +0.0 | ok |
-| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
-| Mu/phiMn | 0.972 | 0.972 | +0.000 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | +0.0 | ok |
+| Mu/phiMn | 0.972 | 0.972 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 68.7 | 68.7 | +0.0 | ok |
 | Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
@@ -1696,7 +1696,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 1021 | 1021 | -0 | ok |
 | fc sustained (psi) | 1021 | 1021 | -0 | ok |
 | live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.02 | -0.02 | -0.00 | ok |
+| total defl (in) | -0.02 | -0.02 | +0.00 | ok |
 | losses (%) | 10.6 | 10.6 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -1762,8 +1762,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 859.1 | 859.1 | +0.0 | ok |
-| phiMn (kip-ft) | 1022.6 | 1022.6 | -0.0 | ok |
-| Mu/phiMn | 0.840 | 0.840 | +0.000 | ok |
+| phiMn (kip-ft) | 1022.6 | 1022.6 | +0.0 | ok |
+| Mu/phiMn | 0.840 | 0.840 | -0.000 | ok |
 | fps (ksi) | 269.4 | 269.4 | -0.0 | ok |
 | Vu (kip) | 68.7 | 68.7 | +0.0 | ok |
 | Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
@@ -1772,7 +1772,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 918 | 918 | -0 | ok |
 | fc sustained (psi) | 918 | 918 | -0 | ok |
 | live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.13 | -0.12 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | +0.00 | ok |
 | losses (%) | 9.6 | 9.6 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -1783,7 +1783,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.13% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | horizontal shear vuh | 0.00% | ok |
@@ -1840,8 +1840,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 324.1 | 324.1 | +0.0 | ok |
-| phiMn (kip-ft) | 793.7 | 793.7 | -0.0 | ok |
-| Mu/phiMn | 0.408 | 0.408 | +0.000 | ok |
+| phiMn (kip-ft) | 793.7 | 793.7 | +0.0 | ok |
+| Mu/phiMn | 0.408 | 0.408 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 25.9 | 25.9 | -0.0 | ok |
 | Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
@@ -1913,8 +1913,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 859.1 | 859.1 | +0.0 | ok |
-| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
-| Mu/phiMn | 0.972 | 0.972 | +0.000 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | +0.0 | ok |
+| Mu/phiMn | 0.972 | 0.972 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 68.7 | 68.7 | +0.0 | ok |
 | Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
@@ -1923,7 +1923,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 944 | 944 | -0 | ok |
 | fc sustained (psi) | 944 | 944 | -0 | ok |
 | live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.12 | -0.12 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | +0.00 | ok |
 | losses (%) | 9.7 | 9.7 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -1954,8 +1954,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 859.1 | 859.1 | +0.0 | ok |
-| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
-| Mu/phiMn | 0.972 | 0.972 | +0.000 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | +0.0 | ok |
+| Mu/phiMn | 0.972 | 0.972 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 68.7 | 68.7 | +0.0 | ok |
 | Vs req'd (kip) | 2.6 | 2.6 | +0.0 | ok |
@@ -1964,7 +1964,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 944 | 944 | -0 | ok |
 | fc sustained (psi) | 944 | 944 | -0 | ok |
 | live defl (in) | -0.23 | -0.23 | -0.00 | ok |
-| total defl (in) | -0.12 | -0.12 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | +0.00 | ok |
 | losses (%) | 9.7 | 9.7 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -2030,8 +2030,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 888.2 | 888.2 | +0.0 | ok |
-| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
-| Mu/phiMn | 1.005 | 1.005 | +0.000 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | +0.0 | ok |
+| Mu/phiMn | 1.005 | 1.005 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 64.6 | 64.6 | +0.0 | ok |
 | Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
@@ -2106,8 +2106,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 894.0 | 894.0 | +0.0 | ok |
-| phiMn (kip-ft) | 1020.0 | 1020.0 | -0.0 | ok |
-| Mu/phiMn | 0.876 | 0.876 | +0.000 | ok |
+| phiMn (kip-ft) | 1020.0 | 1020.0 | +0.0 | ok |
+| Mu/phiMn | 0.876 | 0.876 | -0.000 | ok |
 | fps (ksi) | 269.4 | 269.4 | -0.0 | ok |
 | Vu (kip) | 65.0 | 65.0 | +0.0 | ok |
 | Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
@@ -2116,7 +2116,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 1124 | 1124 | -0 | ok |
 | fc sustained (psi) | 1124 | 1124 | -0 | ok |
 | live defl (in) | 0.00 | 0.00 | +0.00 | ok |
-| total defl (in) | -0.72 | -0.72 | -0.00 | ok |
+| total defl (in) | -0.72 | -0.72 | +0.00 | ok |
 | losses (%) | 8.3 | 8.3 | +0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -2182,8 +2182,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 769.3 | 769.3 | +0.0 | ok |
-| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
-| Mu/phiMn | 0.870 | 0.870 | +0.000 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | +0.0 | ok |
+| Mu/phiMn | 0.870 | 0.870 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 60.1 | 60.1 | +0.0 | ok |
 | Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
@@ -2192,7 +2192,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 1538 | 1538 | +0 | ok |
 | fc sustained (psi) | 1491 | 1491 | +0 | ok |
 | live defl (in) | -0.18 | -0.18 | -0.00 | ok |
-| total defl (in) | -0.46 | -0.46 | +0.00 | ok |
+| total defl (in) | -0.46 | -0.46 | -0.00 | ok |
 | losses (%) | 9.8 | 9.8 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -2203,12 +2203,12 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.55% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.03% | ok |
-| horizontal shear Av required | 0.03% | ok |
-| horizontal shear phiVnh max | 0.03% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
@@ -2260,8 +2260,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 756.8 | 756.8 | +0.0 | ok |
-| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
-| Mu/phiMn | 0.856 | 0.856 | +0.000 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | +0.0 | ok |
+| Mu/phiMn | 0.856 | 0.856 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 59.6 | 59.6 | +0.0 | ok |
 | Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
@@ -2270,7 +2270,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 1538 | 1538 | +0 | ok |
 | fc sustained (psi) | 1491 | 1491 | +0 | ok |
 | live defl (in) | -0.17 | -0.17 | -0.00 | ok |
-| total defl (in) | -0.45 | -0.45 | +0.00 | ok |
+| total defl (in) | -0.45 | -0.45 | -0.00 | ok |
 | losses (%) | 9.8 | 9.8 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -2281,12 +2281,12 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.55% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.03% | ok |
-| horizontal shear Av required | 0.03% | ok |
-| horizontal shear phiVnh max | 0.03% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
@@ -2338,8 +2338,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1109.2 | 1109.3 | -0.0 | ok |
-| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
-| Mu/phiMn | 1.255 | 1.255 | +0.000 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | +0.0 | ok |
+| Mu/phiMn | 1.255 | 1.255 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 73.9 | 73.9 | +0.0 | ok |
 | Vs req'd (kip) | 9.6 | 9.6 | +0.0 | ok |
@@ -2348,7 +2348,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 986 | 986 | +0 | ok |
 | fc sustained (psi) | 986 | 986 | +0 | ok |
 | live defl (in) | -2.62 | -2.62 | +0.00 | ok |
-| total defl (in) | -2.17 | -2.17 | -0.00 | ok |
+| total defl (in) | -2.17 | -2.17 | +0.00 | ok |
 | losses (%) | 13.3 | 13.3 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -2379,8 +2379,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1057.0 | 1057.0 | +0.0 | ok |
-| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
-| Mu/phiMn | 1.196 | 1.196 | +0.000 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | +0.0 | ok |
+| Mu/phiMn | 1.196 | 1.196 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 70.5 | 70.5 | +0.0 | ok |
 | Vs req'd (kip) | 5.5 | 5.5 | +0.0 | ok |
@@ -2388,8 +2388,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 1138 | 1138 | +0 | ok |
 | fc total (psi) | 874 | 874 | +0 | ok |
 | fc sustained (psi) | 848 | 848 | -0 | ok |
-| live defl (in) | -3.25 | -3.25 | -0.00 | ok |
-| total defl (in) | -4.03 | -4.02 | -0.00 | ok |
+| live defl (in) | -3.25 | -3.25 | +0.00 | ok |
+| total defl (in) | -4.02 | -4.02 | +0.00 | ok |
 | losses (%) | 10.9 | 10.9 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -2435,7 +2435,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Mu (kip-ft) | 1057.0 | 1057.0 | +0.0 | ok |
 | phiMn (kip-ft) | 955.3 | 955.3 | -0.0 | ok |
 | Mu/phiMn | 1.105 | 1.105 | +0.000 | ok |
-| fps (ksi) | 269.6 | 269.6 | +0.0 | ok |
+| fps (ksi) | 269.6 | 269.6 | -0.0 | ok |
 | Vu (kip) | 70.5 | 70.5 | +0.0 | ok |
 | Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
 | vuh (psi) | 19.2 | 19.2 | +0.0 | ok |
@@ -2511,8 +2511,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1057.0 | 1057.0 | +0.0 | ok |
-| phiMn (kip-ft) | 916.4 | 916.4 | -0.0 | ok |
-| Mu/phiMn | 1.153 | 1.153 | +0.000 | ok |
+| phiMn (kip-ft) | 916.4 | 916.4 | +0.0 | ok |
+| Mu/phiMn | 1.153 | 1.153 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 70.5 | 70.5 | +0.0 | ok |
 | Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
@@ -2552,8 +2552,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1057.0 | 1057.0 | +0.0 | ok |
-| phiMn (kip-ft) | 916.4 | 916.4 | -0.0 | ok |
-| Mu/phiMn | 1.153 | 1.153 | +0.000 | ok |
+| phiMn (kip-ft) | 916.4 | 916.4 | +0.0 | ok |
+| Mu/phiMn | 1.153 | 1.153 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 70.5 | 70.5 | +0.0 | ok |
 | Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
@@ -2593,8 +2593,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1109.2 | 1109.3 | -0.0 | ok |
-| phiMn (kip-ft) | 1051.4 | 1051.5 | -0.0 | ok |
-| Mu/phiMn | 1.055 | 1.055 | +0.000 | ok |
+| phiMn (kip-ft) | 1051.5 | 1051.5 | +0.0 | ok |
+| Mu/phiMn | 1.055 | 1.055 | -0.000 | ok |
 | fps (ksi) | 269.4 | 269.4 | -0.0 | ok |
 | Vu (kip) | 73.9 | 73.9 | +0.0 | ok |
 | Vs req'd (kip) | 9.6 | 9.6 | +0.0 | ok |
@@ -2603,7 +2603,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 994 | 994 | +0 | ok |
 | fc sustained (psi) | 994 | 994 | +0 | ok |
 | live defl (in) | -1.46 | -1.46 | +0.00 | ok |
-| total defl (in) | -1.06 | -1.06 | +0.00 | ok |
+| total defl (in) | -1.05 | -1.06 | +0.00 | ok |
 | losses (%) | 9.8 | 9.8 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -2634,8 +2634,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1109.2 | 1109.3 | -0.0 | ok |
-| phiMn (kip-ft) | 1051.4 | 1051.4 | -0.0 | ok |
-| Mu/phiMn | 1.055 | 1.055 | +0.000 | ok |
+| phiMn (kip-ft) | 1051.4 | 1051.4 | +0.0 | ok |
+| Mu/phiMn | 1.055 | 1.055 | -0.000 | ok |
 | fps (ksi) | 269.4 | 269.4 | -0.0 | ok |
 | Vu (kip) | 73.9 | 73.9 | +0.0 | ok |
 | Vs req'd (kip) | 9.6 | 9.6 | +0.0 | ok |
@@ -2644,7 +2644,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 949 | 949 | +0 | ok |
 | fc sustained (psi) | 949 | 949 | +0 | ok |
 | live defl (in) | -1.64 | -1.65 | +0.01 | ok |
-| total defl (in) | -1.24 | -1.24 | +0.00 | ok |
+| total defl (in) | -1.24 | -1.24 | +0.01 | ok |
 | losses (%) | 13.1 | 13.1 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -2675,8 +2675,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1057.0 | 1057.0 | +0.0 | ok |
-| phiMn (kip-ft) | 1051.4 | 1051.4 | -0.0 | ok |
-| Mu/phiMn | 1.005 | 1.005 | +0.000 | ok |
+| phiMn (kip-ft) | 1051.5 | 1051.4 | +0.0 | ok |
+| Mu/phiMn | 1.005 | 1.005 | -0.000 | ok |
 | fps (ksi) | 269.4 | 269.4 | -0.0 | ok |
 | Vu (kip) | 70.5 | 70.5 | +0.0 | ok |
 | Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
@@ -2685,7 +2685,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 868 | 868 | +0 | ok |
 | fc sustained (psi) | 824 | 824 | -0 | ok |
 | live defl (in) | -1.80 | -1.81 | +0.00 | ok |
-| total defl (in) | -2.58 | -2.58 | -0.00 | ok |
+| total defl (in) | -2.58 | -2.58 | +0.00 | ok |
 | losses (%) | 10.3 | 10.3 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -2716,8 +2716,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1057.0 | 1057.0 | +0.0 | ok |
-| phiMn (kip-ft) | 1051.5 | 1051.5 | -0.0 | ok |
-| Mu/phiMn | 1.005 | 1.005 | +0.000 | ok |
+| phiMn (kip-ft) | 1051.5 | 1051.5 | +0.0 | ok |
+| Mu/phiMn | 1.005 | 1.005 | -0.000 | ok |
 | fps (ksi) | 269.4 | 269.4 | -0.0 | ok |
 | Vu (kip) | 70.5 | 70.5 | +0.0 | ok |
 | Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
@@ -2794,8 +2794,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1057.0 | 1057.0 | +0.0 | ok |
-| phiMn (kip-ft) | 916.4 | 916.4 | -0.0 | ok |
-| Mu/phiMn | 1.153 | 1.153 | +0.000 | ok |
+| phiMn (kip-ft) | 916.4 | 916.4 | +0.0 | ok |
+| Mu/phiMn | 1.153 | 1.153 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 70.5 | 70.5 | +0.0 | ok |
 | Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
@@ -2835,8 +2835,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1057.0 | 1057.0 | +0.0 | ok |
-| phiMn (kip-ft) | 916.4 | 916.4 | -0.0 | ok |
-| Mu/phiMn | 1.153 | 1.153 | +0.000 | ok |
+| phiMn (kip-ft) | 916.4 | 916.4 | +0.0 | ok |
+| Mu/phiMn | 1.153 | 1.153 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 70.5 | 70.5 | +0.0 | ok |
 | Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
@@ -2876,8 +2876,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1057.0 | 1057.0 | +0.0 | ok |
-| phiMn (kip-ft) | 916.4 | 916.4 | -0.0 | ok |
-| Mu/phiMn | 1.153 | 1.153 | +0.000 | ok |
+| phiMn (kip-ft) | 916.4 | 916.4 | +0.0 | ok |
+| Mu/phiMn | 1.153 | 1.153 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 70.5 | 70.5 | +0.0 | ok |
 | Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
@@ -2917,8 +2917,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1057.0 | 1057.0 | +0.0 | ok |
-| phiMn (kip-ft) | 916.4 | 916.4 | -0.0 | ok |
-| Mu/phiMn | 1.153 | 1.153 | +0.000 | ok |
+| phiMn (kip-ft) | 916.4 | 916.4 | +0.0 | ok |
+| Mu/phiMn | 1.153 | 1.153 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 70.5 | 70.5 | +0.0 | ok |
 | Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
@@ -2958,8 +2958,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1057.0 | 1057.0 | +0.0 | ok |
-| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
-| Mu/phiMn | 1.196 | 1.196 | +0.000 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | +0.0 | ok |
+| Mu/phiMn | 1.196 | 1.196 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 70.5 | 70.5 | +0.0 | ok |
 | Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
@@ -2968,7 +2968,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 885 | 885 | -0 | ok |
 | fc sustained (psi) | 885 | 885 | -0 | ok |
 | live defl (in) | -2.84 | -2.84 | +0.00 | ok |
-| total defl (in) | -3.62 | -3.62 | +0.00 | ok |
+| total defl (in) | -3.61 | -3.62 | +0.00 | ok |
 | losses (%) | 7.1 | 7.1 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -2999,8 +2999,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1057.0 | 1057.0 | +0.0 | ok |
-| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
-| Mu/phiMn | 1.196 | 1.196 | +0.000 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | +0.0 | ok |
+| Mu/phiMn | 1.196 | 1.196 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 70.5 | 70.5 | +0.0 | ok |
 | Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
@@ -3009,7 +3009,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 885 | 885 | -0 | ok |
 | fc sustained (psi) | 885 | 885 | -0 | ok |
 | live defl (in) | -2.84 | -2.84 | +0.00 | ok |
-| total defl (in) | -3.62 | -3.62 | +0.00 | ok |
+| total defl (in) | -3.61 | -3.62 | +0.00 | ok |
 | losses (%) | 7.1 | 7.1 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -3077,8 +3077,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1057.0 | 1057.0 | +0.0 | ok |
-| phiMn (kip-ft) | 883.9 | 883.9 | -0.0 | ok |
-| Mu/phiMn | 1.196 | 1.196 | +0.000 | ok |
+| phiMn (kip-ft) | 883.9 | 883.9 | +0.0 | ok |
+| Mu/phiMn | 1.196 | 1.196 | -0.000 | ok |
 | fps (ksi) | 269.5 | 269.5 | -0.0 | ok |
 | Vu (kip) | 70.5 | 70.5 | +0.0 | ok |
 | Vs req'd (kip) | 4.9 | 4.9 | +0.0 | ok |
@@ -3087,7 +3087,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 885 | 885 | -0 | ok |
 | fc sustained (psi) | 885 | 885 | -0 | ok |
 | live defl (in) | -2.84 | -2.84 | +0.00 | ok |
-| total defl (in) | -3.62 | -3.62 | +0.00 | ok |
+| total defl (in) | -3.61 | -3.62 | +0.00 | ok |
 | losses (%) | 7.1 | 7.1 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -3155,7 +3155,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1051.8 | 1051.8 | +0.0 | ok |
-| phiMn (kip-ft) | 1251.4 | 1251.4 | -0.0 | ok |
+| phiMn (kip-ft) | 1251.4 | 1251.4 | +0.0 | ok |
 | Mu/phiMn | 0.841 | 0.841 | +0.000 | ok |
 | fps (ksi) | 269.1 | 269.1 | -0.0 | ok |
 | Vu (kip) | 67.9 | 67.9 | +0.0 | ok |
@@ -3231,8 +3231,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 639.7 | 639.7 | +0.0 | ok |
-| phiMn (kip-ft) | 869.1 | 869.1 | -0.0 | ok |
-| Mu/phiMn | 0.736 | 0.736 | +0.000 | ok |
+| phiMn (kip-ft) | 869.1 | 869.1 | +0.0 | ok |
+| Mu/phiMn | 0.736 | 0.736 | -0.000 | ok |
 | fps (ksi) | 269.0 | 269.0 | -0.0 | ok |
 | Vu (kip) | 51.2 | 51.2 | +0.0 | ok |
 | Vs req'd (kip) | 23.7 | 23.7 | +0.0 | ok |
@@ -3296,7 +3296,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 52.4 | 52.4 | +0.0 | ok |
-| phiMn (kip-ft) | 35.8 | 35.9 | -0.0 | ok |
+| phiMn (kip-ft) | 35.9 | 35.9 | +0.0 | ok |
 | Mu/phiMn | 1.463 | 1.463 | +0.000 | ok |
 | fps (ksi) | 265.6 | 265.6 | -0.0 | ok |
 | Vu (kip) | 7.0 | 7.0 | +0.0 | ok |
@@ -3315,7 +3315,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer stresses | 0.00% | ok |
 | transfer..construction stresses | 0.01% | ok |
 | in-place stresses | 0.04% | ok |
-| phiMn along member | 0.02% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | horizontal shear vuh | 0.00% | ok |
@@ -3361,7 +3361,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 24.8 | 24.8 | +0.0 | ok |
-| phiMn (kip-ft) | 27.8 | 27.8 | -0.0 | ok |
+| phiMn (kip-ft) | 27.8 | 27.8 | +0.0 | ok |
 | Mu/phiMn | 0.892 | 0.892 | +0.000 | ok |
 | fps (ksi) | 267.0 | 267.0 | -0.0 | ok |
 | Vu (kip) | 3.3 | 3.3 | +0.0 | ok |
@@ -3380,7 +3380,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer stresses | 0.00% | ok |
 | transfer..construction stresses | 0.05% | ok |
 | in-place stresses | 0.04% | ok |
-| phiMn along member | 0.01% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | horizontal shear vuh | 0.00% | ok |
@@ -3424,9 +3424,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 3020.2 | 3020.2 | -0.0 | ok |
-| phiMn (kip-ft) | 4575.4 | 4580.1 | -4.6 (-0.1%) | ok |
-| Mu/phiMn | 0.659 | 0.658 | +0.001 | ok |
-| fps (ksi) | 245.9 | 246.1 | -0.2 (-0.1%) | ok |
+| phiMn (kip-ft) | 4580.1 | 4580.1 | +0.0 | ok |
+| Mu/phiMn | 0.658 | 0.658 | -0.000 | ok |
+| fps (ksi) | 245.2 | 245.2 | +0.0 | ok |
 | Vu (kip) | 335.6 | 335.6 | -0.0 | ok |
 | Vs req'd (kip) | 207.0 | 207.0 | -0.0 | ok |
 | vuh (psi) | 437.0 | 437.0 | -0.0 | ok |
@@ -3434,7 +3434,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 2243 | 2243 | -0 | ok |
 | fc sustained (psi) | 1716 | 1716 | -0 | ok |
 | live defl (in) | -0.10 | -0.10 | -0.00 | ok |
-| total defl (in) | -0.29 | -0.28 | -0.00 | ok |
+| total defl (in) | -0.28 | -0.28 | -0.00 | ok |
 | losses (%) | 14.5 | 14.5 | +0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -3445,12 +3445,12 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.11% | ok |
-| phiVn along member | 0.02% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.02% | ok |
-| horizontal shear Av required | 0.09% | ok |
-| horizontal shear phiVnh max | 0.02% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
@@ -3460,10 +3460,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.02% | ok |
+| Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
-| Vcw along member (every combination) | 0.02% | ok |
-| discrete points: Mu, Vc, phiMn | 0.10% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+| discrete points: Mu, Vc, phiMn | 0.00% | ok |
 | discrete points: final losses | 0.00% | ok |
 
 ## T-Inverted T 60ft fc7000
@@ -3471,9 +3471,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 5540.4 | 5540.4 | +0.0 | ok |
-| phiMn (kip-ft) | 4724.1 | 4727.6 | -3.6 (-0.1%) | ok |
-| Mu/phiMn | 1.173 | 1.172 | +0.001 | ok |
-| fps (ksi) | 253.2 | 253.4 | -0.2 (-0.1%) | ok |
+| phiMn (kip-ft) | 4727.6 | 4727.6 | +0.0 | ok |
+| Mu/phiMn | 1.172 | 1.172 | -0.000 | ok |
+| fps (ksi) | 253.4 | 253.4 | -0.0 | ok |
 | Vu (kip) | 369.4 | 369.4 | +0.0 | ok |
 | Vs req'd (kip) | 267.6 | 267.6 | +0.0 | ok |
 | vuh (psi) | 480.9 | 480.9 | +0.0 | ok |
@@ -3481,7 +3481,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 4835 | 4835 | +0 | ok |
 | fc sustained (psi) | 3950 | 3950 | +0 | ok |
 | live defl (in) | -2.13 | -2.11 | -0.02 (+0.9%) | ok |
-| total defl (in) | -6.09 | -7.02 | +0.92 (-13.2%) | KNOWN |
+| total defl (in) | -6.09 | -7.02 | +0.93 (-13.2%) | KNOWN |
 | losses (%) | 9.5 | 9.5 | -0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -3492,12 +3492,12 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.11% | ok |
-| phiVn along member | 0.02% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.02% | ok |
-| horizontal shear Av required | 0.08% | ok |
-| horizontal shear phiVnh max | 0.02% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
@@ -3509,10 +3509,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.02% | ok |
+| Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
-| Vcw along member (every combination) | 0.02% | ok |
-| discrete points: Mu, Vc, phiMn | 0.11% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+| discrete points: Mu, Vc, phiMn | 0.00% | ok |
 | discrete points: final losses | 0.00% | ok |
 
 ## T-Inverted T bearing
@@ -3520,9 +3520,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 3692.1 | 3692.1 | +0.0 | ok |
-| phiMn (kip-ft) | 4729.6 | 4733.2 | -3.6 (-0.1%) | ok |
-| Mu/phiMn | 0.778 | 0.777 | +0.001 | ok |
-| fps (ksi) | 253.4 | 253.6 | -0.2 (-0.1%) | ok |
+| phiMn (kip-ft) | 4733.2 | 4733.2 | +0.0 | ok |
+| Mu/phiMn | 0.777 | 0.777 | -0.000 | ok |
+| fps (ksi) | 252.5 | 252.5 | +0.0 | ok |
 | Vu (kip) | 301.5 | 301.5 | +0.0 | ok |
 | Vs req'd (kip) | 161.6 | 161.6 | +0.0 | ok |
 | vuh (psi) | 392.6 | 392.6 | +0.0 | ok |
@@ -3541,12 +3541,12 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.11% | ok |
-| phiVn along member | 0.07% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.07% | ok |
-| horizontal shear Av required | 0.38% | ok |
-| horizontal shear phiVnh max | 0.07% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
@@ -3555,9 +3555,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.07% | ok |
+| Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
-| Vcw along member (every combination) | 0.07% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -3588,9 +3588,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 3847.5 | 3847.5 | +0.0 | ok |
-| phiMn (kip-ft) | 4755.5 | 4758.9 | -3.3 (-0.1%) | ok |
-| Mu/phiMn | 0.809 | 0.808 | +0.001 | ok |
-| fps (ksi) | 253.5 | 253.7 | -0.2 (-0.1%) | ok |
+| phiMn (kip-ft) | 4758.9 | 4758.9 | -0.0 | ok |
+| Mu/phiMn | 0.808 | 0.808 | +0.000 | ok |
+| fps (ksi) | 253.7 | 253.7 | +0.0 | ok |
 | Vu (kip) | 307.8 | 307.8 | +0.0 | ok |
 | Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
 | vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
@@ -3598,7 +3598,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
 | live defl (in) | -0.34 | -0.33 | -0.00 | ok |
-| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.00 | ok |
 | losses (%) | 11.5 | 11.5 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -3609,12 +3609,12 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.11% | ok |
-| phiVn along member | 0.03% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.03% | ok |
-| horizontal shear Av required | 0.21% | ok |
-| horizontal shear phiVnh max | 0.03% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
@@ -3623,9 +3623,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.03% | ok |
+| Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
-| Vcw along member (every combination) | 0.03% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | dap | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -3721,9 +3721,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 3847.5 | 3847.5 | +0.0 | ok |
-| phiMn (kip-ft) | 4755.5 | 4758.9 | -3.3 (-0.1%) | ok |
-| Mu/phiMn | 0.809 | 0.808 | +0.001 | ok |
-| fps (ksi) | 253.5 | 253.7 | -0.2 (-0.1%) | ok |
+| phiMn (kip-ft) | 4758.9 | 4758.9 | -0.0 | ok |
+| Mu/phiMn | 0.808 | 0.808 | +0.000 | ok |
+| fps (ksi) | 253.7 | 253.7 | +0.0 | ok |
 | Vu (kip) | 307.8 | 307.8 | +0.0 | ok |
 | Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
 | vuh (psi) | 124.7 | 124.7 | +0.0 | ok |
@@ -3731,7 +3731,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
 | live defl (in) | -0.34 | -0.33 | -0.00 | ok |
-| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.00 | ok |
 | losses (%) | 11.5 | 11.5 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -3742,8 +3742,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.11% | ok |
-| phiVn along member | 0.03% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | horizontal shear vuh | 0.00% | ok |
 | horizontal shear Av required | 0.00% | ok |
@@ -3756,18 +3756,18 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.03% | ok |
+| Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
-| Vcw along member (every combination) | 0.03% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## T-Inverted T hs composite
 
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 3847.5 | 3847.5 | +0.0 | ok |
-| phiMn (kip-ft) | 4755.5 | 4758.9 | -3.3 (-0.1%) | ok |
-| Mu/phiMn | 0.809 | 0.808 | +0.001 | ok |
-| fps (ksi) | 253.5 | 253.7 | -0.2 (-0.1%) | ok |
+| phiMn (kip-ft) | 4758.9 | 4758.9 | -0.0 | ok |
+| Mu/phiMn | 0.808 | 0.808 | +0.000 | ok |
+| fps (ksi) | 253.7 | 253.7 | +0.0 | ok |
 | Vu (kip) | 307.8 | 307.8 | +0.0 | ok |
 | Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
 | vuh (psi) | 150.9 | 150.9 | -0.0 | ok |
@@ -3775,7 +3775,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
 | live defl (in) | -0.34 | -0.33 | -0.00 | ok |
-| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.00 | ok |
 | losses (%) | 11.5 | 11.5 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -3786,12 +3786,12 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.11% | ok |
-| phiVn along member | 0.03% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.03% | ok |
-| horizontal shear Av required | 0.03% | ok |
-| horizontal shear phiVnh max | 0.03% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
@@ -3800,18 +3800,18 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.03% | ok |
+| Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
-| Vcw along member (every combination) | 0.03% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## T-Inverted T hs mue
 
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 3847.5 | 3847.5 | +0.0 | ok |
-| phiMn (kip-ft) | 4755.5 | 4758.9 | -3.3 (-0.1%) | ok |
-| Mu/phiMn | 0.809 | 0.808 | +0.001 | ok |
-| fps (ksi) | 253.5 | 253.7 | -0.2 (-0.1%) | ok |
+| phiMn (kip-ft) | 4758.9 | 4758.9 | -0.0 | ok |
+| Mu/phiMn | 0.808 | 0.808 | +0.000 | ok |
+| fps (ksi) | 253.7 | 253.7 | +0.0 | ok |
 | Vu (kip) | 307.8 | 307.8 | +0.0 | ok |
 | Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
 | vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
@@ -3819,7 +3819,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
 | live defl (in) | -0.34 | -0.33 | -0.00 | ok |
-| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.00 | ok |
 | losses (%) | 11.5 | 11.5 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -3830,12 +3830,12 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.11% | ok |
-| phiVn along member | 0.03% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.03% | ok |
-| horizontal shear Av required | 0.21% | ok |
-| horizontal shear phiVnh max | 0.03% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
@@ -3844,18 +3844,18 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.03% | ok |
+| Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
-| Vcw along member (every combination) | 0.03% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## T-Inverted T humid50 fci3500
 
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 3847.5 | 3847.5 | -0.0 | ok |
-| phiMn (kip-ft) | 4753.1 | 4756.6 | -3.4 (-0.1%) | ok |
-| Mu/phiMn | 0.809 | 0.809 | +0.001 | ok |
-| fps (ksi) | 253.1 | 253.3 | -0.2 (-0.1%) | ok |
+| phiMn (kip-ft) | 4756.6 | 4756.6 | -0.0 | ok |
+| Mu/phiMn | 0.809 | 0.809 | -0.000 | ok |
+| fps (ksi) | 253.3 | 253.3 | +0.0 | ok |
 | Vu (kip) | 307.8 | 307.8 | -0.0 | ok |
 | Vs req'd (kip) | 170.0 | 170.0 | -0.0 | ok |
 | vuh (psi) | 400.8 | 400.8 | -0.0 | ok |
@@ -3874,12 +3874,12 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.11% | ok |
-| phiVn along member | 0.04% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.04% | ok |
-| horizontal shear Av required | 0.26% | ok |
-| horizontal shear phiVnh max | 0.04% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
@@ -3889,10 +3889,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.04% | ok |
+| Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
-| Vcw along member (every combination) | 0.04% | ok |
-| discrete points: Mu, Vc, phiMn | 0.10% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+| discrete points: Mu, Vc, phiMn | 0.00% | ok |
 | discrete points: final losses | 0.00% | ok |
 
 ## T-Inverted T point loads
@@ -3900,9 +3900,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 4673.2 | 4673.2 | -0.0 | ok |
-| phiMn (kip-ft) | 4707.3 | 4711.0 | -3.7 (-0.1%) | ok |
-| Mu/phiMn | 0.987 | 0.986 | +0.001 | ok |
-| fps (ksi) | 253.6 | 253.9 | -0.2 (-0.1%) | ok |
+| phiMn (kip-ft) | 4711.0 | 4711.0 | +0.0 | ok |
+| Mu/phiMn | 0.986 | 0.986 | -0.000 | ok |
+| fps (ksi) | 251.8 | 251.8 | -0.0 | ok |
 | Vu (kip) | 368.6 | 368.6 | -0.0 | ok |
 | Vs req'd (kip) | 251.1 | 251.1 | -0.0 | ok |
 | vuh (psi) | 480.0 | 480.0 | -0.0 | ok |
@@ -3910,7 +3910,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3591 | 3591 | -0 | ok |
 | fc sustained (psi) | 2642 | 2642 | -0 | ok |
 | live defl (in) | -0.93 | -0.92 | -0.01 | ok |
-| total defl (in) | -2.16 | -2.15 | -0.01 (+0.5%) | ok |
+| total defl (in) | -2.16 | -2.15 | -0.01 | ok |
 | losses (%) | 10.8 | 10.8 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -3921,12 +3921,12 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.02% | ok |
-| phiMn along member | 0.11% | ok |
-| phiVn along member | 0.03% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.03% | ok |
-| horizontal shear Av required | 0.17% | ok |
-| horizontal shear phiVnh max | 0.03% | ok |
+| horizontal shear vuh | 0.01% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
@@ -3936,10 +3936,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.03% | ok |
+| Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
-| Vcw along member (every combination) | 0.03% | ok |
-| discrete points: Mu, Vc, phiMn | 0.09% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+| discrete points: Mu, Vc, phiMn | 0.00% | ok |
 | discrete points: final losses | 0.00% | ok |
 
 ## T-Inverted T top steel fy40
@@ -3947,9 +3947,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 3847.5 | 3847.5 | +0.0 | ok |
-| phiMn (kip-ft) | 4780.9 | 4780.3 | +0.7 (+0.0%) | ok |
-| Mu/phiMn | 0.805 | 0.805 | -0.000 | ok |
-| fps (ksi) | 254.2 | 254.2 | -0.0 | ok |
+| phiMn (kip-ft) | 4780.3 | 4780.3 | -0.0 | ok |
+| Mu/phiMn | 0.805 | 0.805 | +0.000 | ok |
+| fps (ksi) | 254.2 | 254.2 | +0.0 | ok |
 | Vu (kip) | 307.8 | 307.8 | +0.0 | ok |
 | Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
 | vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
@@ -3957,7 +3957,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3060 | 3060 | +0 | ok |
 | fc sustained (psi) | 2431 | 2431 | +0 | ok |
 | live defl (in) | -0.32 | -0.32 | -0.00 | ok |
-| total defl (in) | -1.34 | -1.33 | -0.00 | ok |
+| total defl (in) | -1.33 | -1.33 | -0.00 | ok |
 | losses (%) | 11.6 | 11.6 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -3968,12 +3968,12 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.04% | ok |
-| phiVn along member | 0.01% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.01% | ok |
-| horizontal shear Av required | 0.06% | ok |
-| horizontal shear phiVnh max | 0.01% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
@@ -3983,18 +3983,18 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.01% | ok |
-| Vci along member (every combination) | 0.01% | ok |
-| Vcw along member (every combination) | 0.01% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## T-Inverted T top steel fy75
 
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 3847.5 | 3847.5 | +0.0 | ok |
-| phiMn (kip-ft) | 4780.9 | 4780.3 | +0.6 (+0.0%) | ok |
-| Mu/phiMn | 0.805 | 0.805 | -0.000 | ok |
-| fps (ksi) | 254.2 | 254.2 | -0.0 | ok |
+| phiMn (kip-ft) | 4780.3 | 4780.3 | -0.0 | ok |
+| Mu/phiMn | 0.805 | 0.805 | +0.000 | ok |
+| fps (ksi) | 254.2 | 254.2 | +0.0 | ok |
 | Vu (kip) | 307.8 | 307.8 | +0.0 | ok |
 | Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
 | vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
@@ -4002,7 +4002,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3060 | 3060 | +0 | ok |
 | fc sustained (psi) | 2431 | 2431 | +0 | ok |
 | live defl (in) | -0.32 | -0.32 | -0.00 | ok |
-| total defl (in) | -1.34 | -1.33 | -0.00 | ok |
+| total defl (in) | -1.33 | -1.33 | -0.00 | ok |
 | losses (%) | 11.6 | 11.6 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -4013,12 +4013,12 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.04% | ok |
-| phiVn along member | 0.01% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.01% | ok |
-| horizontal shear Av required | 0.06% | ok |
-| horizontal shear phiVnh max | 0.01% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
@@ -4028,18 +4028,18 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.01% | ok |
-| Vci along member (every combination) | 0.01% | ok |
-| Vcw along member (every combination) | 0.01% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## T-Inverted T top steel
 
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 3847.5 | 3847.5 | +0.0 | ok |
-| phiMn (kip-ft) | 4780.9 | 4780.3 | +0.6 (+0.0%) | ok |
-| Mu/phiMn | 0.805 | 0.805 | -0.000 | ok |
-| fps (ksi) | 254.2 | 254.2 | -0.0 | ok |
+| phiMn (kip-ft) | 4780.3 | 4780.3 | -0.0 | ok |
+| Mu/phiMn | 0.805 | 0.805 | +0.000 | ok |
+| fps (ksi) | 254.2 | 254.2 | +0.0 | ok |
 | Vu (kip) | 307.8 | 307.8 | +0.0 | ok |
 | Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
 | vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
@@ -4047,7 +4047,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3060 | 3060 | +0 | ok |
 | fc sustained (psi) | 2431 | 2431 | +0 | ok |
 | live defl (in) | -0.32 | -0.32 | -0.00 | ok |
-| total defl (in) | -1.34 | -1.33 | -0.00 | ok |
+| total defl (in) | -1.33 | -1.33 | -0.00 | ok |
 | losses (%) | 11.6 | 11.6 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -4058,12 +4058,12 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.04% | ok |
-| phiVn along member | 0.01% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.01% | ok |
-| horizontal shear Av required | 0.06% | ok |
-| horizontal shear phiVnh max | 0.01% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
@@ -4072,9 +4072,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.01% | ok |
-| Vci along member (every combination) | 0.01% | ok |
-| Vcw along member (every combination) | 0.01% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -4105,9 +4105,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 3847.5 | 3847.5 | +0.0 | ok |
-| phiMn (kip-ft) | 4755.5 | 4758.9 | -3.3 (-0.1%) | ok |
-| Mu/phiMn | 0.809 | 0.808 | +0.001 | ok |
-| fps (ksi) | 253.5 | 253.7 | -0.2 (-0.1%) | ok |
+| phiMn (kip-ft) | 4758.9 | 4758.9 | -0.0 | ok |
+| Mu/phiMn | 0.808 | 0.808 | +0.000 | ok |
+| fps (ksi) | 253.7 | 253.7 | +0.0 | ok |
 | Vu (kip) | 307.8 | 307.8 | +0.0 | ok |
 | Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
 | vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
@@ -4115,7 +4115,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
 | live defl (in) | -0.34 | -0.33 | -0.00 | ok |
-| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.00 | ok |
 | losses (%) | 11.5 | 11.5 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -4126,33 +4126,33 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.11% | ok |
-| phiVn along member | 0.03% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.03% | ok |
-| horizontal shear Av required | 0.21% | ok |
-| horizontal shear phiVnh max | 0.03% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tu | 0.00% | ok |
-| torsion TuMax (ACI, Eriksson Ao) | 0.01% | ok |
+| torsion TuMax (ACI, Eriksson Ao) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.03% | ok |
+| Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
-| Vcw along member (every combination) | 0.03% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## T-Inverted T untopped
 
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 3744.4 | 3744.4 | -0.0 | ok |
-| phiMn (kip-ft) | 3608.4 | 3616.7 | -8.4 (-0.2%) | ok |
-| Mu/phiMn | 1.038 | 1.035 | +0.002 (+0.2%) | ok |
-| fps (ksi) | 244.4 | 244.9 | -0.4 (-0.2%) | ok |
+| phiMn (kip-ft) | 3616.7 | 3616.7 | -0.0 | ok |
+| Mu/phiMn | 1.035 | 1.035 | +0.000 | ok |
+| fps (ksi) | 244.9 | 244.9 | -0.0 | ok |
 | Vu (kip) | 299.5 | 299.5 | +0.0 | ok |
 | Vs req'd (kip) | 159.0 | 159.0 | +0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
@@ -4160,7 +4160,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3735 | 3735 | -0 | ok |
 | fc sustained (psi) | 2505 | 2505 | -0 | ok |
 | live defl (in) | -0.70 | -0.71 | +0.00 | ok |
-| total defl (in) | -1.61 | -1.61 | -0.00 | ok |
+| total defl (in) | -1.61 | -1.61 | +0.00 | ok |
 | losses (%) | 11.7 | 11.7 | +0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -4171,8 +4171,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.92% | ok |
-| phiVn along member | 0.02% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
@@ -4182,9 +4182,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.02% | ok |
-| Vci along member (every combination) | 0.02% | ok |
-| Vcw along member (every combination) | 0.02% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -4215,9 +4215,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 3847.5 | 3847.5 | -0.0 | ok |
-| phiMn (kip-ft) | 4755.5 | 4758.9 | -3.3 (-0.1%) | ok |
-| Mu/phiMn | 0.809 | 0.808 | +0.001 | ok |
-| fps (ksi) | 253.5 | 253.7 | -0.2 (-0.1%) | ok |
+| phiMn (kip-ft) | 4758.9 | 4758.9 | -0.0 | ok |
+| Mu/phiMn | 0.808 | 0.808 | -0.000 | ok |
+| fps (ksi) | 253.7 | 253.7 | +0.0 | ok |
 | Vu (kip) | 307.8 | 307.8 | -0.0 | ok |
 | Vs req'd (kip) | 170.0 | 170.0 | -0.0 | ok |
 | vuh (psi) | 400.8 | 400.8 | -0.0 | ok |
@@ -4225,7 +4225,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3129 | 3129 | -0 | ok |
 | fc sustained (psi) | 2493 | 2493 | -0 | ok |
 | live defl (in) | -0.34 | -0.33 | -0.00 | ok |
-| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.00 | ok |
 | losses (%) | 11.5 | 11.5 | +0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -4236,12 +4236,12 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.11% | ok |
-| phiVn along member | 0.03% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.03% | ok |
-| horizontal shear Av required | 0.21% | ok |
-| horizontal shear phiVnh max | 0.03% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
@@ -4251,10 +4251,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.03% | ok |
+| Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
-| Vcw along member (every combination) | 0.03% | ok |
-| discrete points: Mu, Vc, phiMn | 0.07% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+| discrete points: Mu, Vc, phiMn | 0.00% | ok |
 | discrete points: final losses | 0.00% | ok |
 
 ## T-Inverted T
@@ -4262,9 +4262,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 3847.5 | 3847.5 | +0.0 | ok |
-| phiMn (kip-ft) | 4755.5 | 4758.9 | -3.3 (-0.1%) | ok |
-| Mu/phiMn | 0.809 | 0.808 | +0.001 | ok |
-| fps (ksi) | 253.5 | 253.7 | -0.2 (-0.1%) | ok |
+| phiMn (kip-ft) | 4758.9 | 4758.9 | -0.0 | ok |
+| Mu/phiMn | 0.808 | 0.808 | +0.000 | ok |
+| fps (ksi) | 253.7 | 253.7 | +0.0 | ok |
 | Vu (kip) | 307.8 | 307.8 | +0.0 | ok |
 | Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
 | vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
@@ -4272,7 +4272,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
 | live defl (in) | -0.34 | -0.33 | -0.00 | ok |
-| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.00 | ok |
 | losses (%) | 11.5 | 11.5 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -4283,12 +4283,12 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.11% | ok |
-| phiVn along member | 0.03% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.03% | ok |
-| horizontal shear Av required | 0.21% | ok |
-| horizontal shear phiVnh max | 0.03% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
@@ -4298,9 +4298,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.03% | ok |
+| Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
-| Vcw along member (every combination) | 0.03% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
@@ -4331,9 +4331,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1635.5 | 1635.5 | -0.0 | ok |
-| phiMn (kip-ft) | 3654.3 | 3659.4 | -5.1 (-0.1%) | ok |
-| Mu/phiMn | 0.446 | 0.445 | +0.001 | ok |
-| fps (ksi) | 241.3 | 241.5 | -0.2 (-0.1%) | ok |
+| phiMn (kip-ft) | 3659.4 | 3659.4 | +0.0 | ok |
+| Mu/phiMn | 0.445 | 0.445 | -0.000 | ok |
+| fps (ksi) | 240.0 | 240.0 | +0.0 | ok |
 | Vu (kip) | 181.7 | 181.7 | +0.0 | ok |
 | Vs req'd (kip) | 159.1 | 159.1 | -0.0 | ok |
 | vuh (psi) | 236.6 | 236.6 | -0.0 | ok |
@@ -4341,7 +4341,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 1648 | 1648 | -0 | ok |
 | fc sustained (psi) | 1648 | 1648 | -0 | ok |
 | live defl (in) | -0.06 | -0.06 | -0.00 | ok |
-| total defl (in) | 0.00 | 0.00 | -0.00 | ok |
+| total defl (in) | -0.00 | 0.00 | -0.00 | ok |
 | losses (%) | 16.5 | 16.5 | +0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -4352,25 +4352,28 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.15% | ok |
-| phiVn along member | 0.01% | ok |
+| phiMn along member | 0.01% | ok |
+| phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.04% | ok |
-| horizontal shear Av required | 0.04% | ok |
-| horizontal shear phiVnh max | 0.04% | ok |
-| torsion At/s required | 0.05% | ok |
-| torsion Al required | 0.04% | ok |
-| torsion Tc / Tmin | 0.01% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
 | torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| cracked fraction f (L beam, every combination) | 0.00% | ok |
+| live deflection along member (L beam) | 0.00% | ok |
+| total deflection along member (L beam) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.01% | ok |
-| Vci along member (every combination) | 0.03% | ok |
-| Vcw along member (every combination) | 0.01% | ok |
-| discrete points: Mu, Vc, phiMn | 0.14% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+| discrete points: Mu, Vc, phiMn | 0.00% | ok |
 | discrete points: final losses | 0.00% | ok |
 
 ## T-L Beam 60ft fc7000
@@ -4378,17 +4381,17 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 3098.0 | 3098.0 | +0.0 | ok |
-| phiMn (kip-ft) | 3815.9 | 3819.4 | -3.6 (-0.1%) | ok |
-| Mu/phiMn | 0.812 | 0.811 | +0.001 | ok |
-| fps (ksi) | 250.8 | 251.0 | -0.2 (-0.1%) | ok |
+| phiMn (kip-ft) | 3819.4 | 3819.4 | +0.0 | ok |
+| Mu/phiMn | 0.811 | 0.811 | -0.000 | ok |
+| fps (ksi) | 251.0 | 251.0 | +0.0 | ok |
 | Vu (kip) | 206.5 | 206.5 | -0.0 | ok |
 | Vs req'd (kip) | 191.4 | 191.4 | -0.0 | ok |
 | vuh (psi) | 268.9 | 268.9 | -0.0 | ok |
 | ft any fibre (psi) | 823 | 823 | +0 | ok |
 | fc total (psi) | 2746 | 2746 | +0 | ok |
 | fc sustained (psi) | 2168 | 2168 | +0 | ok |
-| live defl (in) | -0.44 | -0.51 | +0.07 (-14.6%) | KNOWN |
-| total defl (in) | -2.07 | -2.14 | +0.07 (-3.4%) | ok |
+| live defl (in) | -0.51 | -0.51 | -0.00 | ok |
+| total defl (in) | -2.14 | -2.14 | -0.00 | ok |
 | losses (%) | 10.1 | 10.1 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -4399,25 +4402,28 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.15% | ok |
+| phiMn along member | 0.01% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.02% | ok |
-| horizontal shear Av required | 0.09% | ok |
-| horizontal shear phiVnh max | 0.02% | ok |
-| torsion At/s required | 0.10% | ok |
-| torsion Al required | 0.02% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| cracked fraction f (L beam, every combination) | 0.00% | ok |
+| live deflection along member (L beam) | 0.40% | KNOWN |
+| total deflection along member (L beam) | 0.09% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
-| Vci along member (every combination) | 0.01% | ok |
+| Vci along member (every combination) | 0.00% | ok |
 | Vcw along member (every combination) | 0.00% | ok |
-| discrete points: Mu, Vc, phiMn | 0.14% | ok |
+| discrete points: Mu, Vc, phiMn | 0.00% | ok |
 | discrete points: final losses | 0.00% | ok |
 
 ## T-L Beam bearing
@@ -4425,9 +4431,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 2108.0 | 2108.0 | +0.0 | ok |
-| phiMn (kip-ft) | 3798.2 | 3802.1 | -3.9 (-0.1%) | ok |
-| Mu/phiMn | 0.550 | 0.550 | +0.001 | ok |
-| fps (ksi) | 250.4 | 250.7 | -0.3 (-0.1%) | ok |
+| phiMn (kip-ft) | 3802.1 | 3802.1 | +0.0 | ok |
+| Mu/phiMn | 0.550 | 0.550 | +0.000 | ok |
+| fps (ksi) | 248.4 | 248.4 | +0.0 | ok |
 | Vu (kip) | 170.4 | 170.4 | +0.0 | ok |
 | Vs req'd (kip) | 137.4 | 137.4 | +0.0 | ok |
 | vuh (psi) | 221.8 | 221.8 | +0.0 | ok |
@@ -4446,22 +4452,25 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.15% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.01% | ok |
-| horizontal shear Av required | 0.01% | ok |
-| horizontal shear phiVnh max | 0.01% | ok |
-| torsion At/s required | 0.15% | ok |
-| torsion Al required | 0.01% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| cracked fraction f (L beam, every combination) | 0.00% | ok |
+| live deflection along member (L beam) | 0.00% | ok |
+| total deflection along member (L beam) | 0.01% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
-| Vci along member (every combination) | 0.01% | ok |
+| Vci along member (every combination) | 0.00% | ok |
 | Vcw along member (every combination) | 0.00% | ok |
 
 | bearing | dt_solver | Eriksson | Diff | Status |
@@ -4493,9 +4502,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 2151.4 | 2151.4 | +0.0 | ok |
-| phiMn (kip-ft) | 3812.1 | 3815.9 | -3.8 (-0.1%) | ok |
-| Mu/phiMn | 0.561 | 0.560 | +0.001 | ok |
-| fps (ksi) | 250.5 | 250.7 | -0.2 (-0.1%) | ok |
+| phiMn (kip-ft) | 3815.9 | 3815.9 | +0.0 | ok |
+| Mu/phiMn | 0.560 | 0.560 | -0.000 | ok |
+| fps (ksi) | 249.1 | 249.1 | +0.0 | ok |
 | Vu (kip) | 172.1 | 172.1 | +0.0 | ok |
 | Vs req'd (kip) | 139.7 | 139.7 | +0.0 | ok |
 | vuh (psi) | 224.1 | 224.1 | +0.0 | ok |
@@ -4514,16 +4523,19 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.15% | ok |
+| phiMn along member | 0.01% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.01% | ok |
-| horizontal shear Av required | 0.01% | ok |
-| horizontal shear phiVnh max | 0.01% | ok |
-| torsion At/s required | 0.02% | ok |
-| torsion Al required | 0.01% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| cracked fraction f (L beam, every combination) | 0.00% | ok |
+| live deflection along member (L beam) | 0.00% | ok |
+| total deflection along member (L beam) | 0.01% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
@@ -4595,9 +4607,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 2151.4 | 2151.4 | +0.0 | ok |
-| phiMn (kip-ft) | 3803.5 | 3807.5 | -4.0 (-0.1%) | ok |
-| Mu/phiMn | 0.562 | 0.561 | +0.001 | ok |
-| fps (ksi) | 250.0 | 250.3 | -0.3 (-0.1%) | ok |
+| phiMn (kip-ft) | 3807.5 | 3807.5 | +0.0 | ok |
+| Mu/phiMn | 0.561 | 0.561 | +0.000 | ok |
+| fps (ksi) | 248.3 | 248.3 | +0.0 | ok |
 | Vu (kip) | 172.1 | 172.1 | +0.0 | ok |
 | Vs req'd (kip) | 139.7 | 139.7 | +0.0 | ok |
 | vuh (psi) | 224.1 | 224.1 | +0.0 | ok |
@@ -4605,7 +4617,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 1721 | 1721 | +0 | ok |
 | fc sustained (psi) | 1596 | 1596 | -0 | ok |
 | live defl (in) | -0.15 | -0.15 | -0.00 | ok |
-| total defl (in) | -0.06 | -0.05 | -0.00 | ok |
+| total defl (in) | -0.05 | -0.05 | -0.00 | ok |
 | losses (%) | 16.0 | 16.0 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -4616,25 +4628,28 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.15% | ok |
+| phiMn along member | 0.01% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.01% | ok |
-| horizontal shear Av required | 0.01% | ok |
-| horizontal shear phiVnh max | 0.01% | ok |
-| torsion At/s required | 0.02% | ok |
-| torsion Al required | 0.01% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| cracked fraction f (L beam, every combination) | 0.00% | ok |
+| live deflection along member (L beam) | 0.00% | ok |
+| total deflection along member (L beam) | 0.01% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
 | Vc along member (every combination) | 0.00% | ok |
-| Vci along member (every combination) | 0.01% | ok |
+| Vci along member (every combination) | 0.00% | ok |
 | Vcw along member (every combination) | 0.00% | ok |
-| discrete points: Mu, Vc, phiMn | 0.13% | ok |
+| discrete points: Mu, Vc, phiMn | 0.00% | ok |
 | discrete points: final losses | 0.00% | ok |
 
 ## T-L Beam point loads
@@ -4642,17 +4657,17 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 2980.9 | 2980.9 | -0.0 | ok |
-| phiMn (kip-ft) | 3763.4 | 3767.6 | -4.2 (-0.1%) | ok |
-| Mu/phiMn | 0.787 | 0.786 | +0.001 | ok |
-| fps (ksi) | 250.7 | 251.0 | -0.3 (-0.1%) | ok |
+| phiMn (kip-ft) | 3767.6 | 3767.6 | -0.0 | ok |
+| Mu/phiMn | 0.786 | 0.786 | -0.000 | ok |
+| fps (ksi) | 246.7 | 246.7 | -0.0 | ok |
 | Vu (kip) | 233.0 | 233.0 | -0.0 | ok |
 | Vs req'd (kip) | 195.6 | 195.6 | -0.0 | ok |
 | vuh (psi) | 303.3 | 303.3 | -0.0 | ok |
 | ft any fibre (psi) | 572 | 572 | -0 | ok |
 | fc total (psi) | 2286 | 2286 | -0 | ok |
 | fc sustained (psi) | 1624 | 1624 | +0 | ok |
-| live defl (in) | -0.29 | -0.29 | -0.00 | ok |
-| total defl (in) | -0.53 | -0.53 | -0.00 | ok |
+| live defl (in) | -0.29 | -0.29 | +0.00 | ok |
+| total defl (in) | -0.53 | -0.53 | +0.00 | ok |
 | losses (%) | 13.2 | 13.2 | +0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -4663,17 +4678,20 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.03% | ok |
-| phiMn along member | 0.15% | ok |
+| phiMn along member | 0.01% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | horizontal shear vuh | 0.05% | ok |
-| horizontal shear Av required | 0.04% | ok |
-| horizontal shear phiVnh max | 0.01% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
 | torsion At/s required | 0.03% | ok |
-| torsion Al required | 0.01% | ok |
+| torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| cracked fraction f (L beam, every combination) | 0.00% | ok |
+| live deflection along member (L beam) | 0.00% | ok |
+| total deflection along member (L beam) | 0.04% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
@@ -4681,7 +4699,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
 | Vcw along member (every combination) | 0.00% | ok |
-| discrete points: Mu, Vc, phiMn | 0.13% | ok |
+| discrete points: Mu, Vc, phiMn | 0.00% | ok |
 | discrete points: final losses | 0.00% | ok |
 
 ## T-L Beam top steel
@@ -4689,9 +4707,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 2151.4 | 2151.4 | +0.0 | ok |
-| phiMn (kip-ft) | 3826.6 | 3828.0 | -1.5 (-0.0%) | ok |
-| Mu/phiMn | 0.559 | 0.558 | +0.000 | ok |
-| fps (ksi) | 250.9 | 251.1 | -0.2 (-0.1%) | ok |
+| phiMn (kip-ft) | 3828.0 | 3828.0 | -0.0 | ok |
+| Mu/phiMn | 0.558 | 0.558 | +0.000 | ok |
+| fps (ksi) | 249.5 | 249.5 | +0.0 | ok |
 | Vu (kip) | 172.1 | 172.1 | +0.0 | ok |
 | Vs req'd (kip) | 139.7 | 139.7 | +0.0 | ok |
 | vuh (psi) | 224.1 | 224.1 | +0.0 | ok |
@@ -4699,7 +4717,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 1682 | 1682 | +0 | ok |
 | fc sustained (psi) | 1639 | 1639 | -0 | ok |
 | live defl (in) | -0.15 | -0.15 | -0.00 | ok |
-| total defl (in) | -0.17 | -0.16 | -0.00 | ok |
+| total defl (in) | -0.16 | -0.16 | -0.00 | ok |
 | losses (%) | 14.1 | 14.1 | -0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -4710,16 +4728,19 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.09% | ok |
+| phiMn along member | 0.01% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.01% | ok |
-| horizontal shear Av required | 0.01% | ok |
-| horizontal shear phiVnh max | 0.01% | ok |
-| torsion At/s required | 0.07% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| cracked fraction f (L beam, every combination) | 0.00% | ok |
+| live deflection along member (L beam) | 0.00% | ok |
+| total deflection along member (L beam) | 0.01% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
@@ -4757,9 +4778,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 2151.4 | 2151.4 | +0.0 | ok |
-| phiMn (kip-ft) | 3812.1 | 3815.9 | -3.8 (-0.1%) | ok |
-| Mu/phiMn | 0.561 | 0.560 | +0.001 | ok |
-| fps (ksi) | 250.5 | 250.7 | -0.2 (-0.1%) | ok |
+| phiMn (kip-ft) | 3815.9 | 3815.9 | +0.0 | ok |
+| Mu/phiMn | 0.560 | 0.560 | -0.000 | ok |
+| fps (ksi) | 249.1 | 249.1 | +0.0 | ok |
 | Vu (kip) | 172.1 | 172.1 | +0.0 | ok |
 | Vs req'd (kip) | 0.0 | 0.0 | +0.0 | ok |
 | vuh (psi) | 224.1 | 224.1 | +0.0 | ok |
@@ -4778,33 +4799,36 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.15% | ok |
-| phiVn along member | 0.01% | ok |
+| phiMn along member | 0.01% | ok |
+| phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.01% | ok |
-| horizontal shear Av required | 0.01% | ok |
-| horizontal shear phiVnh max | 0.01% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tu | 0.00% | ok |
 | torsion TuMax (ACI, Eriksson Ao) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| cracked fraction f (L beam, every combination) | 0.00% | ok |
+| live deflection along member (L beam) | 0.00% | ok |
+| total deflection along member (L beam) | 0.01% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.01% | ok |
+| Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
-| Vcw along member (every combination) | 0.01% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## T-L Beam untopped
 
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 2083.4 | 2083.4 | -0.0 | ok |
-| phiMn (kip-ft) | 3355.8 | 3361.7 | -5.8 (-0.2%) | ok |
-| Mu/phiMn | 0.617 | 0.616 | +0.001 (+0.2%) | ok |
-| fps (ksi) | 246.2 | 246.5 | -0.4 (-0.1%) | ok |
+| phiMn (kip-ft) | 3361.7 | 3361.7 | -0.0 | ok |
+| Mu/phiMn | 0.616 | 0.616 | +0.000 | ok |
+| fps (ksi) | 244.9 | 244.9 | +0.0 | ok |
 | Vu (kip) | 166.7 | 166.7 | -0.0 | ok |
 | Vs req'd (kip) | 134.9 | 134.9 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
@@ -4812,7 +4836,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 1929 | 1929 | -0 | ok |
 | fc sustained (psi) | 1646 | 1646 | +0 | ok |
 | live defl (in) | -0.21 | -0.21 | -0.00 | ok |
-| total defl (in) | -0.07 | -0.06 | -0.00 | ok |
+| total defl (in) | -0.06 | -0.06 | -0.00 | ok |
 | losses (%) | 14.3 | 14.3 | +0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -4823,13 +4847,16 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.23% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
-| torsion At/s required | 0.03% | ok |
+| torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| cracked fraction f (L beam, every combination) | 0.00% | ok |
+| live deflection along member (L beam) | 0.00% | ok |
+| total deflection along member (L beam) | 0.01% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
@@ -4867,9 +4894,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 2151.4 | 2151.4 | +0.0 | ok |
-| phiMn (kip-ft) | 3812.1 | 3815.9 | -3.8 (-0.1%) | ok |
-| Mu/phiMn | 0.561 | 0.560 | +0.001 | ok |
-| fps (ksi) | 250.5 | 250.7 | -0.2 (-0.1%) | ok |
+| phiMn (kip-ft) | 3815.9 | 3815.9 | +0.0 | ok |
+| Mu/phiMn | 0.560 | 0.560 | -0.000 | ok |
+| fps (ksi) | 249.1 | 249.1 | +0.0 | ok |
 | Vu (kip) | 172.1 | 172.1 | +0.0 | ok |
 | Vs req'd (kip) | 139.7 | 139.7 | +0.0 | ok |
 | vuh (psi) | 224.1 | 224.1 | +0.0 | ok |
@@ -4888,17 +4915,20 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.15% | ok |
+| phiMn along member | 0.01% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.01% | ok |
-| horizontal shear Av required | 0.01% | ok |
-| horizontal shear phiVnh max | 0.01% | ok |
-| torsion At/s required | 0.02% | ok |
-| torsion Al required | 0.01% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
+| cracked fraction f (L beam, every combination) | 0.00% | ok |
+| live deflection along member (L beam) | 0.00% | ok |
+| total deflection along member (L beam) | 0.01% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
@@ -4936,16 +4966,16 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1201.7 | 1201.7 | -0.0 | ok |
-| phiMn (kip-ft) | 2248.8 | 2251.5 | -2.7 (-0.1%) | ok |
-| Mu/phiMn | 0.533 | 0.533 | +0.001 | ok |
-| fps (ksi) | 236.7 | 236.6 | +0.1 (+0.0%) | ok |
+| phiMn (kip-ft) | 2251.5 | 2251.5 | +0.0 | ok |
+| Mu/phiMn | 0.533 | 0.533 | -0.000 | ok |
+| fps (ksi) | 233.5 | 233.5 | -0.0 | ok |
 | Vu (kip) | 200.3 | 200.3 | -0.0 | ok |
 | Vs req'd (kip) | 110.9 | 110.9 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
 | ft any fibre (psi) | 97 | 97 | -0 | ok |
 | fc total (psi) | 923 | 923 | -0 | ok |
 | fc sustained (psi) | 450 | 450 | -0 | ok |
-| live defl (in) | -0.02 | -0.02 | -0.00 | ok |
+| live defl (in) | -0.02 | -0.02 | +0.00 | ok |
 | total defl (in) | -0.02 | -0.02 | -0.00 | ok |
 | losses (%) | 8.7 | 8.7 | +0.0 | ok |
 | service class | U | U | same | ok |
@@ -4955,7 +4985,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer stresses | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.18% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
@@ -4970,7 +5000,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
 | Vcw along member (every combination) | 0.00% | ok |
-| discrete points: Mu, Vc, phiMn | 0.16% | ok |
+| discrete points: Mu, Vc, phiMn | 0.00% | ok |
 | discrete points: final losses | 0.00% | ok |
 
 ## T-Spandrel 40ft
@@ -4978,17 +5008,17 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 2086.0 | 2086.0 | -0.0 | ok |
-| phiMn (kip-ft) | 2290.6 | 2292.8 | -2.2 (-0.1%) | ok |
-| Mu/phiMn | 0.911 | 0.910 | +0.001 | ok |
-| fps (ksi) | 236.9 | 237.0 | -0.1 (-0.0%) | ok |
+| phiMn (kip-ft) | 2292.8 | 2292.8 | +0.0 | ok |
+| Mu/phiMn | 0.910 | 0.910 | -0.000 | ok |
+| fps (ksi) | 237.0 | 237.0 | -0.0 | ok |
 | Vu (kip) | 208.6 | 208.6 | -0.0 | ok |
 | Vs req'd (kip) | 122.0 | 122.0 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
 | ft any fibre (psi) | 561 | 561 | -0 | ok |
 | fc total (psi) | 1513 | 1513 | -0 | ok |
 | fc sustained (psi) | 725 | 725 | -0 | ok |
-| live defl (in) | -0.08 | -0.08 | -0.00 | ok |
-| total defl (in) | -0.18 | -0.18 | -0.00 | ok |
+| live defl (in) | -0.08 | -0.08 | +0.00 | ok |
+| total defl (in) | -0.18 | -0.18 | +0.00 | ok |
 | losses (%) | 8.2 | 8.2 | +0.0 | ok |
 | service class | U | U | same | ok |
 
@@ -4997,7 +5027,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer stresses | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.01% | ok |
-| phiMn along member | 0.18% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
@@ -5012,7 +5042,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
 | Vcw along member (every combination) | 0.00% | ok |
-| discrete points: Mu, Vc, phiMn | 0.14% | ok |
+| discrete points: Mu, Vc, phiMn | 0.00% | ok |
 | discrete points: final losses | 0.00% | ok |
 
 ## T-Spandrel bearing
@@ -5020,9 +5050,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1525.5 | 1525.5 | +0.0 | ok |
-| phiMn (kip-ft) | 2290.7 | 2292.9 | -2.2 (-0.1%) | ok |
-| Mu/phiMn | 0.666 | 0.665 | +0.001 | ok |
-| fps (ksi) | 236.8 | 236.9 | -0.1 (-0.0%) | ok |
+| phiMn (kip-ft) | 2292.9 | 2292.9 | +0.0 | ok |
+| Mu/phiMn | 0.665 | 0.665 | -0.000 | ok |
+| fps (ksi) | 236.9 | 236.9 | -0.0 | ok |
 | Vu (kip) | 203.4 | 203.4 | -0.0 | ok |
 | Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
@@ -5039,7 +5069,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer stresses | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.18% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
@@ -5083,9 +5113,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1525.5 | 1525.5 | -0.0 | ok |
-| phiMn (kip-ft) | 2290.7 | 2292.9 | -2.2 (-0.1%) | ok |
-| Mu/phiMn | 0.666 | 0.665 | +0.001 | ok |
-| fps (ksi) | 236.8 | 236.9 | -0.1 (-0.0%) | ok |
+| phiMn (kip-ft) | 2292.9 | 2292.9 | +0.0 | ok |
+| Mu/phiMn | 0.665 | 0.665 | -0.000 | ok |
+| fps (ksi) | 236.9 | 236.9 | -0.0 | ok |
 | Vu (kip) | 203.4 | 203.4 | +0.0 | ok |
 | Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
@@ -5102,7 +5132,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer stresses | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.18% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
@@ -5211,9 +5241,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 2229.8 | 2229.7 | +0.0 | ok |
-| phiMn (kip-ft) | 2349.8 | 2351.7 | -1.9 (-0.1%) | ok |
-| Mu/phiMn | 0.949 | 0.948 | +0.001 | ok |
-| fps (ksi) | 238.3 | 238.4 | -0.1 | ok |
+| phiMn (kip-ft) | 2351.7 | 2351.7 | +0.0 | ok |
+| Mu/phiMn | 0.948 | 0.948 | -0.000 | ok |
+| fps (ksi) | 238.4 | 238.4 | -0.0 | ok |
 | Vu (kip) | 297.3 | 297.3 | +0.0 | ok |
 | Vs req'd (kip) | 216.1 | 216.1 | +0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
@@ -5230,7 +5260,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer stresses | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.17% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
@@ -5245,7 +5275,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
 | Vcw along member (every combination) | 0.00% | ok |
-| discrete points: Mu, Vc, phiMn | 0.12% | ok |
+| discrete points: Mu, Vc, phiMn | 0.00% | ok |
 | discrete points: final losses | 0.00% | ok |
 
 ## T-Spandrel horizontal moment
@@ -5253,9 +5283,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1525.5 | 1525.5 | -0.0 | ok |
-| phiMn (kip-ft) | 2290.7 | 2292.9 | -2.2 (-0.1%) | ok |
-| Mu/phiMn | 0.666 | 0.665 | +0.001 | ok |
-| fps (ksi) | 236.8 | 236.9 | -0.1 (-0.0%) | ok |
+| phiMn (kip-ft) | 2292.9 | 2292.9 | +0.0 | ok |
+| Mu/phiMn | 0.665 | 0.665 | -0.000 | ok |
+| fps (ksi) | 236.9 | 236.9 | -0.0 | ok |
 | Vu (kip) | 203.4 | 203.4 | +0.0 | ok |
 | Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
@@ -5272,7 +5302,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer stresses | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.18% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
@@ -5293,9 +5323,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1525.5 | 1525.5 | +0.0 | ok |
-| phiMn (kip-ft) | 2291.3 | 2293.5 | -2.2 (-0.1%) | ok |
-| Mu/phiMn | 0.666 | 0.665 | +0.001 | ok |
-| fps (ksi) | 236.0 | 236.1 | -0.1 (-0.0%) | ok |
+| phiMn (kip-ft) | 2293.5 | 2293.5 | +0.0 | ok |
+| Mu/phiMn | 0.665 | 0.665 | +0.000 | ok |
+| fps (ksi) | 236.1 | 236.1 | -0.0 | ok |
 | Vu (kip) | 203.4 | 203.4 | +0.0 | ok |
 | Vs req'd (kip) | 115.0 | 115.0 | +0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
@@ -5312,7 +5342,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer stresses | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.18% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
@@ -5327,7 +5357,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
 | Vcw along member (every combination) | 0.00% | ok |
-| discrete points: Mu, Vc, phiMn | 0.14% | ok |
+| discrete points: Mu, Vc, phiMn | 0.00% | ok |
 | discrete points: final losses | 0.00% | ok |
 
 ## T-Spandrel slender fc8000
@@ -5335,9 +5365,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1525.5 | 1525.5 | -0.0 | ok |
-| phiMn (kip-ft) | 2350.0 | 2351.9 | -1.9 (-0.1%) | ok |
-| Mu/phiMn | 0.649 | 0.649 | +0.001 | ok |
-| fps (ksi) | 238.0 | 238.1 | -0.1 | ok |
+| phiMn (kip-ft) | 2351.9 | 2351.9 | +0.0 | ok |
+| Mu/phiMn | 0.649 | 0.649 | -0.000 | ok |
+| fps (ksi) | 238.1 | 238.1 | -0.0 | ok |
 | Vu (kip) | 203.4 | 203.4 | +0.0 | ok |
 | Vs req'd (kip) | 90.9 | 90.9 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
@@ -5354,7 +5384,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer stresses | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.17% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
@@ -5375,9 +5405,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1525.5 | 1525.5 | -0.0 | ok |
-| phiMn (kip-ft) | 2290.7 | 2292.9 | -2.2 (-0.1%) | ok |
-| Mu/phiMn | 0.666 | 0.665 | +0.001 | ok |
-| fps (ksi) | 236.8 | 236.9 | -0.1 (-0.0%) | ok |
+| phiMn (kip-ft) | 2292.9 | 2292.9 | +0.0 | ok |
+| Mu/phiMn | 0.665 | 0.665 | -0.000 | ok |
+| fps (ksi) | 236.9 | 236.9 | -0.0 | ok |
 | Vu (kip) | 203.4 | 203.4 | +0.0 | ok |
 | Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
@@ -5394,7 +5424,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer stresses | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.18% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
@@ -5415,9 +5445,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1525.5 | 1525.5 | -0.0 | ok |
-| phiMn (kip-ft) | 2290.7 | 2292.9 | -2.2 (-0.1%) | ok |
-| Mu/phiMn | 0.666 | 0.665 | +0.001 | ok |
-| fps (ksi) | 236.8 | 236.9 | -0.1 (-0.0%) | ok |
+| phiMn (kip-ft) | 2292.9 | 2292.9 | +0.0 | ok |
+| Mu/phiMn | 0.665 | 0.665 | -0.000 | ok |
+| fps (ksi) | 236.9 | 236.9 | -0.0 | ok |
 | Vu (kip) | 203.4 | 203.4 | +0.0 | ok |
 | Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
@@ -5434,7 +5464,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer stresses | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.18% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
@@ -5455,9 +5485,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1525.5 | 1525.5 | -0.0 | ok |
-| phiMn (kip-ft) | 2290.7 | 2292.9 | -2.2 (-0.1%) | ok |
-| Mu/phiMn | 0.666 | 0.665 | +0.001 | ok |
-| fps (ksi) | 236.8 | 236.9 | -0.1 (-0.0%) | ok |
+| phiMn (kip-ft) | 2292.9 | 2292.9 | +0.0 | ok |
+| Mu/phiMn | 0.665 | 0.665 | -0.000 | ok |
+| fps (ksi) | 236.9 | 236.9 | -0.0 | ok |
 | Vu (kip) | 203.4 | 203.4 | +0.0 | ok |
 | Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
@@ -5474,7 +5504,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer stresses | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.18% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
@@ -5495,9 +5525,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1525.5 | 1525.5 | -0.0 | ok |
-| phiMn (kip-ft) | 2290.7 | 2292.9 | -2.2 (-0.1%) | ok |
-| Mu/phiMn | 0.666 | 0.665 | +0.001 | ok |
-| fps (ksi) | 236.8 | 236.9 | -0.1 (-0.0%) | ok |
+| phiMn (kip-ft) | 2292.9 | 2292.9 | +0.0 | ok |
+| Mu/phiMn | 0.665 | 0.665 | -0.000 | ok |
+| fps (ksi) | 236.9 | 236.9 | -0.0 | ok |
 | Vu (kip) | 203.4 | 203.4 | +0.0 | ok |
 | Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
@@ -5514,7 +5544,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer stresses | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.18% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
@@ -5535,9 +5565,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1525.5 | 1525.5 | -0.0 | ok |
-| phiMn (kip-ft) | 2290.7 | 2292.9 | -2.2 (-0.1%) | ok |
-| Mu/phiMn | 0.666 | 0.665 | +0.001 | ok |
-| fps (ksi) | 236.8 | 236.9 | -0.1 (-0.0%) | ok |
+| phiMn (kip-ft) | 2292.9 | 2292.9 | +0.0 | ok |
+| Mu/phiMn | 0.665 | 0.665 | -0.000 | ok |
+| fps (ksi) | 236.9 | 236.9 | -0.0 | ok |
 | Vu (kip) | 203.4 | 203.4 | +0.0 | ok |
 | Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
@@ -5554,7 +5584,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer stresses | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.18% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
@@ -5575,9 +5605,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1525.5 | 1525.5 | -0.0 | ok |
-| phiMn (kip-ft) | 2290.7 | 2292.9 | -2.2 (-0.1%) | ok |
-| Mu/phiMn | 0.666 | 0.665 | +0.001 | ok |
-| fps (ksi) | 236.8 | 236.9 | -0.1 (-0.0%) | ok |
+| phiMn (kip-ft) | 2292.9 | 2292.9 | +0.0 | ok |
+| Mu/phiMn | 0.665 | 0.665 | -0.000 | ok |
+| fps (ksi) | 236.9 | 236.9 | -0.0 | ok |
 | Vu (kip) | 203.4 | 203.4 | +0.0 | ok |
 | Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
@@ -5594,7 +5624,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer stresses | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.18% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
@@ -5615,9 +5645,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1525.5 | 1525.5 | -0.0 | ok |
-| phiMn (kip-ft) | 2290.7 | 2292.9 | -2.2 (-0.1%) | ok |
-| Mu/phiMn | 0.666 | 0.665 | +0.001 | ok |
-| fps (ksi) | 236.8 | 236.9 | -0.1 (-0.0%) | ok |
+| phiMn (kip-ft) | 2292.9 | 2292.9 | +0.0 | ok |
+| Mu/phiMn | 0.665 | 0.665 | -0.000 | ok |
+| fps (ksi) | 236.9 | 236.9 | -0.0 | ok |
 | Vu (kip) | 203.4 | 203.4 | +0.0 | ok |
 | Vs req'd (kip) | 271.2 | 271.2 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
@@ -5634,7 +5664,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer stresses | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.18% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
@@ -5655,9 +5685,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 1525.5 | 1525.5 | -0.0 | ok |
-| phiMn (kip-ft) | 2290.7 | 2292.9 | -2.2 (-0.1%) | ok |
-| Mu/phiMn | 0.666 | 0.665 | +0.001 | ok |
-| fps (ksi) | 236.8 | 236.9 | -0.1 (-0.0%) | ok |
+| phiMn (kip-ft) | 2292.9 | 2292.9 | +0.0 | ok |
+| Mu/phiMn | 0.665 | 0.665 | -0.000 | ok |
+| fps (ksi) | 236.9 | 236.9 | -0.0 | ok |
 | Vu (kip) | 203.4 | 203.4 | +0.0 | ok |
 | Vs req'd (kip) | 115.0 | 115.0 | -0.0 | ok |
 | vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
@@ -5674,7 +5704,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer stresses | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.18% | ok |
+| phiMn along member | 0.00% | ok |
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
@@ -5719,7 +5749,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 273.6 | 273.6 | -0.0 | ok |
-| phiMn (kip-ft) | 319.5 | 319.5 | +0.0 | ok |
+| phiMn (kip-ft) | 319.5 | 319.5 | +0.1 | ok |
 | Mu/phiMn | 0.856 | 0.857 | -0.000 | ok |
 | fps (ksi) | 266.8 | 266.8 | -0.0 | ok |
 | Vu (kip) | 31.3 | 31.3 | -0.0 | ok |
@@ -5728,7 +5758,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | ft any fibre (psi) | 377 | 377 | -0 | ok |
 | fc total (psi) | 748 | 748 | +0 | ok |
 | fc sustained (psi) | 748 | 748 | +0 | ok |
-| live defl (in) | -0.10 | -0.10 | -0.00 | ok |
+| live defl (in) | -0.10 | -0.10 | +0.00 | ok |
 | total defl (in) | 0.00 | 0.00 | +0.00 | ok |
 | losses (%) | 8.0 | 8.0 | +0.0 | ok |
 | service class | U | U | same | ok |
@@ -5781,9 +5811,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 3847.5 | 3847.5 | +0.0 | ok |
-| phiMn (kip-ft) | 4755.5 | 4758.9 | -3.3 (-0.1%) | ok |
-| Mu/phiMn | 0.809 | 0.808 | +0.001 | ok |
-| fps (ksi) | 253.5 | 253.7 | -0.2 (-0.1%) | ok |
+| phiMn (kip-ft) | 4758.9 | 4758.9 | -0.0 | ok |
+| Mu/phiMn | 0.808 | 0.808 | +0.000 | ok |
+| fps (ksi) | 253.7 | 253.7 | +0.0 | ok |
 | Vu (kip) | 307.8 | 307.8 | +0.0 | ok |
 | Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
 | vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
@@ -5791,7 +5821,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
 | live defl (in) | -0.34 | -0.33 | -0.00 | ok |
-| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.00 | ok |
 | losses (%) | 11.5 | 11.5 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -5802,12 +5832,12 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.11% | ok |
-| phiVn along member | 0.03% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.03% | ok |
-| horizontal shear Av required | 0.21% | ok |
-| horizontal shear phiVnh max | 0.03% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
@@ -5817,18 +5847,18 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.03% | ok |
+| Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
-| Vcw along member (every combination) | 0.03% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## T-girder template
 
 | Quantity | dt_solver | Eriksson | Diff | Status |
 |---|---:|---:|---:|---|
 | Mu (kip-ft) | 3847.5 | 3847.5 | +0.0 | ok |
-| phiMn (kip-ft) | 4755.5 | 4758.9 | -3.3 (-0.1%) | ok |
-| Mu/phiMn | 0.809 | 0.808 | +0.001 | ok |
-| fps (ksi) | 253.5 | 253.7 | -0.2 (-0.1%) | ok |
+| phiMn (kip-ft) | 4758.9 | 4758.9 | -0.0 | ok |
+| Mu/phiMn | 0.808 | 0.808 | +0.000 | ok |
+| fps (ksi) | 253.7 | 253.7 | +0.0 | ok |
 | Vu (kip) | 307.8 | 307.8 | +0.0 | ok |
 | Vs req'd (kip) | 170.0 | 170.0 | +0.0 | ok |
 | vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
@@ -5836,7 +5866,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 3129 | 3129 | +0 | ok |
 | fc sustained (psi) | 2493 | 2493 | +0 | ok |
 | live defl (in) | -0.34 | -0.33 | -0.00 | ok |
-| total defl (in) | -1.39 | -1.39 | -0.01 | ok |
+| total defl (in) | -1.39 | -1.39 | -0.00 | ok |
 | losses (%) | 11.5 | 11.5 | -0.0 | ok |
 | service class | T | T | same | ok |
 
@@ -5847,12 +5877,12 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | release As provided | 0.00% | ok |
 | transfer..construction stresses | 0.00% | ok |
 | in-place stresses | 0.00% | ok |
-| phiMn along member | 0.11% | ok |
-| phiVn along member | 0.03% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.03% | ok |
-| horizontal shear Av required | 0.21% | ok |
-| horizontal shear phiVnh max | 0.03% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
 | torsion At/s required | 0.00% | ok |
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
@@ -5862,9 +5892,9 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
 | Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.03% | ok |
+| Vc along member (every combination) | 0.00% | ok |
 | Vci along member (every combination) | 0.00% | ok |
-| Vcw along member (every combination) | 0.03% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
 
 ## Overall
 

@@ -228,13 +228,7 @@ class DoubleTeeSolver:
         ckey = (key, bars, tuple(round(dt.strands[i].y_at(x), 6) for i in key) if self.draped else ())
         if ckey in self._sec_cache:
             return self._sec_cache[ckey]
-        nct = self.geom.section()
-        for i in key:
-            s = dt.strands[i]
-            nct.add_point(s.y_at(x), s.area, self.Eps / self.Ec - 1.0, s.x)
-        for i in bars:   # bonded mild steel is transformed too (Eriksson's reinforcement transformation)
-            b = dt.bars[i]
-            nct.add_point(b.y, b.area, self.bar_steel(b).Es / self.Ec - 1.0, b.x)
+        nct = self._nc_section(key, x)
         props = (lambda sec_: sec_.props_unsymmetric()) if dt.unsymmetric_bending else (lambda sec_: sec_.props())
         nc = props(nct)
         if self.has_topping:
@@ -246,6 +240,48 @@ class DoubleTeeSolver:
         self._sec_cache[ckey] = (nc, cp)
         return nc, cp
 
+    def _nc_section(self, key, x):
+        """Transformed precast section at x: the strands in `key` and the bonded bars at (n - 1) A."""
+        dt = self.dt
+        nct = self.geom.section()
+        for i in key:
+            s = dt.strands[i]
+            nct.add_point(s.y_at(x), s.area, self.Eps / self.Ec - 1.0, s.x)
+        for i in self.bars_at(x):   # bonded mild steel is transformed too (Eriksson's reinforcement transformation)
+            b = dt.bars[i]
+            nct.add_point(b.y, b.area, self.bar_steel(b).Es / self.Ec - 1.0, b.x)
+        return nct
+
+    def _bonded_key(self, x):
+        key = tuple(i for i, s in enumerate(self.dt.strands)
+                    if min(x - s.debond_start, self.L - x - s.debond_end) > -1e-9)
+        return key or tuple(range(len(self.dt.strands)))
+
+    def lateral_ps_tension(self, x, st):
+        """Bottom-fibre tension (psi) from the lateral eccentricity of the prestress on a section bent
+        about its horizontal axis (L beams: strands off the vertical centroidal axis of the transformed
+        precast section): P (xc - xcg)(xv - xc) / Iyy at the worst bottom vertex xv (lateral bending
+        about the vertical axis alone, Izy not coupled). Eriksson Beam adds it to the bottom-fibre stress
+        of its cracked fraction (percentCracked, README item 18) on its inverted tee / L beam section at
+        points the service stress alone already cracks (fb > fr), but not to its service stresses or
+        cracking moment, and not on spandrels (their percentCracked stays 0 where this term would crack
+        them). 0 for symmetric strand patterns, other section types and unsymmetric-bending sections."""
+        P = st["P"]
+        nc = self.section_at(x)[0]
+        if P <= 0 or getattr(nc, "u", None) is not None or not isinstance(self.dt.shape, shp.LedgerShape):
+            return 0.0
+        key = self._bonded_key(x)
+        cache = self.__dict__.setdefault("_lat_cache", {})
+        ck = (key, round(x, 9))
+        if ck not in cache:
+            cache[ck] = self._nc_section(key, x).props_unsymmetric().u
+        u = cache[ck]
+        dx = self.strand_xcg(x, st["lt"]) - u.xc
+        if abs(dx) < 1e-9 or u.Iyy <= 0:
+            return 0.0
+        ymin = min(v[1] for v in u.verts)
+        return max(-P * dx * (vx - u.xc) / u.Iyy for vx, vy in u.verts if vy <= ymin + 1e-9)
+
     def interface_width(self):
         """Contact width between the precast and the topping (bv for horizontal shear)."""
         if not self.has_topping:
@@ -256,11 +292,7 @@ class DoubleTeeSolver:
         return min(w_pre, w_top) if w_top > 0 else w_pre
 
     def section_at(self, x):
-        key = tuple(i for i, s in enumerate(self.dt.strands)
-                    if min(x - s.debond_start, self.L - x - s.debond_end) > -1e-9)
-        if not key:
-            key = tuple(range(len(self.dt.strands)))
-        return self._transformed(key, x)
+        return self._transformed(self._bonded_key(x), x)
 
     # ------------------------------------------------------------ loads
 
@@ -701,10 +733,12 @@ class DoubleTeeSolver:
                 return [max(f * (1.0 - tl / fref), 0.0) for f in self.fpj_i]
             return [max(f - t, 0.0) for f, t in zip(self.fpj_i, lo["TL_i"])]
 
-        # the in-place camber belongs to the in-place state: its transfer length (and the ES / RE it
-        # implies near the ends) is the final one, lt = fse db / 3000 with fse after all losses (ACI 318-14
-        # 25.4.8.1); only CR and SH are left out of its prestress (Eriksson Beam, matched point by point)
-        lt_kind = "final" if kind == "camber" else kind
+        # in-place camber with criteria.camber_lt = "final" (Eriksson Beam, .ebf imports; matched point by
+        # point): its transfer length (and the ES / RE and mean pull it implies near the ends) is the in-place
+        # stage's, lt = fse db / 3000 with fse after all losses (ACI 318-14 25.4.8.1); the camber force itself
+        # stays fpj - ES - RE (CR and SH left out; with mixed pulls its proportional losses are kept, only the
+        # lt follows the final stage). Default "camber": lt from the camber stress (longer lt, less camber)
+        lt_kind = "final" if kind == "camber" and getattr(self.c, "camber_lt", "camber") == "final" else kind
         for _ in range(4):
             lm = loss(mid, lt_kind)
             self._lt_ref = [f / 3000.0 * d for f, d in zip(fse_of(lm, mid), dbs)]
@@ -1802,6 +1836,7 @@ class DoubleTeeSolver:
                                    ("shear_d_hogging = eriksson", getattr(c, "shear_d_hogging", "") == "eriksson"),
                                    ("vci_mcre = eriksson", getattr(c, "vci_mcre", "") == "eriksson"),
                                    ("live_defl_cracked = bilinear", getattr(c, "live_defl_cracked", "") == "bilinear"),
+                                   ("camber_lt = final", getattr(c, "camber_lt", "") == "final"),
                                    ("crack_control_bars = any", getattr(c, "crack_control_bars", "") == "any"),
                                    ("comp_zone_steel = eriksson", getattr(c, "comp_zone_steel", "") == "eriksson"),
                                    ("bar_cover = section", getattr(c, "bar_cover", "") == "section"),
@@ -2074,6 +2109,7 @@ class DoubleTeeSolver:
         live_p = {}      # live-load deflection (the live check)
         trans_p = {}     # deflection of every transient load of the combination (the total check)
         dfps = {}
+        cfrac = {}       # cracked fraction f of the bilinear deflection of every transient load
         # criteria.live_defl_cases = "L" (Eriksson Beam, .ebf imports): the live-load deflection is that of
         # the floor live load L alone (its patterns included); roof, wind and seismic loads of the combination
         # count in the total deflection only. "all" (default): every transient load in both.
@@ -2090,8 +2126,10 @@ class DoubleTeeSolver:
                         ld_l = ld_l + loads[k].scaled(f)
                     else:
                         other = other or bool(loads[k].segments or loads[k].points or loads[k].moments)
+            self._last_cracked_fraction = 0.0
             trans_p[combo.label] = self._live_deflection(beam, ld, ps, loads)
             dfps[combo.label] = self._last_dfps
+            cfrac[combo.label] = self._last_cracked_fraction
             live_p[combo.label] = (self._live_deflection(beam, ld_l, ps, loads) if only_l and other
                                    else trans_p[combo.label])
             live[combo.label] = live_p[combo.label][0]
@@ -2101,6 +2139,7 @@ class DoubleTeeSolver:
                 "base_topping_in": base_dt, "base_dnc_in": base_dnc, "base_dc_in": base_dc,
                 "erection_net_in": erect["camber"] + erect["sw"],
                 "dead_longterm_in": dead, "live_in": live, "delta_fps": dfps,
+                "cracked_fraction": cfrac,   # f of the bilinear live deflection, per combination
                 "profile_x": self._defl_x[1:], "dead_profile_in": dead_p[1:],
                 "live_profile_in": {k: v[1:] for k, v in live_p.items()},
                 "transient_profile_in": {k: v[1:] for k, v in trans_p.items()},
@@ -2193,8 +2232,9 @@ class DoubleTeeSolver:
         section's at the point of maximum total moment, over the whole member (PCI Design Handbook).
         "bilinear" (Eriksson Beam's rule, matched black-box; .ebf imports):
         PCI bilinear with the cracked fraction f = max over the member of (Ma - Mcr) / Ml, clamped to
-        0..1 (Ma total service moment, Mcr total moment cracking the bottom fibre at fr, Ml the live
-        moment), and
+        0..1 (Ma total service moment, Mcr total moment cracking the bottom fibre at fr - on an L beam
+        with the prestress's lateral bending at the worst bottom corner added, lateral_ps_tension -
+        Ml the live moment), and
             delta = (1 - f) * delta(Ml / Ec I) + f * delta(Ml / Ec Icr(x)),
         both integrated along the member; I = uncracked transformed composite I, Icr(x) = transformed I
         of the cracked section (concrete in compression + steel) from the staged no-tension analysis
@@ -2227,7 +2267,11 @@ class DoubleTeeSolver:
                 mas.append(Mnc + Mdc + Ml)
                 icrs.append(self._last_Icr if 0 < self._last_Icr < cp.I - 1e-9 else None)
                 if Ml > 1e-6 * max(1.0, abs(Mnc) + abs(Mdc)):
-                    frac = max(frac, (fb - fr) * cp.Sb / Ml)
+                    # Eriksson's cracked fraction counts the prestress's lateral bending at the worst
+                    # bottom corner of an L beam, at points cracked by the service stress alone
+                    # ("bilinear" only)
+                    f_lat = self.lateral_ps_tension(x, st) if mode == "bilinear" and fb > fr else 0.0
+                    frac = max(frac, (fb + f_lat - fr) * cp.Sb / Ml)
                 dfps.append((d_fps, x) if cracked else (0.0, x))
                 continue
             k_d = Mdc / (self.Ec * cp.I)
@@ -2255,7 +2299,7 @@ class DoubleTeeSolver:
                     t = (x - xs[j - 1]) / (xs[j] - xs[j - 1]) if xs[j] > xs[j - 1] else 0.0
                     return ks[j - 1] + t * (ks[j] - ks[j - 1])
             return ks[-1]
-        return beam.deflection(curv, getattr(self, "_defl_x", [mid]))
+        return self._deflect(beam, curv, getattr(self, "_defl_x", [mid]))
 
     def _deflection_summary(self, res):
         d = res.deflection

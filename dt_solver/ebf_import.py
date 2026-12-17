@@ -456,7 +456,9 @@ def load_ebf(path):
         live_defl_cracked="bilinear",
         # Eriksson's crack-control 5/6 factor: any bonded bar or mesh wire in tension
         crack_control_bars="any",
-        # Eriksson's deflections: curvature at its analysis stations, trapezoidal rule between them
+        # Eriksson's deflections: in-place camber with the in-place (final) transfer length; curvature at
+        # its analysis stations, trapezoidal rule between them
+        camber_lt="final",
         deflection_integration="stations",
         # Eriksson's live-load deflection: the live load L alone (wind, seismic, roof in the total only)
         live_defl_cases="L",
