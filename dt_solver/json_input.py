@@ -197,6 +197,7 @@ CRITERIA_ENUMS = {
     "phi_dev_transition": ("min", "interpolate"),
     "phi_dev_weight": ("force", "area"),
     "bar_cover": ("fixed", "section"),
+    "bar_dev_compression": ("tension", "aci", "eriksson"),
     "deflection_integration": ("exact", "stations"),
     "live_defl_cases": ("all", "L"),
     "total_defl_dead": ("full", "combination"),

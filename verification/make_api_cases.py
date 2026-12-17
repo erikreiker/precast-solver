@@ -40,13 +40,19 @@ def harped_1pt(p):
     drape(p, [7, 8, 9, 10], [0.5 * L], [3.0])
 
 
-def bars(p, size, rows, cols, bottom, top, left, right, start=2.0, end=2.0, bottom_datum="Bottom", top_datum="Top"):
+def bars(p, size, rows, cols, bottom, top, left, right, start=2.0, end=2.0, bottom_datum="Bottom", top_datum="Top",
+         start_cond=None, end_cond=None):
     """Rebar group: rows evenly from `bottom` to `top` (heights measured from the given datums),
     columns evenly from `left` (from the left edge) to `right` (from the right edge), along the
-    member from `start` (from the start) to `end` (from the end)."""
+    member from `start` (from the start) to `end` (from the end); start_cond / end_cond: the bar-end
+    condition by name (Straight, Headed, Hook90, Hook180, MechanicallyAnchored)."""
     from Eriksson.Core.Project.Beam import Rebar
     rb = Rebar()
     rb.Size = getattr(type(rb.Size), size)
+    if start_cond:
+        rb.StartCondition = getattr(type(rb.StartCondition), start_cond)
+    if end_cond:
+        rb.EndCondition = getattr(type(rb.EndCondition), end_cond)
     rb.RowQuantity, rb.ColumnQuantity = rows, cols
     hd = type(rb.BottomRowLocation.Datum)
     rb.BottomRowLocation.Datum = getattr(hd, bottom_datum)
@@ -77,6 +83,21 @@ def sp_top_bars(p):
     # two #5 1.5 in below the top of the 90 in spandrel (clear cover 1.19 in to the top, 1.69 in to the sides),
     # 2 in from each end: in the flexural compression zone of the span
     bars(p, "US_Rebar_5", 1, 2, 88.5, 1.5, 2.0, 10.0, 2.0, 2.0)
+
+
+def sp_top_bars_from(start):
+    """Two #5 bars 1 in below the top of the 90 in spandrel (2 and 6 in from its back face), from `start` to
+    2 in from the end: in the flexural compression zone, partly developed just past `start`."""
+    def f(p):
+        bars(p, "US_Rebar_5", 1, 2, 89.0, 1.0, 2.0, 10.0, float(start), 2.0)
+    return f
+
+
+def lb_compression_bars(p):
+    """L beam: two #5 top bars 2 in below the top from 240 in, in the sagging compression zone, and two #5
+    bottom bars 3 in above the bottom from 565 in, in the hogging compression zone of the 30 in overhang."""
+    bars(p, "US_Rebar_5", 1, 2, 38.0, 2.0, 10.0, 2.0, 240.0, 2.0)
+    bars(p, "US_Rebar_5", 1, 2, 3.0, 37.0, 10.0, 2.0, 565.0, 2.0)
 
 
 def dt_mesh(p):
@@ -787,6 +808,18 @@ CASES = {
     "T-Inverted T side strands debonded": ("T-Inverted T.ebf", combine(
         length(720), scale_loads(1.3), strand_group(0, left=1.0, right=1.0, spacing=3.5),
         debond([1, 2, 3, 4], 216.0, 216.0))),
+    # bars in the flexural compression zone develop over ACI 25.4.9's ldc (README 34). Spandrel, 40 ft, loads x3,
+    # two #5 top bars from 312 in (the round-3 crack-control candidate "B1 SP x3"): at 316.8 / 321.6 in Eriksson's
+    # AsCompression is 4.8 / 9.6 of ldc = 0.0003 fy db = 11.25 in (the tension ld, 23.6 in, left phiMn 0.56 % low)
+    "T-Spandrel top bars from 312 in x3": ("T-Spandrel.ebf", combine(
+        length(480), scale_loads(3.0), sp_top_bars_from(312.0))),
+    # L beam, untopped, f'c 4000 (ldc = 0.02 fy db / sqrt(f'c) = 11.86 in for #5, more than 0.0003 fy db), end
+    # bearing 30 in in with an eccentric point load on the overhang: the top bars from 240 in develop over ldc in
+    # the sagging compression zone, the bottom bars from 565 in in the hogging compression zone (README 34)
+    "T-L Beam compression bars overhang": ("T-L Beam.ebf", combine(
+        untopped, concrete(4000.0, 3500.0), bearings(10.0, 30.0, 6.0, 10.0),
+        ecc_point_loads((585.0, 3000.0, 4000.0, 18.0)), lb_compression_bars,
+        analysis_points(244.0, 248.0, 250.0, 252.0, 254.0, 566.0, 568.0, 571.0, 574.0, 576.0, 578.0))),
 }
 
 

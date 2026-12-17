@@ -646,6 +646,9 @@ def load_ebf(path):
         phi_dev_weight="area",
         # bar development: each bar's own cover cb and psi_t from the concrete below it (Eriksson)
         bar_cover="section",
+        # ... and a bar above the neutral axis over its compression development length (ACI 25.4.9), a
+        # hooked start counted fully developed from 0.8 ldh (README item 34)
+        bar_dev_compression="eriksson",
         # Eriksson's strand curve (StrandCurve_PCI): Eps eps to 0.9 fpu, power branch shifted to meet it
         strand_curve="eriksson",
         torsion_xxy=(ao.get("TorsionXXY", 0.0) or 0.0) if ao.get("XXYCalculationMethod", 1) == 0 else None,

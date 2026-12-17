@@ -331,6 +331,13 @@ class Criteria:
     # 1.3 only with more than 12 in of concrete directly below the bar (a flange bar between the stems
     # has 1.0; .ebf imports)
     bar_cover: str = "fixed"
+    # development of a bar inside the flexural compression zone (above the neutral axis) in phiMn:
+    # "tension" = its tension development length, as every other bar (conservative); "aci" = the
+    # compression development length of ACI 318-14 25.4.9: ldc = max(0.02 fy/(lam sqrt(f'c)), 0.0003 fy) db
+    # x mild_dev_multiplier, at least 8 in, hooks and heads not counted (25.4.1.2); "eriksson" = Eriksson
+    # Beam: "aci", and a bar whose start is hooked counts fully developed from max(0.8 x 0.02 fy/(lam
+    # sqrt(f'c)) db x mild_dev_multiplier, 8 db, 6 in) past its start (not conservative; .ebf imports; README 34)
+    bar_dev_compression: str = "tension"
     # deflections from curvature: "exact" = integrated along the member; "stations" = Eriksson Beam: the
     # curvature at the analysis stations only, rotation and deflection by the trapezoidal rule between
     # consecutive stations (a kink between stations - the end of a transfer length - is cut off;

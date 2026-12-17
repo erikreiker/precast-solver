@@ -461,7 +461,9 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    at ε0 = 0.00690 instead of 0.007 with Eps 29 000 ksi, so it gives a slightly higher strand stress; a
    strand at a net compressive strain carries no compression, which lowers φMn and d where one occurs),
    `phi_dev_weight` ("area" on import, "force" default; item 19: can raise φ where strands are not fully
-   developed), `bar_cover` ("section" on import, "fixed" default; item 20), `camber_lt` ("final" on import,
+   developed), `bar_cover` ("section" on import, "fixed" default; item 20), `bar_dev_compression` ("eriksson"
+   on import, "tension" default, "aci" ACI 25.4.9; item 34: a hooked start counts fully developed in
+   compression from 0.8 ldh), `camber_lt` ("final" on import,
    "camber" default; item 22: a shorter lt, slightly more camber), `live_defl_cases` ("L" on import, "all"
    default; item 22), `total_defl_dead` ("combination" on import, "full" default; item 22), `lambda_rules`
    ("eriksson" on import, "conservative" default; item 23: no λ on the Class U / T limits or in the cracked
@@ -1300,6 +1302,43 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    its hogging analysis's strand force over the developed area (item 19's summary strand stress): matched
    too, no KNOWN entry left on these cases.
    Result: "HC SP topped setback" 21.5 % → 0, "ho_dtcant_tip80" 9.95 % → 0 (summary tension).
+34. (Resolved for .ebf imports) Development of a bar in the flexural compression zone (`bar_dev_compression`;
+   JSON default "tension"). In φMn (sagging and hogging) Eriksson develops a bar whose depth is above the neutral
+   axis (d < c, the bar in compression at ultimate) over ACI 318-14 25.4.9.2's compression development length
+   ldc = max(0.02 fy/(λ√f'c), 0.0003 fy)·db × the mild-steel development multiplier, at least 8 in (√f'c at
+   most 100, λ 0.75 for any lightweight concrete): its area is A·min(1, distance from the bar end / ldc), seen
+   as Eriksson's `Strength.Flexure.AsCompression`. A bar below the neutral axis keeps the tension ld of item 20
+   (`AsTension`). dt_solver took the tension ld for every bar, which can be twice ldc: on round 3's spandrel
+   candidates "B1 / B2 / B3 SP x3 / x4 / x5" (40 ft, two #5 bars 1 in below the top from 312 in, f'c 6000)
+   φMn just past the bar start was 0.56 % low. Probes on that spandrel (AsCompression at points 1 to 12 in
+   past the bar start; implied ldc exact to 4 decimals in every probe): #5 11.25 in (0.0003 fy db), f'c 3000
+   13.693 (0.02 fy/√f'c db), #3 8.0 (the minimum), #8 18.0, fy 40 ksi #5 8.0 and #8 12.0, all-lightweight and
+   sand-lightweight f'c 3000 18.257 (λ 0.75), multiplier 1.5 16.875. The same in hogging (an inverted tee's
+   overhang with #5 bottom bars from 540 in: 11.25 in) and for mesh wires in compression (W4 2 in below the
+   spandrel's top: 8 in at cross-wire spacings 6 and 10 in, where a wire in tension develops over 2s, item 19).
+   The displaced concrete of item 19 (`comp_zone_steel`) comes off the developed area: off the full area φMn
+   stays 0.15 % off at the partly developed points. Bar ends (25.4.1.2: hooks and heads do not count in
+   compression): a headed end develops as a straight one in Eriksson; a hooked (90 or 180°) start develops
+   linearly over ldc and counts fully developed from 0.8·0.02 fy/(λ√f'c)·db × the multiplier, at least 8 db
+   and 6 in (ACI 25.4.3's ldh with a 0.8 factor; probed thresholds #5 7.75, #8 12.39, #3 6.0, f'c 3000 10.95,
+   multiplier 1.5 11.62, sand-lightweight 14.61 in, each between two probe points 0.1 to 0.25 in apart); a
+   hooked end is ignored. "aci" = ldc with no credit for hooks or heads (the code's rule; ldc is shorter
+   than the tension ld, so it gives more φMn than the conservative default "tension"); "eriksson" = "aci"
+   plus the hooked start, not conservative, flagged in the messages when used on JSON input. Release
+   (transfer) reinforcement and the cracked analysis keep the tension development. Open: Eriksson develops a
+   hooked bar in tension (and at release) differently from 25.4.3 - a probe's hooked top bar in tension gave
+   a fraction d/6.76 below 6 in
+   and (T + d)/(2T) up to T = 7.75 in (φMn 2.2 % off there), and an L beam's hooked start at release gave
+   1.25× dt_solver's As provided; no corpus or suite case has a hooked bar. Verification cases "T-Spandrel top
+   bars from 312 in x3" (B1, 0.56 % with "tension") and "T-L Beam compression bars overhang" (untopped,
+   f'c 4000: ldc = 0.02 fy/√f'c db = 11.86 in for the top bars from 240 in, sagging, and the bottom bars from
+   565 in in the 30 in overhang, hogging; 1.10 % with "tension", 0.14 % with ldc = 0.0003 fy db alone): exact.
+   Result: suite "T-Spandrel top bars negative crack spacing" φMn along the member 0.08 % → 0.00 % (and
+   "T-Inverted T D4 50ft overhang bars pattern", below); B1 / B2 / B3 0.560 % → 0.0023 %; on the 363-case
+   corpus 66 rows changed, all better (the bars'
+   cases: "T-Inverted T D4 50ft overhang bars pattern" φMn 0.025 → 0.0006 %, "HX LB partial top bars x3 / x5"
+   0.017 → 0.005 % and torsion At/s 0.019 → 0.00002 %, "ho_lb50_*" 0.0026 → 0.0007 % and Vci 0.010 →
+   0.0001 %).
 
 Other Eriksson options reproduced: user analysis points (`Settings.AnalysisPoints` → `extra_points_in`, rows
 flagged `user_point`; values at the points match Eriksson), pattern live load on ledges

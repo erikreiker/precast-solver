@@ -600,14 +600,46 @@ class DoubleTeeSolver:
                 cache[key] = None
         return cache[key]
 
-    def bar_developed(self, b, x, fc, initial=False):
-        """Fraction of the bar's yield force that can develop at x (linear over ld from each bar end)."""
+    def bar_ldc(self, b, fc):
+        """Compression development length (in) of a deformed bar or wire, ACI 318-14 25.4.9.2:
+        max(0.02 fy / (lam sqrt(f'c)), 0.0003 fy) db x mild_dev_multiplier, at least 8 in (25.4.9.1), with
+        psi_r = 1.0 and lam = 0.75 for any lightweight concrete (as 25.4.2.4). Eriksson's AsCompression of
+        partly developed top bars is exactly this (README item 34)."""
+        lam = self.dev_lambda()
+        fy = self.bar_steel(b).fy
+        sq = min(math.sqrt(fc), 100.0)          # ACI 25.4.1.4
+        ld = max(0.02 * fy / (lam * sq), 0.0003 * fy) * b.diameter * self.c.mild_dev_multiplier
+        return max(ld, 8.0)
+
+    def bar_developed(self, b, x, fc, initial=False, compression=False):
+        """Fraction of the bar's yield force that can develop at x (linear over ld from each bar end).
+        compression: the bar lies in the flexural compression zone - with criteria.bar_dev_compression
+        "aci" / "eriksson" it develops over ldc (ACI 25.4.9; hooks and heads do not help, 25.4.1.2), except
+        that "eriksson" counts a bar with a hooked start fully developed from max(0.8 x 0.02 fy/(lam sqrt(f'c))
+        db x mild_dev_multiplier, 8 db, 6 in) past that start (Eriksson Beam; its end hook is not counted;
+        README item 34). "tension" (default): the tension development length, as a bar in tension."""
+        mode = getattr(self.c, "bar_dev_compression", "tension") if compression else "tension"
         out = 1.0
-        for d, anchor in ((x - b.start, b.start_anchor), (b.end - x, b.end_anchor)):
+        for d, anchor, start in ((x - b.start, b.start_anchor, True), (b.end - x, b.end_anchor, False)):
             if d < -1e-9:
                 return 0.0
-            out = min(out, d / self.bar_ld(b, fc, anchor, initial))
+            if mode == "tension":
+                out = min(out, d / self.bar_ld(b, fc, anchor, initial))
+            elif not (mode == "eriksson" and start and anchor == "hook"
+                      and d >= self._hook_full_compression(b, fc) - 1e-9):
+                out = min(out, d / self.bar_ldc(b, fc))
         return max(0.0, min(1.0, out))
+
+    def _hook_full_compression(self, b, fc):
+        """Eriksson Beam: the length past a hooked bar start from which the bar counts fully developed in
+        compression - max(0.8 x 0.02 fy/(lam sqrt(f'c)) db x mild_dev_multiplier, 8 db, 6 in): ACI 318-14
+        25.4.3.1's ldh with a 0.8 factor (Table 25.4.3.2's psi_r) and its minimums (8 db governs only where
+        fy < 500 lam sqrt(f'c), not probed; probed: #3 / #5 / #8, f'c 3000 / 6000, sand-lightweight,
+        multiplier 1.5; README item 34)."""
+        lam = self.dev_lambda()
+        fy = self.bar_steel(b).fy
+        sq = min(math.sqrt(fc), 100.0)
+        return max(0.8 * 0.02 * fy / (lam * sq) * b.diameter * self.c.mild_dev_multiplier, 8.0 * b.diameter, 6.0)
 
     def _eriksson_stirrup_spans(self):
         """(lo, hi, hi_open, Av/s) of every stirrup zone with criteria.stirrup_credit = "eriksson" (Eriksson
@@ -1125,15 +1157,18 @@ class DoubleTeeSolver:
             return 0.0, {"fps": 0.0, "c": 0.0, "phi": self.c.phi_flexure, "dp": 0.0, "Mn": 0.0}
         phi_t = self.c.phi_flexure
         # bonded bars and mesh wires: elastic-plastic, force limited by development (area x fraction)
-        bars = [(b, Htot - b.y, self.bar_developed(b, x, fc_pre)) for i in self.bars_at(x)
-                for b in (dt.bars[i],) if b.use_for_flexure]
+        # (bar, depth, developed fraction in tension, in compression: criteria.bar_dev_compression, README 34)
+        bars = [(b, Htot - b.y, self.bar_developed(b, x, fc_pre), self.bar_developed(b, x, fc_pre, compression=True))
+                for i in self.bars_at(x) for b in (dt.bars[i],) if b.use_for_flexure]
 
         displaced = getattr(self.c, "comp_zone_steel", "none") == "eriksson"
 
         def bar_forces(c):
-            """(F, F d) of the bars in equilibrium, Eriksson's displaced-concrete reduction included."""
+            """(F, F d) of the bars in equilibrium, Eriksson's displaced-concrete reduction included (over
+            the developed area, as the bar's own stress: README 34)."""
             F = Fm = 0.0
-            for b, d, k in bars:
+            for b, d, kt, kc in bars:
+                k = kc if d < c else kt
                 st = self.bar_steel(b)
                 f = max(-st.fy, min(st.fy, st.Es * self.c.ecu * (d - c) / c))
                 if displaced and d < c:
@@ -1206,7 +1241,7 @@ class DoubleTeeSolver:
         Mn = Tme + Fm - (Te + F) * yc
         # depth of the tension reinforcement force (strands + bars in tension), used for shear d
         tb = [(b.area * k * min(self.bar_steel(b).fy, self.bar_steel(b).Es * self.c.ecu * (d - c) / c), d)
-              for b, d, k in bars if d > c]
+              for b, d, k, _ in bars if d > c]
         Ft = sum(f for f, _ in tb)
         # Eriksson's "TensionOnly" d: force-weighted depth of all strands (its PrestressDepth) and the
         # bonded bars in tension
@@ -1215,15 +1250,15 @@ class DoubleTeeSolver:
         fps_t = sum(a_ * f_ for a_, f_ in st_t) / sum(a_ for a_, _ in st_t) if st_t else 0.0
         d_t = (Tm + sum(f * d for f, d in tb)) / (T + Ft) if T + Ft else dp
         # tension-controlled check on the extreme tension steel
-        dt_ext = max([dp for _, _, dp, _ in strands] + [d for b, d, k in bars if k > 0 and d > c])
+        dt_ext = max([dp for _, _, dp, _ in strands] + [d for b, d, k, _ in bars if k > 0 and d > c])
         eps_t = self.c.ecu * (dt_ext - c) / c
         phi = self._phi_transition(phi, eps_t)
         # fps reported as T / Aps of the strands present; fps_max = most-strained strand; fps_dev = T over
         # the developed area (Eriksson's Strength.Flexure.Fps and Ap)
         aps = sum(s.area for _, s, _, _ in strands)
         ap_dev = self._developed_area(strands, fse_dev, lt)
-        As_t = sum(b.area * k for b, d, k in bars if d > c)
-        As_c = sum(b.area * k for b, d, k in bars if d <= c)
+        As_t = sum(b.area * k for b, d, k, _ in bars if d > c)
+        As_c = sum(b.area * k for b, d, _, k in bars if d <= c)
         return phi * Mn, {"Mn": Mn, "fps": T / aps, "fps_max": fps_max, "c": c, "a": a, "phi": phi, "dp": dp, "T": T,
                           "Ap_dev": ap_dev, "fps_dev": T / ap_dev if ap_dev > 0 else 0.0,
                           "As": As_t, "As_comp": As_c, "Fs": F, "d_tension": d_t, "fps_tension": fps_t}
@@ -1297,8 +1332,9 @@ class DoubleTeeSolver:
         strands = [(i, s, s.y_at(x) - y0, min(x - s.debond_start, self.L - x - s.debond_end))
                    for i, s in enumerate(dt.strands) if self.present(s, x)]
         strands = [t for t in strands if t[3] > 0 and fse_x[t[0]] > 0]
-        bars = [(b, b.y - y0, self.bar_developed(b, x, fc)) for i in self.bars_at(x)
-                for b in (dt.bars[i],) if b.use_for_flexure]
+        # (bar, depth from the bottom, developed fraction in tension, in compression: README 34)
+        bars = [(b, b.y - y0, self.bar_developed(b, x, fc), self.bar_developed(b, x, fc, compression=True))
+                for i in self.bars_at(x) for b in (dt.bars[i],) if b.use_for_flexure]
         if not strands and not bars:
             return 0.0, {"Mn": 0.0, "c": 0.0, "phi": self.c.phi_flexure, "dp": 0.0}
         H = self.H - y0
@@ -1319,7 +1355,8 @@ class DoubleTeeSolver:
                 Te += s.area * fe
                 Tme += s.area * fe * d
             F = Fm = 0.0
-            for b, d, k in bars:
+            for b, d, kt, kc in bars:
+                k = kc if d < c else kt
                 st = self.bar_steel(b)
                 fb = max(-st.fy, min(st.fy, st.Es * self.c.ecu * (d - c) / c))
                 if displaced and d < c:
@@ -1342,10 +1379,10 @@ class DoubleTeeSolver:
         T, Tm, phi, F, Fm, C, yc, Te, Tme = state(c)
         Mn = Tme + Fm - (Te + F) * yc
         tb = [(b.area * k * min(self.bar_steel(b).fy, self.bar_steel(b).Es * self.c.ecu * (d - c) / c), d)
-              for b, d, k in bars if d > c]
+              for b, d, k, _ in bars if d > c]
         Ft = sum(f for f, _ in tb)
         d_t = (Tm + sum(f * d for f, d in tb)) / (T + Ft) if T + Ft else 0.0
-        eps_t = self.c.ecu * (max([d for _, _, d, _ in strands] + [d for b, d, k in bars]) - c) / c
+        eps_t = self.c.ecu * (max([d for _, _, d, _ in strands] + [d for b, d, _, _ in bars]) - c) / c
         phi = self._phi_transition(phi, eps_t)
         # strand stress at the hogging capacity (README 19): T / Aps of the strands present, and T over the
         # developed area (Eriksson's Fps and Ap in hogging)
@@ -1353,7 +1390,8 @@ class DoubleTeeSolver:
         ap_dev = self._developed_area(strands, fse_dev, lt)
         return -phi * Mn, {"Mn": -Mn, "c": c, "phi": phi, "dp": Tm / T if T else 0.0, "d_tension": d_t, "T": T,
                            "fps": T / aps if aps else 0.0, "Ap_dev": ap_dev, "fps_dev": T / ap_dev if ap_dev > 0 else 0.0,
-                           "As": sum(b.area * k for b, d, k in bars if d > c)}
+                           "As": sum(b.area * k for b, d, k, _ in bars if d > c),
+                           "As_comp": sum(b.area * k for b, d, _, k in bars if d <= c)}
 
     def _strand_developed(self, s, fl, fd, lt_i, d_end, eps):
         """(developed stress, phi, fps, phi weight per unit area, developed fraction of the area) of one
@@ -2162,6 +2200,8 @@ class DoubleTeeSolver:
                                    ("strand_curve = eriksson", getattr(c, "strand_curve", "") == "eriksson"),
                                    ("phi_dev_weight = area", getattr(c, "phi_dev_weight", "") == "area"),
                                    ("bar_cover = section", getattr(c, "bar_cover", "") == "section"),
+                                   ("bar_dev_compression = eriksson",
+                                    getattr(c, "bar_dev_compression", "") == "eriksson" and bool(self.dt.bars)),
                                    ("live_defl_cases = L", getattr(c, "live_defl_cases", "") == "L"),
                                    ("total_defl_dead = combination", getattr(c, "total_defl_dead", "") == "combination"),
                                    ("lambda_rules = eriksson", getattr(c, "lambda_rules", "") == "eriksson"
