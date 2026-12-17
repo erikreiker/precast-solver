@@ -950,10 +950,19 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    wire: 12.6 %; "T-L Beam R4-07", two #5 ledge bars 3 in apart: φMn 0.77 %) - two more parts of the rule,
    both `bar_cover = "section"`:
    - cb is the lesser of the distance to the nearest precast surface and half the clear distance to the
-     nearest other bar or mesh wire, (distance between centres − db/2 − db'/2)/2, among the bars that run
-     beside it somewhere along the member (a bar ending before the other starts does not count; strands do
-     not count): R4-04 (4 − 0.75)/2 = 1.625 in, K = 2.1667 → ld × 15/13 exactly; the spandrel's bar beside the
-     wire 3.2016 in away (3.2016 − 0.3125 − 0.1128)/2 = 1.3881 in, K = 2.2210 exactly;
+     nearest other bar or mesh wire, (distance between centres − db/2 − db'/2)/2, among the bars present at
+     the bar end the development length is measured from (o.start ≤ x_end ≤ o.end: one that starts or ends
+     just there counts, one that ends before it or starts after it does not; strands do not count), so the
+     two ends of a bar can have different neighbours and different ld (`Solver._bar_cover(b, at)`): R4-04
+     (4 − 0.75)/2 = 1.625 in, K = 2.1667 → ld × 15/13 exactly; the spandrel's bar beside the wire 3.2016 in
+     away (3.2016 − 0.3125 − 0.1128)/2 = 1.3881 in, K = 2.2210 exactly. Found by the round-4 holdout "T-L Beam
+     HO5 26ft bars partial overlap" (R4-04 with a #6 from 2 in to the end, a #6 1.9 in beside it from 200 in
+     on, a #5 from 2 to 100 in and a #5 2 in beside that from 90 in on): counting every bar that overlaps
+     somewhere along the member put release As provided 41.9 % and φMn 1.3 % off - Eriksson's developed area
+     at the start is that of K 2.5 for both bars there (their neighbours start later), the #5's end at 100 in
+     K 1.5 (its neighbour present there), the last #5's end K 2.5 (the first #5 gone); confirmed exactly on
+     "T-L Beam HO6" (bars from 40 / 60 in, a #5 ending at 150 in where the next starts: the abutting pair
+     counts, K 1.5, not 1.89 as a strict test gives; 43.7 % / 11.6 % off otherwise);
    - ld is the shorter of ACI 25.4.2.3 and ACI Table 25.4.2.2, the table's first row (clear spacing at least
      2 db and clear cover at least db: fy ψt ψe db/(20 λ√f'c) for No. 7 and larger, /25 for No. 6 and
      smaller) being 25.4.2.3 with K = 1.5 and its "other cases" row K = 1.0 - so K = min(2.5, max(cb/db,
@@ -964,8 +973,12 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    for the #8 - 25.4.2.3 alone gave 1.125, 33 % longer), a vertical pair, a #8 pair 2.75 in apart
    (clear 1.75 < 2 db: K 1.0, not 1.5) and a #6 pair 1.6 in apart (K 1.0), and - predicted before Eriksson was
    run - a #6 pair 2.5 in apart (25.4.2.3 K 1.1667, table 1.5): release As provided within 1e-13 at every
-   point of all eight, φMn and the shear d within 1e-6. Verification case "T-L Beam 26ft top bars spacing and
-   pair" (R4-04 with a #6 pair 2.5 in apart added near the other end).
+   point of all eight, φMn and the shear d within 1e-6. Verification cases "T-L Beam 26ft top bars spacing and
+   pair" (R4-04 with a #6 pair 2.5 in apart added near the other end) and "T-L Beam 26ft bars staggered and
+   abutting" (HO6: the neighbours at each bar end). Also confirmed by the round-4 holdouts on a #8 pair 1.25 in
+   below the top (clear cover 0.75 in < db: K = cb/db = 1.125, not the table's 1.5), a #6 pair 1.15 in clear
+   with stirrups throughout (K 1.0: Eriksson does not use the table's stirrup alternative) and a double tee's
+   #5 flange bars beside the wires of a horizontal flange mesh (K 1.0 / 1.5 / 1.6 by the wire's distance).
 21. (Resolved) Torque diagram with a bearing set back from the member end: the member is restrained against
    twist at both bearings, so a torque between them divides in inverse proportion to its distance from each,
    and a torque on the overhang goes to the adjacent bearing in full (`SimpleBeam.torque`). The torque was

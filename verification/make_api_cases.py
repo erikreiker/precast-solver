@@ -921,6 +921,25 @@ CASES = {
         lambda p: stirrups(p, "US_Rebar_4", 2, 6.0, 20, 2.0),
         bearings(12.0, 12.0, 6.0, 6.0), pattern_live,
         analysis_points(5.0, 12.0, 23.0, 25.0, 50.0, 71.0, 73.0, 110.0, 120.0, 130.0, 215.0, 230.0))),
+    # round-4 discovery holdout "T-L Beam HO6": R4-04's sand-lightweight L beam with top bars of different extents -
+    # F #6 (x 14.05) from 40 in to the end, G #6 1.9 in beside it from 60 to 290 in, J #5 (x 19) from 40 to 150 in
+    # and K #5 2 in beside J from 150 in to the end. Bar development (README 20): cb and the Table 25.4.2.2 clear
+    # spacing from the bars present at the bar end the length is measured from - F's two ends without G (K 2.5,
+    # not 1.0), J's end and K's start counting each other where they abut (K 1.5, not 1.89 / 2.5)
+    "T-L Beam 26ft bars staggered and abutting": ("T-L Beam.ebf", combine(
+        length(312), precast_concrete(6000.0, 4000.0, wc=120.0, ctype="SandLightweight", lam=0.85),
+        typical_section(FlangeWidth=26.0, StemWidth=20.0, StemEccentricity=3.0, FlangeLeftThickness=14.0,
+                        FlangeRightThickness=14.0, StemHeight=22.0),
+        strand_layout((3.0, 3.0, 1, 2.0, 2, 6.0), (9.0, 23.0, 5, 2.0, 2, 2.0), (9.0, 23.0, 2, 33.5, 1, 2.0)),
+        no_debond, bearings(0.0, 54.0), analysis_option(XXYCalculationMethod="Calculated"),
+        clear_loads, line_load(0.0, 312.0, dc=150.0, live=600.0, ecc=10.0, dnc=900.0),
+        ecc_point_loads((300.0, 5000.0, 7000.0, 10.0)),
+        lambda p: bars(p, "US_Rebar_6", 1, 1, 4.5, 4.5, 14.05, 26.0 - 14.05, 40.0, 2.0, bottom_datum="Top"),
+        lambda p: bars(p, "US_Rebar_6", 1, 1, 4.5, 4.5, 15.95, 26.0 - 15.95, 60.0, 22.0, bottom_datum="Top"),
+        lambda p: bars(p, "US_Rebar_5", 1, 1, 4.5, 4.5, 19.0, 26.0 - 19.0, 40.0, 162.0, bottom_datum="Top"),
+        lambda p: bars(p, "US_Rebar_5", 1, 1, 4.5, 4.5, 21.0, 26.0 - 21.0, 150.0, 2.0, bottom_datum="Top"),
+        analysis_points(40.0, 45.0, 50.0, 55.0, 60.0, 65.0, 70.0, 75.0, 90.0, 100.0, 120.0, 130.0, 140.0, 145.0, 150.0,
+                        155.0, 160.0, 170.0, 180.0, 200.0, 250.0, 258.0, 262.0, 280.0, 290.0, 300.0, 306.0))),
 }
 
 
