@@ -183,6 +183,7 @@ CRITERIA_ENUMS = {
     "torsion_method": ("ACI", "PCI", "Slender"),
     "mixed_pull_fse": ("absolute", "proportional"),
     "shear_d_hogging": ("conservative", "eriksson"),
+    "torsion_over_tnmax": ("no_concrete", "eriksson"),
     "vci_mcre": ("aci", "eriksson"),
     "live_defl_cracked": ("pci", "bilinear", "fibre"),
     "camber_lt": ("camber", "final"),

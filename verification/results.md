@@ -4866,6 +4866,56 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | discrete points: Mu, Vc, phiMn | 0.00% | ok |
 | discrete points: final losses | 0.00% | ok |
 
+## T-L Beam overhang
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1855.9 | 1855.9 | +0.0 | ok |
+| phiMn (kip-ft) | 3798.2 | 3798.2 | +0.0 | ok |
+| Mu/phiMn | 0.486 | 0.486 | +0.000 | ok |
+| fps (ksi) | 248.0 | 248.0 | +0.0 | ok |
+| Vu (kip) | 160.0 | 160.0 | +0.0 | ok |
+| Vs req'd (kip) | 92.2 | 92.2 | +0.0 | ok |
+| vuh (psi) | 196.7 | 196.7 | +0.0 | ok |
+| ft any fibre (psi) | 612 | 612 | -0 | ok |
+| fc total (psi) | 1848 | 1848 | -0 | ok |
+| fc sustained (psi) | 1844 | 1844 | -0 | ok |
+| live defl (in) | -0.11 | -0.11 | -0.00 | ok |
+| total defl (in) | -0.22 | -0.22 | +0.00 | ok |
+| losses (%) | 15.2 | 15.2 | -0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
+| release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| cracked fraction f (L beam, every combination) | 0.00% | ok |
+| live deflection along member (L beam) | 0.00% | ok |
+| total deflection along member (L beam) | 0.00% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+| discrete points: Mu, Vc, phiMn | 0.00% | ok |
+| discrete points: final losses | 0.00% | ok |
+
 ## T-L Beam point loads
 
 | Quantity | dt_solver | Eriksson | Diff | Status |
@@ -5633,6 +5683,48 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vci along member (every combination) | 0.00% | ok |
 | Vcw along member (every combination) | 0.00% | ok |
 | discrete points: Mu, Vc, phiMn | 0.00% | ok |
+| discrete points: final losses | 0.00% | ok |
+
+## T-Spandrel setback pads
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1114.5 | 1114.5 | +0.0 | ok |
+| phiMn (kip-ft) | 2292.9 | 2292.9 | +0.0 | ok |
+| Mu/phiMn | 0.486 | 0.486 | -0.000 | ok |
+| fps (ksi) | 236.8 | 236.8 | -0.0 | ok |
+| Vu (kip) | 158.9 | 158.9 | +0.0 | ok |
+| Vs req'd (kip) | 64.7 | 64.7 | +0.0 | ok |
+| vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
+| ft any fibre (psi) | 54 | 54 | +0 | ok |
+| fc total (psi) | 868 | 868 | +0 | ok |
+| fc sustained (psi) | 536 | 536 | +0 | ok |
+| live defl (in) | -0.02 | -0.02 | -0.00 | ok |
+| total defl (in) | -0.02 | -0.02 | -0.00 | ok |
+| losses (%) | 8.7 | 8.7 | -0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.07% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
+| torsion TuMax (slender) | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+| discrete points: Mu, Vc, phiMn | 0.07% | ok |
 | discrete points: final losses | 0.00% | ok |
 
 ## T-Spandrel slender fc8000

@@ -72,7 +72,7 @@ fibre analysis, the shear bw·d (web polygons) and torsion.
 | Cracked section | Staged strain-compatibility fibre analysis (strands and bars, no concrete tension): cracked transformed Icr per point, Δfps (36 ksi Class C limit) |
 | Flexure | Strain compatibility, PCI strand curve (or Eriksson's, item 19), development (ACI 25.4.8) and φ (21.2.3, with the 21.2.2 transition zone); steel inside the compression zone (Eriksson's displaced-concrete rule as an option, item 19); biaxial for unsymmetric members; hogging capacity over interior supports / overhangs; 1.2Mcr |
 | Shear | Vci / Vcw + Vp (ACI 22.5.8.3), d = max(0.8h, tension-steel depth), provided stirrup zones (Vs, Av,min) or Av required |
-| Torsion | From load eccentricities, every Eriksson TorsionMethod: PCI Zia-Hsu (Tc, Vc reduction, At/s, Aℓ with 400x/fy term, φTn,max / φVn,max; Tc = Vc = 0 when Tu > φTn,max or Σx²y = 0), ACI 318-14 22.7 (θ = 37.5° prestressed, Aℓ ≥ 5√f'c Acp/fy − …, Tth, cross-section limit) and PCI slender spandrel (inner-face Asv/s and Aℓ, end/transition regions, tieback location/spacing); Σx²y user-defined or calculated (gross web + ledges) |
+| Torsion | From load eccentricities, every Eriksson TorsionMethod: PCI Zia-Hsu (Tc, Vc reduction, At/s, Aℓ with 400x/fy term, φTn,max / φVn,max; Tc = Vc = 0 when Tu > φTn,max — kept for .ebf imports, `torsion_over_tnmax`, as Eriksson — or Σx²y = 0), ACI 318-14 22.7 (θ = 37.5° prestressed, Aℓ ≥ 5√f'c Acp/fy − …, Tth, cross-section limit) and PCI slender spandrel (inner-face Asv/s and Aℓ, end/transition regions, tieback location/spacing); Σx²y user-defined or calculated (gross web + ledges) |
 | Horizontal shear | Check row (ties required with Av in²/ft, fail beyond φVnh,max); vuh = Vu/(bv·d) (total or composite-load demand), ACI 16.4 limits 80 / 260λ / 500 psi (λ on all three for .ebf imports, item 14) with Av,min and shear friction (μ = 1.0 rough / 0.6 smooth, optional μe), φVnh,max; PCI method Fh = min(0.85 f'c A_topping, Aps fps) over lvh |
 | Crack control | Δfps from the staged no-tension analysis; Class C with Δfps > 20 ksi → bonded-reinforcement spacing limit (ACI 24.3.2, 2/3 for strands only) |
 | Loads | Line and point loads by case with eccentricity, applied point moments, cantilevers, pattern live load (span / overhangs, and one-side eccentric live load for ledge torsion) |
@@ -270,11 +270,27 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    ≤ 0.006 % with item 19's rules).
    Strand development follows Eriksson (`criteria.dev_area_model`, default on): the ACI 25.4.8.3 ramp to fpu
    (lt = fse·db/3000), a partly developed strand acting as area A·f_dev/fpu at its strain-compatible stress.
-5. (Matched, option) Hogging zones (overhangs, interior supports): Eriksson's shear d there is h + the depth of
-   the hogging tension steel from the compression face (46.4 in on a 40 in inverted tee — larger than h), and
-   its Vci keeps the bottom-fibre Mcre with signed dead-load stresses. `criteria.shear_d_hogging = "eriksson"`
-   (set by the .ebf import; JSON / GUI default "conservative", item 12) reproduces both (IT overhang φVn within 0.03 %, DT cantilever Vc exact; Vci there 1–12 % high
-   but not governing). `"conservative"` keeps d = max(tension depth, 0.8h) and cracks the top fibre.
+5. (Matched, option) Hogging zones (overhangs, interior supports, the span next to a set-back bearing):
+   Eriksson's shear d there depends on the topping. On a topped member it is h + the depth of the hogging
+   tension steel from the compression face (46.4 in on a 40 in inverted tee — larger than h; its DvMethod
+   "TensionOnly"): it takes the depth below the top of the precast as the depth from the compression face less
+   that of the precast top, which in hogging lies h on the other side of the compression face. An untopped
+   member keeps max(tension depth, 0.8h) ("HeightRatio" / "TensionOnly"): probed on spandrels (40 and 30 in
+   set-backs, strands moved to the top and to the bottom: d = 73.3–82.0 in = the tension depth, and 72 in =
+   0.8h), an untopped L beam and inverted tee (the topped holdouts with their topping removed: 32 in where the
+   topped ones give 45.6–47.2 in) and an untopped 60 ft cantilever tee (25.6 in where the topped one gives
+   47.8 in). bw·d is the web area within d of the compression face — the bottom in hogging (Eriksson's BwD
+   338.1 in² on the untopped cantilever tee, whose stems narrow to the bottom, against 359.7 measured from the
+   top). Its Vci keeps the bottom-fibre Mcre with signed dead-load stresses. The Zia-Hsu Ct, Tn,max and Vn,max
+   take bw·min(d − t, h) (Eriksson's torsion Bwd: 960 = 24 × 40 in² on an L beam where d − t = 44.6 in), which
+   only the topped hogging d reaches. `criteria.shear_d_hogging = "eriksson"` (set by the .ebf import; JSON /
+   GUI default "conservative", item 12) reproduces all of it (IT overhang φVn within 0.03 %, DT cantilever Vc
+   exact; Vci there 1–12 % high but not governing). Before the topping and bw·d rules, Vc / φVn were 25 % off
+   (ratio 0.8 = 72 / 90) in the hogging stub inside a set-back spandrel bearing, with the summary Vs req'd
+   0.3–0.5 % off on five spandrel holdouts, and 29 % on the untopped cantilever tee (6.4 % with the topping rule
+   alone); before the Bwd cap the L-beam Zia-Hsu Aℓ was 6.5 % off next to a 54 in overhang; all now exact
+   ("T-Spandrel setback pads", "T-L Beam overhang"). `"conservative"` keeps d = max(tension depth, 0.8h)
+   and cracks the top fibre.
 6. (Resolved for .ebf imports, item 20) Bar development: ACI 25.4.2.3 with (cb + Ktr)/db = 2.5, ψt = 1.3,
    ψs = 0.8 reproduces Eriksson for stem and ledger bars; for flange bars Eriksson's length was about 4 % longer
    (development zone only): it takes each bar's own cover and the concrete below it.
@@ -320,12 +336,17 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    the shear d matches: on every girder, L beam and spandrel Av required is within 0.005 %, At/s within
    0.027 % ("T-L Beam point loads"), Vc, Vci and Vcw within 0.0013 %, φVn within 0.0006 % (Av required was
    0.38 % off on "T-Inverted T bearing", At/s 0.15 % on "T-L Beam bearing").
-   Remaining: the overhang beyond a bearing set back from the end (hogging d, item 5 — "T-Inverted T bearing"),
-   and the Zia-Hsu Aℓ in a hogging zone next to a set-back bearing (an L-beam holdout with a 54 in overhang:
-   Aℓ 6.5 % off where Mu < 0 while At/s, Tu and Vc match; no verification case covers it).
+   The hogging zone next to a bearing set back from the end (shear d, bw·d and the Zia-Hsu Aℓ) is item 5.
+   Zia-Hsu with Tu > φTn,max (the section is too small for the torque; warned): dt_solver drops the concrete
+   (Tc = Vc = 0) by default; Eriksson keeps the interaction-reduced Tc and Vc
+   (`criteria.torsion_over_tnmax = "eriksson"`, .ebf imports only; not conservative). Probed on two L beams,
+   no verification case reaches φTn,max: 10 hogging points on a 30 in overhang carrying an 18 in eccentric
+   point load (Tu 1.20–1.25 × φTn,max: Vc, Tc, At/s, Aℓ and the summary Vs req'd exact with the option, Vs
+   req'd 28 % high without), and 52 sagging span points next to a heavy eccentric point load (all kept Vc).
 10. Slender spandrel torsion (PCI 8th ed., Eriksson "SlenderSpandrel"): fitted to Eriksson on 6 tieback
-   layouts — Asv/s = Tu/(φ fy Dw k L), Aℓ = Asv/s · L, Dw = web − cover; end region (closer than h to a
-   bearing centreline, i.e. the bearing location + half that bearing's pad length) k = 2.4,
+   layouts — Asv/s = Tu/(φ fy Dw k L), Aℓ = Asv/s · L, Dw = web − cover; end region (closer than h to the
+   inner edge of a bearing pad, i.e. the bearing location + half that bearing's own pad length: Eriksson's
+   bearing location is the pad centre, its analysis points mark the pad edges at location ± Lb/2) k = 2.4,
    L = h − bottom tieback height (h when the top tieback is above 2h/3); beyond it k = 2.76, L = h.
    A point exactly h from a centreline is not decided by a rule in Eriksson but by float noise in how it
    computes the distance: 18 such points were probed (24 to 40 ft spandrels, bearings set back 0 to 40 in,
@@ -334,8 +355,12 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    (1 − x/L)·L − location − Lb,end/2 < h, both strict and in that float order: 16 of 18 ("<=" in the
    same order: 11; absolute centrelines: 8). The two it misses (108.0 and 261.0 in on a spandrel with the
    bearings 15 and 6 in from the ends) Eriksson puts inside. Off the exact boundary the region is the same
-   for every form; the end pad length is read from the .ebf (`bearing.length_end_in` in JSON, default the
-   start's).
+   for every form. Each end takes its own pad: with pads of 4 / 10 in (holdout) and 8 / 4 in ("T-Spandrel
+   setback pads": points at 257.5 and 258.5 in, just outside the end region that ends 90 in from the 4 in
+   pad's edge at 349 in) the start pad's length at both ends puts such points in the wrong region (At/s and
+   Aℓ 13–15 % off). The end pad length is read from the .ebf
+   (`bearing.length_end_in` in JSON, default the start's); it also sets that end's h/2 shear critical section
+   (h/2 from the pad's inner edge; GUI table and the optional skip of the critical zone).
    Maximum torque (Eriksson TuMax, exact on 7 probes incl. f'c 8000): φ·1.13·λ√f'c·Dw·Lc², Lc = h − bottom
    tieback when the top tieback is at or below 2h/3 (Eriksson's CheckLine22), else h; it is the slender
    spandrel's φTn and drives the shear + torsion section check row.
@@ -344,7 +369,8 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    (stricter), and only downward movement counts. The check row reports value and allowable at the same point.
 12. Eriksson-matching choices that are not conservative are on only for .ebf imports (and verification);
    JSON / GUI models default to the ACI / conservative choice: `shear_d_hogging` ("eriksson" on import,
-   "conservative" default; a message is written when a governing hogging shear row uses d > h),
+   "conservative" default; a message is written when a governing hogging shear row uses d > h; item 5),
+   `torsion_over_tnmax` ("eriksson" on import: Tc and Vc kept past φTn,max; "no_concrete" default; item 9),
    `vci_mcre` ("eriksson" on import, "aci" default; item 16; a message gives the x/L range and the Vci / Vc
    increase wherever it changes Vci, over ACI's Mcre or, under a negative dead-load moment with
    `shear_d_hogging = "eriksson"`, over that option's Mcre),
@@ -705,7 +731,11 @@ Input checks and defaults:
 
 Eriksson behaviours reproduced deliberately: roof loads are case R, transient when "treat roof loads as live"
 is on, otherwise sustained; shear is also checked inside the critical section; the summary tension is the
-largest tension at any fibre; the summary shear is the largest positive Vu; the in-place camber multiplier is
+largest tension at any fibre; the summary shear is the largest positive Vu; the summary Vs required is the Vs
+at the point needing the most Av/s for strength (= Vs / (fy d), `Vs_req_at_av_max`; it differs from the
+largest Vs, `Vs_req_max`, only next to a bearing with Mu < 0 on a topped member, whose deeper hogging d of
+item 5 carries more Vs with less Av/s: "T-L Beam overhang" 92.16 kip at x = 11 in, not 92.73 kip at the
+bearing, and three overhang probes); the in-place camber multiplier is
 applied to the camber from fpj − ES − RE at the final transfer length (manual losses: half the final loss;
 item 22); deflections are integrated from the curvature at the analysis stations (item 22; it matches
 Eriksson's numbers only with Eriksson's own stations, which verify_all passes - the CLI and GUI use dt_solver's);

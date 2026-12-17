@@ -122,6 +122,9 @@ def member_section(length_help="Overall length of the precast piece, end to end.
         num("bearing.end_in", "Right support from right end", "in", "0 = bears at the end.", min=0, default=0),
         num("bearing.length_in", "Bearing length", "in", "Used for the shear critical section and the bearing check.",
             min=0, default=6),
+        num("bearing.length_end_in", "Right bearing length", "in",
+            "Blank = the same as the left. Each support's own pad sets its h/2 critical section and the "
+            "slender-spandrel end region.", min=0, nullable=True, blank="same as left", advanced=True),
         *extra,
     ], keywords=["length", "bearing"])
 

@@ -587,6 +587,9 @@ def load_ebf(path):
         # Eriksson's hogging-zone shear d (h + tension depth) and bottom-fibre Mcre: unconservative,
         # used for .ebf imports only (JSON / GUI default "conservative")
         shear_d_hogging="eriksson",
+        # Eriksson's Zia-Hsu torsion past phi Tn,max: the reduced Tc and Vc are kept (JSON / GUI default
+        # "no_concrete": Tc = Vc = 0)
+        torsion_over_tnmax="eriksson",
         # Eriksson's Vci where the dead load alone cracks the bottom fibre: Mcre = |Mcr - Md| instead of
         # ACI's negative value (not conservative; .ebf imports only, JSON / GUI default "aci")
         vci_mcre="eriksson",

@@ -256,6 +256,10 @@ class Criteria:
     # steel depth, 0.8h) and Mcre at the (tensile) top fibre; "eriksson" = Eriksson Beam's d = h + depth of
     # the tension steel from the compression face and bottom-fibre Mcre (not conservative; .ebf imports)
     shear_d_hogging: str = "conservative"
+    # PCI (Zia-Hsu) torsion where Tu exceeds phi Tn,max (the section is too small for the torque; a warning
+    # either way): "no_concrete" = Tc = Vc = 0, the ties carry Tu / phi and the stirrups Vu / phi (default,
+    # conservative); "eriksson" = Eriksson Beam keeps the interaction-reduced Tc and Vc (.ebf imports)
+    torsion_over_tnmax: str = "no_concrete"
     # Mcre in Vci (ACI 22.5.8.3.1) where the dead load alone cracks the bottom fibre (Mcre < 0): "aci" keeps
     # the signed Mcre = S (6 lam sqrt(f'c) + fpe - fd), so Vci falls to its minimum 1.7 lam sqrt(f'c) bw d;
     # "eriksson" = Eriksson Beam's |Mcr - Md|, Mcr the bottom-fibre cracking moment at 6 lam sqrt(f'c) of the
@@ -364,9 +368,10 @@ class DoubleTee:
     topping: Topping = field(default_factory=Topping)
     bearing_start: float = 0.0         # support location from member start, in
     bearing_end: float = 0.0           # from member end, in
-    bearing_length: float = 6.0
-    # bearing pad length at the member end when it differs from the start's (None: bearing_length); used by
-    # the slender spandrel end region (README item 10)
+    bearing_length: float = 6.0        # pad length of the start bearing (the bearing location is its centre)
+    # pad length of the end bearing when it differs from the start's (None: bearing_length); each end's own pad
+    # sets that end's face of support: the h/2 shear critical section and the slender spandrel end region
+    # (README item 10)
     bearing_length_end: Optional[float] = None
     line_loads: List[LineLoad] = field(default_factory=list)
     point_loads: List[PointLoad] = field(default_factory=list)
@@ -393,6 +398,11 @@ class DoubleTee:
     @property
     def span(self):
         return self.length - self.bearing_start - self.bearing_end
+
+    @property
+    def bearing_length_at_end(self):
+        """Pad length of the bearing at the member end (the start's unless bearing_length_end is given)."""
+        return self.bearing_length if self.bearing_length_end is None else self.bearing_length_end
 
     @property
     def aps(self):

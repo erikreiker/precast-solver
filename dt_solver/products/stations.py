@@ -20,9 +20,9 @@ def named_locations(dt, H):
     a, b = dt.bearing_start, L - dt.bearing_end
     add(a, "support (left)", "support")
     add(b, "support (right)", "support")
-    dcrit = dt.bearing_length / 2 + H / 2
-    add(a + dcrit, "h/2, critical section (left)", "critical")
-    add(b - dcrit, "h/2, critical section (right)", "critical")
+    # h/2 from the face of each support (the bearing location is the pad centre; each end has its own pad)
+    add(a + dt.bearing_length / 2 + H / 2, "h/2, critical section (left)", "critical")
+    add(b - dt.bearing_length_at_end / 2 - H / 2, "h/2, critical section (right)", "critical")
     seen = set()
     for s in dt.strands:
         lt = 50 * s.diameter
@@ -81,15 +81,16 @@ def location_table(dt, solver, res, named):
     # between a support and its h/2 critical section shear (and torsion) are designed for the value at h/2
     # (ACI 318-14 9.4.3.2) unless a concentrated load or a dap acts inside that zone
     a_, b_ = dt.bearing_start, L - dt.bearing_end
-    dcrit = dt.bearing_length / 2 + solver.H / 2
+    dcrit_a = dt.bearing_length / 2 + solver.H / 2
+    dcrit_b = dt.bearing_length_at_end / 2 + solver.H / 2
     pts = [p.x for p in dt.point_loads]
     dap = (dt.extras or {}).get("dap")
 
     def crit_zone(x):
-        left, right = a_ - 1e-6 <= x < a_ + dcrit - 1e-6, b_ - dcrit + 1e-6 < x <= b_ + 1e-6
+        left, right = a_ - 1e-6 <= x < a_ + dcrit_a - 1e-6, b_ - dcrit_b + 1e-6 < x <= b_ + 1e-6
         if not (left or right):
             return False
-        lo, hi = (a_, a_ + dcrit) if left else (b_ - dcrit, b_)
+        lo, hi = (a_, a_ + dcrit_a) if left else (b_ - dcrit_b, b_)
         if any(lo - 1e-6 <= px <= hi + 1e-6 for px in pts) or dap is not None:
             return False
         return True
