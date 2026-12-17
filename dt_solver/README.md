@@ -76,9 +76,9 @@ fibre analysis, the shear bw·d (web polygons) and torsion.
 | Horizontal shear | Check row (ties required with Av in²/ft, fail beyond φVnh,max); vuh = Vu/(bv·d) (total or composite-load demand), ACI 16.4 limits 80/260/500λ psi with Av,min and shear friction (μ = 1.0 rough / 0.6 smooth, optional μe), φVnh,max; PCI method Fh = min(0.85 f'c A_topping, Aps fps) over lvh |
 | Crack control | Δfps from the staged no-tension analysis; Class C with Δfps > 20 ksi → bonded-reinforcement spacing limit (ACI 24.3.2, 2/3 for strands only) |
 | Loads | Line and point loads by case with eccentricity, applied point moments, cantilevers, pattern live load (span / overhangs, and one-side eccentric live load for ledge torsion) |
-| Deflection | Release / erection / long-term camber with PCI multipliers, live and total along the whole member (cantilever tips longer than the depth: 2 × overhang / n; bearing stubs: span / n; downward only). Cracked members (Class T/C): PCI bilinear — cracked fraction f = max (Ma − Mcr)/Ml, Δ = (1 − f)·Δ(Ml/EcI) + f·Δ(Ml/EcIcr); `criteria.live_defl_cracked` "pci" (default) = one Icr, the cracked transformed section at the point of maximum moment, over the whole member; "bilinear" (.ebf imports, Eriksson) = Icr(x) at every point; "fibre" = staged no-tension curvatures. Messages flag a top cracked in a hogging zone and a bottom cracked under sustained load alone (dead-load deflection stays uncracked) |
+| Deflection | Release / erection / long-term camber with PCI multipliers, live and total along the whole member (cantilever tips longer than the depth: 2 × overhang / n; bearing stubs: span / n; downward only). Cracked members (Class T/C): PCI bilinear — cracked fraction f = max (Ma − Mcr)/Ml, Δ = (1 − f)·Δ(Ml/EcI) + f·Δ(Ml/EcIcr); `criteria.live_defl_cracked` "pci" (default) = one Icr, the cracked transformed section at the point of maximum moment, over the whole member; "bilinear" (.ebf imports, Eriksson) = Icr(x) at every point; "fibre" = staged no-tension curvatures. Messages flag a top cracked in a hogging zone and a bottom cracked under sustained load alone (dead-load deflection stays uncracked). `criteria.live_defl_cases` "all" (default) = every transient load in the live check, "L" (.ebf imports) = floor live load only; `total_defl_dead` "full" (default) / "combination" (.ebf imports); `deflection_integration` "exact" (default) / "stations" (.ebf imports) - Known differences, item 22 |
 | Analysis points | `extra_points_in` (in from the left end) added to every stage's stations, rows flagged `user_point` |
-| Load combinations | Read from the .ebf with their include flags; wind combinations are also run with suction |
+| Load combinations | Read from the .ebf with their include flags; wind combinations are also run with suction, seismic ones with the seismic load reversed (Known differences, item 22) |
 | Load tables | Allowable uniform live load vs span with the controlling check |
 
 Not modelled: ledge hanger / punching design — ledge loads only produce the torsion check; bearing design; vibration; riser barriers; lateral (horizontal)
@@ -334,12 +334,13 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    `live_defl_cracked` ("bilinear" on import, "pci" default; item 2), `crack_control_bars` ("any" on import,
    "tension_layer" default; item 8), `losses.relaxation_constants` ("eriksson" on import, "pci" default; item 1:
    not conservative for stress-relieved strand, flagged then), `comp_zone_steel` ("eriksson" on import, "none"
-   default; item 19), `bar_cover` ("section" on import, "fixed" default; item 20). A JSON / GUI design with any
-   of these set to the Eriksson value gets a result message naming them. `losses.early_relaxation` ("eriksson" /
-   "magura") and `losses.handling_losses` ("release" / "construction") are also set on import only (item 1); they
-   lower the losses before the in-place stage (more prestress at release and handling: the conservative side for
-   the stress checks there), so they are not flagged. Criteria option values are validated on JSON load (an
-   unknown value such as "fiber" is an error). The
+   default; item 19), `bar_cover` ("section" on import, "fixed" default; item 20), `live_defl_cases` ("L" on
+   import, "all" default; item 22), `total_defl_dead` ("combination" on import, "full" default; item 22). A JSON
+   / GUI design with any of these set to the Eriksson value gets a result message naming them.
+   `losses.early_relaxation` ("eriksson" / "magura") and `losses.handling_losses` ("release" / "construction")
+   are also set on import only (item 1); they lower the losses before the in-place stage (more prestress at
+   release and handling: the conservative side for the stress checks there), so they are not flagged.
+   Criteria option values are validated on JSON load (an unknown value such as "fiber" is an error). The
    slender-spandrel torsion method of an Eriksson file is used for spandrel sections only (every Eriksson DT file
    carries TorsionMethod 2; other sections use ACI, with a warning when they carry eccentric loads).
 13. ACI torsion maximum: dt_solver checks ACI 22.7.7.1 with Aoh (Eriksson's geometry ratio, matched). Eriksson's
@@ -448,6 +449,42 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    checks Tu against Eriksson's `Mx` ("torsion Tu", references that carry it) and pairs Eriksson's strength
    combinations with dt_solver's by moment and torque (pattern live load gives two combinations with one
    moment diagram and opposite torques).
+22. (Resolved) Long-term (PCI multiplier) deflections of members uncracked in service. Found from Eriksson's
+   per-point deflection components (`Service.Deflections.AllCases[i]`: PS, SW, Dnc, Dt, Dc and the transient
+   cases with `deflectionMultiplier`, `deltaY`, `thetaZ`; `DeadLoad`, `LiveLoad`, `Total`) and confirmed on six
+   probe members not used for fitting (inverted tees of 30, 36 and 44 ft with other strands, f'ci, f'c and
+   humidity, a 20 ft spandrel at 60 % RH, a 40 ft L beam with point loads, and the 44 ft tee with roof, seismic
+   and wind-suction loads and every combination on; each probe's dead profile within 0.02 %, totals within
+   0.005 %):
+   - (a) the in-place camber's prestress is fpj − ES − RE at the final transfer length, lt = fse·db/3000 with
+     fse after all losses (ACI 318-14 25.4.8.1; ES and RE near the ends follow that lt); only CR and SH are left
+     out. dt_solver took lt from the camber-stage fse (34.4 in instead of 32.3 in on "T-Inverted T 36ft
+     heavy": transfer-zone curvature 6 % off). Every model (it is the definition of lt, not an option).
+   - (b) Eriksson integrates the curvature at its analysis stations only: rotation by the trapezoidal rule
+     between consecutive stations, deflection by the trapezoidal rule on the rotations (1.00000 × its rotation
+     on every interval; a debond point counts with the debonded strand in the section), which cuts off the kink
+     at the end of a transfer length between stations. `criteria.deflection_integration = "stations"` (.ebf
+     imports); default `"exact"` (integrated along the member). Every load component then matches to 0.000 %.
+   - (c) Its live-load deflection (the live check) is that of the floor live load L alone (patterns included);
+     roof, wind (pressure and suction) and seismic loads of the combination count in the total only (the probe's
+     1.0D + 1.0R: live 0, total with the roof). `criteria.live_defl_cases = "L"` (.ebf imports); default
+     `"all"` (every transient load in the live check, conservative; ACI 318-14 Table 24.2.2 names L for floors,
+     Lr, S or R for roofs).
+   - (d) Each combination's total takes its own factors on the long-term dead-load deflections (0.6D: 0.6 ×
+     SW, Dnc, Dt and Dc, the camber unscaled; a sustained roof load only in combinations with R, times that
+     factor). `criteria.total_defl_dead = "combination"` (.ebf imports); default `"full"` (the full sustained
+     load in every combination). Never governs the most downward total of the verification cases.
+   - (e) .ebf loads, found on the same probe: a roof load is case R with the combinations' R factor (transient
+     when "treat roof loads as live" is on - it was merged into L, which put 1.0D + 1.0L's Mu, Vu and vuh 8 % high
+     and the live deflection 61 %); wind suction acts with the sign it is entered with (downward positive, like
+     pressure; it was negated); every seismic combination is run with +E and −E (Eriksson reports both). With
+     these every in-place stress, Mu, vuh and Av of every probe combination matches (were 69–290 % off).
+   Result: live and total deflection of every Class U case within 0.03 % (were up to 12.7 % on the harped
+   double tee, 0.6–8.4 % on L beams, 1.0 % on the 36 ft inverted tee, 0.03–0.26 % on spandrels);
+   `verify_all.py` holds Class U deflections to 0.1 %. On the Class T / C inverted tees the remaining
+   total-deflection gap equals the cracked live-load gap of item 2 to 1e-5 in (dead-load profile within
+   0.002 %); on cracked double tees the total moved by up to +0.3 % as the old camber error no longer offsets
+   item 2's live gap.
 
 Other Eriksson options reproduced: user analysis points (`Settings.AnalysisPoints` → `extra_points_in`, rows
 flagged `user_point`; values at the points match Eriksson), pattern live load on ledges
@@ -468,10 +505,11 @@ Input checks and defaults:
 - `.ebf` import refuses dapped ends only; it warns about horizontal point moments, lateral loads, mesh used for
   Av, stirrups in "Av required" mode, shoring, varying topping and ledge design.
 
-Eriksson behaviours reproduced deliberately: roof loads are live load when "treat roof loads as live" is on,
-otherwise a sustained case R; shear is also checked inside the critical section; the summary tension is the
+Eriksson behaviours reproduced deliberately: roof loads are case R, transient when "treat roof loads as live"
+is on, otherwise sustained; shear is also checked inside the critical section; the summary tension is the
 largest tension at any fibre; the summary shear is the largest positive Vu; the in-place camber multiplier is
-applied to the camber from fpj − ES − RE (manual losses: half the final loss); a double-tee strand group fills
+applied to the camber from fpj − ES − RE at the final transfer length (manual losses: half the final loss;
+item 22); deflections are integrated from the curvature at the analysis stations (item 22); a double-tee strand group fills
 the first and last stems only; hollow-core results are reported per foot in Eriksson (dt_solver keeps whole-slab
 values; `per_foot` converts).
 

@@ -288,6 +288,20 @@ class Criteria:
     # 1.3 only with more than 12 in of concrete directly below the bar (a flange bar between the stems
     # has 1.0; .ebf imports)
     bar_cover: str = "fixed"
+    # deflections from curvature: "exact" = integrated along the member; "stations" = Eriksson Beam: the
+    # curvature at the analysis stations only, rotation and deflection by the trapezoidal rule between
+    # consecutive stations (a kink between stations - the end of a transfer length - is cut off;
+    # .ebf imports)
+    deflection_integration: str = "exact"
+    # loads in the live-load deflection check: "all" = every transient load of the service combination
+    # (L, Lr, S, R when not sustained, W, E; conservative); "L" = the floor live load L only (ACI 318-14
+    # Table 24.2.2 floors; Eriksson Beam, .ebf imports). The total deflection takes every load either way.
+    live_defl_cases: str = "all"
+    # dead load in each combination's total deflection: "full" = the full sustained load in every combination
+    # (ACI 318-14 24.2); "combination" = scaled by the combination's own factors (0.6D: 0.6 x the long-term
+    # dead-load deflections, camber unscaled; a sustained roof load only where the combination has R;
+    # Eriksson Beam, .ebf imports)
+    total_defl_dead: str = "full"
     torsion_xxy: Optional[float] = None       # user-defined sum(x^2 y), in^4 (None: from the section)
     torsion_support_location: float = 12.0    # slender spandrel: bottom tieback height above the bottom, in
     torsion_support_spacing: float = 72.0      # slender spandrel: bottom to top tieback, in

@@ -18,6 +18,7 @@ from .statics import Loading, SimpleBeam
 
 DEAD_CASES = ("SW", "Dt", "Dnc", "Dc")
 LIVE_CASES = ("L", "Lr", "S", "R", "W", "Ws", "E")
+L_CASES = ("L", "Lspan", "Lovh", "Lneg", "Lpos")   # the floor live load L and its patterns
 
 
 # ---------------------------------------------------------------- strand stress-strain (PCI)
@@ -680,12 +681,12 @@ class DoubleTeeSolver:
             # moment on its lift points (no dynamic multiplier) and the relaxation at the release time
             kind, rel_beam = "transfer", self.beam_for(stage)
 
-        def loss(x):
+        def loss(x, k=kind):
             Mg_rel = rel_beam.VM(sw, x)[1]
             Mg_ip = inplace_beam.VM(sw, x)[1]
             Mnc = inplace_beam.VM(dt_load, x)[1]
             Mc = inplace_beam.VM(dc_load, x)[1]
-            return self.losses_at(x, kind, Mg_rel, Mg_ip, Mnc, Mc)
+            return self.losses_at(x, k, Mg_rel, Mg_ip, Mnc, Mc)
 
         A = self.dt.aps
         proportional = getattr(self.c, "mixed_pull_fse", "absolute") == "proportional" and len(set(self.fpj_i)) > 1
@@ -700,8 +701,12 @@ class DoubleTeeSolver:
                 return [max(f * (1.0 - tl / fref), 0.0) for f in self.fpj_i]
             return [max(f - t, 0.0) for f, t in zip(self.fpj_i, lo["TL_i"])]
 
+        # the in-place camber belongs to the in-place state: its transfer length (and the ES / RE it
+        # implies near the ends) is the final one, lt = fse db / 3000 with fse after all losses (ACI 318-14
+        # 25.4.8.1); only CR and SH are left out of its prestress (Eriksson Beam, matched point by point)
+        lt_kind = "final" if kind == "camber" else kind
         for _ in range(4):
-            lm = loss(mid)
+            lm = loss(mid, lt_kind)
             self._lt_ref = [f / 3000.0 * d for f, d in zip(fse_of(lm, mid), dbs)]
         lt = list(self._lt_ref)
         out = []
@@ -843,6 +848,15 @@ class DoubleTeeSolver:
 
     # ------------------------------------------------------------ deflections
 
+    def _deflect(self, beam, curvature, x):
+        """Deflection(s) at x from a curvature function: integrated along the member ("exact", default)
+        or, with criteria.deflection_integration = "stations" (Eriksson Beam, .ebf imports), from the
+        curvatures at the analysis stations by the trapezoidal rule (SimpleBeam.deflection_stations)."""
+        if getattr(self.c, "deflection_integration", "exact") == "stations":
+            xs = [r * self.L for r in self.xr]
+            return beam.deflection_stations(xs, [curvature(t) for t in xs], x)
+        return beam.deflection(curvature, x)
+
     def _ps_curvature(self, ps, E):
         def k(x):
             j = self._nearest(x)
@@ -873,8 +887,8 @@ class DoubleTeeSolver:
         mid = self.L / 2
         k_ps = self._ps_curvature(ps, self.Eci)
         sw = self.case_loading("SW").scaled(multiplier)
-        d_ps = beam.deflection(k_ps, mid)
-        d_sw = beam.deflection(self._load_curvature(beam, sw, self.Eci), mid)
+        d_ps = self._deflect(beam, k_ps, mid)
+        d_sw = self._deflect(beam, self._load_curvature(beam, sw, self.Eci), mid)
         return {"ps_in": d_ps, "sw_in": d_sw, "net_in": d_ps + d_sw}
 
     # ------------------------------------------------------------ flexural strength
@@ -1790,7 +1804,9 @@ class DoubleTeeSolver:
                                    ("live_defl_cracked = bilinear", getattr(c, "live_defl_cracked", "") == "bilinear"),
                                    ("crack_control_bars = any", getattr(c, "crack_control_bars", "") == "any"),
                                    ("comp_zone_steel = eriksson", getattr(c, "comp_zone_steel", "") == "eriksson"),
-                                   ("bar_cover = section", getattr(c, "bar_cover", "") == "section"))
+                                   ("bar_cover = section", getattr(c, "bar_cover", "") == "section"),
+                                   ("live_defl_cases = L", getattr(c, "live_defl_cases", "") == "L"),
+                                   ("total_defl_dead = combination", getattr(c, "total_defl_dead", "") == "combination"))
                   if act]
             if on:
                 res.messages.append("Eriksson-matching option(s) active, less conservative than the defaults: "
@@ -2023,9 +2039,9 @@ class DoubleTeeSolver:
         ps_cam = self.prestress_state("camber", beam)
         # deflections at midspan (first) and at every analysis point (overhang tips included)
         self._defl_x = [mid] + [r * self.L for r in self.xr]
-        D = lambda k: beam.deflection(k, self._defl_x)
+        D = lambda k: self._deflect(beam, k, self._defl_x)
         p_ps = D(self._ps_curvature(ps_cam, Eci))
-        base_ps_release = beam.deflection(self._ps_curvature(ps_rel, Eci), mid)
+        base_ps_release = self._deflect(beam, self._ps_curvature(ps_rel, Eci), mid)
         p_sw = D(self._load_curvature(beam, loads["SW"], Eci))
         p_dt = D(self._load_curvature(beam, loads["Dt"], Ec))
         p_dnc = D(self._load_curvature(beam, loads["Dnc"], Ec))
@@ -2039,20 +2055,46 @@ class DoubleTeeSolver:
         dead_p = [m_ps * a + m_sw * b + dm.inplace_topping * c + dm.inplace_dl * d + dm.inplace_dl * e
                   for a, b, c, d, e in zip(p_ps, p_sw, p_dt, p_dnc, p_dc)]
         dead = dead_p[0]
+        # criteria.total_defl_dead = "combination" (Eriksson Beam, .ebf imports): the long-term dead-load
+        # deflections of each combination's total are scaled by its dead-load factor (0.6D: 0.6), a sustained
+        # roof load by its R factor (absent from 1.0D); the camber is not scaled. "full" (default): the
+        # dead-load deflection is that of the full sustained load in every combination (ACI 318-14 24.2).
+        dead_c = {}
+        if getattr(self.c, "total_defl_dead", "full") == "combination":
+            p_own = {k: D(self._load_curvature(beam, loads[k], Ec, True)) for k in self.sustained}
+            for combo in self.combos("service"):
+                fd = self.combo_factor(combo, "Dc")
+                fo = {k: self.combo_factor(combo, k) for k in self.sustained if k != "Dc"}
+                dead_c[combo.label] = [
+                    m_ps * p_ps[j] + fd * (m_sw * p_sw[j] + dm.inplace_topping * p_dt[j] + dm.inplace_dl * p_dnc[j]
+                                           + dm.inplace_dl * p_own["Dc"][j])
+                    + sum(f * dm.inplace_dl * p_own[k][j] for k, f in fo.items())
+                    for j in range(len(p_ps))]
         live = {}
-        live_p = {}
+        live_p = {}      # live-load deflection (the live check)
+        trans_p = {}     # deflection of every transient load of the combination (the total check)
         dfps = {}
+        # criteria.live_defl_cases = "L" (Eriksson Beam, .ebf imports): the live-load deflection is that of
+        # the floor live load L alone (its patterns included); roof, wind and seismic loads of the combination
+        # count in the total deflection only. "all" (default): every transient load in both.
+        only_l = getattr(self.c, "live_defl_cases", "all") == "L"
         for combo in self.combos("service"):
-            ld = Loading()
+            ld, ld_l, other = Loading(), Loading(), False
             for k in self.live_cases:
                 if k in self.sustained:
                     continue
                 f = self.combo_factor(combo, k)
                 if f:
                     ld = ld + loads[k].scaled(f)
-            live_p[combo.label] = self._live_deflection(beam, ld, ps, loads)
-            live[combo.label] = live_p[combo.label][0]
+                    if k in L_CASES:
+                        ld_l = ld_l + loads[k].scaled(f)
+                    else:
+                        other = other or bool(loads[k].segments or loads[k].points or loads[k].moments)
+            trans_p[combo.label] = self._live_deflection(beam, ld, ps, loads)
             dfps[combo.label] = self._last_dfps
+            live_p[combo.label] = (self._live_deflection(beam, ld_l, ps, loads) if only_l and other
+                                   else trans_p[combo.label])
+            live[combo.label] = live_p[combo.label][0]
         # erection: PCI multipliers on release camber, self weight and non-composite dead load placed before erection
         erect = {"camber": dm.erection_camber * base_ps_release, "sw": dm.erection_sw * (base_sw + base_dnc)}
         return {"release_camber_in": base_ps_release + base_sw, "base_ps_in": base_ps, "base_sw_in": base_sw,
@@ -2061,6 +2103,8 @@ class DoubleTeeSolver:
                 "dead_longterm_in": dead, "live_in": live, "delta_fps": dfps,
                 "profile_x": self._defl_x[1:], "dead_profile_in": dead_p[1:],
                 "live_profile_in": {k: v[1:] for k, v in live_p.items()},
+                "transient_profile_in": {k: v[1:] for k, v in trans_p.items()},
+                "dead_profile_by_combo_in": {k: v[1:] for k, v in dead_c.items()},
                 "multipliers": {"ps": m_ps, "sw": m_sw, "topping": dm.inplace_topping, "dl": dm.inplace_dl}}
 
     def _fibre_section(self):
@@ -2202,6 +2246,8 @@ class DoubleTeeSolver:
                 if icr:
                     kc = [m / (self.Ec * icr) for m in mls]
             ks = [(1 - frac) * a + frac * b for a, b in zip(ke, kc)]
+        if getattr(self.c, "deflection_integration", "exact") == "stations":
+            return beam.deflection_stations(xs, ks, getattr(self, "_defl_x", [mid]))
 
         def curv(x):
             for j in range(1, len(xs)):
@@ -2233,15 +2279,22 @@ class DoubleTeeSolver:
         xs = d["profile_x"]
         dead_p = d["dead_profile_in"]
         live_p = d["live_profile_in"] or {"": [0.0] * len(xs)}
+        # the total takes every transient load of the combination (live_defl_cases = "L": the live
+        # check takes the floor live load only)
+        trans_p = d.get("transient_profile_in") or live_p
+        # total deflection profile of each combination: its dead-load profile (total_defl_dead =
+        # "combination") or the full one, plus its transient loads
+        dead_c = d.get("dead_profile_by_combo_in") or {}
+        tot_p = [[a + b for a, b in zip(dead_c.get(k, dead_p), v)] for k, v in trans_p.items()]
         # most downward live and total deflection anywhere along the member (Eriksson's summary values)
         live = min(min(v) for v in live_p.values())
-        total = min(min(a + b for a, b in zip(dead_p, v)) for v in live_p.values())
+        total = min(min(v) for v in tot_p)
         # governing point: largest downward deflection / allowable there (upward movement - camber,
         # or a stub lifting as the span sags - is not a deflection failure)
         worst_l = max(((-v[j] / allow(x, self.c.defl_live_limit), x, v[j]) for v in live_p.values()
                        for j, x in enumerate(xs) if v[j] < 0), default=(0.0, self.L / 2, 0.0))
-        worst_t = max(((-(dead_p[j] + v[j]) / allow(x, self.c.defl_total_limit), x, dead_p[j] + v[j])
-                       for v in live_p.values() for j, x in enumerate(xs) if dead_p[j] + v[j] < 0),
+        worst_t = max(((-v[j] / allow(x, self.c.defl_total_limit), x, v[j])
+                       for v in tot_p for j, x in enumerate(xs) if v[j] < 0),
                       default=(0.0, self.L / 2, 0.0))
         res.summary.update({
             "defl_dead_longterm_in": d["dead_longterm_in"],

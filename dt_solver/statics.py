@@ -147,3 +147,33 @@ class SimpleBeam:
         if isinstance(x, (list, tuple)):   # deflections at several points (overhang tips included)
             return [interp(y, t) - line(t) for t in x]
         return interp(y, x) - line(x)
+
+    def deflection_stations(self, stations, kappa, x):
+        """Deflection at x (upward positive) from the curvatures kappa at the given stations (sorted, in),
+        Eriksson Beam's way: rotation and then deflection by the trapezoidal rule between consecutive
+        stations, zero deflection at the two supports. Between stations the curvature is taken linear
+        (rotation exact for it) and the deflection follows the same trapezoidal step."""
+        xs, k = stations, kappa
+        th, y = [0.0], [0.0]
+        for i in range(len(xs) - 1):
+            h = xs[i + 1] - xs[i]
+            th.append(th[-1] + (k[i] + k[i + 1]) / 2 * h)
+            y.append(y[-1] + (th[i] + th[i + 1]) / 2 * h)
+
+        def at(t):
+            j = 0
+            while j < len(xs) - 2 and t > xs[j + 1]:
+                j += 1
+            h = xs[j + 1] - xs[j]
+            u = t - xs[j]
+            if h <= 0:
+                return y[j]
+            k_u = k[j] + (k[j + 1] - k[j]) * u / h
+            th_u = th[j] + (k[j] + k_u) / 2 * u
+            return y[j] + (th[j] + th_u) / 2 * u
+
+        ya, yb = at(self.xa), at(self.xb)
+        line = lambda t: ya + (yb - ya) * (t - self.xa) / (self.xb - self.xa)
+        if isinstance(x, (list, tuple)):
+            return [at(t) - line(t) for t in x]
+        return at(x) - line(x)

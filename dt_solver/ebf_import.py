@@ -62,7 +62,10 @@ def _loc(loc, length):
     return v if d == 0 else length - v
 
 
-# wind pressure (W) and suction (Ws, acting upward) are alternative cases, never added together
+# wind pressure (W) and suction (Ws) are alternative cases, never added together. Eriksson applies the
+# suction load with the sign it is entered with, downward positive like every other load (probed: a
+# positive suction raises the midspan moment, stresses and deflection of its combinations in proportion
+# to pressure; negating it put the in-place stresses and Mu of those combinations far off)
 CASE_MAP = {"DeadComposite": "D", "DeadNonComposite": "Dnc", "Live": "L", "Roof": "Lr",
             "Seismic": "E", "Pressure": "W", "Suction": "Ws"}
 
@@ -71,12 +74,12 @@ def _case_values(d, roof_as_live):
     out = {}
     for src, dst in CASE_MAP.items():
         v = d.get(src, 0.0) or 0.0
-        if src == "Suction":
-            v = -v
         if src == "Roof":
-            # Eriksson: roof loads are live load when "treat roof loads as live" is on; otherwise
-            # load case R, factored as R but treated as sustained (losses, long-term deflection)
-            dst = "L" if roof_as_live else "R"
+            # Eriksson: roof loads are load case R, factored with the combinations' R factor; "treat roof
+            # loads as live" on = a transient load, off = sustained (losses, long-term deflection). Probed:
+            # with it on, Eriksson's 1.0D + 1.0L leaves the roof load out and 1.0D + 1.0R carries it
+            # (Mu, Vu, Vs and vuh exact; merged into L they were 8-25 % off)
+            dst = "R"
         out[dst] = out.get(dst, 0.0) + v
     return out
 
@@ -405,6 +408,14 @@ def load_ebf(path):
                     f = dict(c.factors)
                     f["Ws"] = f.pop("W")
                     out.append(LoadCombination(c.label + " (suction)", f, c.include))
+        # Eriksson runs every seismic combination with the seismic load both ways (+E and -E): probed,
+        # each E combination gives two result sets with equal and opposite E deflections, and with the
+        # reversed variant every in-place stress, Mu, vuh and Av of those combinations matches
+        for c in list(out):
+            if c.factors.get("E"):
+                f = dict(c.factors)
+                f["E"] = -f["E"]
+                out.append(LoadCombination(c.label + " (-E)", f, c.include))
         return out
 
     sr = dc["ServiceabilityRequirements"]
@@ -445,6 +456,12 @@ def load_ebf(path):
         live_defl_cracked="bilinear",
         # Eriksson's crack-control 5/6 factor: any bonded bar or mesh wire in tension
         crack_control_bars="any",
+        # Eriksson's deflections: curvature at its analysis stations, trapezoidal rule between them
+        deflection_integration="stations",
+        # Eriksson's live-load deflection: the live load L alone (wind, seismic, roof in the total only)
+        live_defl_cases="L",
+        # Eriksson's total deflection: each combination's own dead-load factor (0.6D) and roof factor
+        total_defl_dead="combination",
         # Eriksson's per-strand stress with mixed pulls: fpj_i (1 - TL / mean fpj)
         mixed_pull_fse="proportional",
         # Eriksson's flexure: concrete stress (Popovics) taken off bars and strands above the neutral

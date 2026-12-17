@@ -139,8 +139,6 @@ def validate(dt):
     used |= {k for pm in getattr(dt, "point_moments", []) for k, v in pm.M.items() if v}
     combo_cases = {k for c in cr.strength_combos if c.include for k, v in c.factors.items() if v}
     combo_cases |= {"Dnc"} if "D" in combo_cases else set()
-    if dt.roof_as_live:
-        combo_cases.discard("R")
     missing = sorted(used - combo_cases - {"D", "Dnc"})
     if missing:
         msg = f"load case(s) {', '.join(missing)} carry load but appear in no included strength combination"
