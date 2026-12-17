@@ -72,6 +72,59 @@ def band(pts, y0, y1):
     return a, q
 
 
+def _inside(pts, x, y):
+    """Point in polygon (even-odd rule)."""
+    ins = False
+    n = len(pts)
+    for i in range(n):
+        (x1, y1), (x2, y2) = pts[i], pts[(i + 1) % n]
+        if (y1 > y) != (y2 > y) and x1 + (y - y1) * (x2 - x1) / (y2 - y1) > x:
+            ins = not ins
+    return ins
+
+
+def in_concrete(solids, voids, x, y):
+    """True if (x, y) lies inside a solid polygon and outside every void."""
+    return any(_inside(p, x, y) for p in solids) and not any(_inside(p, x, y) for p in voids)
+
+
+def surface_distance(solids, voids, x, y):
+    """Shortest distance from (x, y) to a concrete surface: the edges of the solids and voids, leaving
+    out edges with concrete on both sides (where two solid polygons meet)."""
+    best = math.inf
+    for pts in list(solids) + list(voids):
+        n = len(pts)
+        for i in range(n):
+            (x1, y1), (x2, y2) = pts[i], pts[(i + 1) % n]
+            dx, dy = x2 - x1, y2 - y1
+            L = math.hypot(dx, dy)
+            if L < 1e-12:
+                continue
+            mx, my, ex, ey = (x1 + x2) / 2, (y1 + y2) / 2, -dy / L * 1e-4, dx / L * 1e-4
+            if in_concrete(solids, voids, mx + ex, my + ey) and in_concrete(solids, voids, mx - ex, my - ey):
+                continue
+            t = max(0.0, min(1.0, ((x - x1) * dx + (y - y1) * dy) / (L * L)))
+            best = min(best, math.hypot(x - x1 - t * dx, y - y1 - t * dy))
+    return best
+
+
+def depth_below(solids, voids, x, y):
+    """Height of the concrete directly below (x, y), down to the first surface met."""
+    ys = []
+    for pts in list(solids) + list(voids):
+        n = len(pts)
+        for i in range(n):
+            (x1, y1), (x2, y2) = pts[i], pts[(i + 1) % n]
+            if (x1 > x) != (x2 > x):
+                yc = y1 + (x - x1) * (y2 - y1) / (x2 - x1)
+                if yc < y:
+                    ys.append(yc)
+    for yc in sorted(ys, reverse=True):
+        if not in_concrete(solids, voids, x, yc - 1e-6):
+            return y - yc
+    return y - min(ys) if ys else 0.0
+
+
 def ellipse(cx, cy, w, h, n=180):
     return [(cx + w / 2 * math.cos(2 * math.pi * i / n), cy + h / 2 * math.sin(2 * math.pi * i / n)) for i in range(n)]
 

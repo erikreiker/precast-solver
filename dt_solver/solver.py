@@ -22,11 +22,36 @@ LIVE_CASES = ("L", "Lr", "S", "R", "W", "Ws", "E")
 
 # ---------------------------------------------------------------- strand stress-strain (PCI)
 
-def strand_stress(eps, fpu, Eps):
-    """PCI Design Handbook power-formula approximation for 250/270 ksi strand (psi)."""
+def strand_stress(eps, fpu, Eps, curve="pci"):
+    """Strand stress (psi) at strain eps.
+    "pci": PCI Design Handbook power formula for 250/270 ksi strand: Eps x eps up to 0.0086 (0.0076),
+    then 270 - 0.04/(eps - 0.007) (250 - 0.04/(eps - 0.0064)) ksi (with the Handbook's Eps = 28,500 ksi
+    exactly its curve).
+    "eriksson": Eriksson Beam's StrandCurve_PCI (README 19): Eps x eps up to fpy = 0.9 fpu, then
+    fpu - 0.04/(eps - eps0) ksi with eps0 = fpy/Eps - 0.04/(fpu - fpy), i.e. the power branch shifted to
+    meet the straight line at fpy (probed with Eps 25,000 - 30,000 ksi and fse 145 - 182 ksi: exact)."""
+    if curve == "eriksson":
+        fpy = 0.9 * fpu
+        if Eps * eps <= fpy:
+            return Eps * eps
+        return fpu - 40.0 / (eps - (fpy / Eps - 40.0 / (fpu - fpy)))
     if fpu >= 260000:
         return Eps * eps if eps <= 0.0086 else (270.0 - 0.04 / (eps - 0.007)) * 1000.0
     return Eps * eps if eps <= 0.0076 else (250.0 - 0.04 / (eps - 0.0064)) * 1000.0
+
+
+def concrete_stress(eps, fc, Ec, eps0=0.003):
+    """Concrete compressive stress (psi, > 0) at compressive strain eps > 0 on the Popovics curve
+    f = f'c n r / (n - 1 + r^n), r = eps / eps0, n = Ec / (Ec - f'c / eps0) -- Eriksson Beam's stress of
+    the concrete displaced by reinforcement inside the compression zone (README 19)."""
+    if eps <= 0.0:
+        return 0.0
+    esec = fc / eps0
+    if Ec <= esec * 1.0001:
+        return min(Ec * eps, fc)
+    n = Ec / (Ec - esec)
+    r = eps / eps0
+    return fc * n * r / (n - 1.0 + r ** n)
 
 
 def near_max(items, key, tie=None, rel=1e-9):
@@ -70,6 +95,7 @@ class DoubleTeeSolver:
             extra_checks.prepare(dt)
         self.dt = dt
         self.c = dt.criteria
+        self._curve = getattr(self.c, "strand_curve", "pci")   # strand stress-strain law (strand_stress)
         self.L = dt.length
         n = 100
         base = [i / n for i in range(n + 1)]
@@ -401,13 +427,38 @@ class DoubleTeeSolver:
             return max(0.016 * fy / sq * db, 8 * db, 6.0)
         psi_t = 1.3 if b.y - self.geom.ymin > 12.0 else 1.0
         psi_s = 0.8 if db <= 0.75 + 1e-6 else 1.0
-        ld = 0.075 * fy * psi_t * psi_s / (lam * sq * 2.5) * db * self.c.mild_dev_multiplier
+        K = 2.5
+        cover = self._bar_cover(b)
+        if cover is not None:
+            # criteria.bar_cover = "section" (Eriksson, README 20): this bar's own cb (distance to the nearest
+            # precast surface) with (cb + Ktr)/db kept within 1.0 .. 2.5, psi_t = 1.3 only with more than
+            # 12 in of concrete directly below it
+            cb, below = cover
+            psi_t = 1.3 if below > 12.0 else 1.0
+            K = min(2.5, max(1.0, cb / db))
+        ld = 0.075 * fy * psi_t * psi_s / (lam * sq * K) * db * self.c.mild_dev_multiplier
         # mesh wires with known cross-wire spacing s develop over two cross wires: ld = max(ACI, 2 s, 8 in)
         # (Eriksson, matched on stem mesh with s = 4, 5, 6, 8 in: 8, 10, 12, 16 in; ACI 25.4.6.2 minimum
         # 8 in for deformed WWR); otherwise the bar minimum of 12 in (25.4.2.1)
         if b.kind == "mesh" and getattr(b, "cross_spacing", 0.0) > 0:
             return max(ld, 2.0 * b.cross_spacing, 8.0)
         return max(ld, 12.0)
+
+    def _bar_cover(self, b):
+        """(cb, concrete height below the bar) of a bar inside the precast section, when
+        criteria.bar_cover = "section"; None otherwise (or for a bar outside the precast)."""
+        if getattr(self.c, "bar_cover", "fixed") != "section":
+            return None
+        cache = self.__dict__.setdefault("_bar_cover_cache", {})
+        key = (b.x, b.y)
+        if key not in cache:
+            g = self.geom
+            if shp.in_concrete(g.solids, g.voids, b.x, b.y):
+                cache[key] = (shp.surface_distance(g.solids, g.voids, b.x, b.y),
+                              shp.depth_below(g.solids, g.voids, b.x, b.y))
+            else:
+                cache[key] = None
+        return cache[key]
 
     def bar_developed(self, b, x, fc):
         """Fraction of the bar's yield force that can develop at x (linear over ld from each bar end)."""
@@ -876,29 +927,38 @@ class DoubleTeeSolver:
         bars = [(b, Htot - b.y, self.bar_developed(b, x, fc_pre)) for i in self.bars_at(x)
                 for b in (dt.bars[i],) if b.use_for_flexure]
 
+        displaced = getattr(self.c, "comp_zone_steel", "none") == "eriksson"
+
         def bar_forces(c):
-            F = Fm = Fpos = 0.0
+            """(F, F d) of the bars in equilibrium, Eriksson's displaced-concrete reduction included."""
+            F = Fm = 0.0
             for b, d, k in bars:
                 st = self.bar_steel(b)
-                f = b.area * k * max(-st.fy, min(st.fy, st.Es * self.c.ecu * (d - c) / c))
-                F += f
-                Fm += f * d
-                Fpos += max(f, 0.0)
-            return F, Fm, Fpos
+                f = max(-st.fy, min(st.fy, st.Es * self.c.ecu * (d - c) / c))
+                if displaced and d < c:
+                    f -= math.copysign(self._displaced_stress(Htot - d, self.c.ecu * (c - d) / c), f)
+                F += b.area * k * f
+                Fm += b.area * k * f * d
+            return F, Fm
 
         # Eriksson's development model (fitted on the inverted tee and double tees): the ACI 25.4.8.3
         # stress ramp f_dev (fse x/lt, then +1000/db psi per in) is taken up to fpu, and a partly
         # developed strand acts as the area A f_dev/fpu at its strain-compatible stress
         fps_ref = sp.fpu if self.c.dev_area_model else None
+        area_w = getattr(self.c, "phi_dev_weight", "force") == "area"
 
         def forces(c):
-            T = Tm = Tphi = 0.0
+            """Strand force T and moment Tm (each strand at its developed strain-compatible stress: Eriksson's
+            Ap fps and prestress depth), the same in equilibrium (Te, Tme: with the displaced-concrete
+            reduction of strands above the neutral axis, comp_zone_steel = "eriksson"), fps_max, phi
+            from development, and the bars' (F, F d)."""
+            T = Tm = Tphi = Wphi = Te = Tme = 0.0
             fps_max = 0.0
             self._last_strand_f = []
             for i, s, dp, d_end in strands:
                 fl, fd = fse_x[i], fse_dev[i]
                 eps = fl / sp.Eps + self.c.ecu * (dp - c) / c
-                fps = min(strand_stress(eps, sp.fpu, sp.Eps), sp.fpu)
+                fps = min(strand_stress(eps, sp.fpu, sp.Eps, self._curve), sp.fpu)
                 debonded = s.debond_start > 0 or s.debond_end > 0
                 mult = self.c.debond_dev_multiplier if debonded else self.c.strand_dev_multiplier
                 lt_s = lt[i] * (self.c.debond_dev_multiplier if debonded else 1.0)
@@ -927,11 +987,20 @@ class DoubleTeeSolver:
                 self._last_strand_f.append(f)
                 T += s.area * f
                 Tm += s.area * f * dp
-                Tphi += s.area * f * ph
+                w = s.area * (f_dev if fps_ref and area_w else f)   # phi weight (phi_dev_weight)
+                Tphi += w * ph
+                Wphi += w
+                fe = f
+                if displaced and dp < c and fps > 0:
+                    # Eriksson: a strand inside the compression zone loses the stress of the concrete at
+                    # its level (as displaced concrete), over its developed area
+                    fe = f - f / fps * self._displaced_stress(Htot - dp, self.c.ecu * (c - dp) / c)
+                Te += s.area * fe
+                Tme += s.area * fe * dp
                 fps_max = max(fps_max, fps)
-            F, Fm, Fpos = bar_forces(c)
+            F, Fm = bar_forces(c)
             # phi from the strands' development only (Eriksson: bars do not raise it)
-            return T, Tm, fps_max, (Tphi / T if T else phi_t), F, Fm
+            return T, Tm, fps_max, (Tphi / Wphi if Wphi else phi_t), F, Fm, Te, Tme
 
         def b1_at(c):
             """beta1 of the compression zone: Eriksson uses beta1 of the area-weighted f'c over the
@@ -946,18 +1015,18 @@ class DoubleTeeSolver:
         lo, hi = 1e-4, Htot / beta1(max(fc_top, fc_pre))
         for _ in range(80):
             c = (lo + hi) / 2
-            T, Tm, fps_max, phi, F, Fm = forces(c)
+            T, Tm, fps_max, phi, F, Fm, Te, Tme = forces(c)
             C, _ = compression(min(b1_at(c) * c, Htot))
-            if C > T + F:
+            if C > Te + F:
                 hi = c
             else:
                 lo = c
         c = (lo + hi) / 2
-        T, Tm, fps_max, phi, F, Fm = forces(c)
+        T, Tm, fps_max, phi, F, Fm, Te, Tme = forces(c)
         a = min(b1_at(c) * c, Htot)
         C, yc = compression(a)
         dp = Tm / T if T else 0.0           # depth of the prestress force
-        Mn = Tm + Fm - (T + F) * yc
+        Mn = Tme + Fm - (Te + F) * yc
         # depth of the tension reinforcement force (strands + bars in tension), used for shear d
         tb = [(b.area * k * min(self.bar_steel(b).fy, self.bar_steel(b).Es * self.c.ecu * (d - c) / c), d)
               for b, d, k in bars if d > c]
@@ -971,14 +1040,35 @@ class DoubleTeeSolver:
         # tension-controlled check on the extreme tension steel
         dt_ext = max([dp for _, _, dp, _ in strands] + [d for b, d, k in bars if k > 0 and d > c])
         eps_t = self.c.ecu * (dt_ext - c) / c
-        if eps_t < 0.005:
-            phi = min(phi, self.c.phi_compression + (phi_t - self.c.phi_compression) * max(0.0, eps_t - 0.002) / 0.003)
+        phi = self._phi_transition(phi, eps_t)
         # fps reported as T / Aps of the strands present (as Eriksson); fps_max = most-strained strand
         aps = sum(s.area for _, s, _, _ in strands)
         As_t = sum(b.area * k for b, d, k in bars if d > c)
         As_c = sum(b.area * k for b, d, k in bars if d <= c)
         return phi * Mn, {"Mn": Mn, "fps": T / aps, "fps_max": fps_max, "c": c, "a": a, "phi": phi, "dp": dp, "T": T,
                           "As": As_t, "As_comp": As_c, "Fs": F, "d_tension": d_t, "fps_tension": fps_t}
+
+    def _displaced_stress(self, y, eps, hogging=False):
+        """Stress of the concrete at height y (precast or topping) at compressive strain eps, on
+        Eriksson's Popovics curve (eps0 = 0.003, n from the concrete's Ec). In hogging Eriksson takes the
+        topping's concrete for steel in the (bottom) compression zone of a composite member (README 19)."""
+        if self.has_topping and (hogging or y > self.H + 1e-9):
+            return concrete_stress(eps, self.dt.topping.concrete.fc, self.Ect)
+        return concrete_stress(eps, self.dt.concrete.fc, self.Ec)
+
+    def _phi_transition(self, phi_dev, eps_t):
+        """phi of a section with net tensile strain eps_t whose tension-controlled value is phi_dev (the
+        development-reduced phi of ACI 21.2.3). ACI 21.2.2 transition zone (eps_t 0.002 to 0.005):
+        criteria.phi_dev_transition "min" (default) = the lesser of phi_dev and the transition value
+        0.65 .. phi_flexure; "interpolate" (Eriksson Beam, .ebf imports) = interpolate from 0.65 up to
+        phi_dev itself (lower: both reductions combine)."""
+        if eps_t >= 0.005:
+            return phi_dev
+        t = max(0.0, eps_t - 0.002) / 0.003
+        pc = self.c.phi_compression
+        if getattr(self.c, "phi_dev_transition", "min") == "interpolate":
+            return pc + (phi_dev - pc) * t
+        return min(phi_dev, pc + (self.c.phi_flexure - pc) * t)
 
     def flexural_capacity_negative(self, x, fse_x, lt, fse_dev=None):
         """Hogging phi*Mn (returned negative, lb-in): 0.85 f'c block from the bottom of the precast,
@@ -1000,51 +1090,60 @@ class DoubleTeeSolver:
         if not strands and not bars:
             return 0.0, {"Mn": 0.0, "c": 0.0, "phi": self.c.phi_flexure, "dp": 0.0}
         H = self.H - y0
+        displaced = getattr(self.c, "comp_zone_steel", "none") == "eriksson"
 
         def state(c):
-            T = Tm = Tphi = 0.0
+            T = Tm = Tphi = Wphi = Te = Tme = 0.0
             for i, s, d, d_end in strands:
                 eps = fse_x[i] / sp.Eps + self.c.ecu * (d - c) / c
-                f, ph, _ = self._strand_developed(s, fse_x[i], fse_dev[i], lt[i], d_end, eps)
+                f, ph, fps, wv = self._strand_developed(s, fse_x[i], fse_dev[i], lt[i], d_end, eps)
                 T += s.area * f
                 Tm += s.area * f * d
-                Tphi += s.area * f * ph
+                Tphi += s.area * wv * ph
+                Wphi += s.area * wv
+                fe = f   # README 19: concrete stress at a strand inside the compression zone (Eriksson)
+                if displaced and d < c and fps > 0:
+                    fe = f - f / fps * self._displaced_stress(y0 + d, self.c.ecu * (c - d) / c, hogging=True)
+                Te += s.area * fe
+                Tme += s.area * fe * d
             F = Fm = 0.0
             for b, d, k in bars:
                 st = self.bar_steel(b)
-                f = b.area * k * max(-st.fy, min(st.fy, st.Es * self.c.ecu * (d - c) / c))
-                F += f
-                Fm += f * d
+                fb = max(-st.fy, min(st.fy, st.Es * self.c.ecu * (d - c) / c))
+                if displaced and d < c:
+                    fb -= math.copysign(self._displaced_stress(y0 + d, self.c.ecu * (c - d) / c, hogging=True), fb)
+                F += b.area * k * fb
+                Fm += b.area * k * fb * d
             ar, q = self.geom.band(y0, y0 + min(b1 * c, H))
             C = 0.85 * fc * ar
-            return T, Tm, Tphi, F, Fm, C, (q / ar - y0 if ar else 0.0)
+            return T, Tm, (Tphi / Wphi if Wphi else self.c.phi_flexure), F, Fm, C, (q / ar - y0 if ar else 0.0), Te, Tme
 
         lo, hi = 1e-4, H / b1
         for _ in range(80):
             c = (lo + hi) / 2
-            T, Tm, Tphi, F, Fm, C, _ = state(c)
-            if C > T + F:
+            T, Tm, phi, F, Fm, C, _, Te, Tme = state(c)
+            if C > Te + F:
                 hi = c
             else:
                 lo = c
         c = (lo + hi) / 2
-        T, Tm, Tphi, F, Fm, C, yc = state(c)
-        Mn = Tm + Fm - (T + F) * yc
-        phi = Tphi / T if T else self.c.phi_flexure
+        T, Tm, phi, F, Fm, C, yc, Te, Tme = state(c)
+        Mn = Tme + Fm - (Te + F) * yc
         tb = [(b.area * k * min(self.bar_steel(b).fy, self.bar_steel(b).Es * self.c.ecu * (d - c) / c), d)
               for b, d, k in bars if d > c]
         Ft = sum(f for f, _ in tb)
         d_t = (Tm + sum(f * d for f, d in tb)) / (T + Ft) if T + Ft else 0.0
         eps_t = self.c.ecu * (max([d for _, _, d, _ in strands] + [d for b, d, k in bars]) - c) / c
-        if eps_t < 0.005:
-            phi = min(phi, self.c.phi_compression + (self.c.phi_flexure - self.c.phi_compression) * max(0.0, eps_t - 0.002) / 0.003)
+        phi = self._phi_transition(phi, eps_t)
         return -phi * Mn, {"Mn": -Mn, "c": c, "phi": phi, "dp": Tm / T if T else 0.0, "d_tension": d_t,
                            "As": sum(b.area * k for b, d, k in bars if d > c)}
 
     def _strand_developed(self, s, fl, fd, lt_i, d_end, eps):
-        """(developed stress, phi, fps) of one strand at strain eps (ACI 25.4.8.3, 21.2.3)."""
+        """(developed stress, phi, fps, phi weight per unit area) of one strand at strain eps (ACI 25.4.8.3,
+        21.2.3). The phi weight is the developed stress (force weighting) or, with phi_dev_weight = "area"
+        and the area model, the development stress f_dev (weighting by the developed area A f_dev/fpu)."""
         sp = self.dt.strand_steel
-        fps = min(strand_stress(eps, sp.fpu, sp.Eps), sp.fpu)
+        fps = min(strand_stress(eps, sp.fpu, sp.Eps, self._curve), sp.fpu)
         debonded = s.debond_start > 0 or s.debond_end > 0
         mult = self.c.debond_dev_multiplier if debonded else self.c.strand_dev_multiplier
         lt_s = lt_i * (self.c.debond_dev_multiplier if debonded else 1.0)
@@ -1056,14 +1155,17 @@ class DoubleTeeSolver:
             f = fd + (fref - fd) * (d_end - lt_s) / max(ld - lt_s, 1e-9)
         else:
             f = fref
+        w = None
         if self.c.dev_area_model:   # Eriksson: area A f_dev/fpu at the strain-compatible stress
             t = (f - fl) / (fref - fl) if fref > fl else 1.0
+            if getattr(self.c, "phi_dev_weight", "force") == "area":
+                w = f
             f = min(fps * min(1.0, f / fref), fps)
         else:
             f = min(f, fps)
             t = (f - fl) / (fps - fl) if fps > fl else 1.0
         phi_t = self.c.phi_flexure
-        return f, 0.75 + (phi_t - 0.75) * min(1.0, max(0.0, t)), fps
+        return f, 0.75 + (phi_t - 0.75) * min(1.0, max(0.0, t)), fps, (f if w is None else w)
 
     def _flexure_biaxial(self, x, fse_x, lt, fse_dev):
         """Nominal strength of a laterally unrestrained unsymmetric section under vertical load:
@@ -1083,6 +1185,7 @@ class DoubleTeeSolver:
         if not strands:
             return 0.0, {"fps": 0.0, "c": 0.0, "phi": self.c.phi_flexure, "dp": 0.0, "Mn": 0.0}
         verts = [p for poly in geom.solids for p in poly]
+        displaced = getattr(self.c, "comp_zone_steel", "none") == "eriksson"
 
         def solve(theta):
             nx, ny = -math.sin(theta), math.cos(theta)       # unit normal toward compression
@@ -1096,19 +1199,23 @@ class DoubleTeeSolver:
                     C += sign * 0.85 * fc * ar
                     Cx += sign * 0.85 * fc * ar * xc_
                     Cy += sign * 0.85 * fc * ar * yc_
-                T = Tx = Ty = Tphi = 0.0
+                T = Tx = Ty = Tphi = Wphi = Tu = 0.0
                 fps_max = 0.0
                 for i, s, d_end in strands:
                     sy = s.y_at(x)
                     d = smax - (nx * s.x + ny * sy)
                     eps = fse_x[i] / dt.strand_steel.Eps + self.c.ecu * (d - c) / c
-                    f, ph, fps = self._strand_developed(s, fse_x[i], fse_dev[i], lt[i], d_end, eps)
+                    f, ph, fps, wv = self._strand_developed(s, fse_x[i], fse_dev[i], lt[i], d_end, eps)
+                    Tu += s.area * f                      # strand force as reported (fps)
+                    if displaced and d < c and fps > 0:   # README 19: equilibrium force of the strand
+                        f -= f / fps * self._displaced_stress(sy, self.c.ecu * (c - d) / c)
                     T += s.area * f
                     Tx += s.area * f * s.x
                     Ty += s.area * f * sy
-                    Tphi += s.area * f * ph
+                    Tphi += s.area * wv * ph
+                    Wphi += s.area * wv
                     fps_max = max(fps_max, fps)
-                return C, Cx, Cy, T, Tx, Ty, Tphi, fps_max
+                return C, Cx, Cy, T, Tx, Ty, (Tphi / Wphi if Wphi else self.c.phi_flexure), fps_max, Tu
 
             lo, hi = 1e-4, 2 * geom.H / b1
             for _ in range(60):
@@ -1120,10 +1227,10 @@ class DoubleTeeSolver:
                 else:
                     lo = c
             c = (lo + hi) / 2
-            C, Cx, Cy, T, Tx, Ty, Tphi, fps_max = state(c)
+            C, Cx, Cy, T, Tx, Ty, phi_d, fps_max, Tu = state(c)
             xC = Cx / C if C else 0.0
             xT = Tx / T if T else 0.0
-            return xC - xT, c, C, Cy / C if C else 0.0, T, Ty / T if T else 0.0, Tphi / T if T else 0.0, fps_max
+            return xC - xT, c, C, Cy / C if C else 0.0, T, Ty / T if T else 0.0, phi_d, fps_max, Tu
 
         # find the inclination with collinear resultants (bisection on the lateral offset)
         a, b = -1.2, 1.2
@@ -1139,7 +1246,7 @@ class DoubleTeeSolver:
                 a, ga = m, r[0]
             else:
                 b = m
-        g, c, C, yC, T, yT, phi, fps_max = best
+        g, c, C, yC, T, yT, phi, fps_max, Tu = best
         Mn = T * (yC - yT)
         # depths measured normal to the inclined neutral axis (used for shear d)
         nx, ny = -math.sin(m), math.cos(m)
@@ -1147,7 +1254,7 @@ class DoubleTeeSolver:
         xT = sum(dt.strands[i].x * dt.strands[i].area for i, _, _ in strands) / sum(dt.strands[i].area for i, _, _ in strands)
         dp = max(s_all) - (nx * xT + ny * yT)
         aps = sum(dt.strands[i].area for i, _, _ in strands)
-        return phi * Mn, {"Mn": Mn, "fps": T / aps, "fps_max": fps_max, "c": c, "a": beta1(fc) * c, "phi": phi, "dp": dp, "T": T,
+        return phi * Mn, {"Mn": Mn, "fps": Tu / aps, "fps_max": fps_max, "c": c, "a": beta1(fc) * c, "phi": phi, "dp": dp, "T": Tu,
                           "h": max(s_all) - min(s_all), "theta": m}
 
     # ------------------------------------------------------------ in-place analysis
@@ -1652,7 +1759,9 @@ class DoubleTeeSolver:
                                     and not self.dt.strand_steel.low_relaxation),
                                    ("shear_d_hogging = eriksson", getattr(c, "shear_d_hogging", "") == "eriksson"),
                                    ("live_defl_cracked = bilinear", getattr(c, "live_defl_cracked", "") == "bilinear"),
-                                   ("crack_control_bars = any", getattr(c, "crack_control_bars", "") == "any"))
+                                   ("crack_control_bars = any", getattr(c, "crack_control_bars", "") == "any"),
+                                   ("comp_zone_steel = eriksson", getattr(c, "comp_zone_steel", "") == "eriksson"),
+                                   ("bar_cover = section", getattr(c, "bar_cover", "") == "section"))
                   if act]
             if on:
                 res.messages.append("Eriksson-matching option(s) active, less conservative than the defaults: "
@@ -1721,6 +1830,8 @@ class DoubleTeeSolver:
             "flexure_util": u, "flexure_combo": label, "flexure_at_xr": self.xr[i],
             "Mu_max": mu_max[0], "phiMn_mid": res.capacity[mid]["phiMn"], "phiMn_at_util": rows[i]["phiMn"],
             "fps_mid": res.capacity[mid]["flex_fps"], "c_mid": res.capacity[mid]["flex_c"],
+            # strand stress at the controlling flexure point (Eriksson's summary Fps is taken there)
+            "fps_at_util": res.capacity[i].get("flex_fps", 0.0),
             "Vu_max": vu_max[0],
             # Eriksson's summary shear: the largest positive value (its "controlling" ShearY)
             "Vu_max_pos": max(r["Vu"] for rr in res.strength.values() for r in rr),

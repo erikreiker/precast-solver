@@ -444,6 +444,15 @@ def load_ebf(path):
         crack_control_bars="any",
         # Eriksson's per-strand stress with mixed pulls: fpj_i (1 - TL / mean fpj)
         mixed_pull_fse="proportional",
+        # Eriksson's flexure: concrete stress (Popovics) taken off bars and strands above the neutral
+        # axis (not conservative for strands), and phi interpolated from 0.65 to the development phi
+        comp_zone_steel="eriksson",
+        phi_dev_transition="interpolate",
+        phi_dev_weight="area",
+        # bar development: each bar's own cover cb and psi_t from the concrete below it (Eriksson)
+        bar_cover="section",
+        # Eriksson's strand curve (StrandCurve_PCI): Eps eps to 0.9 fpu, power branch shifted to meet it
+        strand_curve="eriksson",
         torsion_xxy=(ao.get("TorsionXXY", 0.0) or 0.0) if ao.get("XXYCalculationMethod", 1) == 0 else None,
         torsion_support_location=ao.get("TorsionSupportLocation", 12.0),
         torsion_support_spacing=ao.get("TorsionSupportSpacing", 72.0),
