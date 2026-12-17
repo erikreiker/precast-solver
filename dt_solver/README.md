@@ -1160,7 +1160,16 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
      row at mid-ledge height (cc 0.7 in, their side cover - their vertical covers are 1.7 in and more: 173
      points); the two top strands 1 in below the top of the precast, in the compression zone (cc 0.7 in, 177
      points). Suite case "T-Inverted T side strands crack control" (60 ft, Δfps up to 93 ksi, the side-cover
-     probe's strands) pins it.
+     probe's strands) pins it. Two refinements from the round-3 holdouts: the surface is the precast's outline
+     alone - a hollow core's cores (voids) are none ("HX HC strands near cores x3", the outer strands 2 in
+     beside the outer cores' centres at their bottom, 0.84 in clear of a core and 1.74 in of the soffit:
+     Eriksson's cc is 1.74 in at all 84 points, the spacing was 92 % off measured to the core; the control
+     with the strands 1 in from the slab's side faces keeps cc = their 0.74 in side cover) - and a strand
+     counts wherever it is present, at its debond point too ("HX IT side strands debonded x1.3", the corner
+     strands with 0.7 in side cover debonded 216 in at each end: at x = 216 in, where their bond is still 0,
+     Eriksson's spacing takes their 0.7 in; 7 points were 8–38 % off with the bonded strands only). Both now
+     exact at every point, no suite or corpus row moved; suite cases "T-Hollow Core strands near cores x3"
+     and "T-Inverted T side strands debonded" (make_api_cases.py).
    - Bars: every bar and mesh wire in the section at the point counts, in tension or in compression and also
      inside its development length - for the 5/6 factor (item 8) and with its cover in cc. "PR DT 60ft cantilever
      x3" (#5 top bars 1 in below the top of the 2 in flange from x = 360 in, in compression over the sagging

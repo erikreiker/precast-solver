@@ -388,6 +388,18 @@ def remove_strand_groups(*idx):
     return f
 
 
+def debond(ids, start, end):
+    """Debond the strands with these IDs over start / end in from the member's ends."""
+    def f(p):
+        from Eriksson.Core.Project.Beam import Debonding
+        d = Debonding()
+        d.StartDebondingLength, d.EndDebondingLength = float(start), float(end)
+        for i in ids:
+            d.StrandIDs.Add(int(i))
+        p.Reinforcement.Debonding.Add(d)
+    return f
+
+
 def point_load(x_frac, dead=0.0, live=0.0, dead_nc=0.0):
     """One concentrated load at x_frac of the length (composite dead, live, non-composite dead; lb)."""
     def f(p):
@@ -766,6 +778,15 @@ CASES = {
     # 1.19 in cover as cc; the spacing limit is negative over the middle of the span (Eriksson reports it)
     "T-Spandrel top bars negative crack spacing": ("T-Spandrel.ebf", combine(
         length(480), scale_loads(4.0), sp_top_bars)),
+    # hollow core, loads x3, its outer strands 2 in beside the outer cores' centres at the cores' bottom: cc is
+    # their 1.74 in cover to the slab soffit - a core (void) is no surface for cc (0.84 in to it; README 30)
+    "T-Hollow Core strands near cores x3": ("T-Hollow Core Slab.ebf", combine(
+        strand_group(0, left=10.0, right=10.0), scale_loads(3.0))),
+    # "T-Inverted T side strands crack control" with loads x1.3 and its four corner strands (0.7 in side cover)
+    # debonded 216 in at each end: they count for cc from their debond point on, at x = 216 in too (README 30)
+    "T-Inverted T side strands debonded": ("T-Inverted T.ebf", combine(
+        length(720), scale_loads(1.3), strand_group(0, left=1.0, right=1.0, spacing=3.5),
+        debond([1, 2, 3, 4], 216.0, 216.0))),
 }
 
 

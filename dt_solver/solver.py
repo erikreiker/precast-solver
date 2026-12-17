@@ -1888,8 +1888,9 @@ class DoubleTeeSolver:
           as well; fs = delta fps (24.3.2.2), cc = clear cover of the steel nearest the bottom face;
           never below 0 (a negative value: no spacing satisfies the limit).
         Eriksson Beam (.ebf imports, README items 8 / 30): 5/6 with any bar or mesh wire in the section
-        (crack_control_bars = "any"), cc = the least clear cover of every bonded strand and every such bar
-        to its nearest precast surface (crack_control_cover = "nearest"), and the value as computed, also
+        (crack_control_bars = "any"), cc = the least clear cover of every strand present at x (not debonded
+        there) and every such bar to the nearest surface of the precast's outline, voids left out
+        (crack_control_cover = "nearest"), and the value as computed, also
         when negative (crack_spacing_negative = "eriksson")."""
         con = self.dt.concrete
         lim_t = self.c.class_t * self.lam_limit() * math.sqrt(con.fc)
@@ -1905,11 +1906,12 @@ class DoubleTeeSolver:
         cover_cache = {}
 
         def surface_cover(x0, y0, d):
-            """Clear cover of a bar or strand at (x0, y0) to the nearest precast surface (to the bottom face
-            outside the precast, e.g. a bar in the topping)."""
+            """Clear cover of a bar or strand at (x0, y0) to the nearest surface of the precast's outline - its
+            solids only: a hollow core's voids are no surface for cc (README 30) - (to the bottom face outside
+            the precast, e.g. a bar in the topping)."""
             key = (round(x0, 6), round(y0, 6), d)
             if key not in cover_cache:
-                cover_cache[key] = (shp.surface_distance(g.solids, g.voids, x0, y0)
+                cover_cache[key] = (shp.surface_distance(g.solids, (), x0, y0)
                                     if shp.in_concrete(g.solids, g.voids, x0, y0) else y0 - ymin) - d / 2
             return cover_cache[key]
         worst = None
@@ -1937,7 +1939,10 @@ class DoubleTeeSolver:
                     bars = [b for b, f in getattr(self, "_last_bar_stress", []) if f > 0 and b.kind == "rebar"
                             and b.y <= st["ycg"] + 1e-6 and self.bar_developed(b, x, con.fc) > 0]
                 lts = self._each(st["lt"])
-                on = [s for s, lt_s in zip(self.dt.strands, lts) if self.bond_fraction(s, x, lt_s) > 0]
+                # the strands present at x (not debonded there), at their debond point too (README 30); the
+                # tension-face cover keeps the bonded ones
+                on = ([s for s in self.dt.strands if self.present(s, x)] if near else
+                      [s for s, lt_s in zip(self.dt.strands, lts) if self.bond_fraction(s, x, lt_s) > 0])
                 fs = dfps
                 # cc: the clear cover to the tension face of the lowest bonded strand and of each bar
                 # (ACI 24.3.2); criteria.crack_control_cover = "nearest" (Eriksson Beam, .ebf imports; README
