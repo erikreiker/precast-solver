@@ -787,6 +787,19 @@ CASES = {
     "T-Inverted T side strands debonded": ("T-Inverted T.ebf", combine(
         length(720), scale_loads(1.3), strand_group(0, left=1.0, right=1.0, spacing=3.5),
         debond([1, 2, 3, 4], 216.0, 216.0))),
+    # Eriksson's cracked analysis of a hogging point is the top-face mirror image (README 17): 30 ft spandrel,
+    # end bearing 72 in in, superimposed loads x 0.3 and a 75 / 150 kip (D composite / L) tip load 6 in from the
+    # end. Over the bearing the top is in tension: delta fps > 0 at Class U hogging points (the 88 in strand
+    # row in the cracked top), and Class C with crack control (delta fps 40 ksi, spacing 7.03 in) where the
+    # top tension passes 12 sqrt(f'c)
+    "T-Spandrel overhang hogging 72": ("T-Spandrel.ebf", combine(
+        bearings(0.0, 72.0), scale_loads(0.3), ecc_point_loads((354.0, 75000.0, 150000.0, 0.0)),
+        analysis_points(270.0, 280.0, 285.0, 287.0, 290.0, 300.0, 330.0))),
+    # ... with two #5 top bars (88.5 in): in the cracked top's tension they carry part of it (delta fps 20.5
+    # ksi at the most), and crack control there takes 5/6 (bars with the strands)
+    "T-Spandrel overhang hogging 72 top bars": ("T-Spandrel.ebf", combine(
+        bearings(0.0, 72.0), scale_loads(0.3), ecc_point_loads((354.0, 75000.0, 150000.0, 0.0)),
+        analysis_points(270.0, 280.0, 285.0, 287.0, 290.0, 300.0, 330.0), sp_top_bars)),
 }
 
 
