@@ -110,7 +110,7 @@ def _drape_fields(s, L):
 def mild_from_dict(m, L, shape):
     """"mild": {"fy_psi", "Es_psi", "mesh_fy_psi",
                 "bars":   [{"x_in", "y_in", "size": "#5" | "area_in2", "start_ft", "end_ft",
-                            "start_anchor" / "end_anchor": straight | hook | headed}],
+                            "start_anchor" / "end_anchor": straight | hook | headed | mechanical}],
                 "groups": [{"size", "rows", "columns", "bottom_in", "top_in" (heights; one row sits midway),
                             "x_left_in", "x_right_in" (from the left edge), "start_ft", "end_ft"}],
                 "mesh":   [{"orientation": horizontal | vertical, "at_in" (height, or x for vertical),
@@ -199,6 +199,7 @@ CRITERIA_ENUMS = {
     "phi_dev_transition": ("min", "interpolate"),
     "phi_dev_weight": ("force", "area"),
     "bar_cover": ("fixed", "section"),
+    "bar_dev_compression": ("tension", "aci", "eriksson"),
     "deflection_integration": ("exact", "stations"),
     "live_defl_cases": ("all", "L"),
     "total_defl_dead": ("full", "combination"),

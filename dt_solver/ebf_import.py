@@ -356,7 +356,9 @@ def strands_in_concrete(strands, shape, topping):
     return kept, dropped
 
 
-ANCHOR = {0: "straight", 1: "headed", 2: "hook", 3: "hook", 4: "headed"}
+# Eriksson's bar-end conditions: Straight, Headed, Hook90, Hook180, MechanicallyAnchored (a device developing
+# fy: fully developed from the bar end everywhere, README item 37)
+ANCHOR = {0: "straight", 1: "headed", 2: "hook", 3: "hook", 4: "mechanical"}
 
 
 def _height(loc, H):
@@ -738,6 +740,9 @@ def load_ebf(path):
         phi_dev_weight="area",
         # bar development: each bar's own cover cb and psi_t from the concrete below it (Eriksson)
         bar_cover="section",
+        # ... and a bar above the neutral axis over its compression development length (ACI 25.4.9), a
+        # hooked start counted fully developed from 0.8 ldh (README item 37)
+        bar_dev_compression="eriksson",
         # Eriksson's strand curve (StrandCurve_PCI): Eps eps to 0.9 fpu, power branch shifted to meet it
         strand_curve="eriksson",
         torsion_xxy=(ao.get("TorsionXXY", 0.0) or 0.0) if ao.get("XXYCalculationMethod", 1) == 0 else None,
