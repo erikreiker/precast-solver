@@ -475,7 +475,8 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    conservative side of 1.2 Mcr ≤ φMn); with
    `live_defl_cracked = "bilinear"` the live load's cracked fraction starts from an inverted tee's ledge top
    where the dead-load state is hogging, and an upward transient load (wind suction, uplift) is cracked at
-   its end stress (more upward live deflection, less total downward deflection); with both and `total_defl_dead = "combination"` (the import's set)
+   its end stress (more upward live deflection, less total downward deflection) - where such a load cracks the
+   top of a composite topping, every stage with the topping's fr (item 17); with both and `total_defl_dead = "combination"` (the import's set)
    the dead-load deflection takes Eriksson's stage-wise cracked fractions (all item 17). A JSON / GUI design
    with any of these set to the Eriksson value gets a result message naming them. `service_class_fibre`
    ("any" on import, "bottom" default; items 28 and 33) is Eriksson's but conservative and not flagged.
@@ -789,6 +790,46 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
      compared by `verify_all.py`'s f_k row. Verification cases "T-L Beam 50ft untopped dnc x2.9 wind uplift 40"
      (the holdout above) and "T-Spandrel 40ft dead x3.5 live x-0.3" (f_4 = 1 for D + 0.75L + 0.75R, D + L under
      fr; was 89 % / 21 % off in live / total deflection).
+   - (Resolved for .ebf imports, one boundary open) A transient stage that cracks the topping: where a
+     combination puts the TOP of the composite topping over the topping's fr, 7.5√f'c,topping (item 33's
+     topping tension; an upward transient load on a topped member), and the precast there is not Class C (its
+     tension ≤ 12√f'c), Eriksson's stage fractions at that point take the topping's fr in place of the
+     precast's - still on the precast's bottom stresses, with item 18's term where the stage's own end is over
+     it - and its dead-load stages are not gated by the combination's whole bottom stress (the gate above, "no
+     dead-stage cracking at the point" where it is ≤ fr: the point is cracked at the top).
+     The transient stage there: from zero stress, (σe − fr,top)/σe, where the prestress and the non-composite dead
+     load alone exceed fr,top at a vertex below the composite centroid, 0 where σe ≤ fr,top; elsewhere 1 if
+     the combination's prestress and non-composite dead load exceed fr,top somewhere along the member (its
+     bottom cracks under the dead load), else 0. Class C points keep the precast's fr and the rules above.
+     Found black-box on the L beam "T-L Beam 60ft fc7000 dnc15" with a line suction of −1200 plf (1.0D + 0.6W
+     (suction): topping 493.1 psi > 474.3; Eriksson f = 0.157175 / 1 / 1 / 0 where dt_solver had 0 at every
+     stage, total deflection 11.9 % off; with a 3000 psi topping 0.186689, 13.4 % off), Dnc × 4/3 and −1400 plf
+     (0.385981 / 1 / 1 / 0.542112 = 1 − fr,top/(σe + term); was 0.334163 / 1 / 1 / 0.394271) and a 130 kip
+     upward wind point load at 0.2 L (the topping cracked only at x = 130–173 in, where the gate fails: f_4 = 1),
+     and on "T-Inverted T 60ft fc7000" with Dnc × 2 and −1320 plf suction (1.0D + 0.6W (suction) Class C at
+     midspan: the precast's fr, 0.613949 / 1 / 1 / 0.797754 as before; 0.6D + 0.6W (suction) Class T: 0.284130 /
+     1 / 1 / 1, was 0 everywhere, total deflection 25.5 % off); −1100 plf leaves the topping under its fr (440.5
+     psi) and every stage at the rules above. Confirmed on new Eriksson probes with predictions written first:
+     the inverted tee with its own Dnc and −1320 plf (0.203773 / 1 / 1 / 1; 16.1 % off before), the L beam with
+     −1400 plf (0.157175 / 1 / 1 / 1; 11.4 % off), the topped 50 ft double tee with 1200 plf Dnc and live × −4
+     (1.0D + 1.0L 0.042523 / 1 / 1 / 1, 1.0D + 0.75L + 0.75R 0.042523 / 1 / 1 / 0; dt_solver had 0) and with its
+     own Dnc (live × −4: the Dnc never cracks the bottom against fr,top, every stage 0 although the topping
+     cracks at 822.6 psi). One earlier probe refuted a first candidate (the zero-stress start for any sign of
+     σe gave f_4 = 1 on the double tee with live × −2.5, Eriksson 0: σe < 0 under the gate). The 0.6D + 0.6W
+     (suction) combinations of the L beams, whose dead load never cracks the bottom against fr,top, stay 0 as in
+     Eriksson; the cantilevers whose composite dead load cracks the topping over the support (item 33's corpus
+     probes, "DT 60ft cantilever topping5 fc3000 tip80", "... fc8000 tip62") too. f to 1e-6 in 21 of the 22
+     topping-cracked combinations probed, total deflection within 0.01 % at every point of the L beams and
+     inverted tees (the double tees have no deflection rows along the member). Open: Eriksson's per-point Class C
+     boundary - on the inverted tee with Dnc × 1.3 and −1320 plf its ServiceClass is T at x/L 0.39 / 0.61 where
+     its own precast tension, 1009.27 psi, exceeds its Class T limit 1003.99 (C from 1039.68 psi at 0.40):
+     Eriksson takes the topping's fr there (f_1 0.377140, f_4 0.530017), dt_solver (Class C) the precast's
+     (0.369375 / 0.513980; total deflection 0.51 % off, 0.14 % with the branch's lower f_4 offsetting the low
+     f_1); with the Class C test moved past that point both match (f to 1e-7, deflection 3e-6) - the rule holds,
+     the class boundary is not found. dt_solver: `_topping_crack_fr` / `_nc_dead_cracks_topping` in
+     `_stage_crack_ratio`, with `live_defl_cracked = "bilinear"` (.ebf imports; the "pci" default and JSON / GUI
+     designs unchanged). Verification case "T-L Beam 60ft fc7000 dnc15 suction -1400" (the L-beam probe above:
+     f_4 = 1 in 1.0D + 0.6W (suction), 0 in 0.6D + 0.6W (suction) whose topping also cracks).
    Probe and fitting scripts: the session scratchpad (not kept in the repo).
 18. (Resolved) L beams, and the cracked fraction's lateral prestress term (L beams, inverted tees,
    spandrels). Eriksson bends the L beam about its horizontal

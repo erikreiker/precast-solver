@@ -213,6 +213,17 @@ def wind(p):
         ld.Pressure, ld.Suction = 300.0, 400.0
 
 
+def line_suction(suction):
+    """Wind suction (plf as entered; negative = upward) on every distributed load that carries wind pressure."""
+    def f(p):
+        for d in p.StructuralModel.DistributedLoads:
+            for end in ("StartLoad", "EndLoad"):
+                ld = getattr(d, end)
+                if ld.Pressure > 0:
+                    ld.Suction = float(suction)
+    return f
+
+
 def strand06(p):
     g = p.Reinforcement.StrandGroups[0]
     names = list(__import__("System").Enum.GetNames(g.StrandDiameter.GetType()))
@@ -621,6 +632,13 @@ CASES = {
     # live x -0.3 (uplift): D + 0.75L + 0.75R ends over fr - the stage starts and ends cracked, f_4 = 1 (dt_solver
     # had 0: live deflection 89 %, total 21 % off); D + L ends under fr, f = 0 at every stage
     "T-Spandrel 40ft dead x3.5 live x-0.3": ("T-Spandrel.ebf", combine(length(480), scale_dead_live(3.5, 3.5, -0.3))),
+    # the transient stage where an upward load cracks the TOP of the composite topping (README 17): the L beam
+    # cracked by its Dnc with a wind suction of -1400 plf on its wind lines. 1.0D + 0.6W (suction) puts the topping's
+    # top over its fr (598.3 psi against 474.3), also where the prestress and the Dnc alone stay under it: every
+    # stage takes the topping's fr (f_1 0.157175), f_4 = 1; 0.6D + 0.6W (suction) cracks the topping (653.6 psi) but
+    # its dead load never cracks the bottom against the topping's fr: f = 0 (dt_solver had 0 at every stage of
+    # both; total deflection 11.4 % off)
+    "T-L Beam 60ft fc7000 dnc15 suction -1400": ("T-L Beam 60ft fc7000 dnc15.ebf", line_suction(-1400.0)),
     # the stem strands at the top (80 to 88 in, above the centroid: the prestress tensions the bottom), loads
     # x 1.2: Eriksson's least cracked I (5 % of the uncracked I) and its live-load stage measured from zero
     # stress where the prestress and the non-composite dead load alone crack (0.75L), from the stage start near
