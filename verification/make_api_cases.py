@@ -413,6 +413,29 @@ def bearings(start_loc, end_loc, start_len=None, end_len=None):
     return f
 
 
+def wind_point_loads(*specs):
+    """(x, wind pressure) point loads, lb (Eriksson's ConcentratedLoad.Pressure; no eccentricity)."""
+    def f(p):
+        from Eriksson.Core.Project.Beam import ConcentratedLoad
+        for x, w in specs:
+            c = ConcentratedLoad()
+            c.Location, c.Pressure = float(x), float(w)
+            c.Eccentricity = 0.0
+            p.StructuralModel.ConcentratedLoads.Add(c)
+            print("   wind point load", x, c.Pressure)
+    return f
+
+
+def no_line_wind(p):
+    """Remove the wind pressure and suction of every distributed load."""
+    for d in p.StructuralModel.DistributedLoads:
+        for end in ("StartLoad", "EndLoad"):
+            ld = getattr(d, end)
+            ld.Pressure = 0.0
+            ld.Suction = 0.0
+    print("   line wind removed")
+
+
 def ecc_point_loads(*specs):
     """(x, dead composite, live, eccentricity) point loads; the eccentricity gives a point torque."""
     def f(p):
@@ -549,6 +572,12 @@ CASES = {
         length(480), humidity(60), bearings(20.0, 7.0, 8.0, 8.0),
         ecc_point_loads((12.0, 5000.0, 10000.0, -18.0), (300.0, 7000.0, 14000.0, 18.0)),
         analysis_points(6.0, 12.5, 27.0, 44.0, 150.0, 299.0, 301.0, 420.0, 470.0))),
+    # 40 ft inverted tee, line wind removed, one 100 kip wind (pressure) point load at 60 in: under 0.9D + 1.0W
+    # every in-span point past it has |Mu| > |Md| with |Vu| < |Vd| (same sign up to ~216 in, Vu and Vd of
+    # opposite sign from ~217 to ~229 in) - an in-span test of criteria.vci_vi, Vi = | |Vu| - |Vd| | (README 9)
+    "CK IT 40ft wind point": ("T-Inverted T.ebf", combine(
+        length(480), no_line_wind, wind_point_loads((60.0, 100000.0)),
+        analysis_points(66.0, 100.0, 150.0, 190.0, 212.0, 218.0, 220.0, 220.8, 222.0, 224.0, 226.0, 228.0))),
 }
 
 

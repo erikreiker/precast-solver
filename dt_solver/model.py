@@ -268,8 +268,10 @@ class Criteria:
     # conservative (.ebf imports)
     vci_mcre: str = "aci"
     # Vi in Vci (ACI 22.5.8.3.1) where |Mu| exceeds |Md| but |Vu| is below |Vd| (0.9D combinations): "aci"
-    # takes Vi = 0, so Vci = 0.6 lam sqrt(f'c) bw d + Vd (at least its minimum); "eriksson" = Eriksson Beam's
-    # |Vu - Vd| Mcre / (|Mu| - |Md|), the magnitude as where |Mu| < |Md| (not conservative; .ebf imports)
+    # takes Vi = 0, so Vci = 0.6 lam sqrt(f'c) bw d + |Vd| (at least its minimum); "eriksson" = Eriksson
+    # Beam's Vi = | |Vu| - |Vd| | (the difference of the magnitudes, also where Vu and Vd have opposite signs),
+    # Vci = 0.6 lam sqrt(f'c) bw d + |Vd| + Vi Mcre / (|Mu| - |Md|), the magnitude as where |Mu| < |Md| (not
+    # conservative; a result message gives where it raises Vci; .ebf imports; README items 9 and 12)
     vci_vi: str = "aci"
     # live-load deflection of cracked (Class T / C) members (ACI 24.2.3.9): "pci" = PCI Design Handbook
     # bilinear, cracked fraction (Ma - Mcr) / Ml with ONE Icr (cracked transformed section at the point of

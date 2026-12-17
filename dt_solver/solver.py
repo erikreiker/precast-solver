@@ -1601,7 +1601,8 @@ class DoubleTeeSolver:
                 Vi_s, Mmax_s = Vu - Vd, Mu - Md
 
                 # |Mu| above |Md| with |Vu| below |Vd| (Vi < 0): ACI's Vi is taken as 0; Eriksson takes the
-                # magnitude |Vu - Vd| here too (criteria.vci_vi = "eriksson", .ebf imports; README item 9)
+                # magnitude Vi = | |Vu| - |Vd| | here too (Vu, Vd above are already magnitudes; criteria.vci_vi
+                # = "eriksson", .ebf imports; README items 9 and 12)
                 vi_pos = abs(Vi_s) if c.vci_vi == "eriksson" else Vi
 
                 def vci_of(mcre):
@@ -1613,6 +1614,14 @@ class DoubleTeeSolver:
                         v = float("inf")
                     return max(v, Vci_min)
                 Vci = vci_of(Mcre)
+                if vi_pos != Vi and Mmax > 1e-6:
+                    # Eriksson's Vi rule changed Vci here: ACI's Vi = 0 gives 0.6 lam sqrt(f'c) bw d + Vd
+                    # (same Mcre; reported in the strength messages, the Vc increase before any torsion
+                    # reduction)
+                    Vci_vi0 = max(0.6 * lam * sqfc * bwd + Vd + Vi * Mcre / Mmax, Vci_min)
+                    if Vci - Vci_vi0 > 1e-9 * max(abs(Vci_vi0), 1.0):
+                        row.update({"Vci_vi_aci": Vci_vi0,
+                                    "Vc_increase_eriksson_vi": min(Vci, Vcw) - min(Vci_vi0, Vcw)})
                 if Mcre != Mcre_aci:
                     Vci_aci = vci_of(Mcre_aci)
                     if abs(Vci - Vci_aci) > 1e-9 * max(abs(Vci_aci), 1.0):
@@ -2208,6 +2217,17 @@ class DoubleTeeSolver:
                     f"(bottom fibre, 2 |Md| lower) is negative: not conservative, Vci up to {dvi / 1000:.1f} kip "
                     f"and Vc up to {dvc / 1000:.1f} kip above that Mcre's (criteria.vci_mcre = 'aci' keeps the "
                     f"negative Mcre; criteria.shear_d_hogging = 'conservative' cracks the top fibre instead)")
+        # Eriksson's Vi in Vci (criteria.vci_vi = "eriksson") where |Mu| > |Md| but |Vu| < |Vd|: report where
+        # Vi = | |Vu| - |Vd| | raised Vci above ACI's Vi = 0 value
+        eri = [r for rr in res.strength.values() for r in rr if "Vci_vi_aci" in r]
+        if eri:
+            xs_ = [r["xr"] for r in eri]
+            dvi = max(r["Vci"] - r["Vci_vi_aci"] for r in eri)
+            dvc = max(r["Vc_increase_eriksson_vi"] for r in eri)
+            res.messages.append(
+                f"Vci uses Eriksson's rule Vi = | |Vu| - |Vd| | where |Mu| > |Md| but |Vu| < |Vd| at x/L "
+                f"{min(xs_):.3f}-{max(xs_):.3f}: not conservative, Vci up to {dvi / 1000:.1f} kip and Vc up to "
+                f"{dvc / 1000:.1f} kip above ACI (criteria.vci_vi = 'aci' takes Vi = 0)")
         if self.has_topping:
             self._hs_summary(res)
 

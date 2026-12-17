@@ -435,7 +435,7 @@ def criteria_section():
                "ACI 318-14 22.5.8.3.1. Files opened from Eriksson use its rule.", default="aci", advanced=True),
         choice("criteria.vci_vi", "Vci where |Mu| > |Md| but |Vu| < |Vd| (Vi < 0)",
                [("aci", "Vi = 0: Vci = 0.6λ√f'c bw d + Vd (conservative)"),
-                ("eriksson", "Vi = |Vu − Vd| (Eriksson, not conservative)")],
+                ("eriksson", "Vi = | |Vu| − |Vd| | (Eriksson, not conservative)")],
                "ACI 318-14 22.5.8.3.1. Files opened from Eriksson use its rule.", default="aci", advanced=True),
         choice("criteria.stirrup_credit", "Stirrup zones in Vs",
                [("spacing", "One spacing past the end stirrups, overlaps counted once (conservative)"),

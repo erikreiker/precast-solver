@@ -338,14 +338,21 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    Vci = 0.6λ√f'c bw d + Vd + |Vi|·Mcre / |Mmax| (Vi = Vu − Vd of either sign; with Vu − Vd ≥ 0 dt_solver used
    to leave Vci unbounded — Eriksson's value is matched within 0.002 % at the 14 such points of "DT 60ft
    cantilever pattern" and 8 of an L-beam probe). Where |Mu| > |Md| but |Vu| < |Vd| (Vi < 0) Eriksson also
-   takes the magnitude, Vci = 0.6λ√f'c bw d + Vd + |Vu − Vd|·Mcre / (|Mu| − |Md|): under 0.9D + 1.0W just
+   takes the magnitude, Vci = 0.6λ√f'c bw d + |Vd| + Vi·Mcre / (|Mu| − |Md|) with Vi = | |Vu| − |Vd| | (the
+   difference of the magnitudes, also where Vu and Vd have opposite signs - not |Vu − Vd| of the signed
+   shears): under 0.9D + 1.0W just
    past a dead point load on the 20 in overhang of "T-Inverted T setback 20 7" its Vci is 822,985 / 728,661 /
    268,175 lb at x = 12 / 12.5 / 14.4 in, reproduced to ≤ 0.0015 % (Vi a small difference of large shears);
    Vi = 0 gives the minimum 1.7λ√f'c bw d = 145,971 lb and a Vc 61 % low there. The L-beam holdout with a 54 in
    overhang and a point load on it confirms it (7.5e6 lb at 513 in); at the other 193 such points over all
    suite cases and probes (in span, where live or wind load moves the zero-shear point) both rules give
-   the minimum.
-   `criteria.vci_vi = "eriksson"` (.ebf imports; JSON / GUI default "aci": Vi = 0, the lower Vci; item 12).
+   the minimum. In span the suite case "CK IT 40ft wind point" (40 ft inverted tee, line wind removed, a
+   100 kip wind point load at 60 in) tests it: under 0.9D + 1.0W every point from just past the load to ~221 in has
+   |Mu| > |Md| with |Vu| < |Vd|, Vu and Vd of opposite sign from ~217 in (x = 218: Vu −939, Vd 12,846 lb,
+   Vi = 11,907, not 13,785). Eriksson's Vci is matched within 0.002 % at every point; with Vi = 0 Vci and
+   Vc are up to 45 % low (Vci up to 117 kip lower).
+   `criteria.vci_vi = "eriksson"` (.ebf imports; JSON / GUI default "aci": Vi = 0, the lower Vci; item 12);
+   where it raises Vci a result message gives the x/L range and the Vci / Vc increase over Vi = 0.
    In the transfer zone d is the force-weighted depth of the strands at their strain-compatible stress, and
    where a top strand (inverted tee / L beam at y = 38 in) sits near the knee of the strand curve d was up to
    0.03 % deep at 24 in ("T-Inverted T", 0.07 % at 24 in from the far end of "T-Inverted T bearing").
@@ -418,7 +425,8 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    `vci_mcre` ("eriksson" on import, "aci" default; item 16; a message gives the x/L range and the Vci / Vc
    increase wherever it changes Vci, over ACI's Mcre or, under a negative dead-load moment with
    `shear_d_hogging = "eriksson"`, over that option's Mcre), `vci_vi` ("eriksson" on import, "aci" default;
-   item 9: Vi = |Vu − Vd| where |Mu| > |Md| but |Vu| < |Vd|),
+   item 9: Vi = | |Vu| − |Vd| | where |Mu| > |Md| but |Vu| < |Vd|, ACI's Vi = 0 there; a message gives the
+   x/L range and the Vci / Vc increase wherever it raises Vci),
    `cracked_prestress` ("eriksson" on import: Eriksson's cracked analysis, item 17; "consistent" default: the
    staged analysis of item 8), `mixed_pull_fse` and
    `losses.relaxation_pull` ("proportional" / "average" on import, "absolute" / "strand" default; item 3),
