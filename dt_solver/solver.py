@@ -497,18 +497,21 @@ class DoubleTeeSolver:
                 Py += s.area * f_s * f * s.y_at(x)
         return P, (Py / P if P else 0.0)
 
-    def vertical_prestress(self, x, fs, lt, side=+1):
+    def vertical_prestress(self, x, fs, lt, side=+1, xr=None):
         """Vertical component of the prestress of draped strands at x (lb), positive when it acts
-        upward (strands rising toward the ends: it opposes the shear from gravity load)."""
+        upward (strands rising toward the ends: it opposes the shear from gravity load). xr: the station's
+        own fraction x/L, for criteria.drape_slope_tie = "fraction" (Eriksson's segment choice, README 34)."""
         Vp = 0.0
         if not self.draped:
             return 0.0
+        by_fraction = xr is not None and getattr(self.c, "drape_slope_tie", "right") == "fraction"
         for s, f_s, l_s in zip(self.dt.strands, self._each(fs), self._each(lt)):
             f = self.bond_fraction(s, x, l_s)
             if f > 0 and s.profile:
                 # force along the strand pulls toward both ends; the net upward push on the concrete
                 # left of x is -P dy/dx
-                Vp += -s.area * f_s * f * s.slope_at(x, side)
+                slope = s.slope_at_fraction(xr, self.L) if by_fraction else s.slope_at(x, side)
+                Vp += -s.area * f_s * f * slope
         return Vp
 
     def bonded_area_centroid(self, x, lt):
@@ -1613,8 +1616,9 @@ class DoubleTeeSolver:
                     fpc = P / nc.A - P * e * yc / nc.I + Mnc_d * yc / nc.I
                 else:
                     fpc = P / nc.A
-                # + Vp, the vertical component of draped prestress, where it opposes the shear
-                Vp = self.vertical_prestress(x, st["fse_i"], st["lt"], self._side(x))
+                # + Vp, the vertical component of draped prestress, where it opposes the shear (at a drape
+                # point the segment just right of x, or Eriksson's by the station's fraction, README 34)
+                Vp = self.vertical_prestress(x, st["fse_i"], st["lt"], self._side(x), xr=row["xr"])
                 Vp = max(0.0, Vp if row["Vu"] >= 0 else -Vp)
                 Vcw = (3.5 * lam * sqfc + 0.3 * fpc) * bwd + Vp
                 # Vci (ACI 22.5.8.3.1)

@@ -483,8 +483,10 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    conservative side for the stress checks there), so they are not flagged; nor are `phi_dev_transition`
    ("interpolate" on import, "min" default; item 19: a lower φ), `deflection_integration` ("stations" on
    import, "exact" default; item 22: a numerical choice), `per_foot_width` ("topping" on import, "slab"
-   default; item 25: hollow-core reporting only) and `torsion_xxy_split` ("eriksson" on import, "max" default;
-   item 32: a smaller Σx²y with unequal ledges). Criteria option values are validated on JSON load
+   default; item 25: hollow-core reporting only), `torsion_xxy_split` ("eriksson" on import, "max" default;
+   item 32: a smaller Σx²y with unequal ledges) and `drape_slope_tie` ("fraction" on import, "right" default;
+   item 34: which strand segment gives Vp at a station on a drape point, by float noise either way). Criteria
+   option values are validated on JSON load
    (an unknown value such as "fiber" is an error). The
    slender-spandrel torsion method of an Eriksson file is used for spandrel sections only (every Eriksson DT file
    carries TorsionMethod 2; other sections use ACI, with a warning when they carry eccentric loads).
@@ -1300,6 +1302,38 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    its hogging analysis's strand force over the developed area (item 19's summary strand stress): matched
    too, no KNOWN entry left on these cases.
    Result: "HC SP topped setback" 21.5 % → 0, "ho_dtcant_tip80" 9.95 % → 0 (summary tension).
+34. (Resolved for .ebf imports) Vp at a station on a drape point. Vcw's Vp (ACI 22.5.8.3.2) takes the slope of each
+   draped strand's segment at the station, and at a drape point the two segments differ (flat between the drape
+   points, sloped outside them). dt_solver takes the segment just right of the station
+   (`criteria.drape_slope_tie = "right"`, the default: a station within 1e-6 in of a drape point is on it - the
+   flat segment at the first drape point, the rising one at the second). Eriksson compares the station's own
+   fraction x/L (its analysis point's Location: i/100 for its base stations, the user point's RelativeLocation)
+   with the drape points' fractions x_i/L, exactly and half-open: the segment with x_i/L ≤ x/L < x_i+1/L, the last
+   one closed at the member end (`"fraction"`, .ebf imports; `Strand.slope_at_fraction`). Float noise of one ulp
+   decides. Found on "T-Inverted T D3 64ft harped h80" (r2 discovery: drape points 0.4 × 768 = 307.20000000000005
+   in and 0.6 × 768 in, a user point at 307.2 in, x/L = 0.39999999999999997 < 0.4000000000000001): Eriksson's Vp
+   there is the sloped segment's 7745 lb, its Vcw 1.12 % above dt_solver's. The candidate rules, separated by the
+   corpus's harped double tees and by five probes that vary only the drape points and stations of that girder (18
+   station / drape-point ties of two-point drapes on 9 cases; the fraction rule alone reproduces all 18):
+   - the sloped segment ("toward the member end") at a tie: no - on three corpus double tees whose base station
+     sits exactly on the first drape point (0.3 L = 158.4 in of 528 in, 0.4 L = 240 in of 600 in) Eriksson's Vp is
+     0, and on the second (0.7 L, 0.6 L) the rising segment's;
+   - inches, the station at (x/L) L or at the user point's AbsoluteLocation, against the drape location: no -
+     base stations 0.31 L / 0.6 L of 768 in (238.07999999999998 / 460.79999999999995 in) one ulp below drape
+     points typed as 238.08 / 460.8 in, and user points 192.89999999999998 / 430.79999999999995 in one ulp below
+     drape points typed as 192.9 / 430.8 in (in all four the fractions tie): Eriksson takes the segment to the
+     right (Vp 0 at the first drape point, the rising segment's at the second);
+   - feet (x/12 against the drape location / 12): no - on a 50 ft girder (600 in = 12 × 50, so feet and fractions
+     round differently) user points one ulp below drape points typed as 200.4 / 384.3 in (fractions below, feet
+     tie): Eriksson gives the sloped segment's Vp at the first (Vcw 1.96 % above the segment-to-the-right rule) and
+     none at the second (1.85 % below), as the fraction rule predicted before Eriksson was run; base stations
+     0.41 / 0.57 L one ulp below drape points typed as 246 / 342 in (fractions tie, feet below): the segment to
+     the right.
+   Neither side is the conservative one (a hair left of the first drape point it adds Vp, of the second it drops
+   it), so the default stays "right" and the option is not flagged; dt_solver's own stations and drape points
+   (JSON / GUI) are not float noise apart. Verification cases "T-Inverted T D3 64ft harped h80" (the discovery
+   case rebuilt, its reference identical) and "T-Inverted T 50ft harped user points below drape points" (the
+   feet probe): Vcw exact. Result: D3 Vcw 1.12 % → 0.
 
 Other Eriksson options reproduced: user analysis points (`Settings.AnalysisPoints` → `extra_points_in`, rows
 flagged `user_point`; values at the points match Eriksson), pattern live load on ledges

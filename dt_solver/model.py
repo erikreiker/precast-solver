@@ -88,6 +88,20 @@ class Strand:
                 return (y1 - y0) / (x1 - x0)
         return 0.0
 
+    def slope_at_fraction(self, xr, length):
+        """dy/dx of the segment whose ends, as fractions of the member length (x_i / length), hold the
+        station's own fraction xr: x_i / L <= xr < x_i+1 / L, compared exactly (the last segment includes its
+        end). Eriksson Beam's choice at a station on or within float noise of a drape point (README item 34)."""
+        p = self.profile
+        if not p:
+            return 0.0
+        segs = [(x0 / length, x1 / length, (y1 - y0) / (x1 - x0))
+                for (x0, y0), (x1, y1) in zip(p, p[1:]) if x1 > x0]
+        for k, (a, b, m) in enumerate(segs):
+            if a <= xr < b or (k == len(segs) - 1 and a <= xr <= b):
+                return m
+        return 0.0
+
 
 @dataclass
 class StrandSteel:
@@ -374,6 +388,13 @@ class Criteria:
     # regions end; "eriksson" = Eriksson Beam's flexure region, 3h or more from the inner edges of both bearing
     # pads, with no torsion reinforcement designed there (At/s = Al = 0; not conservative; .ebf imports)
     slender_flexure_region: str = "none"
+    # draped strands' slope in Vp (ACI 22.5.8.3.2) at a station on a drape point: "right" = the segment just
+    # right of the station (a station within 1e-6 in of a drape point is taken on it: the flat segment at the
+    # first drape point, the rising one at the second); "fraction" = Eriksson Beam: the segment whose ends as
+    # fractions of the length hold the station's fraction, x_i/L <= x/L < x_i+1/L compared exactly, so float
+    # noise of one ulp decides (a station a hair left of the first drape point gets the sloped segment's Vp,
+    # one left of the second none; README item 34; .ebf imports)
+    drape_slope_tie: str = "right"
     torsion_xxy: Optional[float] = None       # user-defined sum(x^2 y), in^4 (None: from the section)
     # calculated sum(x^2 y) of a ledger beam with unequal ledges (the larger of the two rectangle partitions
     # is taken either way, README item 32): "max" = the bottom-flange partition has every rectangle - the

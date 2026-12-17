@@ -400,6 +400,23 @@ def debond(ids, start, end):
     return f
 
 
+def debond_lengths(start, end=None):
+    """Every existing debonding entry to start / end lengths (in from the member's ends)."""
+    def f(p):
+        for d in p.Reinforcement.Debonding:
+            d.StartDebondingLength = float(start)
+            d.EndDebondingLength = float(start if end is None else end)
+    return f
+
+
+def girder_d3(length_in, drapes, points):
+    """The r2 discovery girder D3: inverted tee, f'c 8000 / 5500, humidity 80 %, debonding 120 in, loads x1.15,
+    the two top strands (31, 32; 38 in at the ends) draped to 6 in at `drapes` (in from the start)."""
+    return combine(length(length_in), concrete(8000, 5500), humidity(80), debond_lengths(120.0),
+                   lambda p: drape(p, [31, 32], list(drapes), [6.0, 6.0]), scale_loads(1.15),
+                   analysis_points(*points))
+
+
 def point_load(x_frac, dead=0.0, live=0.0, dead_nc=0.0):
     """One concentrated load at x_frac of the length (composite dead, live, non-composite dead; lb)."""
     def f(p):
@@ -787,6 +804,18 @@ CASES = {
     "T-Inverted T side strands debonded": ("T-Inverted T.ebf", combine(
         length(720), scale_loads(1.3), strand_group(0, left=1.0, right=1.0, spacing=3.5),
         debond([1, 2, 3, 4], 216.0, 216.0))),
+    # Vp at a station on a drape point (README 34): Eriksson takes the strand segment whose ends as fractions of L
+    # hold the station's fraction, compared exactly. The r2 discovery girder D3, 64 ft, drape points 0.4 x 768 =
+    # 307.20000000000005 and 0.6 x 768 in: its user point 307.2 in (x/L 0.39999999999999997, under the drape
+    # point's 0.4000000000000001) takes the sloped segment's Vp (7745 lb; was 1.12 % low in Vcw with the
+    # segment just right of x), the station 0.6 on the second drape point the rising one
+    "T-Inverted T D3 64ft harped h80": ("T-Inverted T.ebf", girder_d3(
+        768.0, (0.4 * 768, 0.6 * 768), (20.0, 48.0, 120.0, 150.0, 307.2, 384.0, 700.0))),
+    # ... and both ways: 50 ft, drape points typed as 200.4 / 384.3 in, user points one ulp below them (fractions
+    # 0.33399999999999996 < 0.334 and 0.6405 < 0.6405000000000001; in feet they tie): the first takes the sloped
+    # segment's Vp, the second none (Vcw was 1.96 % low / 1.85 % high)
+    "T-Inverted T 50ft harped user points below drape points": ("T-Inverted T.ebf", girder_d3(
+        600.0, (200.4, 384.3), (20.0, 48.0, 120.0, 150.0, 300.0, 550.0, 200.39999999999998, 384.29999999999995))),
 }
 
 
