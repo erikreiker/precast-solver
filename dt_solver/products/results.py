@@ -352,7 +352,7 @@ def highlight(key, dt, solver, res):
         mid = res["inplace"].combos[next(iter(res["inplace"].combos))]
         m = min(mid, key=lambda r: abs(r["xr"] - 0.5))
         return _hl(key, "Prestress at midspan", f"{m['P'] / 1000:.0f} kip",
-                   f"fse {m['fse'] / 1000:.1f} ksi, total loss {m['loss_TL'] / solver.fpj() * 100:.1f}%", "info")
+                   f"fse {m['fse'] / 1000:.1f} ksi, total loss {m.get('loss_ratio', m['loss_TL'] / solver.fpj()) * 100:.1f}%", "info")
     return None
 
 

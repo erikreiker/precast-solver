@@ -158,7 +158,9 @@ def run_case(ebf, ref, ref_dir=None):
     for label, f, key, dec in SUMMARY:
         if f is None:
             mid = min(next(iter(ip.combos.values())), key=lambda r: abs(r["xr"] - 0.5))
-            ours = mid["loss_TL"] / s.fpj() * 100
+            # manual losses: the stage's percentage (loss_ratio; with mixed pulls the reported TL is a percentage
+            # of the count-weighted present mean, not of the area-weighted fpj, README 3 (d))
+            ours = (mid["loss_ratio"] if "loss_ratio" in mid else mid["loss_TL"] / s.fpj()) * 100
             # Eriksson's summary value is at its flexure point; compare at midspan from the reference
             rmid = min(ref["stages"]["InPlace"]["ServiceResults"][0]["points"], key=lambda p: abs(p["x"] - 0.5))
             theirs = rmid["Losses.TL"] * 100

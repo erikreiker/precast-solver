@@ -71,7 +71,7 @@ def text_report(dt, solver, res, tenth_points=True):
     m = min(mid, key=lambda r: abs(r["xr"] - 0.5))
     w("PRESTRESS LOSSES AT MIDSPAN (PCI Design Handbook)")
     w(f"  ES {m['loss_ES']:.0f}  CR {m['loss_CR']:.0f}  SH {m['loss_SH']:.0f}  RE {m['loss_RE']:.0f} psi  ->  "
-      f"total {m['loss_TL']:.0f} psi ({m['loss_TL'] / solver.fpj() * 100:.1f}%), fse {m['fse']:.0f} psi, "
+      f"total {m['loss_TL']:.0f} psi ({m.get('loss_ratio', m['loss_TL'] / solver.fpj()) * 100:.1f}%), fse {m['fse']:.0f} psi, "
       f"Pe {_k(m['P']):.1f} kip")
     w("")
     for key in ("transfer", "stripping", "transportation", "erection", "construction"):

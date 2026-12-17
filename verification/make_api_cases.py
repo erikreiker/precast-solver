@@ -482,6 +482,15 @@ def strand_group(i, left=None, right=None, cols=None, rows=None, bottom=None, sp
     return f
 
 
+def strand_diameter(i, name):
+    """Strand group i's diameter: Eriksson's StrandDiameter enum member ("_500", "_520", "_600", ...)."""
+    def f(p):
+        g = p.Reinforcement.StrandGroups[i]
+        g.StrandDiameter = getattr(type(g.StrandDiameter), name)
+        print("   strand group", g.ID, "diameter", g.StrandDiameter)
+    return f
+
+
 def typical_section(stem_side=None, **dims):
     """Typical-section dimensions (setp) and, for a spandrel, the stem side ("Left" / "Right")."""
     def f(p):
@@ -909,6 +918,25 @@ CASES = {
         strand_group(0, left=10.0, right=10.0, bottom=30.0, spacing=4.0), strand_group(2, bottom=36.0),
         bearings(0.0, 96.0), scale_loads(0.5), ecc_point_loads((597.0, 60000.0, 200000.0, 0.0)),
         analysis_points(470.0, 484.0, 494.0, 500.0, 504.0, 508.0, 514.0, 530.0, 560.0, 590.0))),
+    # mixed pulls in the deflections (README 3 (c)): the camber's proportional loss is a fraction of the mean
+    # pull of the strands present at x, weighted by area alone, not of the transferred mean of the stresses.
+    # 55 ft L beam (f'c 7000 / 5000), its 11-strand bottom row of 0.5 in strands at 0.55 (shorter lt than the
+    # 0.6 in strands at 0.70; four of those debonded 96 in): total deflection where it is near zero 1.06 % off
+    # with the transferred mean; a count-weighted mean puts the camber 1.1e-3 off
+    "T-L Beam bottom row 0.5in pull 0.55": ("T-L Beam.ebf", combine(
+        strand_group(1, pull=0.55), strand_diameter(1, "_500"), length(660), concrete(7000, 5000))),
+    # the untopped inverted tee with its two top strands at 0.15 (lt 7 in against 33 in): 0.157 % off near the
+    # ends under 1.0D with the transferred mean (README 3 (c))
+    "T-Inverted T untopped top strands 0.15": ("T-Inverted T untopped.ebf", combine(
+        strand_group(3, pull=0.15), analysis_points(150.0, 250.0, 300.0, 420.0))),
+    # manual losses with mixed pulls (README 3 (d)): every strand loses the percentage of its own pull, the reported
+    # loss is the percentage of the count-weighted mean pull of the strands present at x and the camber takes it
+    # as a fraction of (c)'s present area mean. Girder template, manual 10 % / 12 %, bottom row of 0.5 in strands
+    # at 0.55 with four of them debonded 60 in, top pair 0.20 (holdout "HO MPC girder manual losses": with the
+    # transferred mean on the manual loss the force was 2.2 % low at the ends, stresses 11 %, deflection 5 % off)
+    "T-girder template manual losses mixed pulls": ("T-girder template.ebf", combine(
+        manual_losses, strand_group(1, pull=0.55), strand_diameter(1, "_500"), debond([7, 10, 15, 18], 60.0, 60.0),
+        strand_group(3, pull=0.20), analysis_points(60.0, 96.0, 504.0, 540.0))),
 }
 
 

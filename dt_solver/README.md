@@ -277,6 +277,56 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    ends; 0.003 % with item 19), prestress force, losses, transfer / in-place stresses exact (all former KNOWN rows ok). JSON / GUI
    models keep per-strand relaxation and absolute losses (lower force; physically the losses are strains, so
    the dummy strands lose the same psi; item 12).
+   (c) The prestress of the deflections - the in-place camber the long-time multiplier scales (fpj − ES − RE,
+   item 22 (a)) and the camber of the handling stages - takes the same loss, but as a fraction of the mean
+   jacking stress of the strands present at x (past their debond point, the debond point itself included),
+   weighted by area alone: fse_i = fpj_i (1 − TL / fpj_present(x)). Stresses, losses and strength keep (b)'s
+   transferred mean. The two differ only where strands of different pulls are part-way through their transfer
+   lengths: at the ends (a 0.15 or 0.55 strand transfers over a shorter lt than a 0.70 one, so the transferred
+   mean is lower there) and over the doubled lt of debonded strands. Found from the curvature backed out of
+   Eriksson's per-point camber rotations (`AllCases[0].thetaZ`, item 22 (b)'s trapezoid): with the transferred
+   mean the transfer-zone curvature was up to 0.38 % low (0.09 % on the L beams), the camber 0.007 – 0.017 %
+   low, and the total deflection 0.13 – 1.43 % off (0.01 in floor) where it is near zero - L beams "HO1 LB
+   mixed 660" / "HO1b LB mixed only 660" (bottom row 0.55, the rest 0.70), inverted tees "HO IT setback 60
+   corner pull 0.10" and "HO IT untopped top strands 0.15" (corpus). The loss fraction backed out at every
+   point, a = 1 − (1 − a_dt)·κ_Eriksson / κ_dt, is (ES + RE) / fpj_present to the printed 0.01 psi, transfer
+   and debond zones included (the transferred mean: up to 16 % off). Confirmed on new probes that separate
+   the candidates (worst curvature difference relative to the largest; area-weighted present mean / count-
+   weighted / transferred mean): the L beam with its 0.55 row of 0.5 in strands 4e-10 / 1.2e-3 / 6e-4, its
+   0.55 strands debonded 120 in 5e-10 / - / 1.2e-3, its bottom row at 0.30 4e-10 / - / 2.9e-3, the topped
+   inverted tee with its top strands at 0.15 4e-10 / - / 1.2e-3, the spandrel with its stem strands at 0.40
+   3e-9 / - / 9e-4. The construction stage's camber follows it too (curvature and Eriksson's PS deflection
+   then within 1e-8; the release stage's curvature within 1e-12 - its deflection, not compared, differs by
+   Eriksson's handling-stage stations). Part of `criteria.mixed_pull_fse = "proportional"` (.ebf imports; the
+   absolute default has no mean: every strand loses the same psi). Verification cases "T-L Beam bottom row
+   0.5in pull 0.55" (L beam above, the 0.5 in strands; total deflection 1.06 % off with the transferred mean,
+   0.018 % now) and "T-Inverted T untopped top strands 0.15" (0.157 % → 0.0007 %). Not covered: strands
+   debonded at one end only - Eriksson's final force near the other end and its φMn there differ by another
+   mechanism, equal pulls too (probe "MP LB debond start equal": P 0.03 %, φMn 7.8 %; open). Its force (every
+   stage, to 1e-9) follows if each strand's lt is taken from the stage's stress at the analysis station nearest
+   the middle of its own bonded length (on these probes also the station before it; the exact middle: 3e-5)
+   instead of the member's mid-span; φMn is still 7.8 % off at x/L ≈ 1 (tested in scratch, not implemented).
+   (d) Manual losses with mixed pulls (same option, .ebf imports): (b)'s proportional split does not apply -
+   every strand loses the manual percentage m of its own jacking stress, fse_i = fpj_i (1 − m), for the
+   stresses, losses, force and strength of every stage. The loss Eriksson reports (ES / CR / SH / RE in psi, the
+   40 / 25 / 25 / 10 split; the cracked analysis's creep strain, item 17, follows its CR) is m times the
+   count-weighted mean jacking stress of the strands present at x (each strand once whatever its area, the
+   debond point included), and its ratio is m. The deflections' prestress is (c)'s fpj_i (1 − TL / fpj_present(x))
+   with that TL - so with strands of different areas it is not fpj_i (1 − m), even at mid-span. Found on the
+   holdout "HO MPC girder manual losses" (girder template, manual 10 % / 12 %, bottom row of 0.5 in strands at
+   0.55 with four of them debonded 60 in, the top pair at 0.20): with (b)'s mean on the manual loss the force
+   was 2.2 % low at the ends, the in-place stresses 11 %, Mcr 0.9 %, δfps 5.9 % and the total deflection 5.1 %
+   off; Eriksson's reported ES is m x the count-weighted present mean to 0.01 psi at every point (x < 60 in,
+   60 – 96 in and beyond: the means of 24, 28 and 32 strands), and the camber curvature backed out of
+   `thetaZ` then matches to 1e-13 (the area-weighted all-strand mean: 8e-4 off at mid-span). Confirmed on
+   "HO MPC spandrel manual losses" (spandrel template with its 0.11 dummy strands, 8 % / 16 %: force 12 % low
+   near the ends, stresses 17.8 % off) and "HO MPC LB manual losses" (55 ft L beam, bottom row of 0.5 in
+   strands at 0.50 with four of them debonded 72 in, 12 % / 20 %: torsion At/s 9.2 %, stresses 7.7 %, total
+   deflection 6.3 % off): every row within 0.08 % (that total deflection 7.8e-6 in off near zero; the camber
+   curvature within 1e-12). JSON / GUI models (the absolute default) already take fpj_i (1 − m) and report m
+   times the area-weighted fpj. Verification case "T-girder template manual losses mixed pulls". Not covered:
+   with manual losses Eriksson's construction-stage camber (not compared) is 0.95 / 0.90 of ours on "DT 50ft
+   manual losses" (equal pulls; initial loss 10 %) times ours, a separate open difference.
 4. (Resolved) Composite compression block (inverted tee / L beam, D8): β1 is taken for the area-weighted f'c
    over the compression depth (topping + haunch + precast), which reproduces Eriksson's c, a and φMn (≤ 0.3 %;
    ≤ 0.006 % with item 19's rules).
@@ -454,7 +504,9 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    x/L range and the Vci / Vc increase wherever it raises Vci),
    `cracked_prestress` ("eriksson" on import: Eriksson's cracked analysis, item 17; "consistent" default: the
    staged analysis of item 8), `mixed_pull_fse` and
-   `losses.relaxation_pull` ("proportional" / "average" on import, "absolute" / "strand" default; item 3),
+   `losses.relaxation_pull` ("proportional" / "average" on import, "absolute" / "strand" default; item 3; the
+   proportional split also gives the deflections' prestress its own mean, item 3 (c): slightly more camber in
+   the transfer zones; with manual losses each strand keeps its own percentage, item 3 (d)),
    `live_defl_cracked` ("bilinear" on import, "pci" default; item 2), `crack_control_bars` ("any" on import,
    "tension_layer" default; item 8), `losses.relaxation_constants` ("eriksson" on import, "pci" default; item 1:
    not conservative for stress-relieved strand, flagged then), `comp_zone_steel` ("eriksson" on import, "none"
@@ -1166,7 +1218,8 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    0.005 %):
    - (a) the in-place camber's prestress is fpj − ES − RE at the final transfer length, lt = fse·db/3000 with
      fse after all losses (ACI 318-14 25.4.8.1; ES and RE near the ends follow that lt); only CR and SH are left
-     out (with mixed pulls the camber's proportional losses are kept and only lt follows the final stage).
+     out (with mixed pulls the camber's proportional losses are kept and only lt follows the final stage; their
+     fraction is of the mean pull of the strands present at x, item 3 (c)).
      dt_solver took lt from the camber-stage fse (34.4 in instead of 32.3 in on "T-Inverted T 36ft heavy",
      34.8 in instead of 32.5 in on "T-L Beam": transfer-zone curvature 6 % off); the curvature backed out of
      Eriksson's `thetaZ` matches the final lt to 0.0000 % at every point, transfer and debond zones included.
@@ -1610,7 +1663,8 @@ largest Vs, `Vs_req_max`, only next to a bearing with Mu < 0 on a topped member,
 item 5 carries more Vs with less Av/s: "T-L Beam overhang" 92.16 kip at x = 11 in, not 92.73 kip at the
 bearing, and three overhang probes); the in-place camber multiplier is
 applied to the camber from fpj − ES − RE at the final transfer length (manual losses: half the final loss;
-item 22); deflections are integrated from the curvature at the analysis stations (item 22; it matches
+item 22; with mixed pulls the loss is a fraction of the mean pull of the strands present at x, item 3 (c));
+deflections are integrated from the curvature at the analysis stations (item 22; it matches
 Eriksson's numbers only with Eriksson's own stations, which verify_all passes - the CLI and GUI use dt_solver's);
 the floor live load's deflection of a cracked member is taken with the cracked fraction of the whole
 combination (item 22); a double-tee strand group fills
