@@ -291,7 +291,9 @@ class Criteria:
     # iterated toward lt = fse(lt) db / 3000 (4 passes from fpj db / 3000; the default); "eriksson" = Eriksson
     # Beam's two passes, the first with every strand fully effective at midspan (lt = 0), the stage analysed
     # with the second pass's lt - shorter than the fixed point, more prestress in the transfer zone (not
-    # conservative; README item 34; .ebf imports)
+    # conservative; README item 34; .ebf imports). With "eriksson" a strand whose debonding differs at the two
+    # ends takes its lt from the station nearest the centre of its bonded length, and the debonded strands
+    # count at their peak fraction in both passes
     lt_iteration: str = "fixed_point"
     # cracked-section analysis (delta fps, crack control, Icr): "consistent" = staged (precast elastic
     # under Aps min(fse, fdc), fdc = fse + n |fc at the strand centroid under the prestress and all

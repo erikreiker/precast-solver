@@ -6606,6 +6606,87 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | reinforcement required | False | False | same | ok |
 | confinement required | False | False | same | ok |
 
+## T-L Beam N1 30ft two asym groups
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1524.5 | 1524.5 | -0.0 | ok |
+| phiMn (kip-ft) | 2682.6 | 2682.6 | -0.0 | ok |
+| Mu/phiMn | 0.568 | 0.568 | -0.000 | ok |
+| fps (ksi) | 251.5 | 251.5 | +0.0 | ok |
+| Vu (kip) | 178.3 | 178.3 | -0.0 | ok |
+| Vs req'd (kip) | 157.4 | 157.4 | -0.0 | ok |
+| vuh (psi) | 232.1 | 232.1 | -0.0 | ok |
+| ft any fibre (psi) | 130 | 130 | +0 | ok |
+| ft Class U limit (psi) | 671 | 671 | +0 | ok |
+| ft Class T limit (psi) | 1073 | 1073 | +0 | ok |
+| fc total (psi) | 657 | 657 | -0 | ok |
+| fc total limit (psi) | 2400 | 2400 | +0 | ok |
+| fc sustained (psi) | 1306 | 1306 | +0 | ok |
+| fc sustained limit (psi) | 3600 | 3600 | +0 | ok |
+| live defl (in) | -0.06 | -0.06 | +0.00 | ok |
+| total defl (in) | 0.00 | 0.00 | +0.00 | ok |
+| losses (%) | 13.5 | 13.5 | +0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
+| release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| topping compression (every combination) | 0.00% | ok |
+| topping tension (every combination) | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+| discrete points: Mu, Vc, phiMn | 0.00% | ok |
+| discrete points: final losses | 0.00% | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 1.783e+05 | 1.783e+05 | -0.1151 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Vu sustained (lb) | 7.502e+04 | 7.502e+04 | -0.04668 | ok - worst: start, 0.9D + 1.0W |
+| service reaction (lb) | 1.323e+05 | 1.323e+05 | -0.0849 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Nu (lb) | 2.001e+04 | 2.001e+04 | -0.01245 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| A1 (in2) | 237 | 237 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 237 | 237 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.7061 | 0.7061 | -5.721e-09 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| phiBn (lb) | 7.397e+05 | 7.397e+05 | -0.005993 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Utilization | -4.149 | -4.149 | -2.645e-06 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Acr vertical crack (in2) | 1440 | 1440 | -3.2e-05 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 672 | 672 | -7.401e-11 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 1.165 | 1.165 | -7.522e-07 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| An (in2) | 0.4446 | 0.4446 | -2.766e-07 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Ash (in2) | 0.4734 | 0.4734 | -3.026e-07 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 8000 | 8000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
 ## T-L Beam bearing
 
 | Quantity | dt_solver | Eriksson | Diff | Status |

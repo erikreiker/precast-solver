@@ -469,8 +469,20 @@ class DoubleTeeSolver:
 
     # ------------------------------------------------------------ strands along the member
 
+    # set only inside prestress_state's transfer-length passes with criteria.lt_iteration = "eriksson"
+    _lt_peak = False
+
     def bond_fraction(self, s, x, lt):
         """Fraction of the strand's effective prestress at x (transfer length lt, doubled if debonded)."""
+        if self._lt_peak and (s.debond_start > 0 or s.debond_end > 0):
+            # Eriksson's transfer-length passes (README item 34): a debonded strand present at x counts at its
+            # peak fraction, the one at the centre of its bonded length (its midspan fraction when its
+            # debonding is equal at both ends)
+            if not self.present(s, x):
+                return 0.0
+            t = lt * self.c.debond_dev_multiplier
+            d = 0.5 * (self.L - s.debond_start - s.debond_end)
+            return 1.0 if t <= 0 or d >= t else d / t
         out = 1.0
         for start, deb in ((x, s.debond_start), (self.L - x, s.debond_end)):
             t = lt * (self.c.debond_dev_multiplier if deb > 0 else 1.0)
@@ -893,16 +905,42 @@ class DoubleTeeSolver:
         lt_kind = "final" if kind == "camber" and getattr(self.c, "camber_lt", "camber") == "final" else kind
         # the losses at midspan depend on lt where midspan lies inside a debonded strand's (doubled) transfer
         # length. criteria.lt_iteration "fixed_point" (default): 4 passes from fpj db / 3000 toward lt =
-        # fse(lt) db / 3000; "eriksson" (.ebf imports; README item 34): Eriksson Beam's two passes, the first
-        # with every strand present at midspan fully effective (lt = 0), the stage then analysed with the
-        # second pass's lt (short of the fixed point; matched on every stage to 1e-12)
-        passes = 4
+        # fse(lt) db / 3000, every strand's lt from the midspan fse; "eriksson" (.ebf imports; README item 34):
+        # Eriksson Beam's two passes, the first with lt = 0 (every strand present fully effective), the stage
+        # then analysed with the second pass's lt (short of the fixed point; matched on every stage to 1e-12).
+        # Each strand's lt comes from the fse at the analysis station nearest the centre of its own bonded
+        # length - midspan, unless its debonding differs at the two ends - with every debonded strand counted
+        # there at its peak fraction (bond_fraction, _lt_peak): for equal debonding at both ends these are
+        # midspan and the strand's own midspan fraction
         if getattr(self.c, "lt_iteration", "fixed_point") == "eriksson":
-            self._lt_ref, passes = [0.0] * len(dbs), 2
-        for _ in range(passes):
-            lm = loss(mid, lt_kind)
-            fse_lt = fse_of(lm, mid)   # the midspan fse this pass's lt comes from
-            self._lt_ref = [f / 3000.0 * d for f, d in zip(fse_lt, dbs)]
+            stations = [r * self.L for r in self.xr]
+            xm = []
+            for s in self.dt.strands:
+                if abs(s.debond_start - s.debond_end) <= 1e-9:
+                    xm.append(mid)
+                else:
+                    c = 0.5 * (s.debond_start + self.L - s.debond_end)
+                    xm.append(min(stations, key=lambda q: abs(q - c)))
+            lt_pass = [0.0] * len(dbs)
+            self._lt_peak = True
+            try:
+                for _ in range(2):
+                    self._lt_ref = lt_pass
+                    at = {}
+                    fse_lt = []   # per strand: the fse this pass's lt comes from
+                    for i, x in enumerate(xm):
+                        if x not in at:
+                            at[x] = fse_of(loss(x, lt_kind), x)
+                        fse_lt.append(at[x][i])
+                    lt_pass = [f / 3000.0 * d for f, d in zip(fse_lt, dbs)]
+            finally:
+                self._lt_peak = False
+            self._lt_ref = lt_pass
+        else:
+            for _ in range(4):
+                lm = loss(mid, lt_kind)
+                fse_lt = fse_of(lm, mid)   # the midspan fse this pass's lt comes from
+                self._lt_ref = [f / 3000.0 * d for f, d in zip(fse_lt, dbs)]
         lt = list(self._lt_ref)
         out = []
         for r in self.xr:

@@ -816,6 +816,19 @@ CASES = {
     "T-Inverted T LT3 24ft debond 110": ("T-Inverted T.ebf", combine(
         length(288), concrete(7000, 5000), debond_lengths(110.0), scale_loads(1.2),
         analysis_points(8.0, 15.0, 36.0, 111.0, 130.0, 144.0, 250.0))),
+    # ... and with debonding unequal at the two ends (README 34): each strand's lt from the fse at the analysis
+    # station nearest the centre of its own bonded length, every debonded strand counted there at its peak
+    # fraction. An L beam 30 ft, humidity 70, two debond groups of opposite asymmetry (the template's 17, 19, 22,
+    # 24 at 80 / 150, the bottom strands 6-12 at 150 / 110; peak fractions below 1), eccentric ledge loads, #4
+    # stirrups at 6 in, and user points at 145.5 and 200.5, nearer the groups' centres (145, 200) than the 1 %
+    # stations 144 and 201.6 (round-4 holdout; was 3.9 % off in the prestress force and 64 % in At/s with every
+    # lt from midspan, 2.4e-5 with the 1 % stations)
+    "T-L Beam N1 30ft two asym groups": ("T-L Beam.ebf", combine(
+        length(360), humidity(70), debond_lengths(80.0, 150.0), debond(list(range(6, 13)), 150.0, 110.0),
+        ecc_point_loads((90.0, 15000.0, 20000.0, 18.0), (180.0, 15000.0, 20000.0, 18.0),
+                        (270.0, 15000.0, 20000.0, 18.0)),
+        lambda p: stirrups(p, "US_Rebar_4", 2, 6.0, 30, 2.0),
+        analysis_points(8.0, 20.0, 81.0, 145.5, 151.0, 200.5, 211.0, 251.0, 300.0))),
 }
 
 
