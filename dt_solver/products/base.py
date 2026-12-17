@@ -412,7 +412,7 @@ def criteria_section():
                "", default="consistent", advanced=True),
         choice("criteria.strand_curve", "Strand stress-strain curve (flexure)",
                [("pci", "PCI Design Handbook power formula"),
-                ("eriksson", "Eps·ε to 0.9 fpu, power branch shifted to meet it (Eriksson)")],
+                ("eriksson", "Eps·ε to 0.9 fpu, power branch shifted to meet it, no compression (Eriksson)")],
                "", default="pci", advanced=True),
         choice("criteria.comp_zone_steel", "Steel inside the flexural compression zone",
                [("none", "Each bar or strand at its own strain (conservative)"),
