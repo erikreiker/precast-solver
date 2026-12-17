@@ -553,10 +553,11 @@ class DoubleTeeSolver:
         lam = con.lam_initial() if initial else con.lightweight_lambda
         return 1.0 if lam >= 1.0 - 1e-12 else 0.75
 
-    def bar_ld(self, b, fc, anchor="straight", initial=False):
+    def bar_ld(self, b, fc, anchor="straight", initial=False, at=None):
         """Development length (in): ACI 25.4.2.3 with (cb + Ktr)/db = 2.5, psi_t = 1.3 for bars with
         more than 12 in of concrete cast below them, psi_s = 0.8 for No. 6 and smaller -- as Eriksson;
-        hooked (25.4.3) and headed (25.4.4) ends develop over ldh / ldt."""
+        hooked (25.4.3) and headed (25.4.4) ends develop over ldh / ldt. at = the bar end the bar develops
+        from (criteria.bar_cover = "section": the bars present there set the spacing part of cb)."""
         lam = self.dev_lambda(initial)
         fy = self.bar_steel(b).fy
         sq = min(math.sqrt(fc), 100.0)          # ACI 25.4.1.4
@@ -568,11 +569,11 @@ class DoubleTeeSolver:
         psi_t = 1.3 if b.y - self.geom.ymin > 12.0 else 1.0
         psi_s = 0.8 if db <= 0.75 + 1e-6 else 1.0
         K = 2.5
-        cover = self._bar_cover(b)
+        cover = self._bar_cover(b, b.start if at is None else at)
         if cover is not None:
             # criteria.bar_cover = "section" (Eriksson, README 20): this bar's own cb (distance to the nearest
-            # precast surface) with (cb + Ktr)/db kept within 1.0 .. 2.5, psi_t = 1.3 only with more than
-            # 12 in of concrete directly below it
+            # precast surface, or half the clear spacing to a bar present at the bar end) with (cb + Ktr)/db
+            # kept within 1.0 .. 2.5, psi_t = 1.3 only with more than 12 in of concrete directly below it
             cb, below = cover
             psi_t = 1.3 if below > 12.0 else 1.0
             K = min(2.5, max(1.0, cb / db))
@@ -584,18 +585,27 @@ class DoubleTeeSolver:
             return max(ld, 2.0 * b.cross_spacing, 8.0)
         return max(ld, 12.0)
 
-    def _bar_cover(self, b):
-        """(cb, concrete height below the bar) of a bar inside the precast section, when
-        criteria.bar_cover = "section"; None otherwise (or for a bar outside the precast)."""
+    def _bar_cover(self, b, xe):
+        """(cb, concrete height below the bar) of a bar inside the precast section developing from its end
+        at xe, when criteria.bar_cover = "section"; None otherwise (or for a bar outside the precast).
+        cb (Eriksson, README 20): the lesser of the distance from the bar centre to the nearest precast
+        surface and half the CLEAR distance (centre distance less both half diameters) to the nearest other
+        bar or mesh wire (any group; strands do not count) present at xe -- a neighbour that starts inside the
+        development length does not count, one ending at xe does."""
         if getattr(self.c, "bar_cover", "fixed") != "section":
             return None
         cache = self.__dict__.setdefault("_bar_cover_cache", {})
-        key = (b.x, b.y)
+        key = (b.x, b.y, b.diameter, xe)
         if key not in cache:
             g = self.geom
             if shp.in_concrete(g.solids, g.voids, b.x, b.y):
-                cache[key] = (shp.surface_distance(g.solids, g.voids, b.x, b.y),
-                              shp.depth_below(g.solids, g.voids, b.x, b.y))
+                cb = shp.surface_distance(g.solids, g.voids, b.x, b.y)
+                for o in self.dt.bars:
+                    if o is b or not o.start - 1e-9 <= xe <= o.end + 1e-9:
+                        continue
+                    clear = math.hypot(o.x - b.x, o.y - b.y) - (o.diameter + b.diameter) / 2.0
+                    cb = min(cb, clear / 2.0)
+                cache[key] = (cb, shp.depth_below(g.solids, g.voids, b.x, b.y))
             else:
                 cache[key] = None
         return cache[key]
@@ -603,10 +613,10 @@ class DoubleTeeSolver:
     def bar_developed(self, b, x, fc, initial=False):
         """Fraction of the bar's yield force that can develop at x (linear over ld from each bar end)."""
         out = 1.0
-        for d, anchor in ((x - b.start, b.start_anchor), (b.end - x, b.end_anchor)):
+        for d, anchor, xe in ((x - b.start, b.start_anchor, b.start), (b.end - x, b.end_anchor, b.end)):
             if d < -1e-9:
                 return 0.0
-            out = min(out, d / self.bar_ld(b, fc, anchor, initial))
+            out = min(out, d / self.bar_ld(b, fc, anchor, initial, at=xe))
         return max(0.0, min(1.0, out))
 
     def _eriksson_stirrup_spans(self):

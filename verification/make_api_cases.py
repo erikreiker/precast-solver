@@ -40,10 +40,12 @@ def harped_1pt(p):
     drape(p, [7, 8, 9, 10], [0.5 * L], [3.0])
 
 
-def bars(p, size, rows, cols, bottom, top, left, right, start=2.0, end=2.0, bottom_datum="Bottom", top_datum="Top"):
+def bars(p, size, rows, cols, bottom, top, left, right, start=2.0, end=2.0, bottom_datum="Bottom", top_datum="Top",
+         start_datum=None, end_datum=None):
     """Rebar group: rows evenly from `bottom` to `top` (heights measured from the given datums),
     columns evenly from `left` (from the left edge) to `right` (from the right edge), along the
-    member from `start` (from the start) to `end` (from the end)."""
+    member from `start` (from the start) to `end` (from the end; start_datum / end_datum "Start" or "End"
+    measure them from the other end)."""
     from Eriksson.Core.Project.Beam import Rebar
     rb = Rebar()
     rb.Size = getattr(type(rb.Size), size)
@@ -55,6 +57,10 @@ def bars(p, size, rows, cols, bottom, top, left, right, start=2.0, end=2.0, bott
     rb.TopRowLocation.Location = top
     rb.LeftColumnLocation.Location, rb.RightColumnLocation.Location = left, right
     rb.StartPosition.Location, rb.EndPosition.Location = start, end
+    if start_datum:
+        rb.StartPosition.Datum = getattr(type(rb.StartPosition.Datum), start_datum)
+    if end_datum:
+        rb.EndPosition.Datum = getattr(type(rb.EndPosition.Datum), end_datum)
     p.Reinforcement.Rebar.Add(rb)
 
 
@@ -532,6 +538,43 @@ def no_line_wind(p):
     print("   line wind removed")
 
 
+def keep_line_loads(*idx):
+    """Keep only the distributed loads at these indices."""
+    def f(p):
+        dl = p.StructuralModel.DistributedLoads
+        keep = [dl[i] for i in idx]
+        dl.Clear()
+        for d in keep:
+            dl.Add(d)
+    return f
+
+
+def full_line_load(ecc, **plf):
+    """A full-length distributed load (plf) at eccentricity ecc: D, Dnc, L, R (roof), W, E (seismic)."""
+    keys = {"D": "DeadComposite", "Dnc": "DeadNonComposite", "L": "Live", "R": "Roof", "W": "Pressure",
+            "E": "Seismic"}
+
+    def f(p):
+        from Eriksson.Core.Project.Beam import DistributedLoad
+        d = DistributedLoad()
+        for ld, datum in ((d.StartLoad, "Start"), (d.EndLoad, "End")):   # 0 in from the start to 0 from the end
+            ld.Datum = getattr(type(ld.Datum), datum)
+            ld.Location = 0.0
+            ld.Eccentricity = float(ecc)
+            for k, v in plf.items():
+                setattr(ld, keys[k], float(v))
+        p.StructuralModel.DistributedLoads.Add(d)
+    return f
+
+
+def seismic_combinations(p):
+    """Switch on every service and strength combination with a seismic factor."""
+    for kind in ("ServiceCombinations", "StrengthCombinations"):
+        for c in getattr(p.DesignCriteria, kind):
+            if c.E != 0:
+                c.IncludeCombination = True
+
+
 def ecc_point_loads(*specs):
     """(x, dead composite, live, eccentricity) point loads; the eccentricity gives a point torque."""
     def f(p):
@@ -787,6 +830,31 @@ CASES = {
     "T-Inverted T side strands debonded": ("T-Inverted T.ebf", combine(
         length(720), scale_loads(1.3), strand_group(0, left=1.0, right=1.0, spacing=3.5),
         debond([1, 2, 3, 4], 216.0, 216.0))),
+    # bar development (README 20 / 34): cb is also at most half the clear spacing to the nearest bar present at
+    # the end the bar develops from. Inverted tee, 40 ft, loads x1.5: two #5 top bars full length; #4 top bars
+    # 2.5 in beside them (clear 1.94 in) from 10 to 120 in - they start inside the #5 bars' development length
+    # and do not count there (K 2.5, release ld 17.44 in) - and from 466 in to the end, where they do (K 1.55,
+    # ld 28.13 in); two pairs of #6 bottom bars 3.5 in apart (K 1.375 / 0.75 = 1.83)
+    "T-Inverted T bars neighbour spacing": ("T-Inverted T.ebf", combine(
+        length(480), concrete(7000, 4500), scale_loads(1.5),
+        lambda p: bars(p, "US_Rebar_6", 1, 2, 7.0, 33.0, 16.0, 16.0),
+        lambda p: bars(p, "US_Rebar_6", 1, 2, 7.0, 33.0, 12.5, 12.5),
+        lambda p: bars(p, "US_Rebar_5", 1, 2, 37.0, 3.0, 12.0, 12.0, start_datum="Start", end_datum="End"),
+        lambda p: bars(p, "US_Rebar_4", 1, 2, 37.0, 3.0, 14.5, 14.5, 10.0, 120.0, start_datum="Start",
+                       end_datum="Start"),
+        lambda p: bars(p, "US_Rebar_4", 1, 2, 37.0, 3.0, 14.5, 14.5, 466.0, 2.0, start_datum="Start",
+                       end_datum="End"),
+        analysis_points(4.0, 6.0, 8.0, 9.5, 10.5, 12.0, 14.0, 16.0, 20.0, 24.0, 28.0, 450.0, 456.0, 460.0,
+                        464.0, 465.5, 467.0, 470.0, 473.0, 476.0))),
+    # bearing service reaction Vs (README "Bearing design"): Eriksson's carries the roof reaction in every
+    # combination (1.4D and 0.9D + 1.0W too; roof treated as live here) and the seismic reaction with the sign of
+    # the combination's factor (the -E twins). 36 ft inverted tee, the seismic combinations switched on, roof and
+    # seismic load on both ledges
+    "T-Inverted T bearing roof seismic": ("T-Inverted T.ebf", combine(
+        length(432), keep_line_loads(0), concrete(7000, 5000), seismic_combinations,
+        full_line_load(-16.0, Dnc=1500.0, D=200.0, L=800.0, R=300.0, E=250.0),
+        full_line_load(16.0, Dnc=1500.0, D=200.0, L=800.0, R=300.0, E=250.0),
+        analysis_points(30.0, 216.0))),
 }
 
 

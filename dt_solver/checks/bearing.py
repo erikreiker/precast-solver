@@ -7,8 +7,9 @@ Per bearing point (the support reaction divided by the number of bearing points,
   Vu      factored reaction of the combination                      sum(factor x unfactored reaction)
   VuSus   its dead ("sustained") part                               sum over the dead cases (+ roof when roof
                                                                     is not treated as live)
-  Vs      unfactored service reaction: the dead cases always, other cases when their factor is non-zero
-          (reported only)
+  Vs      unfactored service reaction: the dead cases always, other cases when their factor is non-zero,
+          with the factor's sign (-E subtracts the seismic reaction); vs_roof_always (Eriksson, .ebf
+          imports): the roof reaction in every combination, whatever its factor (reported only)
   (dapped ends with Eriksson's "modify concrete extents": the dap concrete is removed from the self
    weight and the crack planes are taken on the nib above the dap: h = depth - dap height, b measured at
    dap height + 1 % of h)
@@ -78,6 +79,7 @@ class Options:
     mu_e_max: float = 3.4
     phi_bearing: float = 0.65
     phi_shear_friction: float = 0.75
+    vs_roof_always: bool = False     # Eriksson (.ebf imports): the roof reaction is in Vs of every combination
 
 
 FIELDS = [
@@ -113,6 +115,10 @@ FIELDS = [
      "group": "Advanced", "advanced": True, "help": "Strength reduction factor for bearing."},
     {"key": "phi_shear_friction", "label": "phi (shear friction)", "unit": "-", "type": "number", "default": 0.75,
      "group": "Advanced", "advanced": True, "help": "Strength reduction factor for the reinforcement."},
+    {"key": "vs_roof_always", "label": "Roof always in the service reaction", "type": "bool", "default": False,
+     "group": "Advanced", "advanced": True,
+     "help": "Eriksson Beam: the reported service reaction Vs carries the roof load in every combination "
+             "(reported only; .ebf imports turn it on)."},
 ]
 
 
@@ -122,7 +128,8 @@ def to_dict(o):
             "bearing_points": int(o.bearing_points), "friction_coeff": o.friction_coeff, "nu_vu": o.nu_vu,
             "a1_a2": o.a1_a2, "concrete_type": o.concrete_type, "fy_ksi": o.fy / 1000.0,
             "override_cr": bool(o.override_cr), "cr": o.cr, "ld_in": o.ld, "mu_e_max": o.mu_e_max,
-            "phi_bearing": o.phi_bearing, "phi_shear_friction": o.phi_shear_friction}
+            "phi_bearing": o.phi_bearing, "phi_shear_friction": o.phi_shear_friction,
+            "vs_roof_always": bool(o.vs_roof_always)}
 
 
 def from_dict(d):
@@ -141,7 +148,8 @@ def from_dict(d):
                    override_cr=bool(d.get("override_cr", False)), cr=float(d.get("cr", 1.0)),
                    ld=float(d.get("ld_in", 21.0)), mu_e_max=float(d.get("mu_e_max", 3.4)),
                    phi_bearing=float(d.get("phi_bearing", 0.65)),
-                   phi_shear_friction=float(d.get("phi_shear_friction", 0.75)))
+                   phi_shear_friction=float(d.get("phi_shear_friction", 0.75)),
+                   vs_roof_always=bool(d.get("vs_roof_always", False)))
 
 
 def from_ebf(p, member):
@@ -160,7 +168,7 @@ def from_ebf(p, member):
                    a1_a2=float(br.get("A1A2Ratio", 1.0) or 1.0), override_cr=bool(br.get("OverrideCr", False)),
                    cr=float(br.get("UserDefinedCrValue", 0.0) or 0.0),
                    concrete_type=EBF_CONCRETE.get(int(pre.get("ConcreteType", 2)), "normalweight"),
-                   fy=float(steel.get("Yield", 60000.0)))
+                   fy=float(steel.get("Yield", 60000.0)), vs_roof_always=True)
 
 
 # ---------------------------------------------------------------- geometry
@@ -263,8 +271,11 @@ def run(solver, res, opts):
             f = {k: solver.combo_factor(cb, k) for k in cases}
             Vu = sum(f[k] * R[k][i] for k in cases) / n
             VuSus = sum(f[k] * R[k][i] for k in dead) / n
-            # service reaction: the dead cases always, the others when the combination includes them
-            Vs = sum(R[k][i] for k in cases if f[k] != 0 or k in dead) / n
+            # service reaction: the dead cases always, the others when the combination includes them, with the
+            # sign of their factor (a "-E" combination takes the seismic reaction off); Eriksson
+            # (vs_roof_always, .ebf imports): the roof reaction in every combination
+            Vs = sum(R[k][i] if k in dead or (k == "R" and opts.vs_roof_always)
+                     else (R[k][i] if f[k] > 0 else -R[k][i]) if f[k] != 0 else 0.0 for k in cases) / n
             rows.append(design(opts, pad, Vu, VuSus, Vs, fc, bs, hs, cb.label))
         gov = max(rows, key=lambda r: (r["utilization"], r["As"])) if rows else None
         out[side] = {"rows": rows, "governing": gov, "b": bs, "h": hs,
