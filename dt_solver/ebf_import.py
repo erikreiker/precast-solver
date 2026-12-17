@@ -536,21 +536,18 @@ def load_ebf(path):
     has_lateral = any(abs(w.get(k, 0.0)) > 0 for ll in line_loads for w in (ll.w_start, ll.w_end or {}) for k in ("W", "E")) \
         or any(abs(pl.P.get(k, 0.0)) > 0 for pl in point_loads for k in ("W", "E"))
 
-    has_wind = any(abs(w.get("W", 0.0)) > 0 for ll in line_loads for w in (ll.w_start, ll.w_end or {})) \
-        or any(abs(pl.P.get("W", 0.0)) > 0 for pl in point_loads)
-    has_suction = any(abs(w.get("Ws", 0.0)) > 0 for ll in line_loads for w in (ll.w_start, ll.w_end or {})) \
-        or any(abs(pl.P.get("Ws", 0.0)) > 0 for pl in point_loads)
-
     def combos(key):
         # the combinations' own include flags decide (a case with wind load whose wind combinations are
         # switched off is analysed without them, as Eriksson does)
         out = [_combo(c) for c in dc.get(key, [])]
-        if has_suction or has_wind:   # Eriksson runs the suction variant whenever there is wind load  # evaluate every wind combination once with pressure and once with suction
-            for c in list(out):
-                if c.factors.get("W"):
-                    f = dict(c.factors)
-                    f["Ws"] = f.pop("W")
-                    out.append(LoadCombination(c.label + " (suction)", f, c.include))
+        # every wind combination is evaluated once with pressure and once with suction - by Eriksson also
+        # without any wind load in the model (r2 discovery probes "T-Inverted T P2 30ft unloaded fc5000" and
+        # "P3 pattern live one side": 9 combinations and 9 bearing results, 6 combinations + 3 suction twins)
+        for c in list(out):
+            if c.factors.get("W"):
+                f = dict(c.factors)
+                f["Ws"] = f.pop("W")
+                out.append(LoadCombination(c.label + " (suction)", f, c.include))
         # Eriksson runs every seismic combination with the seismic load both ways (+E and -E): probed,
         # each E combination gives two result sets with equal and opposite E deflections, and with the
         # reversed variant every in-place stress, Mu, vuh and Av of those combinations matches
@@ -605,6 +602,8 @@ def load_ebf(path):
         live_defl_cracked="bilinear",
         # Eriksson's crack-control 5/6 factor: any bonded bar or mesh wire in tension
         crack_control_bars="any",
+        # ... and a bar's cc to the nearest precast surface (README item 30)
+        crack_control_cover="nearest",
         # Eriksson's deflections: in-place camber with the in-place (final) transfer length; curvature at
         # its analysis stations, trapezoidal rule between them
         camber_lt="final",
@@ -613,6 +612,12 @@ def load_ebf(path):
         live_defl_cases="L",
         # Eriksson's total deflection: each combination's own dead-load factor (0.6D) and roof factor
         total_defl_dead="combination",
+        # Eriksson's stirrup zones: 12 in past each end (to the middle of a narrower gap), overlaps summed
+        stirrup_credit="eriksson",
+        # Eriksson's Class U / T / C: from the largest tension in any fibre of the precast
+        service_class_fibre="any",
+        # Eriksson's slender spandrel flexure region (3h or more from the bearings): no torsion steel there
+        slender_flexure_region="eriksson",
         # Eriksson's per-strand stress with mixed pulls: fpj_i (1 - TL / mean fpj)
         mixed_pull_fse="proportional",
         # Eriksson's flexure: concrete stress (Popovics) taken off bars and strands above the neutral
