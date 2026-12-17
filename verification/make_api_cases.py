@@ -356,6 +356,34 @@ def scale_dead_live(kdnc, kdc, kl=1.0):
     return f
 
 
+def scale_dead(k_nc, k_c):
+    """Multiply every distributed and concentrated non-composite dead load by k_nc, composite dead load by k_c
+    (scale_dead_live with the live load unchanged)."""
+    return scale_dead_live(k_nc, k_c, 1.0)
+
+
+def point_load(x_frac, dead=0.0, live=0.0, dead_nc=0.0):
+    """One concentrated load at x_frac of the length (composite dead, live, non-composite dead; lb)."""
+    def f(p):
+        from Eriksson.Core.Project.Beam import ConcentratedLoad
+        c = ConcentratedLoad()
+        c.Location = round(x_frac * p.ConcreteExtents.Length, 2)
+        c.DeadComposite, c.Live, c.DeadNonComposite = float(dead), float(live), float(dead_nc)
+        p.StructuralModel.ConcentratedLoads.Add(c)
+        print("   point load at", c.Location, dead, live, dead_nc)
+    return f
+
+
+def split_point_loads(k_nc, k_c, k_l):
+    """Every concentrated load: non-composite dead = k_nc x its composite dead D, composite dead = k_c x D,
+    live x k_l."""
+    def f(p):
+        for c in p.StructuralModel.ConcentratedLoads:
+            D = c.DeadComposite
+            c.DeadNonComposite, c.DeadComposite, c.Live = k_nc * D, k_c * D, k_l * c.Live
+    return f
+
+
 def concrete(fc=None, fci=None):
     """f'c / f'ci with Ec, Eci = 33 wc^1.5 sqrt(f) (as the design files carry them)."""
     def f(p):
@@ -670,6 +698,16 @@ CASES = {
     # analysis point next to the span's point of zero moment, where Vci = Vi Mcre / Mmax is ill-conditioned)
     "DT 60ft cantilever topping fc8000 tip62": ("DT 60ft cantilever.ebf", combine(
         topping_concrete(8000.0), ecc_point_loads((719.0, 62000.0, 0.0, 0.0)))),
+    # untopped members whose non-composite dead load cracks them (README 17): the cracked I of the Dnc stage is
+    # Eriksson's NonCompositeCracked, which on an untopped member is its CompositeCracked - the cracked section
+    # under the combination's total moment, live and wind included - not the precast under Dnc + SW alone.
+    # 60 ft L beam, dead loads x 1.7, a 40 kip live point load at midspan (Dnc stage f 0.2046; was 7.4 % low in
+    # total deflection)
+    "T-L Beam 60ft untopped dead17": ("T-L Beam 60ft fc7000.ebf", combine(
+        untopped, scale_dead(1.7, 1.7), point_load(0.5, live=40000.0))),
+    # 30 ft spandrel, its point loads 4.5 x D non-composite and 0.5 x D composite, no live load (Dnc stage f
+    # 0.2983; the composite stage moves the cracked section: was 4.8 % low)
+    "T-Spandrel untopped Dnc cracked": ("T-Spandrel.ebf", split_point_loads(4.5, 0.5, 0.0)),
 }
 
 

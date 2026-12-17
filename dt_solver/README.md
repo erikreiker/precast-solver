@@ -556,12 +556,28 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
      weight, 3 the sustained composite loads (Dc; R where sustained), 4 the transient loads - and per
      combination Δtotal = Σ_k [multiplier_k·Δ(M_k/Ec I) + f_k·(Δ(M_k/Ec Icr,k(x)) − Δ(M_k/Ec I))]: the cracked
      increment is not scaled by the long-term multipliers, every M_k carries the combination's dead-load factor
-     (0.6D: 0.6). Icr,k is its `NonCompositeCracked.Izz` for stages 1 and 2 - this item's analysis of the
-     precast alone (same strand and precast-bar prestrains, no topping force) under the whole non-composite
-     moment, against the transformed precast I (Izz exact at every cracked point but one bisection stop; no
-     prestress at x = 0: uncracked) - and the combination's `CompositeCracked.Izz` (item 2's Icr(x)) for stages
-     3 and 4, against the composite I. The fraction of each stage (`Total.subResults[k].percentCracked`, one
-     per stage and combination):
+     (0.6D: 0.6). Icr,k is its `NonCompositeCracked.Izz` for stages 1 and 2, against the transformed precast I -
+     on a topped member this item's analysis of the precast alone (same strand and precast-bar prestrains, no
+     topping force) under the whole non-composite moment (Izz exact at every cracked point but one bisection
+     stop; no prestress at x = 0: uncracked), on an untopped one the combination's cracked section (below) - and
+     the combination's `CompositeCracked.Izz` (item 2's Icr(x)) for stages 3 and 4, against the composite I.
+     Untopped members (no composite topping): Eriksson's `NonCompositeCracked` is its `CompositeCracked` - A, ȳ,
+     Izz and Height identical at every point of every combination of 10 untopped probes (read through the API,
+     `ACI318_2014.GetACI318Parameters(point).SectionProperties`) -, i.e. the cracked section under the
+     combination's total moment, its composite dead, live and wind loads included, not the precast under SW +
+     Dnc alone; where that section is uncracked the Dnc stage adds nothing. Isolated through Eriksson's own
+     Dnc-stage deflection (`AllCases[Dnc].deltaY`: multiplier × Δ(M1/Ec I) plus the f1 increment) this matches
+     at every point of every combination to 0.003 % on an untopped 60 ft L beam and inverted tee (dead × 1.7 /
+     × 1.4: 9 combinations each), a 30 ft spandrel with its point loads 4.5 × and 5.5 × D non-composite and
+     50 ft double tees with Dnc 1320 / 1560 plf (live × 1 and × 3), where the precast under SW + Dnc alone was
+     0.2–11 % off - the same in every combination while Eriksson's follows the combination's live and wind
+     load. Topped members keep the precast-alone analysis: the stage-1 deflection is exact that way (0.0014 %)
+     on "T-L Beam 60ft fc7000 dnc15", the topped 60 ft L beam with 1500 plf of Dnc and the 60 ft double tee
+     with Dnc 700 plf. dt_solver: `_dead_stage_cracking` (only with the .ebf import's staged rule) takes the
+     combination's Icr(x) for stages 1 and 2 when the member has no composite topping. Totals: "T-L Beam 60ft
+     untopped dead17" 7.44 % → 0.008 % along the member (summary 6.48 → 0.002 %), the inverted tee 6.09 →
+     0.0003 % (summary 4.38 → 0.0001 %), "T-Spandrel untopped Dnc cracked" 4.83 → 0.001 %.
+     The fraction of each stage (`Total.subResults[k].percentCracked`, one per stage and combination):
          f_k = max over the member of (σe − fr)/(σe − σs), 0..1,
      σe the bottom-fibre stress at the end of the stage, σs the stress at its start - the largest at the
      vertices of the precast's outline below the centroid of the transformed composite section (the
@@ -628,13 +644,18 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
      the cracked dead-load stages (`_dead_stage_cracking`) with those and `total_defl_dead = "combination"`
      (.ebf imports; JSON / GUI models keep the uncracked dead-load deflection with a message). Verification
      cases: "T-Inverted T 60ft nodnc dc10", "T-Inverted T 60ft nodnc live25" and "T-L Beam 60ft fc7000 dnc15"
-     (the probes above; were 7.7 %, 7.5 % and 9.4 % low in total deflection); `verify_all.py` checks every
-     stage's f_k (0.001), the cracking moment (0.1 %) and, on girders, L beams and spandrels, the live and
+     (the probes above; were 7.7 %, 7.5 % and 9.4 % low in total deflection), "T-L Beam 60ft untopped dead17"
+     and "T-Spandrel untopped Dnc cracked" (the untopped Icr above; make_api_cases.py); `verify_all.py` checks
+     every stage's f_k (0.001), the cracking moment (0.1 %) and, on girders, L beams and spandrels, the live and
      total deflection at every point of every combination (0.1 %). Open: with an empty composite-dead stage
      after the dead load has cracked the member (the Dc × 0 probe) Eriksson's live-stage f is 1 − K/M_L
-     (K ≈ 91.7e3 lb-in: 0.9930 for D + L) where the rule gives 1 (total 0.17 %, live 0.67 % off there); a
-     stage without load is reported as 1 once the member is cracked, with one exception on an L beam (item
-     18; no deflection depends on it; not compared).
+     (K ≈ 91.7e3 lb-in: 0.9930 for D + L) where the rule gives 1 (total 0.17 %, live 0.67 % off there). The
+     untopped probes above show more of it (f1 and f3 exact, the live stage not): the double tees with 10 plf of
+     Dc, f = 0.958 / 0.944 (Dnc 1320 plf) and 0.695 / 0.594 / 0.898 (1560 plf; D + L, D + 0.75L + 0.75R, live ×
+     3) - 1 − K/M_L with one K per member -, the spandrel without Dc 0.58 / 0.56, with Dc = 0.5 D 1 / 0.52, all 1
+     in dt_solver (their total deflection 0.8–9.5 % off in those combinations; not verification cases). A stage
+     without load is reported as 1 once the member is cracked, with one exception on an L beam (item 18; no
+     deflection depends on it; not compared).
    Probe and fitting scripts: the session scratchpad (not kept in the repo).
 18. (Resolved) L beams, and the cracked fraction's lateral prestress term (L beams, inverted tees,
    spandrels). Eriksson bends the L beam about its horizontal
