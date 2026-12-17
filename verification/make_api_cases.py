@@ -412,13 +412,21 @@ def debond(ids, start, end):
 
 
 def debond_lengths(start, end=None):
-    """The base file's own debonding entries to (start, end) in from the member's ends."""
+    """The base file's own debonding entries to (start, end) in from the member's ends (end None: = start)."""
     def f(p):
         for d in p.Reinforcement.Debonding:
             d.StartDebondingLength = float(start)
             d.EndDebondingLength = float(start if end is None else end)
             print("   debond", list(d.StrandIDs), d.StartDebondingLength, d.EndDebondingLength)
     return f
+
+
+def girder_d3(length_in, drapes, points):
+    """The r2 discovery girder D3: inverted tee, f'c 8000 / 5500, humidity 80 %, debonding 120 in, loads x1.15,
+    the two top strands (31, 32; 38 in at the ends) draped to 6 in at `drapes` (in from the start)."""
+    return combine(length(length_in), concrete(8000, 5500), humidity(80), debond_lengths(120.0),
+                   lambda p: drape(p, [31, 32], list(drapes), [6.0, 6.0]), scale_loads(1.15),
+                   analysis_points(*points))
 
 
 def point_load(x_frac, dead=0.0, live=0.0, dead_nc=0.0):
@@ -979,6 +987,25 @@ CASES = {
                         (270.0, 15000.0, 20000.0, 18.0)),
         lambda p: stirrups(p, "US_Rebar_4", 2, 6.0, 30, 2.0),
         analysis_points(8.0, 20.0, 81.0, 145.5, 151.0, 200.5, 211.0, 251.0, 300.0))),
+    # Vp at a station on a drape point (README 35): Eriksson takes the strand segment whose ends as fractions of L
+    # hold the station's fraction, compared exactly. The r2 discovery girder D3, 64 ft, drape points 0.4 x 768 =
+    # 307.20000000000005 and 0.6 x 768 in: its user point 307.2 in (x/L 0.39999999999999997, under the drape
+    # point's 0.4000000000000001) takes the sloped segment's Vp (7745 lb; was 1.12 % low in Vcw with the
+    # segment just right of x), the station 0.6 on the second drape point the rising one
+    "T-Inverted T D3 64ft harped h80": ("T-Inverted T.ebf", girder_d3(
+        768.0, (0.4 * 768, 0.6 * 768), (20.0, 48.0, 120.0, 150.0, 307.2, 384.0, 700.0))),
+    # ... and both ways: 50 ft, drape points typed as 200.4 / 384.3 in, user points one ulp below them (fractions
+    # 0.33399999999999996 < 0.334 and 0.6405 < 0.6405000000000001; in feet they tie): the first takes the sloped
+    # segment's Vp, the second none (Vcw was 1.96 % low / 1.85 % high)
+    "T-Inverted T 50ft harped user points below drape points": ("T-Inverted T.ebf", girder_d3(
+        600.0, (200.4, 384.3), (20.0, 48.0, 120.0, 150.0, 300.0, 550.0, 200.39999999999998, 384.29999999999995))),
+    # Vp in Vcw is Eriksson's magnitude of the net vertical prestress (README 36): spandrel 40 ft, top strand 9
+    # draped (88 -> 10 in) at one point 290.4 in, strand 10 at one point 170.4 in, so between them one descends
+    # and the other rises (net +478 lb up on the left part): counted on both sides of midspan, also where Vu < 0
+    # (Vcw was 0.22 % low there with Vp only where it opposes the shear; 0.36-0.6 L: not the sum of |Vp_i|)
+    "T-Spandrel 40ft opposing single drapes": ("T-Spandrel.ebf", combine(
+        length(480), analysis_points(*SPANDREL_40),
+        lambda p: drape(p, [9], [290.4], [10.0]), lambda p: drape(p, [10], [170.4], [10.0]))),
 }
 
 

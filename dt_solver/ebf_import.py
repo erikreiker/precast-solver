@@ -723,6 +723,12 @@ def load_ebf(path):
         service_class_fibre="any",
         # Eriksson's slender spandrel flexure region (3h or more from the bearings): no torsion steel there
         slender_flexure_region="eriksson",
+        # Eriksson's Vp at a station on a drape point: the strand segment holding the station's fraction x/L,
+        # compared exactly with the drape points' fractions (README item 35)
+        drape_slope_tie="fraction",
+        # Eriksson's Vp in Vcw: the magnitude of the net vertical prestress, whichever way it acts on the shear
+        # (README item 36; not conservative)
+        vp_sign="magnitude",
         # Eriksson's per-strand stress with mixed pulls: fpj_i (1 - TL / mean fpj)
         mixed_pull_fse="proportional",
         # Eriksson's flexure: concrete stress (Popovics) taken off bars and strands above the neutral

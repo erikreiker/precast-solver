@@ -501,7 +501,9 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    increase wherever it changes Vci, over ACI's Mcre or, under a negative dead-load moment with
    `shear_d_hogging = "eriksson"`, over that option's Mcre), `vci_vi` ("eriksson" on import, "aci" default;
    item 9: Vi = | |Vu| − |Vd| | where |Mu| > |Md| but |Vu| < |Vd|, ACI's Vi = 0 there; a message gives the
-   x/L range and the Vci / Vc increase wherever it raises Vci),
+   x/L range and the Vci / Vc increase wherever it raises Vci), `vp_sign` ("magnitude" on import, "oppose"
+   default; item 36: |net Vp| in Vcw also where it does not oppose the shear; a message gives the x/L range and
+   the Vcw increase wherever it raises Vcw),
    `cracked_prestress` ("eriksson" on import: Eriksson's cracked analysis, item 17; "consistent" default: the
    staged analysis of item 8), `mixed_pull_fse` and
    `losses.relaxation_pull` ("proportional" / "average" on import, "absolute" / "strand" default; item 3; the
@@ -545,10 +547,12 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    conservative side for the stress checks there), so they are not flagged; nor are `phi_dev_transition`
    ("interpolate" on import, "min" default; item 19: a lower φ), `deflection_integration` ("stations" on
    import, "exact" default; item 22: a numerical choice), `per_foot_width` ("topping" on import, "slab"
-   default; item 25: hollow-core reporting only) and `torsion_xxy_split` ("eriksson" on import, "max" default;
-   item 32: a smaller Σx²y with unequal ledges). `torsion_xxy_ledges` (set on import where an inverted tee's / L
-   beam's stem stands out beyond its flange, None default; item 31: a larger Σx²y) is flagged. Criteria option
-   values are validated on JSON load (an unknown value such as "fiber" is an error). The
+   default; item 25: hollow-core reporting only), `torsion_xxy_split` ("eriksson" on import, "max" default;
+   item 32: a smaller Σx²y with unequal ledges) and `drape_slope_tie` ("fraction" on import, "right" default;
+   item 35: which strand segment gives Vp at a station on a drape point, by float noise either way).
+   `torsion_xxy_ledges` (set on import where an inverted tee's / L beam's stem stands out beyond its flange,
+   None default; item 31: a larger Σx²y) is flagged. Criteria option values are validated on JSON load (an
+   unknown value such as "fiber" is an error). The
    slender-spandrel torsion method of an Eriksson file is used for spandrel sections only (every Eriksson DT file
    carries TorsionMethod 2; other sections use ACI, with a warning when they carry eccentric loads).
 13. ACI torsion maximum: dt_solver checks ACI 22.7.7.1 with Aoh (Eriksson's geometry ratio, matched). Eriksson's
@@ -1690,6 +1694,61 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    3e-6 %), 11 a little worse (≤ 4e-5 relative), except the total deflection along "ho_it40_db48_72_h30", 0.096 %
    → 0.116 %: its camber now matches to 1e-9 but for the 4e-5 in kink at its end-side debond station
    (408 in = 0.85 L, above), which the old camber error partly offset.
+35. (Resolved for .ebf imports) Vp at a station on a drape point. Vcw's Vp (ACI 22.5.8.3.2) takes the slope of each
+   draped strand's segment at the station, and at a drape point the two segments differ (flat between the drape
+   points, sloped outside them). dt_solver takes the segment just right of the station
+   (`criteria.drape_slope_tie = "right"`, the default: a station within 1e-6 in of a drape point is on it - the
+   flat segment at the first drape point, the rising one at the second). Eriksson compares the station's own
+   fraction x/L (its analysis point's Location: i/100 for its base stations, the user point's RelativeLocation)
+   with the drape points' fractions x_i/L, exactly and half-open: the segment with x_i/L ≤ x/L < x_i+1/L, the last
+   one closed at the member end (`"fraction"`, .ebf imports; `Strand.slope_at_fraction`). Float noise of one ulp
+   decides. Found on "T-Inverted T D3 64ft harped h80" (r2 discovery: drape points 0.4 × 768 = 307.20000000000005
+   in and 0.6 × 768 in, a user point at 307.2 in, x/L = 0.39999999999999997 < 0.4000000000000001): Eriksson's Vp
+   there is the sloped segment's 7745 lb, its Vcw 1.12 % above dt_solver's. The candidate rules, separated by the
+   corpus's harped double tees and by five probes that vary only the drape points and stations of that girder (18
+   station / drape-point ties of two-point drapes on 9 cases; the fraction rule alone reproduces all 18):
+   - the sloped segment ("toward the member end") at a tie: no - on three corpus double tees whose base station
+     sits exactly on the first drape point (0.3 L = 158.4 in of 528 in, 0.4 L = 240 in of 600 in) Eriksson's Vp is
+     0, and on the second (0.7 L, 0.6 L) the rising segment's;
+   - inches, the station at (x/L) L or at the user point's AbsoluteLocation, against the drape location: no -
+     base stations 0.31 L / 0.6 L of 768 in (238.07999999999998 / 460.79999999999995 in) one ulp below drape
+     points typed as 238.08 / 460.8 in, and user points 192.89999999999998 / 430.79999999999995 in one ulp below
+     drape points typed as 192.9 / 430.8 in (in all four the fractions tie): Eriksson takes the segment to the
+     right (Vp 0 at the first drape point, the rising segment's at the second);
+   - feet (x/12 against the drape location / 12): no - on a 50 ft girder (600 in = 12 × 50, so feet and fractions
+     round differently) user points one ulp below drape points typed as 200.4 / 384.3 in (fractions below, feet
+     tie): Eriksson gives the sloped segment's Vp at the first (Vcw 1.96 % above the segment-to-the-right rule) and
+     none at the second (1.85 % below), as the fraction rule predicted before Eriksson was run; base stations
+     0.41 / 0.57 L one ulp below drape points typed as 246 / 342 in (fractions tie, feet below): the segment to
+     the right.
+   Neither side is the conservative one (a hair left of the first drape point it adds Vp, of the second it drops
+   it), so the default stays "right" and the option is not flagged; dt_solver's own stations and drape points
+   (JSON / GUI) are not float noise apart. Verification cases "T-Inverted T D3 64ft harped h80" (the discovery
+   case rebuilt, its reference identical) and "T-Inverted T 50ft harped user points below drape points" (the
+   feet probe): Vcw exact. Result: D3 Vcw 1.12 % → 0.
+   Holdout (predicted before Eriksson ran, 7 more ties, all reproduced): a drape point measured from the member
+   END (Eriksson's default datum for the second one) is at x_i = L − v and its fraction is (L − v)/L, not
+   1 − v/L (L beam 52 ft v = 187.2 in, double tee 60 ft v = 403.2 / 223.2 in); base stations i/100 whose inches
+   i L/100 equal a drape point's location while its fraction x_i/L is one ulp above i/100 (girder 64 ft, drapes
+   276.48 / 552.96 in at 0.36 / 0.72 L; L beam 218.4 in at 0.35 L) take the segment to the LEFT; a user point one
+   ulp below a single drape point (spandrel 40 ft, 197.3 in) the descending segment.
+36. (Resolved for .ebf imports) The sign of Vp in Vcw. dt_solver counts the draped strands' net vertical prestress
+   Vp only where it opposes the shear (`criteria.vp_sign = "oppose"`, the default: Vp = max(0, ±Vp) by the sign
+   of Vu). Eriksson adds its magnitude |Σ Vp_i| at every station, whichever way it acts (`"magnitude"`, .ebf
+   imports; not conservative, a result message gives the x/L range and the Vcw increase). The two differ only
+   where the net slope does not oppose the shear: between an off-centre drape point and the point of zero shear
+   (a single drape point off midspan, an asymmetric two-point drape, or loads that move the zero-shear point
+   into a sloped segment), or where strands slope opposite ways. Found on a holdout spandrel (40 ft, one drape
+   point at 0.41 L: from there to midspan the strands rise toward the far end while Vu > 0; Eriksson's Vcw
+   15.8 kip = the rising segment's |Vp| above dt_solver's, 6.6 %). Candidates separated by a spandrel with strand
+   9 draped at one point 290.4 in and strand 10 at 170.4 in (between them one descends, the other rises: net
+   478 lb against 14.9 kip for Σ|Vp_i|): Eriksson's Vcw = |net Vp| to 0.01 lb at every station on both sides of
+   midspan (Vu > 0 and Vu < 0); not the sum of the strands' magnitudes, not Vp only where it opposes Vu. Then
+   predicted before Eriksson ran on an L beam (60 ft, asymmetric drape at 120 in from the start and 470 in from
+   the end: rising from 250 in while Vu > 0): Vcw 4.8 kip (0.93 %) above the "oppose" value at 0.35-0.49 L,
+   matched exactly. No other verification or corpus case has a station where the two rules differ (every
+   corpus case with draped strands is unchanged). Verification case "T-Spandrel 40ft opposing single drapes"
+   (the opposite-slopes probe): Vcw exact. Result: the holdouts' Vcw 6.6 % / 0.93 % / 0.22 % → 0.
 
 Other Eriksson options reproduced: user analysis points (`Settings.AnalysisPoints` → `extra_points_in`, rows
 flagged `user_point`; values at the points match Eriksson), pattern live load on ledges
