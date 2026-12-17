@@ -213,6 +213,17 @@ def wind(p):
         ld.Pressure, ld.Suction = 300.0, 400.0
 
 
+def line_suction(suction):
+    """Wind suction (plf as entered; negative = upward) on every distributed load that carries wind pressure."""
+    def f(p):
+        for d in p.StructuralModel.DistributedLoads:
+            for end in ("StartLoad", "EndLoad"):
+                ld = getattr(d, end)
+                if ld.Pressure > 0:
+                    ld.Suction = float(suction)
+    return f
+
+
 def strand06(p):
     g = p.Reinforcement.StrandGroups[0]
     names = list(__import__("System").Enum.GetNames(g.StrandDiameter.GetType()))
@@ -630,6 +641,25 @@ CASES = {
     # (uplift): D + L and D + 0.75L stay under fr, so their dead-load stages do not crack (f = 0) although
     # their own end stress is over fr; 1.0D cracks (README 17)
     "T-Spandrel 40ft dead x3.08 live x-0.5": ("T-Spandrel.ebf", combine(length(480), scale_dead_live(3.08, 3.08, -0.5))),
+    # the transient stage when its load does not sag (README 17). Untopped 50 ft L beam (r3 holdout ho_lb50_upw40),
+    # Dnc x 2.9 cracks it (the prestress and the non-composite dead load alone exceed fr), live x 1.5, two bottom
+    # #7 bars, a 40 kip upward wind point load at midspan: 1.0D + 0.6W measured from zero stress at its end stress,
+    # f_4 = 0.481083 (the empty stage of 1.0D 0.569296; dt_solver had 0, total deflection 2.75 % off)
+    "T-L Beam 50ft untopped dnc x2.9 wind uplift 40": ("T-L Beam top steel.ebf", combine(
+        untopped, scale_dead_live(2.9, 1.0, 1.5),
+        lambda p: bars(p, "US_Rebar_7", 1, 2, 2.5, 2.5, 12.0, 6.0, bottom_datum="Bottom", top_datum="Bottom"),
+        wind_point_loads((300.0, -40000.0)))),
+    # spandrel 40 ft, dead x3.5 (its composite ledge loads crack it; the prestress and self weight alone do not),
+    # live x -0.3 (uplift): D + 0.75L + 0.75R ends over fr - the stage starts and ends cracked, f_4 = 1 (dt_solver
+    # had 0: live deflection 89 %, total 21 % off); D + L ends under fr, f = 0 at every stage
+    "T-Spandrel 40ft dead x3.5 live x-0.3": ("T-Spandrel.ebf", combine(length(480), scale_dead_live(3.5, 3.5, -0.3))),
+    # the transient stage where an upward load cracks the TOP of the composite topping (README 17): the L beam
+    # cracked by its Dnc with a wind suction of -1400 plf on its wind lines. 1.0D + 0.6W (suction) puts the topping's
+    # top over its fr (598.3 psi against 474.3), also where the prestress and the Dnc alone stay under it: every
+    # stage takes the topping's fr (f_1 0.157175), f_4 = 1; 0.6D + 0.6W (suction) cracks the topping (653.6 psi) but
+    # its dead load never cracks the bottom against the topping's fr: f = 0 (dt_solver had 0 at every stage of
+    # both; total deflection 11.4 % off)
+    "T-L Beam 60ft fc7000 dnc15 suction -1400": ("T-L Beam 60ft fc7000 dnc15.ebf", line_suction(-1400.0)),
     # the stem strands at the top (80 to 88 in, above the centroid: the prestress tensions the bottom), loads
     # x 1.2: Eriksson's least cracked I (5 % of the uncracked I) and its live-load stage measured from zero
     # stress where the prestress and the non-composite dead load alone crack (0.75L), from the stage start near

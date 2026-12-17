@@ -2525,11 +2525,15 @@ class DoubleTeeSolver:
             trans_p[combo.label] = self._live_deflection(beam, ld, ps, loads, combo=combo)
             dfps[combo.label] = self._last_dfps
             cfrac[combo.label] = self._last_cracked_fraction
-            # the transient stage's fraction where the combination has transient load (without it, cfrac is
-            # 1 where the sustained load alone cracks the member - Eriksson's percentCracked on the inverted
-            # tee and spandrels, not on every L beam: README 18 - and no deflection depends on it)
+            # the transient stage's fraction; also where the combination has no transient load (1.0D: no
+            # deflection depends on it) with Eriksson's stage rule (live_defl_cracked = "bilinear": from zero
+            # stress where the prestress and the non-composite dead load alone crack the member, else 1 where
+            # the sustained load cracks it; README 17), but not on the unsymmetric riser's biaxial branch,
+            # whose empty stage is not modelled (README 18)
             loaded = any(abs(beam.VM(ld, st["x"])[1]) > 1e-6 for st in ps)
-            sfrac[combo.label] = [None, None, None, cfrac[combo.label] if loaded else None]
+            empty_ok = (getattr(self.c, "live_defl_cracked", "") == "bilinear"
+                        and not (self.dt.unsymmetric_bending and not self.has_topping))
+            sfrac[combo.label] = [None, None, None, cfrac[combo.label] if loaded or empty_ok else None]
             if staged:
                 fk, d_cr = self._dead_stage_cracking(beam, ps, loads, combo, self._last_icr_points, ld)
                 sfrac[combo.label][:3] = fk
@@ -2744,6 +2748,48 @@ class DoubleTeeSolver:
         lam = 1.0 if getattr(self.c, "lambda_rules", "conservative") == "eriksson" else con.lightweight_lambda
         return self.c.fr * lam * math.sqrt(con.fc)
 
+    def _topping_crack_fr(self, st, whole):
+        """The cracking stress of the stage fractions at st["x"] where the combination cracks the TOP of the
+        composite topping (README 17, sub-item "A transient stage that cracks the topping"): the topping's fr,
+        7.5 lambda sqrt(f'c,topping) (no lambda with lambda_rules = "eriksson"), where the combination's whole
+        service state whole = (non-composite, composite) moments puts the top of the topping over it and the
+        precast there is not Class C (its tension at or under class_t sqrt(f'c)); None elsewhere, untopped,
+        on unsymmetric sections, without prestress, and unless live_defl_cracked = "bilinear" (.ebf imports)."""
+        if (getattr(self.c, "live_defl_cracked", "") != "bilinear" or not self.has_topping or st["P"] <= 0
+                or getattr(self.section_at(st["x"])[0], "u", None) is not None):
+            return None
+        eri = getattr(self.c, "lambda_rules", "conservative") == "eriksson"
+        tcon, con = self.dt.topping.concrete, self.dt.concrete
+        frt = self.c.fr * (1.0 if eri else tcon.lightweight_lambda) * math.sqrt(tcon.fc)
+        fb, ft, ftt = self.stresses(st["x"], st["P"], st["ycg"], whole[0], whole[1], True)
+        if ftt > frt and max(fb, ft) <= self.c.class_t * (1.0 if eri else con.lightweight_lambda) * math.sqrt(con.fc):
+            return frt
+        return None
+
+    def _nc_dead_cracks_topping(self, beam, ps, loads, fd):
+        """Whether the prestress and the combination's whole non-composite dead load (fd x (SW + Dt + Dnc))
+        alone put a precast vertex below the composite centroid over the topping's fr at some in-place
+        station (README 17, "A transient stage that cracks the topping"); False untopped and unless
+        live_defl_cracked = "bilinear"."""
+        if getattr(self.c, "live_defl_cracked", "") != "bilinear" or not self.has_topping:
+            return False
+        eri = getattr(self.c, "lambda_rules", "conservative") == "eriksson"
+        tcon = self.dt.topping.concrete
+        frt = self.c.fr * (1.0 if eri else tcon.lightweight_lambda) * math.sqrt(tcon.fc)
+        y0 = self.geom.ymin
+        for i, st in enumerate(ps):
+            P = st["P"]
+            if P <= 0 or not self._in_place_station(i):
+                continue
+            Mnc = fd * sum(beam.VM(loads[k], st["x"])[1] for k in ("SW", "Dt", "Dnc"))
+            nc, cp = self.section_at(st["x"])
+            e = nc.yb - st["ycg"]
+            for poly in self.geom.solids:
+                for vx, vy in poly:
+                    if vy - y0 < cp.yb - 1e-9 and -P / nc.A + (Mnc - P * e) * (nc.yb - (vy - y0)) / nc.I > frt:
+                        return True
+        return False
+
     def _nc_cracked_I(self, st, Mnc):
         """Eriksson's NonCompositeCracked Izz at st["x"] (README 17): its cracked analysis
         (_eriksson_cracked) of the precast alone - the same strand and precast-bar prestrains, no
@@ -2765,7 +2811,7 @@ class DoubleTeeSolver:
         """Station i is one of the in-place stage's own (self.inplace_xr; every station when None)."""
         return self.inplace_xr is None or round(self.xr[i], 9) in self.inplace_xr
 
-    def _stage_crack_ratio(self, st, start, end, fr, gate=None, live=False):
+    def _stage_crack_ratio(self, st, start, end, fr, gate=None, live=False, flat=False, dead_cracks=False):
         """Eriksson Beam's cracked fraction of one loading stage at st["x"] before its max over the
         member and the 0..1 clamp (percentCracked, README 17):
 
@@ -2787,13 +2833,23 @@ class DoubleTeeSolver:
         prestress tensioning the bottom: strands above the centroid), Eriksson measures the live stage
         from zero stress instead, (se - fr) / se (found black-box on top-strand spandrels and members with
         Dnc / a topping, README 17; the dead-load stages keep (se - fr) / (se - ss)).
+        flat (with live: the transient stage at a point where it does not sag - no transient load, the 1.0D
+        combinations, or an upward one, wind suction or uplift): the same zero-stress start where that gate
+        holds, whatever the sign of the stage's moment, and elsewhere 1 where the stage's end leaves the bottom
+        over fr - the stage starts and ends cracked (README 17); None where its end is at or below fr.
         start, end: (non-composite, composite) moments. gate: the (non-composite, composite) moments of
         the combination's whole service load - dead and transient - whose bottom stress (without the
         term) above fr adds the term (README 17, 18: a dead-load stage of a combination its transient
         load cracks takes it, also where the dead load alone stays below fr) and at or below fr leaves
         the dead-load stage uncracked (None: a negative transient load keeping the combination under fr);
         the stage's end by default (the transient stage, the last). None where the stage does not raise
-        the stress (se <= ss) or there is no prestress."""
+        the stress (se <= ss) or there is no prestress.
+        Where the combination (gate, else end) cracks the top of the composite topping and the precast there
+        is not Class C (_topping_crack_fr; .ebf imports), every stage takes the topping's fr in place of fr,
+        on the same precast stresses, and a dead-load stage is not gated; the transient stage there is
+        (se - fr_top) / se where the prestress and the non-composite dead load alone exceed fr_top (0 where se
+        is at or below it), elsewhere 1 if dead_cracks (the combination's non-composite dead load cracks the
+        bottom somewhere against fr_top: _nc_dead_cracks_topping), else none (README 17)."""
         P = st["P"]
         if P <= 0:
             return None
@@ -2801,6 +2857,9 @@ class DoubleTeeSolver:
         nc, cp = self.section_at(x)
         e = nc.yb - st["ycg"]
         y0 = self.geom.ymin
+        frt = self._topping_crack_fr(st, gate if gate is not None else end)
+        if frt is not None:
+            fr, gate = frt, None
 
         def sv(y, m):
             return -P / nc.A + (m[0] - P * e) * (nc.yb - (y - y0)) / nc.I + m[1] * (cp.yb - (y - y0)) / cp.I
@@ -2821,10 +2880,18 @@ class DoubleTeeSolver:
             ss = max(sv(vy, start) + lat(vx) for vx, vy in verts)
         else:
             ss = max(sv(vy, start) for vx, vy in verts)
+        if live and frt is not None:
+            # the transient stage where the combination cracks the topping's top (README 17)
+            s0 = max(sv(vy, (start[0], 0.0)) + (lat(vx) if lat is not None else 0.0) for vx, vy in verts)
+            if s0 > fr:
+                return (se - fr) / se if se > fr else None
+            return 1.0 if dead_cracks else None
         if live and se > fr:
             s0 = max(sv(vy, (start[0], 0.0)) + (lat(vx) if lat is not None else 0.0) for vx, vy in verts)
             if s0 > fr:
                 return (se - fr) / se
+            if flat:
+                return 1.0      # a stage that does not sag here, starting and ending cracked
         if se <= ss:
             return None
         return (se - fr) / (se - ss)
@@ -2925,7 +2992,9 @@ class DoubleTeeSolver:
         Eriksson's stage rule, _stage_crack_ratio: on an inverted tee / L beam whose dead-load state is
         hogging the stage starts from the ledge top, and from zero stress, (se - fr) / se, at points the
         prestress and the non-composite dead load alone crack (strands above the centroid, a member its Dnc
-        cracks, README 17); on an
+        cracks, README 17) - at those points also where the transient load does not sag (none, or upward:
+        wind suction, uplift), from the stage's end stress, and elsewhere f = 1 at points a non-sagging stage
+        leaves over fr (it starts and ends cracked); on an
         unsymmetric section the first vertex at fr under biaxial bending (approximate on cracked
         stadium risers, README 18);
         f = 1 where the sustained load alone cracks a point without transient moment), and
@@ -2949,6 +3018,9 @@ class DoubleTeeSolver:
         mps, mas, icrs = [], [], []
         dfps = []
         frac = 0.0
+        # where the combination cracks the topping's top: does its non-composite dead load crack the bottom
+        # somewhere (README 17, "A transient stage that cracks the topping")
+        dead_cracks = mode == "bilinear" and self._nc_dead_cracks_topping(beam, ps, loads, fd)
         for i, st in enumerate(ps):
             x = st["x"]
             Mnc = fd * sum(beam.VM(loads[k], x)[1] for k in ("SW", "Dt", "Dnc"))
@@ -2983,13 +3055,23 @@ class DoubleTeeSolver:
                         # dead-load state is hogging -, with the lateral prestress bending at points
                         # cracked by the service stress alone (README 17, 18); from zero stress where the
                         # prestress and the non-composite dead load alone exceed fr (strands above the centroid)
-                        fi = self._stage_crack_ratio(st, (Mnc, Mdc), (Mnc, Mdc + Ml), fr, live=True)
+                        fi = self._stage_crack_ratio(st, (Mnc, Mdc), (Mnc, Mdc + Ml), fr, live=True,
+                                                     dead_cracks=dead_cracks)
                     else:
                         fi = (fb - fr) * cp.Sb / Ml
                     excess = 0.0
                 else:
                     f_lat = self.lateral_ps_tension(x, st) if mode == "bilinear" and fb > fr else 0.0
                     excess = fb + f_lat - fr
+                    if mode == "bilinear" and st["P"] > 0:
+                        # a transient stage that does not sag here - no transient load (1.0D) or an upward
+                        # one (wind suction, uplift): the stage rule at the stage's end stress, whatever the
+                        # sign of its moment - from zero stress where the prestress and the non-composite dead
+                        # load alone exceed fr, else 1 where the end leaves the bottom over fr (the stage
+                        # starts and ends cracked), none where it does not (README 17)
+                        fi = self._stage_crack_ratio(st, (Mnc, Mdc), (Mnc, Mdc + Ml), fr, live=True, flat=True,
+                                                     dead_cracks=dead_cracks)
+                        excess = 0.0
                 if abs(Ml) <= tiny and excess > 0:
                     # cracked by the sustained load alone where there is no transient moment: (Ma - Mcr) /
                     # Ml -> +infinity, f = 1 (Eriksson's percentCracked of a 1.0D combination; README 18)
