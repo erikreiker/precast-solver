@@ -115,11 +115,22 @@ def shape_from(ts):
             kind="double tee" if int(ts["StemQuantity"]) == 2 else ("single tee" if int(ts["StemQuantity"]) == 1 else "multi-stem tee"))
     if t == "InvertedTSection":
         centred = bool(_g(ts, "centerStem", "CenterStem", default=True))
-        return LedgerShape(flange_width=ts["FlangeWidth"], flange_left_thickness=ts["FlangeLeftThickness"],
-                           flange_right_thickness=ts["FlangeRightThickness"], stem_height=ts["StemHeight"],
-                           stem_width=ts["StemWidth"],
-                           stem_from_right=None if centred else _g(ts, "stemLocation", "StemLocation", default=0.0),
-                           kind="inverted tee" if centred else "L beam")
+        tl, tr = ts["FlangeLeftThickness"], ts["FlangeRightThickness"]
+        # Eriksson measures StemHeight from the top of the THINNER ledge, H = StemHeight + min(tl, tr), the
+        # deeper ledge standing up beside the stem from the bottom - also when the thinner one is an L beam's
+        # right ledge, which has no width (probed: ledges 10 / 16 and 16 / 10 under a 24 in stem both give
+        # H = 34 in, A = 1024 in2, Izz = 99,537 in4; the L beam's 16 in ledge with its hidden 11.5 in right
+        # ledge 40 in, its 10 in ledge 38.5 in). LedgerShape's stem height is above the deeper of the two.
+        hs = ts["StemHeight"] + min(tl, tr) - max(tl, tr)
+        shape = LedgerShape(flange_width=ts["FlangeWidth"], flange_left_thickness=tl, flange_right_thickness=tr,
+                            stem_height=hs, stem_width=ts["StemWidth"],
+                            stem_from_right=None if centred else _g(ts, "stemLocation", "StemLocation", default=0.0),
+                            kind="inverted tee" if centred else "L beam")
+        s0, s1 = shape.stem_x()
+        if (s0 > 1e-9 and tl > shape.height + 1e-9) or (s1 < shape.flange_width - 1e-9 and tr > shape.height + 1e-9):
+            raise NotImplementedError(f"a ledge ({max(tl, tr):g} in) deeper than Eriksson's member ({shape.height:g} in"
+                                      f" = stem {ts['StemHeight']:g} + the thinner ledge {min(tl, tr):g} in) is not modelled")
+        return shape
     if t == "SpandrelSection":
         return SpandrelShape(stem_height=ts["StemHeight"], stem_thickness=ts["StemThickness"],
                              flange_width=ts["FlangeWidth"], flange_thickness=ts["FlangeThickness"],

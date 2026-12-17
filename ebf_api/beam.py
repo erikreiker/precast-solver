@@ -344,7 +344,9 @@ class BeamFile:
         if t == "TBeamSection":
             return self._sec("FlangeThickness") + self._sec("StemHeight")
         if t == "InvertedTSection":
-            return self._sec("StemHeight") + max(self._sec("FlangeLeftThickness"), self._sec("FlangeRightThickness"))
+            # Eriksson measures StemHeight from the top of the thinner ledge (also an L beam's right ledge, which
+            # has no width), the deeper ledge standing up beside the stem (dt_solver README item 31)
+            return self._sec("StemHeight") + min(self._sec("FlangeLeftThickness"), self._sec("FlangeRightThickness"))
         if t == "SpandrelSection":
             return self._sec("StemHeight") + self._sec("FlangeThickness")
         if t == "HollowCoreSection":

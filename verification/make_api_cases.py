@@ -578,6 +578,16 @@ CASES = {
     "CK IT 40ft wind point": ("T-Inverted T.ebf", combine(
         length(480), no_line_wind, wind_point_loads((60.0, 100000.0)),
         analysis_points(66.0, 100.0, 150.0, 190.0, 212.0, 218.0, 220.0, 220.8, 222.0, 224.0, 226.0, 228.0))),
+    # unequal ledges (README 31): Eriksson measures StemHeight from the top of the thinner ledge, H = 24 + 10 =
+    # 34 in, the 16 in ledge standing 6 in above the 10 in one; the two top strands moved from 38 in (in the
+    # topping once the member is 34 in, README 24) to 32 in, 2 in below the top as in the 40 in base, and the
+    # ledge strands' upper row from 9.5 to 8 in (1.7 in clear below the 10 in ledge's top, as at the bottom)
+    "T-Inverted T ledges 10-16 nodnc live25": ("T-Inverted T 60ft nodnc live25.ebf", combine(
+        typical_section(FlangeLeftThickness=10.0, FlangeRightThickness=16.0, StemHeight=24.0),
+        strand_group(0, spacing=6.0), strand_group(3, bottom=32.0))),
+    # L beam with a 16 in ledge: the right ledge (no width, its 11.5 in thickness still in the file) is the
+    # thinner one, so H = 28.5 + 11.5 = 40 in, not 28.5 + 16 (README 31)
+    "T-L Beam ledge16 dnc15": ("T-L Beam 60ft fc7000 dnc15.ebf", typical_section(FlangeLeftThickness=16.0)),
 }
 
 
