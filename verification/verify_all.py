@@ -257,7 +257,7 @@ TOL = {"Mu (kip-ft)": (0.001, 0.2), "phiMn (kip-ft)": (0.005, 1.0), "Mu/phiMn": 
        "fc total (psi)": (0.01, 5), "fc sustained (psi)": (0.01, 5), "live defl (in)": (0.05, 0.01),
        "total defl (in)": (0.05, 0.02), "losses (%)": (0.01, 0.1)}
 POINT_TOL = {"transfer stresses": 0.01, "in-place stresses": 0.01, "phiMn along member": 0.01,
-             "phiVn along member": 0.01, "final prestress force": 0.01, "release As required": 0.01,
+             "phiVn along member": 0.001, "final prestress force": 0.01, "release As required": 0.01,
              "release As provided": 0.01, "horizontal shear vuh": 0.01, "horizontal shear Av required": 0.01,
              "horizontal shear phiVnh max": 0.01,
              "torsion At/s required": 0.01, "torsion Al required": 0.01, "torsion Tc / Tmin": 0.01,
@@ -269,8 +269,9 @@ POINT_TOL = {"transfer stresses": 0.01, "in-place stresses": 0.01, "phiMn along 
              # prestress losses, as a fraction of fpj (0.05 % of 189 ksi is ~95 psi; seen: ~2 psi)
              "in-place losses ES/CR/SH/RE": 0.0005, "transfer..construction loss ES": 0.0005,
              "transfer..construction loss RE": 0.0005,
-             "Mu along member (every combination)": 0.001, "Vc along member (every combination)": 0.01,
-             "Vci along member (every combination)": 0.01, "Vcw along member (every combination)": 0.01,
+             # Vc, Vci (README 16: Eriksson's Mcre where dead load cracks the bottom fibre), Vcw: seen <= 0.07 %
+             "Mu along member (every combination)": 0.001, "Vc along member (every combination)": 0.001,
+             "Vci along member (every combination)": 0.001, "Vcw along member (every combination)": 0.001,
              "discrete points: Mu, Vc, phiMn": 0.01, "discrete points: final losses": 0.0005}
 # documented differences whose size is bounded: (envelope) beyond the tolerance and within the envelope
 # reports KNOWN in every case, beyond it FAIL
@@ -332,11 +333,6 @@ KNOWN.update({("DT 50ft dapped modified", k): "modify concrete extents: dap sect
                                           "transfer..construction loss RE", "Mu along member (every combination)",
                                           "Vc along member (every combination)", "Vci along member (every combination)",
                                           "Vcw along member (every combination)")})
-# README 16: Mcre < 0 (cracked under dead load): Eriksson takes a positive Mcre, dt_solver keeps ACI's sign
-KNOWN.update({("T-Inverted T 60ft fc7000", k): "README 16: Mcre < 0 under dead load, Eriksson's Vci uses a "
-              "positive Mcre (not conservative)" for k in ("Vc along member (every combination)",
-                                                         "Vci along member (every combination)", "phiVn along member",
-                                                         "discrete points: Mu, Vc, phiMn")})
 # README 17 (open): staged cracked analysis of Class C composite girders with large dead loads
 KNOWN.update({(c, k): "README 17: cracked Class C girder staging (open)" for c, ks in (
     ("T-Inverted T 60ft fc7000", ("crack control required (points differing)", "delta fps (crack-control points)",

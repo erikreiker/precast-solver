@@ -435,6 +435,9 @@ def load_ebf(path):
         # Eriksson's hogging-zone shear d (h + tension depth) and bottom-fibre Mcre: unconservative,
         # used for .ebf imports only (JSON / GUI default "conservative")
         shear_d_hogging="eriksson",
+        # Eriksson's Vci where the dead load alone cracks the bottom fibre: Mcre = |Mcr - Md| instead of
+        # ACI's negative value (not conservative; .ebf imports only, JSON / GUI default "aci")
+        vci_mcre="eriksson",
         # Eriksson's cracked analysis (delta fps, Icr): prestress Aps fdc on the precast (not
         # conservative where creep is large; .ebf imports only)
         cracked_prestress="eriksson",

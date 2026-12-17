@@ -1278,24 +1278,47 @@ class DoubleTeeSolver:
                     fd_t = -Mnc_d / nc.St - Mc_d / Stc        # dead-load tension at the top (+)
                     Mcre = Stc * (6 * lam * sqfc + fpe_t - fd_t)
                 u = getattr(nc, "u", None)
-                if u is not None and not self.has_topping and P:
+                vertex = u is not None and not self.has_topping and P
+                if vertex:
                     # moment beyond the dead-load state that cracks the most tensile vertex at 6 sqrt(f'c)
                     xcg = self.strand_xcg(x, st["lt"])
                     s0 = u.sigma(P, xcg, ycgP, Mnc_d + Mc_d)
                     s1 = u.sigma(P, xcg, ycgP, Mnc_d + Mc_d + 1.0)
                     cands = [(6 * lam * sqfc - a) / (b - a) for a, b in zip(s0, s1) if b - a > 1e-15]
                     Mcre = min(cands) if cands else Mcre
+                Mcre_aci = Mcre
+                if c.vci_mcre == "eriksson" and not (hog and c.shear_d_hogging != "eriksson"):
+                    # Eriksson Beam: Mcre = |Mcr - |Md||, Mcr the total moment at which the bottom fibre
+                    # reaches 6 lam sqrt(f'c). On a topped member the staged Mcr is the precast's own
+                    # S_b (6 lam sqrt(f'c) + fpe) once the non-composite dead load alone reaches it (the
+                    # composite formula would then fall below it). Where the dead load alone cracks the
+                    # bottom fibre ACI's Mcre is negative; Eriksson takes the magnitude (not conservative)
+                    if self.has_topping and not vertex:
+                        Mcre = max(Mcre, nc.Sb * (6 * lam * sqfc + fpe) - abs(row["Md"]))
+                    Mcre = abs(Mcre)
                 Vci_min = 1.7 * lam * sqfc * bwd
-                # Eriksson keeps the signs: a combination below the dead load (0.9D) has Vi and Mmax
-                # both negative and the same ratio Vi/Mmax as the dead load
+                # below the dead-load moment (0.9D combinations, |Mu| < |Md|) Eriksson takes the magnitudes
+                # |Vi| / |Mmax|: Vi and Mmax both negative give the dead load's own ratio; with Vu above Vd
+                # (wind near midspan, cantilever patterns) the ratio is still |Vi| / |Mmax| (matched on "DT
+                # 60ft cantilever pattern" and an L-beam probe; it was unbounded before)
                 Vi_s, Mmax_s = Vu - Vd, Mu - Md
-                if Mmax > 1e-6:
-                    Vci = 0.6 * lam * sqfc * bwd + Vd + Vi * Mcre / Mmax
-                elif Mmax_s < -1e-6 and Vi_s < 0:
-                    Vci = 0.6 * lam * sqfc * bwd + Vd + Vi_s * Mcre / Mmax_s
-                else:
-                    Vci = float("inf")
-                Vci = max(Vci, Vci_min)
+
+                def vci_of(mcre):
+                    if Mmax > 1e-6:
+                        v = 0.6 * lam * sqfc * bwd + Vd + Vi * mcre / Mmax
+                    elif Mmax_s < -1e-6:
+                        v = 0.6 * lam * sqfc * bwd + Vd + abs(Vi_s) * mcre / abs(Mmax_s)
+                    else:
+                        v = float("inf")
+                    return max(v, Vci_min)
+                Vci = vci_of(Mcre)
+                if Mcre != Mcre_aci:
+                    Vci_aci = vci_of(Mcre_aci)
+                    if abs(Vci - Vci_aci) > 1e-9 * max(abs(Vci_aci), 1.0):
+                        # Eriksson's Mcre rule changed Vci here (reported in the strength messages; the Vc
+                        # increase before any torsion reduction)
+                        row.update({"Mcre_aci": Mcre_aci, "Vci_aci": Vci_aci,
+                                    "Vc_increase_eriksson_mcre": min(Vci, Vcw) - min(Vci_aci, Vcw)})
                 Vc = min(Vci, Vcw)
                 # torsion (PCI Design Handbook, Zia-Hsu): shear and torsion capacities interact when
                 # Tu exceeds the threshold phi 0.5 lam sqrt(f'c) gamma sum(x^2 y)
@@ -1621,6 +1644,7 @@ class DoubleTeeSolver:
                                    ("mixed_pull_fse = proportional", getattr(c, "mixed_pull_fse", "") == "proportional"),
                                    ("losses.relaxation_pull = average", c.losses.relaxation_pull == "average"),
                                    ("shear_d_hogging = eriksson", getattr(c, "shear_d_hogging", "") == "eriksson"),
+                                   ("vci_mcre = eriksson", getattr(c, "vci_mcre", "") == "eriksson"),
                                    ("live_defl_cracked = bilinear", getattr(c, "live_defl_cracked", "") == "bilinear"),
                                    ("crack_control_bars = any", getattr(c, "crack_control_bars", "") == "any"))
                   if act]
@@ -1754,6 +1778,18 @@ class DoubleTeeSolver:
                                 "criteria.shear_d_hogging = 'conservative' uses max(d, 0.8h))")
         if over:
             res.messages.append(f"Vs required exceeds 8 sqrt(f'c) bw d at x/L = {max(over)[1]:.3f}: enlarge the section (ACI 22.5.1.2)")
+        # Eriksson's Mcre in Vci (criteria.vci_mcre = "eriksson") where the dead load alone cracks the
+        # bottom fibre: report where it raised Vci above ACI's (negative-Mcre) value
+        eri = [r for rr in res.strength.values() for r in rr if "Vci_aci" in r]
+        if eri:
+            xs_ = [r["xr"] for r in eri]
+            dvi = max(r["Vci"] - r["Vci_aci"] for r in eri)
+            dvc = max(r["Vc_increase_eriksson_mcre"] for r in eri)
+            res.messages.append(
+                f"Vci uses Eriksson's rule Mcre = |Mcr - Md| where the dead load alone cracks the bottom fibre "
+                f"(ACI Mcre < 0) at x/L {min(xs_):.3f}-{max(xs_):.3f}: not conservative, Vci up to "
+                f"{dvi / 1000:.1f} kip and Vc up to {dvc / 1000:.1f} kip above ACI "
+                f"(criteria.vci_mcre = 'aci' keeps the negative Mcre)")
         if self.has_topping:
             self._hs_summary(res)
 

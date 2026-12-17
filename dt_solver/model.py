@@ -231,6 +231,12 @@ class Criteria:
     # steel depth, 0.8h) and Mcre at the (tensile) top fibre; "eriksson" = Eriksson Beam's d = h + depth of
     # the tension steel from the compression face and bottom-fibre Mcre (not conservative; .ebf imports)
     shear_d_hogging: str = "conservative"
+    # Mcre in Vci (ACI 22.5.8.3.1) where the dead load alone cracks the bottom fibre (Mcre < 0): "aci" keeps
+    # the signed Mcre = S (6 lam sqrt(f'c) + fpe - fd), so Vci falls to its minimum 1.7 lam sqrt(f'c) bw d;
+    # "eriksson" = Eriksson Beam's |Mcr - Md|, Mcr the bottom-fibre cracking moment at 6 lam sqrt(f'c) of the
+    # staged section (the precast alone where the non-composite dead load already cracks it) - not
+    # conservative (.ebf imports)
+    vci_mcre: str = "aci"
     # live-load deflection of cracked (Class T / C) members (ACI 24.2.3.9): "pci" = PCI Design Handbook
     # bilinear, cracked fraction (Ma - Mcr) / Ml with ONE Icr (cracked transformed section at the point of
     # maximum moment) over the whole member - the default; "bilinear" = the same with Icr(x) varying along
