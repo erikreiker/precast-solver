@@ -1900,12 +1900,22 @@ class DoubleTeeSolver:
         (crack_control_bars = "any"), cc = the least clear cover of every strand present at x (not debonded
         there) and every such bar to the nearest surface of the precast's outline, voids left out
         (crack_control_cover = "nearest"), and the value as computed, also
-        when negative (crack_spacing_negative = "eriksson")."""
+        when negative (crack_spacing_negative = "eriksson"). Its analysis (cracked_prestress = "eriksson")
+        cracks a hogging point from the top (README item 17): there the tension face is the top - Class C
+        from the precast's top-fibre tension or a composite topping's top tension against its own f'c, the
+        bars at or above the strand centroid, cc to the top face."""
         con = self.dt.concrete
         lim_t = self.c.class_t * self.lam_limit() * math.sqrt(con.fc)
+        top_lim_t = None   # a composite topping's Class T limit (its own f'c; as _summary's, README 33)
+        if self.has_topping:
+            tcon = self.dt.topping.concrete
+            lam_tp = 1.0 if getattr(self.c, "lambda_rules", "conservative") == "eriksson" else tcon.lightweight_lambda
+            top_lim_t = self.c.class_t * lam_tp * math.sqrt(tcon.fc)
         unsym = getattr(self.nc, "u", None) is not None
         # Eriksson's analysis (cracked_prestress = "eriksson") runs at every point and decides cracking
-        # itself: delta fps is reported wherever its cracked section has tension at the bottom
+        # itself on the face its total moment puts in tension: delta fps is reported wherever its
+        # uncracked transformed section has tension at the bottom of a sagging point or - top-cracked -
+        # at the top of a hogging one, and crack control is checked on that face (README item 17)
         own = getattr(self.c, "cracked_prestress", "consistent") == "eriksson"
         any_bar = getattr(self.c, "crack_control_bars", "tension_layer") == "any"
         near = getattr(self.c, "crack_control_cover", "tension_face") == "nearest"
@@ -1930,36 +1940,53 @@ class DoubleTeeSolver:
                 if (row["f_bot"] <= 0 and not own) or unsym or row["P"] <= 0:
                     continue
                 st = ps[i]
-                _, dfps, cracked = self.cracked_point(i, st, row["M_nc"], 0.0, row["M"] - row["M_nc"], fr=0.0)
+                _, dfps, cracked = self.cracked_point(i, st, row["M_nc"], 0.0, row["M"] - row["M_nc"], fr=0.0,
+                                                      top=own)
+                top = cracked and self._last_crack_face == "top"   # Eriksson's top-cracked hogging point
                 row["delta_fps"] = dfps
                 row["Icr"] = self._last_Icr if cracked else None   # transformed I of the cracked section
-                if row["f_bot"] <= lim_t or dfps <= 20000.0:
+                # Class C on the cracked face: the bottom fibre; at a top-cracked point the precast's top fibre
+                # or, on a composite topping, the top of the topping against its own concrete's limit (Eriksson's
+                # point ServiceClass, as its summary class, README 33 / 15; "T-Inverted T top strands overhang
+                # hogging 96")
+                if top:
+                    class_c = row["f_top"] > lim_t or (
+                        top_lim_t is not None and row.get("f_top_topping", 0.0) > top_lim_t)
+                else:
+                    class_c = row["f_bot"] > lim_t
+                if not class_c or dfps <= 20000.0:
                     continue   # Class U / T, or delta fps <= 20 ksi (ACI 24.3.2.2): no spacing limit
                 row["crack_control"] = True
                 x = st["x"]
                 # deformed bars (not mesh) in tension, developed at x and in the tension-face layer (at or
-                # below the strand centroid) combine with the strands (Table 24.3.2, 5/6); Eriksson
-                # (crack_control_bars = "any", .ebf imports; README item 8) takes every bar and mesh wire in
-                # the section at x, in tension or compression, developed or not (top bars of a cantilever
-                # over a sagging span: "PR DT 60ft cantilever x3")
+                # below the strand centroid; at or above it on a top-cracked point) combine with the strands
+                # (Table 24.3.2, 5/6); Eriksson (crack_control_bars = "any", .ebf imports; README item 8) takes
+                # every bar and mesh wire in the section at x, in tension or compression, developed or not
+                # (top bars of a cantilever over a sagging span: "PR DT 60ft cantilever x3")
                 if any_bar:
                     bars = [self.dt.bars[j] for j in self.bars_at(x)]
                 else:
                     bars = [b for b, f in getattr(self, "_last_bar_stress", []) if f > 0 and b.kind == "rebar"
-                            and b.y <= st["ycg"] + 1e-6 and self.bar_developed(b, x, con.fc) > 0]
+                            and (b.y >= st["ycg"] - 1e-6 if top else b.y <= st["ycg"] + 1e-6)
+                            and self.bar_developed(b, x, con.fc) > 0]
                 lts = self._each(st["lt"])
                 # the strands present at x (not debonded there), at their debond point too (README 30); the
                 # tension-face cover keeps the bonded ones
                 on = ([s for s in self.dt.strands if self.present(s, x)] if near else
                       [s for s, lt_s in zip(self.dt.strands, lts) if self.bond_fraction(s, x, lt_s) > 0])
                 fs = dfps
-                # cc: the clear cover to the tension face of the lowest bonded strand and of each bar
-                # (ACI 24.3.2); criteria.crack_control_cover = "nearest" (Eriksson Beam, .ebf imports; README
-                # item 30): of every bonded strand and bar to its nearest precast surface, so a bar near a side
-                # face or a ledge strand near the ledge top gives the smaller cc
+                # cc: the clear cover to the tension face of the lowest bonded strand (the highest, to the
+                # precast's top, on a top-cracked point) and of each bar (ACI 24.3.2);
+                # criteria.crack_control_cover = "nearest" (Eriksson Beam, .ebf imports; README item 30): of
+                # every bonded strand and bar to its nearest precast surface, so a bar near a side face or a
+                # ledge strand near the ledge top gives the smaller cc
                 if near:
                     covers = [surface_cover(s.x, s.y_at(x), s.diameter) for s in on] + \
                              [surface_cover(b.x, b.y, b.diameter) for b in bars]
+                elif top:
+                    high = max(on, key=lambda s: s.y_at(x)) if on else None
+                    covers = ([g.ymax - high.y_at(x) - high.diameter / 2] if high else []) + \
+                             [g.ymax - b.y - b.diameter / 2 for b in bars]
                 else:
                     low = min(on, key=lambda s: s.y_at(x)) if on else None
                     covers = ([low.y_at(x) - low.diameter / 2 - ymin] if low else []) + \
@@ -2577,10 +2604,12 @@ class DoubleTeeSolver:
             cache[key] = sum(beam.VM(self.case_loading(k), x)[1] for k in self.sustained)
         return cache[key]
 
-    def cracked_point(self, i, st, Mnc, Mdc, Mc_total, fr=None):
+    def cracked_point(self, i, st, Mnc, Mdc, Mc_total, fr=None, top=False):
         """Stage-2 curvature and delta fps at analysis point i under composite moment Mc_total
         (strain compatibility, no concrete tension once the bottom fibre exceeds fr; fr = 0 gives
         Eriksson's delta fps, computed with a no-tension section wherever the bottom is in tension).
+        top=True (Eriksson's analysis only, its Service.DeltaFps and CompositeCracked): a hogging point
+        (total moment < 0) is analysed from its top face (_eriksson_cracked; README item 17).
 
         Stage 1 (precast, elastic): the prestress Aps min(fse, fdc), fdc = fse + n |fc| at the strand
         centroid under the prestress and all sustained loads, and Mnc. Bonded bars carry, besides their
@@ -2603,10 +2632,11 @@ class DoubleTeeSolver:
         cracked = (fb > fr or (eriksson and fr <= 0)) and P > 0 and getattr(nc, "u", None) is None
         self._last_bar_stress = []
         self._last_Icr = cp.I
+        self._last_crack_face = "bottom" if cracked else None   # the cracked face (_eriksson_cracked: "top")
         if not cracked:
             return Mc_total / (self.Ec * cp.I), 0.0, False
         if eriksson:
-            return self._eriksson_cracked(st, nc, cp, Mnc, Mc_total)
+            return self._eriksson_cracked(st, nc, cp, Mnc, Mc_total, top=top)
         fs = self._fibre_section()
         n = self.Eps / self.Ec
         # the precast carries Aps min(fse, fdc) (fdc: decompression stress of the strands under the
@@ -2651,7 +2681,7 @@ class DoubleTeeSolver:
             self._eri_section = TransformedCrackedSection(regions, g.ymin, self.Hc if self.has_topping else self.H)
         return self._eri_section
 
-    def _eriksson_cracked(self, st, nc, cp, Mnc, Mc_total):
+    def _eriksson_cracked(self, st, nc, cp, Mnc, Mc_total, top=False):
         """Eriksson Beam's cracked analysis (criteria.cracked_prestress = "eriksson"; found black-box
         on Service.DeltaFps and SectionProperties.CompositeCracked, README item 17):
 
@@ -2672,6 +2702,15 @@ class DoubleTeeSolver:
           uncracked transformed composite I (binding on lightly or top-prestressed members whose
           compression zone and strands give almost no I; delta fps and the curvature are the profile's).
         The point is cracked when the uncracked transformed section has tension at the bottom.
+        top=True (Eriksson's face rule, its Service.DeltaFps and CompositeCracked; README item 17): the
+        face is that of the point's total moment Mnc + Mc - at a hogging point (< 0) the top. The point
+        is then cracked when that section has tension at the top, and analysed as the mirror image - the
+        concrete below the axis in compression, the same steel, floor and delta fps (n x the concrete
+        stress at the strand force centroid), its Height c the bisection variable over [T, h] with
+        the axis at c - T above the bottom (T the topping depth, 0 untopped: the axis within the precast)
+        - without the topping force; a hogging point with tension at the bottom only is not cracked, nor
+        a topped one whose precast has no tension with the axis at its top (the topping alone in tension).
+        Only the crack-control rows use it (_crack_control); the deflections keep the bottom-face analysis.
         Returns (curvature of Mc_total, delta fps, cracked)."""
         Ec = self.Ec
         n = self.Eps / Ec
@@ -2679,7 +2718,10 @@ class DoubleTeeSolver:
         steel, bar_list = self._eriksson_steel(st)
         ns = len(steel) - len(bar_list)
         N, M = 0.0, Mnc + Mc_total
-        if self.has_topping and self.top_polys:
+        # hogging: below zero by more than round-off (at an inflection point that falls on an analysis point
+        # Eriksson's own Mz is a round-off +-1e-3 lb-in, and it runs no top-face analysis there)
+        top = top and M < -1e-6 * max(1.0, abs(Mnc) + abs(Mc_total))
+        if self.has_topping and self.top_polys and not top:
             A_top = sum(sec.polygon_terms(p)[0] for p in self.top_polys)
             T = self.Hc - self.H
             ym = self.H + T / 2
@@ -2688,7 +2730,13 @@ class DoubleTeeSolver:
             sig1 = -P / nc.A + k * (ym - nc.yb)
             R = self.n_top * A_top * sig1
             N, M = R, M - (R * ym + self.n_top * k * A_top * T * T / 12.0)
-        cracked, c, A, cy, I, sig = self._eriksson_section().analyse(steel, N, M)
+        # top-cracked on a topped member: Eriksson's bisection runs its Height over [T, h], the trial axis the
+        # topping depth T below it - anywhere in the precast, never in the topping; uncracked where an axis at
+        # the precast's top has no tension there (README item 17)
+        tcs = self._eriksson_section()
+        cracked, c, A, cy, I, sig = tcs.analyse(steel, N, M, top=top,
+                                                top_offset=self.Hc - self.H if top and self.has_topping else 0.0)
+        self._last_crack_face = tcs.face
         I = max(I, ERIKSSON_ICR_FLOOR * cp.I)
         self._last_cracked_props = (A, cy, I, c)
         if not cracked:

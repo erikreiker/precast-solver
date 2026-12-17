@@ -874,6 +874,29 @@ CASES = {
     "T-Inverted T side strands debonded": ("T-Inverted T.ebf", combine(
         length(720), scale_loads(1.3), strand_group(0, left=1.0, right=1.0, spacing=3.5),
         debond([1, 2, 3, 4], 216.0, 216.0))),
+    # Eriksson's cracked analysis of a hogging point is the top-face mirror image (README 17): 30 ft spandrel,
+    # end bearing 72 in in, superimposed loads x 0.3 and a 75 / 150 kip (D composite / L) tip load 6 in from the
+    # end. Over the bearing the top is in tension: delta fps > 0 at Class U hogging points (the 88 in strand
+    # row in the cracked top), and Class C with crack control (delta fps 40 ksi, spacing 7.03 in) where the
+    # top tension passes 12 sqrt(f'c)
+    "T-Spandrel overhang hogging 72": ("T-Spandrel.ebf", combine(
+        bearings(0.0, 72.0), scale_loads(0.3), ecc_point_loads((354.0, 75000.0, 150000.0, 0.0)),
+        analysis_points(270.0, 280.0, 285.0, 287.0, 290.0, 300.0, 330.0))),
+    # ... with two #5 top bars (88.5 in): in the cracked top's tension they carry part of it (delta fps 20.5
+    # ksi at the most), and crack control there takes 5/6 (bars with the strands)
+    "T-Spandrel overhang hogging 72 top bars": ("T-Spandrel.ebf", combine(
+        bearings(0.0, 72.0), scale_loads(0.3), ecc_point_loads((354.0, 75000.0, 150000.0, 0.0)),
+        analysis_points(270.0, 280.0, 285.0, 287.0, 290.0, 300.0, 330.0), sp_top_bars)),
+    # ... on a topped girder (README 17, 15): inverted tee, the corner strands at 30 / 34 in and the 4 in row at
+    # 36 in (16 strands in the stem's top 10 in, 16 still at 2 in), end bearing 96 in in, loads x 0.5, a 60 / 200
+    # kip (D composite / L) tip load 3 in from the end. Eriksson's top-face axis stays in the precast (Height
+    # over [T, h]); where the precast has no tension with the axis at its top (the topping alone in tension) the
+    # point is uncracked (66 points: dt_solver's [0, h - T] search cracked them); 18 of its 27 hogging crack-
+    # control points are Class C from the topping's tension alone (f'c 4000), the precast's top under 12 sqrt(f'c)
+    "T-Inverted T top strands overhang hogging 96": ("T-Inverted T.ebf", combine(
+        strand_group(0, left=10.0, right=10.0, bottom=30.0, spacing=4.0), strand_group(2, bottom=36.0),
+        bearings(0.0, 96.0), scale_loads(0.5), ecc_point_loads((597.0, 60000.0, 200000.0, 0.0)),
+        analysis_points(470.0, 484.0, 494.0, 500.0, 504.0, 508.0, 514.0, 530.0, 560.0, 590.0))),
 }
 
 

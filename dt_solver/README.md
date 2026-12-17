@@ -501,8 +501,18 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    (lower limits than ACI's: the conservative side).
 15. Torsion live-load pattern (Eriksson PatternLiveLoads): only load case L is patterned (as Eriksson); a live line
    load whose eccentricity changes sign is split at e = 0 and each part assigned to its side. Crack control
-   (Class C, ACI 24.3.2) is checked at the bottom (sagging) tension face only, as Eriksson reports it; a
-   cantilever's top face over the support is not checked.
+   (Class C, ACI 24.3.2) is checked on the tension face of the cracked analysis. With
+   `cracked_prestress = "eriksson"` (.ebf imports) that is item 17's face: at a hogging point cracked from the
+   top, Class C from the precast's top-fibre tension or, on a composite topping, the tension at the top of
+   the topping against the topping's own 12λ√f'c (Eriksson's point ServiceClass, as item 33's summary
+   class), and Δfps from the top-face analysis (bars at or above the strand centroid and cc to the top face
+   where items 8 / 30's Eriksson options are off), as Eriksson reports it (CrackControlRequired and
+   MaximumAllowableSpacing exact at all 37 hogging Class C points of "T-Spandrel overhang hogging 72", "...
+   top bars" and a 30 ft spandrel probe with an 84 in overhang, 16 flags differed there before; and at the
+   27 of "T-Inverted T top strands overhang hogging 96", 18 of them Class C from the topping alone with the
+   precast's top under 12√f'c, confirmed on a topped L beam with a 4 in f'c 3000 topping and a topped double
+   tee with harped strands: 12 and 13 flags, spacing within 3e-6). The JSON / GUI default analysis checks the
+   bottom (sagging) face only: a cantilever's top face over the support is not checked there.
 16. (Matched, option) Vci where the dead load alone cracks the bottom fibre (ACI's Mcre < 0). ACI keeps the sign,
    so Vci falls to 1.7λ√f'c·bw·d. Eriksson uses Mcre = |Mcr − |Md||, Mcr the total moment at which the bottom
    fibre reaches 6λ√f'c with the loads staged: on a topped member Mcr = max(Sb (6λ√f'c + fpe),
@@ -558,6 +568,45 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
      transformed section has tension at the bottom. Eriksson runs the analysis at every point, also where the
      service bottom stress is compressive, and reports a negative Δfps where the strand level stays below
      decompression;
+   - the face is the one the point's total service moment puts in tension (Eriksson's Mz; dt_solver's
+     M = Mnc + Mc, zero within 1e-6 of |Mnc| + |Mc|: at an inflection point on an analysis point Eriksson's Mz
+     is a round-off ±1e-3 lb-in and it runs no top analysis). A hogging point (M < 0) is analysed from the
+     top - the mirror image: cracked when the uncracked transformed section has tension at the top, the
+     concrete below the axis in compression, the steel displacing concrete below it, the same steel
+     prestrains, floor and Δfps = n·σ(ȳps) - with no topping force R (N = 0, M = Mnc + Mc); the axis by
+     bisection on Eriksson's Height c over [T, h] at y = ybot + c − T (T the topping depth, 0 untopped: the
+     axis anywhere in the precast, never in the topping). A topped point whose precast has no tension with
+     the axis at its top (the hogging tension in the topping alone: Eriksson's bisection runs to that end) is
+     uncracked (Δfps 0, the uncracked section's I). A sagging point is analysed from the bottom only, a
+     hogging one from the top only: tension only at the bottom of a hogging point, or only at the top of a
+     sagging one, is uncracked (Δfps 0, as Eriksson). Found on the round-3 holdout "HX SP overhang hogging 84"
+     (30 ft spandrel, end bearing 84 in in, 30 / 60 kip tip load: Eriksson Δfps 1259.9 psi at x/L 0.7497, a
+     Class U hogging point, where dt_solver had 0 - its strand row at 88 in lies in the cracked top) and
+     probes varying one input (that row removed, the stem rows at 12 / 42 / 72 in, the tip load × 2, top
+     bars; an inverted tee with a 120 in overhang and top bars): Δfps within 3e-5 and CompositeCracked A, ȳ,
+     I and Height exact (but one bisection stop) at ~1600 hogging points. With the topping force the topped
+     hogging points had the wrong sign (+11036 for −11596 psi on "HX IT overhang hogging 120"), with the
+     bisection over [0, h] Icr was up to 13.5 % off on the topped suite cases ("T-Inverted T D4 50ft overhang
+     bars pattern"), with a top analysis wherever the top is in tension 52120 sagging points of the corpus
+     got a Δfps where Eriksson reports none. With the bisection over [0, h − T] (the axis never in the
+     precast's top T) and the crack test at the topping's top alone, "T-Inverted T top strands overhang
+     hogging 96" (topped inverted tee, 16 strands in the stem's top 10 in, 260 kip tip load 3 in from the end,
+     end bearing 96 in in) had 66 hogging points with a Δfps where Eriksson reports none and Icr up to 57 %
+     off (Eriksson's Height up to 44.6 of h = 45 in); [T, h] with the uncracked end matches it exactly and
+     was confirmed on a topped L beam (4 in topping of f'c 3000, top strands; 64 such points before) and a
+     topped double tee with harped strands (14 before): Δfps within 1.1e-4, Icr within 3e-4, the same
+     values as [0, h − T] wherever Eriksson's axis is lower (every corpus row unchanged). Confirmed on
+     "T-Spandrel overhang hogging 72" and "... top bars" (end bearing 72 in in, 75 / 150 kip tip load; Δfps
+     within 1e-5, Icr exact, item 15's crack control exact), on holdouts with an uplift live load (a topped L
+     beam's overhang with Mnc < 0 < Mc, a 36 ft spandrel hogging over its whole span), an untopped double tee
+     with harped strands over a cantilever, and a spandrel with top strands whose hogging stubs are in
+     tension at the bottom only (Δfps 0 in both programs), and over the corpus: 11931 hogging points with
+     Eriksson Δfps ≠ 0 in 65 cases (negative on the
+     topped double tees, girders and L beams, positive on spandrels with top strands) within 0.1 % but the
+     74 of "DT bars topping" (its topping steel is not modelled) and the topped hollow-core cantilever (its
+     point-load moments differ). `verify_all.py` reports them as "delta fps (hogging points)" and "Icr
+     (hogging points)" (negative Δfps included). Only crack control and these rows use the top analysis:
+     the deflections keep the bottom-face analysis (item 2);
    - the cracked I is never below 5 % of the uncracked transformed I (`ERIKSSON_ICR_FLOOR`): CompositeCracked
      against the composite transformed I, NonCompositeCracked (below) against the transformed precast I; Δfps
      and the profile are the analysis's own. It binds where the compression zone and the strands give almost
@@ -627,9 +676,10 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
      moment within 5e-6 of statics, still fails).
    - Unsymmetric sections (item 18) get no cracked analysis: "T-Stadium Riser" (Δfps up to 1.3 ksi in
      Eriksson, Class U) reports none.
-   - Hogging: beyond a bearing set back from the end and over a cantilever's support Eriksson also reports a
-     negative Δfps from a top-cracked section; dt_solver reports none there (not compared; crack control is
-     checked on the sagging face only, item 15).
+   - (Resolved) Hogging: beyond a bearing set back from the end and over a cantilever's support Eriksson
+     reports Δfps (negative, or positive where strands lie in the cracked top) from a top-cracked section;
+     dt_solver reported none there (0 against 1259.9 psi on "HX SP overhang hogging 84"). Now the face
+     rule above.
    - (Resolved) The total deflection of a member its dead load cracks ("T-Inverted T 60ft fc7000" was 13.5 %
      low). Eriksson cracks each loading stage k after the prestress and self weight - 1 Dnc, 2 the topping
      weight, 3 the sustained composite loads (Dc; R where sustained), 4 the transient loads - and per

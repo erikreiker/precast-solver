@@ -360,28 +360,40 @@ def run_case(ebf, ref, ref_dir=None):
         pts["cracking moment Mcr (sagging points)"] = worst_rel(mcr, 1e5)
     # Eriksson's cracked analysis runs at every point: delta fps wherever it reports one > 0, and the I
     # of its cracked section there (SectionProperties.CompositeCracked.Izz, saved point by point in
-    # reference\<case>.cracked.json by extract_cracked.py)
+    # reference\<case>.cracked.json by extract_cracked.py). At a hogging point (its Mz < 0) it cracks the
+    # top (README 17): every delta fps either program reports there, negative ones included, and the
+    # cracked I wherever Eriksson's delta fps is not 0 (the label "all Class C points" is historical: any
+    # point with Eriksson's delta fps > 0, Class U ones too)
     crp = os.path.join(ref_dir or os.path.join(ROOT, "verification", "reference"),
                        os.path.splitext(os.path.basename(ebf))[0] + ".cracked.json")
     crk = json.load(open(crp, encoding="utf-8"))["combos"] if os.path.exists(crp) else None
-    da, ic = [], []
+    da, ic, dh, ih = [], [], [], []
     for ci, combo in enumerate(ref["stages"]["InPlace"]["ServiceResults"]):
         rows_o = ip.combos[labels[ci]]
         cpts = crk[ci]["points"] if crk is not None else []
         c = combo.get("label") or labels[ci]
         for k, p in enumerate(combo["points"]):
             e = p.get("Service.DeltaFps") or 0.0
+            o = rows_o[idx[round(p["x"], 9)]]
+            q = cpts[k] if k < len(cpts) else None
+            q = q if q is not None and abs(q["x"] - p["x"]) < 1e-9 and "CompositeCracked.Izz" in q else None
+            if p.get("Mz", 0.0) < 0 and (e or o["delta_fps"]):
+                dh.append(At(o["delta_fps"], e, p["x"], c))
+                if e and q is not None:
+                    ih.append(At(o.get("Icr") or 0.0, q["CompositeCracked.Izz"], p["x"], c))
             if e <= 0:
                 continue
-            o = rows_o[idx[round(p["x"], 9)]]
             da.append(At(o["delta_fps"], e, p["x"], c))
-            q = cpts[k] if k < len(cpts) else None
-            if q is not None and abs(q["x"] - p["x"]) < 1e-9 and "CompositeCracked.Izz" in q:
+            if q is not None:
                 ic.append(At(o.get("Icr") or 0.0, q["CompositeCracked.Izz"], p["x"], c))
     if da:
         pts["delta fps (all Class C points)"] = worst_rel(da, 1000.0)
     if ic:
         pts["Icr (cracked points)"] = worst_rel(ic, 1.0)
+    if dh:
+        pts["delta fps (hogging points)"] = worst_rel(dh, 1000.0)
+    if ih:
+        pts["Icr (hogging points)"] = worst_rel(ih, 1.0)
     pts.update(loss_points(s, res, ref, idx))
     pts.update(strength_points(s, dt, ip, ref, idx, sl, kf, inspan))
     return dt, rows, pts
@@ -508,6 +520,8 @@ POINT_TOL = {"in-place stresses": 0.01, "phiMn along member": 0.001,
              # move its 1 psi neutral-axis bisection stop by one level
              "delta fps (crack-control points)": 0.001, "crack spacing limit": 0.001,
              "delta fps (all Class C points)": 0.001, "Icr (cracked points)": 0.001,
+             # and its top-cracked analysis of hogging points (README 17)
+             "delta fps (hogging points)": 0.001, "Icr (hogging points)": 0.001,
              # absolute difference of the cracked fractions (0..1; README 17, 18: seen <= 1.4e-5 on the
              # girders, L beams and spandrels, 1e-4 on the hollow core)
              "cracked fraction f_k (every stage and combination)": 0.001,
@@ -536,6 +550,7 @@ KNOWN_ENVELOPE = {
     # but 18 of 23602 suite points, those within 0.01 psi of the stop): the cracked I then differs by up to
     # 0.75 % and a small delta fps by up to 0.4 % of 1000 psi
     "delta fps (all Class C points)": 0.005, "Icr (cracked points)": 0.01,
+    "delta fps (hogging points)": 0.005, "Icr (hogging points)": 0.01,
 }
 # documented differences (README "Known differences"): reported as KNOWN, not FAIL
 # (the hogging shear d of "DT 60ft cantilever", h + tension-steel depth, is matched by README item 5's option:
