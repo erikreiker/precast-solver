@@ -2567,8 +2567,9 @@ class DoubleTeeSolver:
             (se - fr) / (se - ss),
 
         se the bottom-fibre stress at the end of the stage, ss the stress at its start, the largest over
-        the vertices of the precast's outline below the centroid of the transformed precast section -
-        the bottom, or on an inverted tee / L beam the ledge top where the stage starts hogging (the
+        the vertices of the precast's outline below the centroid of the transformed composite section
+        (the transformed precast's when untopped) - the bottom, or on an inverted tee / L beam the
+        ledge top where the stage starts hogging (the
         prestress bending the precast up). Stresses staged: the non-composite moment on the transformed
         precast, the composite moment on the composite section, the prestress P at its eccentricity.
         On a section whose bottom fibre the stage's end stress cracks, the prestress's lateral bending
@@ -2589,7 +2590,8 @@ class DoubleTeeSolver:
         if getattr(nc, "u", None) is not None:
             verts = [(0.0, y0)]        # unsymmetric sections: the bottom fibre (biaxial elsewhere)
         else:
-            verts = [(vx, vy) for poly in self.geom.solids for vx, vy in poly if vy - y0 < nc.yb - 1e-9]
+            # the precast's vertices below the composite transformed centroid (the precast's untopped)
+            verts = [(vx, vy) for poly in self.geom.solids for vx, vy in poly if vy - y0 < cp.yb - 1e-9]
         se = sv(y0, end)
         lat = self._lateral_ps_term(x, st) if se > fr else None
         if lat is not None:

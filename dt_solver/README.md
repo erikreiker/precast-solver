@@ -546,7 +546,8 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
      per stage and combination):
          f_k = max over the member of (σe − fr)/(σe − σs), 0..1,
      σe the bottom-fibre stress at the end of the stage, σs the stress at its start - the largest at the
-     vertices of the precast's outline below the centroid of the transformed precast section (stresses
+     vertices of the precast's outline below the centroid of the transformed composite section (the
+     transformed precast's when untopped; stresses
      staged: the non-composite moment on the transformed precast, the composite moment on the composite
      section, the prestress at its eccentricity; points with σe > σs). Where the stage starts sagging, and on
      double tees and hollow cores (no vertex but the bottom below the centroid), σs is the bottom's and f_k =
@@ -557,7 +558,13 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
      worst bottom corner). Found black-box: the partly cracked Dnc stage of "T-Inverted T 60ft fc7000" fits
      (Ma − Mcr)/(Ma − M0) with M0 linear in P·e and M_SW; varying Dnc, the topping weight, Dc, the pull, the
      strand row, f'c, f'ci, humidity and the unit weight puts the start fibre at y = 11.500 in, the ledge top
-     (10.000 in with 10 in ledges). Confirmed in Eriksson on 15 probes and 8 holdouts (f_k to 1e-6 at every
+     (10.000 in with 10 in ledges). The cut-off is the composite centroid: on holdouts with 40 in girders
+     and ledges 19 / 20.4 in high (ledge tops above the transformed precast centroid, 17.17 / 17.21 in, and
+     below the composite one, 20.62 / 20.61 in) the ledge top sets f_k as Eriksson (Dnc stage 0.225143 and
+     live stages 0.320194 / 0.049363 / 0.158043, 0.329811: were 0.066 and 0.008–0.043 low from the bottom
+     with the precast centroid; total deflection 3.7 % and 115–122 % off near the supports, now within
+     0.01 %), and with 24 in ledges (above both) the bottom does. Confirmed in Eriksson on 15 probes and 8
+     + 5 holdouts (f_k to 1e-6 at every
      loaded stage of every combination, 1e-4 on the hollow cores): the girder with ledges 10 in,
      no Dnc eccentricity, no Dc, no Dnc with Dc × 10 (stage 3 partly cracked from a hogging start: 0.086570,
      0.071365 from the bottom) and with live × 2.5 (stage 4 0.278589 / 0.005862 / 0.114344), an 80 ft girder
