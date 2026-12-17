@@ -816,6 +816,13 @@ CASES = {
     # segment's Vp, the second none (Vcw was 1.96 % low / 1.85 % high)
     "T-Inverted T 50ft harped user points below drape points": ("T-Inverted T.ebf", girder_d3(
         600.0, (200.4, 384.3), (20.0, 48.0, 120.0, 150.0, 300.0, 550.0, 200.39999999999998, 384.29999999999995))),
+    # Vp in Vcw is Eriksson's magnitude of the net vertical prestress (README 35): spandrel 40 ft, top strand 9
+    # draped (88 -> 10 in) at one point 290.4 in, strand 10 at one point 170.4 in, so between them one descends
+    # and the other rises (net +478 lb up on the left part): counted on both sides of midspan, also where Vu < 0
+    # (Vcw was 0.22 % low there with Vp only where it opposes the shear; 0.36-0.6 L: not the sum of |Vp_i|)
+    "T-Spandrel 40ft opposing single drapes": ("T-Spandrel.ebf", combine(
+        length(480), analysis_points(*SPANDREL_40),
+        lambda p: drape(p, [9], [290.4], [10.0]), lambda p: drape(p, [10], [170.4], [10.0]))),
 }
 
 

@@ -640,6 +640,9 @@ def load_ebf(path):
         # Eriksson's Vp at a station on a drape point: the strand segment holding the station's fraction x/L,
         # compared exactly with the drape points' fractions (README item 34)
         drape_slope_tie="fraction",
+        # Eriksson's Vp in Vcw: the magnitude of the net vertical prestress, whichever way it acts on the shear
+        # (README item 35; not conservative)
+        vp_sign="magnitude",
         # Eriksson's per-strand stress with mixed pulls: fpj_i (1 - TL / mean fpj)
         mixed_pull_fse="proportional",
         # Eriksson's flexure: concrete stress (Popovics) taken off bars and strands above the neutral

@@ -449,6 +449,10 @@ def criteria_section():
                [("right", "Strand slope just right of the station (on the drape point within 1e-6 in)"),
                 ("fraction", "Segment holding the station's x/L, compared exactly (Eriksson)")],
                "ACI 318-14 22.5.8.3.2. Files opened from Eriksson use its rule.", default="right", advanced=True),
+        choice("criteria.vp_sign", "Vp of draped strands in Vcw",
+               [("oppose", "Only where it opposes the shear (conservative)"),
+                ("magnitude", "Its magnitude at every station (Eriksson, not conservative)")],
+               "ACI 318-14 22.5.8.3.2. Files opened from Eriksson use its rule.", default="oppose", advanced=True),
         choice("criteria.service_class_fibre", "Class U / T / C from",
                [("bottom", "Tension in the precompressed tension zone (bottom; ACI 24.5.2.1)"),
                 ("any", "Largest tension in any fibre, or in a composite topping against its own f'c "

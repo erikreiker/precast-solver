@@ -450,7 +450,9 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    increase wherever it changes Vci, over ACI's Mcre or, under a negative dead-load moment with
    `shear_d_hogging = "eriksson"`, over that option's Mcre), `vci_vi` ("eriksson" on import, "aci" default;
    item 9: Vi = | |Vu| − |Vd| | where |Mu| > |Md| but |Vu| < |Vd|, ACI's Vi = 0 there; a message gives the
-   x/L range and the Vci / Vc increase wherever it raises Vci),
+   x/L range and the Vci / Vc increase wherever it raises Vci), `vp_sign` ("magnitude" on import, "oppose"
+   default; item 35: |net Vp| in Vcw also where it does not oppose the shear; a message gives the x/L range and
+   the Vcw increase wherever it raises Vcw),
    `cracked_prestress` ("eriksson" on import: Eriksson's cracked analysis, item 17; "consistent" default: the
    staged analysis of item 8), `mixed_pull_fse` and
    `losses.relaxation_pull` ("proportional" / "average" on import, "absolute" / "strand" default; item 3),
@@ -1334,6 +1336,29 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    (JSON / GUI) are not float noise apart. Verification cases "T-Inverted T D3 64ft harped h80" (the discovery
    case rebuilt, its reference identical) and "T-Inverted T 50ft harped user points below drape points" (the
    feet probe): Vcw exact. Result: D3 Vcw 1.12 % → 0.
+   Holdout (predicted before Eriksson ran, 7 more ties, all reproduced): a drape point measured from the member
+   END (Eriksson's default datum for the second one) is at x_i = L − v and its fraction is (L − v)/L, not
+   1 − v/L (L beam 52 ft v = 187.2 in, double tee 60 ft v = 403.2 / 223.2 in); base stations i/100 whose inches
+   i L/100 equal a drape point's location while its fraction x_i/L is one ulp above i/100 (girder 64 ft, drapes
+   276.48 / 552.96 in at 0.36 / 0.72 L; L beam 218.4 in at 0.35 L) take the segment to the LEFT; a user point one
+   ulp below a single drape point (spandrel 40 ft, 197.3 in) the descending segment.
+35. (Resolved for .ebf imports) The sign of Vp in Vcw. dt_solver counts the draped strands' net vertical prestress
+   Vp only where it opposes the shear (`criteria.vp_sign = "oppose"`, the default: Vp = max(0, ±Vp) by the sign
+   of Vu). Eriksson adds its magnitude |Σ Vp_i| at every station, whichever way it acts (`"magnitude"`, .ebf
+   imports; not conservative, a result message gives the x/L range and the Vcw increase). The two differ only
+   where the net slope does not oppose the shear: between an off-centre drape point and the point of zero shear
+   (a single drape point off midspan, an asymmetric two-point drape, or loads that move the zero-shear point
+   into a sloped segment), or where strands slope opposite ways. Found on a holdout spandrel (40 ft, one drape
+   point at 0.41 L: from there to midspan the strands rise toward the far end while Vu > 0; Eriksson's Vcw
+   15.8 kip = the rising segment's |Vp| above dt_solver's, 6.6 %). Candidates separated by a spandrel with strand
+   9 draped at one point 290.4 in and strand 10 at 170.4 in (between them one descends, the other rises: net
+   478 lb against 14.9 kip for Σ|Vp_i|): Eriksson's Vcw = |net Vp| to 0.01 lb at every station on both sides of
+   midspan (Vu > 0 and Vu < 0); not the sum of the strands' magnitudes, not Vp only where it opposes Vu. Then
+   predicted before Eriksson ran on an L beam (60 ft, asymmetric drape at 120 in from the start and 470 in from
+   the end: rising from 250 in while Vu > 0): Vcw 4.8 kip (0.93 %) above the "oppose" value at 0.35-0.49 L,
+   matched exactly. No other verification or corpus case has a station where the two rules differ (every
+   corpus case with draped strands is unchanged). Verification case "T-Spandrel 40ft opposing single drapes"
+   (the opposite-slopes probe): Vcw exact. Result: the holdouts' Vcw 6.6 % / 0.93 % / 0.22 % → 0.
 
 Other Eriksson options reproduced: user analysis points (`Settings.AnalysisPoints` → `extra_points_in`, rows
 flagged `user_point`; values at the points match Eriksson), pattern live load on ledges

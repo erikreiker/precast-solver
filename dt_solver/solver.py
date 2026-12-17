@@ -1617,9 +1617,14 @@ class DoubleTeeSolver:
                 else:
                     fpc = P / nc.A
                 # + Vp, the vertical component of draped prestress, where it opposes the shear (at a drape
-                # point the segment just right of x, or Eriksson's by the station's fraction, README 34)
-                Vp = self.vertical_prestress(x, st["fse_i"], st["lt"], self._side(x), xr=row["xr"])
-                Vp = max(0.0, Vp if row["Vu"] >= 0 else -Vp)
+                # point the segment just right of x, or Eriksson's by the station's fraction, README 34);
+                # criteria.vp_sign = "magnitude" (.ebf imports): Eriksson's |net Vp| whichever way it acts (README 35)
+                Vp_net = self.vertical_prestress(x, st["fse_i"], st["lt"], self._side(x), xr=row["xr"])
+                Vp = max(0.0, Vp_net if row["Vu"] >= 0 else -Vp_net)
+                if getattr(c, "vp_sign", "oppose") == "magnitude":
+                    if abs(Vp_net) > Vp + 0.5:
+                        row["Vp_magnitude_gain"] = abs(Vp_net) - Vp
+                    Vp = abs(Vp_net)
                 Vcw = (3.5 * lam * sqfc + 0.3 * fpc) * bwd + Vp
                 # Vci (ACI 22.5.8.3.1)
                 Vu, Mu = abs(row["Vu"]), abs(row["Mu"])
@@ -2174,7 +2179,8 @@ class DoubleTeeSolver:
                                    ("crack_control_cover = nearest", getattr(c, "crack_control_cover", "") == "nearest"),
                                    ("slender_flexure_region = eriksson",
                                     getattr(c, "slender_flexure_region", "") == "eriksson"
-                                    and c.torsion_method == "Slender"))
+                                    and c.torsion_method == "Slender"),
+                                   ("vp_sign = magnitude", getattr(c, "vp_sign", "") == "magnitude" and self.draped))
                   if act]
             if on:
                 res.messages.append("Eriksson-matching option(s) active, less conservative than the defaults: "
@@ -2364,6 +2370,16 @@ class DoubleTeeSolver:
                 f"Vci uses Eriksson's rule Vi = | |Vu| - |Vd| | where |Mu| > |Md| but |Vu| < |Vd| at x/L "
                 f"{min(xs_):.3f}-{max(xs_):.3f}: not conservative, Vci up to {dvi / 1000:.1f} kip and Vc up to "
                 f"{dvc / 1000:.1f} kip above ACI (criteria.vci_vi = 'aci' takes Vi = 0)")
+        # Eriksson's Vp in Vcw (criteria.vp_sign = "magnitude"): report where |net Vp| was counted although the
+        # draped strands' vertical component does not oppose the shear (README 35)
+        eri = [r for rr in res.strength.values() for r in rr if "Vp_magnitude_gain" in r]
+        if eri:
+            xs_ = [r["xr"] for r in eri]
+            dvp = max(r["Vp_magnitude_gain"] for r in eri)
+            res.messages.append(
+                f"Vcw counts the draped strands' vertical prestress Vp as a magnitude (Eriksson) where it does not "
+                f"oppose the shear at x/L {min(xs_):.3f}-{max(xs_):.3f}: not conservative, Vcw up to "
+                f"{dvp / 1000:.1f} kip higher (criteria.vp_sign = 'oppose' counts Vp only where it opposes Vu)")
         if self.has_topping:
             self._hs_summary(res)
 

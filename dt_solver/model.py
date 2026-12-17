@@ -395,6 +395,11 @@ class Criteria:
     # noise of one ulp decides (a station a hair left of the first drape point gets the sloped segment's Vp,
     # one left of the second none; README item 34; .ebf imports)
     drape_slope_tie: str = "right"
+    # Vp in Vcw (ACI 22.5.8.3.2), the net vertical component of the draped strands' prestress at the station:
+    # "oppose" = counted only where it opposes the shear Vu (else 0); "magnitude" = Eriksson Beam's |net Vp| at
+    # every station, whichever way it acts on the shear (between an off-centre drape point and the point of
+    # zero shear, or where strands slope opposite ways; not conservative; README item 35; .ebf imports)
+    vp_sign: str = "oppose"
     torsion_xxy: Optional[float] = None       # user-defined sum(x^2 y), in^4 (None: from the section)
     # calculated sum(x^2 y) of a ledger beam with unequal ledges (the larger of the two rectangle partitions
     # is taken either way, README item 32): "max" = the bottom-flange partition has every rectangle - the
