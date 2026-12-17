@@ -2763,9 +2763,10 @@ class DoubleTeeSolver:
         start, end: (non-composite, composite) moments. gate: the (non-composite, composite) moments of
         the combination's whole service load - dead and transient - whose bottom stress (without the
         term) above fr adds the term (README 17, 18: a dead-load stage of a combination its transient
-        load cracks takes it, also where the dead load alone stays below fr); the stage's end by
-        default (the transient stage, the last). None where the stage does not raise the stress
-        (se <= ss) or there is no prestress."""
+        load cracks takes it, also where the dead load alone stays below fr) and at or below fr leaves
+        the dead-load stage uncracked (None: a negative transient load keeping the combination under fr);
+        the stage's end by default (the transient stage, the last). None where the stage does not raise
+        the stress (se <= ss) or there is no prestress."""
         P = st["P"]
         if P <= 0:
             return None
@@ -2781,6 +2782,11 @@ class DoubleTeeSolver:
         else:
             # the precast's vertices below the composite transformed centroid (the precast's untopped)
             verts = [(vx, vy) for poly in self.geom.solids for vx, vy in poly if vy - y0 < cp.yb - 1e-9]
+        # a dead-load stage cracks only where the combination's whole service stress (gate: dead load plus its
+        # own transient load, without the term) is above fr - none where a negative transient load (uplift,
+        # wind suction) keeps the combination at or below fr, whatever the stage's own end stress (README 17)
+        if gate is not None and sv(y0, gate) <= fr:
+            return None
         se = sv(y0, end)
         lat = self._lateral_ps_term(x, st) if sv(y0, end if gate is None else gate) > fr else None
         if lat is not None:

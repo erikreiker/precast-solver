@@ -573,6 +573,10 @@ CASES = {
     "T-Spandrel 40ft dead x2.4 live x0.35": ("T-Spandrel.ebf", combine(length(480), scale_dead_live(2.4, 2.4, 0.35))),
     "T-Inverted T eccentric strands dead x1.125": ("T-Inverted T.ebf", combine(
         strand_group(1, left=8.0), scale_dead_live(1.125, 1.125), analysis_points(*GIRDER_58))),
+    # the same gate with an upward transient load: spandrel 40 ft, dead x3.08 (1.0D over fr), live x -0.5
+    # (uplift): D + L and D + 0.75L stay under fr, so their dead-load stages do not crack (f = 0) although
+    # their own end stress is over fr; 1.0D cracks (README 17)
+    "T-Spandrel 40ft dead x3.08 live x-0.5": ("T-Spandrel.ebf", combine(length(480), scale_dead_live(3.08, 3.08, -0.5))),
     # the stem strands at the top (80 to 88 in, above the centroid: the prestress tensions the bottom), loads
     # x 1.2: Eriksson's least cracked I (5 % of the uncracked I) and its live-load stage measured from zero
     # stress where the prestress and self weight alone crack (0.75L), from the stage start near the ends

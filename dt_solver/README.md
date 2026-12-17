@@ -626,10 +626,12 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
      bending is added at every vertex (σe at the worst bottom corner) in every stage of a combination whose
      whole service stress cracks the bottom at the point: the dead-load stages plus the combination's own
      transient load, without the term, above fr (item 18's fb > fr gate, one per combination and point) -
-     also in a dead-load stage whose own end stress, or the whole dead load, stays below fr. So a 1.0D
-     combination whose dead load stays below fr has no term (f_k = 0 where only the term would crack it),
-     while D + L of the same member, which cracks, adds it to its Dnc / topping / Dc stages (the gate's
-     evidence below). Found black-box: the partly cracked Dnc stage of "T-Inverted T 60ft fc7000" fits
+     also in a dead-load stage whose own end stress, or the whole dead load, stays below fr. Where the
+     combination's whole stress (without the term) is ≤ fr there is no dead-stage cracking at the point
+     (f_k = 0 for its Dnc / topping / Dc stages, whatever their own end stress): a 1.0D combination whose
+     dead load stays below fr, or a combination whose negative transient load (uplift, wind suction) keeps
+     it below fr; D + L of the same member, which cracks, adds the term to its Dnc / topping / Dc stages
+     (the gate's evidence below). Found black-box: the partly cracked Dnc stage of "T-Inverted T 60ft fc7000" fits
      (Ma − Mcr)/(Ma − M0) with M0 linear in P·e and M_SW; varying Dnc, the topping weight, Dc, the pull, the
      strand row, f'c, f'ci, humidity and the unit weight puts the start fibre at y = 11.500 in, the ledge top
      (10.000 in with 10 in ledges). The cut-off is the composite centroid: on holdouts with 40 in girders
@@ -661,14 +663,25 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
      spandrel with its dead load × 2.4 and live × 0.35 (D + L cracks: 0.074096; D + 0.75L stays 15 psi under
      fr: 0) and × 2.8 (0.207833), and "T-Inverted T eccentric strands" with its dead load × 1.125 (D + L and
      D + 0.75L (+ 0.45W): 0.096144; D + 0.6W stays 29 psi under fr: 0) - f_k to 6e-6 at every stage of every
-     combination (were 0.05–0.21 low with the old gate), total deflection 10.5 / 20.6 / 0.54 % off before
-     and within 0.01 % now (the untopped L-beam probe's 3.2 % left is the untopped dead stages' cracked I,
-     not f: open). Verification cases "T-Spandrel 40ft dead x2.4 live x0.35" and "T-Inverted T eccentric strands
-     dead x1.125". The untopped L beam's Dnc stage is 1.8e-5 high (0.012448): Eriksson's own load-case
-     moments at midspan are 1.27e-5 below w·L²/8 for the self weight and the Dnc line load alike (its
-     reactions 6.4e-6 below w·L/2, its midspan moment a further 6.2e-6 below what they give), and f moves by
-     the change of the whole dead moment over the stage's (312 / 18.6e6 lb-in); with Eriksson's moments the
-     rule gives 0.0124295 (Eriksson 0.0124297).
+     combination (were 0.05–0.21 low with the old gate), total deflection 10.5 / 20.6 / 0.54 % off before and
+     within 0.01 % now (the untopped L-beam probe's 3.2 % left was the untopped dead stages' cracked I, not f:
+     0.002 % with the combination's Icr above). Verification cases "T-Spandrel 40ft dead x2.4 live x0.35" and
+     "T-Inverted T eccentric strands dead x1.125". Negative transient loads (round-3 holdouts, where the gate
+     first only decided the term): "T-Inverted T eccentric strands" with its dead load × 1.28 and a wind suction
+     of −468 plf on every line load (1.0D 777 psi, over fr; 1.0D + 0.6W suction 536 psi, under it) and the 40 ft
+     spandrel with its dead load × 3.08 and live × −0.5 (1.0D 628 psi over fr = 581 psi; D + L and D + 0.75L under
+     it): Eriksson cracks no stage of the combinations under fr (f = 0) although their dead stages' own end stress
+     is over fr - the term-only gate gave f_3 = 0.477 / 0.046 there, total deflection 0.85 % / 8.46 % off; now f_k
+     within 5e-6 and total deflection within 0.01 % at every point. An uplift that leaves the combination over fr
+     (dead × 1.25, suction −36 plf: 696 psi) cracks its dead stages as 1.0D does (f_2 0.579491, f_3 1: exact); its
+     transient stage (Eriksson 0.28021, dt_solver 0) is another rule, open. An L beam with a 4 in topping, Dnc ×
+     1.04 and Dc × 0.15 (topping stage 0.408926 in its six transient combinations, 0 in 1.0D) and the girder with
+     dead × 2.1 and wind × 2 (0.6D + 0.6W: f_3 0.332319, suction twin 0) match too. Verification case "T-Spandrel
+     40ft dead x3.08 live x-0.5". The untopped L beam's Dnc stage is 1.8e-5 high (0.012448): Eriksson's own
+     load-case moments at midspan are 1.27e-5 below w·L²/8 for the self weight and the Dnc line load alike (its
+     reactions 6.4e-6 below w·L/2, its midspan moment a further 6.2e-6 below what they give), and f moves by the
+     change of the whole dead moment over the stage's (312 / 18.6e6 lb-in); with Eriksson's moments the rule gives
+     0.0124295 (Eriksson 0.0124297).
      Eriksson's `Cracking.CrackingMoment` (the same in every combination, unfactored loads) is staged the same
      way, max(Sb,nc·(fr + fpe), Mnc + Sb,c·(fr + fpe − Mnc/Sb,nc)): where the non-composite load alone cracks
      the precast its cracking moment is the precast's own (exact at every sagging point of every case but the
