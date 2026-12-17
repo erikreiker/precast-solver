@@ -128,8 +128,11 @@ def shape_from(ts):
                             kind="inverted tee" if centred else "L beam")
         s0, s1 = shape.stem_x()
         if (s0 > 1e-9 and tl > shape.height + 1e-9) or (s1 < shape.flange_width - 1e-9 and tr > shape.height + 1e-9):
-            raise NotImplementedError(f"a ledge ({max(tl, tr):g} in) deeper than Eriksson's member ({shape.height:g} in"
-                                      f" = stem {ts['StemHeight']:g} + the thinner ledge {min(tl, tr):g} in) is not modelled")
+            # (Eriksson's bounding Height is then the ledge's: probe "HO IT ledges8-30 hs20 guard", stem top 28 in,
+            # Height 30 in)
+            raise NotImplementedError(f"a ledge ({max(tl, tr):g} in) standing above the top of the stem ({shape.height:g} in"
+                                      f" = StemHeight {ts['StemHeight']:g} + the thinner ledge {min(tl, tr):g} in) is not"
+                                      " modelled")
         return shape
     if t == "SpandrelSection":
         return SpandrelShape(stem_height=ts["StemHeight"], stem_thickness=ts["StemThickness"],

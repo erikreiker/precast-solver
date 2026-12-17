@@ -1204,7 +1204,9 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    with a 16 in ledge (40 in, A 1088 in²) and with a 10 in ledge (38.5 in, A 1004 in²); with the section right
    every row of both L beams and of the inverted tee with its top strands inside the precast is within 0.1 %.
    `LedgerShape.stem_height` stays the height above the deeper ledge (JSON / GUI input unchanged); the importer
-   passes StemHeight + thinner − deeper ledge, and refuses a ledge deeper than Eriksson's member. ebf_api's
+   passes StemHeight + thinner − deeper ledge, and refuses a ledge standing above the top of the stem
+   (StemHeight + the thinner ledge; Eriksson's bounding Height is then the ledge's: probe "HO IT ledges8-30
+   hs20 guard", stem top 28 in, Height 30 in). ebf_api's
    `section_height_in` follows Eriksson. Verification cases "T-Inverted T ledges 10-16 nodnc live25" (the corpus
    case with its two top strands at 32 in instead of 38 and the ledge strands' upper row at 8 in instead of
    9.5) and "T-L Beam ledge16 dnc15". Two summary rows of the inverted tee stay KNOWN: Eriksson's moment at the
@@ -1315,7 +1317,7 @@ Input checks and defaults:
   φMn, the shear section limit, provided stirrups and Av,min, service class/Δfps, compression and deflections.
 - JSON defaults use ACI 318-14 release limits and ASCE 7-16 combinations including snow. Eriksson files keep
   their own limits; a warning is printed when they exceed ACI.
-- `.ebf` import refuses dapped ends only (and a ledge deeper than the member, item 31); it warns about
+- `.ebf` import refuses dapped ends only (and a ledge standing above the top of the stem, item 31); it warns about
   horizontal point moments, lateral loads, mesh used for Av, stirrups in "Av required" mode, shoring, varying
   topping and ledge design, and about what it reads
   Eriksson's way: strands left out (item 24), group ID texts that do not number the strands in order (item 24),
