@@ -359,7 +359,15 @@ class BeamFile:
 
     def section_width_in(self):
         t = self.section_class
-        if t in ("TBeamSection", "InvertedTSection"):
+        if t == "InvertedTSection":
+            # the flange, or wider where the stem stands out beyond it: Eriksson centres the stem at W / 2 +
+            # StemEccentricity (re-derived on opening when an L beam's is 0; dt_solver README item 31) - as
+            # dt_solver's shape_from
+            from dt_solver.ebf_import import stem_eccentricity
+            W, bw = self._sec("FlangeWidth"), self._sec("StemWidth")
+            e = stem_eccentricity(self._g("ConcreteExtents.TypicalSection"))[0]
+            return max(W, W / 2.0 + e + bw / 2.0) - min(0.0, W / 2.0 + e - bw / 2.0)
+        if t == "TBeamSection":
             return self._sec("FlangeWidth")
         if t == "SpandrelSection":
             return self._sec("StemThickness") + self._sec("FlangeWidth")
@@ -553,8 +561,15 @@ class BeamFile:
                 if loc > fw - sw + 1e-6:
                     raise EbfError(f"stem_location_in {loc} puts the {sw} in stem outside the {fw} in flange")
             # StemEccentricity = offset of the stem centre from the flange centre (sample L beam:
-            # flange 32, stem 24, stemLocation 0 -> 4.0); 0 for a centred stem
+            # flange 32, stem 24, stemLocation 0 -> 4.0); 0 for a centred stem. Eriksson places the stem by it
+            # alone, and re-derives an L beam's 0 as (W - bw) / 2 + stemLocation when it opens the file
+            # (dt_solver README item 31): a mid-flange stem location cannot be saved as an L beam
             ecc = 0.0 if centred else (fw - sw) / 2.0 - self._sec("stemLocation", 0.0)
+            if not centred and ecc == 0.0 and self._sec("stemLocation", 0.0):
+                raise EbfError(f"stem_location_in {self._sec('stemLocation', 0.0):g} centres the {sw:g} in stem on the "
+                               f"{fw:g} in flange: Eriksson Beam would re-derive its StemEccentricity 0 as "
+                               f"{(fw - sw) / 2.0 + self._sec('stemLocation', 0.0):g} in when it opens the file; "
+                               "set center_stem true for a centred stem")
             try:
                 self._s(base + self._sec_key("StemEccentricity"), ecc)
             except EbfError:
@@ -2018,11 +2033,12 @@ class BeamFile:
 
     def _strand_positions(self):
         try:
-            from dt_solver.ebf_import import strands_from
+            from dt_solver.ebf_import import datum_shift, strands_from
             shape, _ = self._layout()
             if shape is None:
                 return None
-            return [(s.x, s.y) for s in strands_from(self._g("Reinforcement.StrandGroups"), shape)]
+            return [(s.x, s.y) for s in strands_from(self._g("Reinforcement.StrandGroups"), shape,
+                                                     datum_shift(self._g("ConcreteExtents.TypicalSection")))]
         except Exception:
             return None
 
@@ -2033,17 +2049,20 @@ class BeamFile:
         if shape is None:
             return []
         try:
-            from dt_solver.ebf_import import _height, _spread, _wires
+            from dt_solver.ebf_import import _height, _spread, _wires, datum_shift
+            shift = datum_shift(self._g("ConcreteExtents.TypicalSection"))
         except Exception:
             return []
         out = []
         geom = shape.geometry()
-        H, x0, x1 = geom.ymax, geom.xmin, geom.xmax
+        # width datums as Eriksson takes them (dt_solver README item 31: moved right where a stem stands out on
+        # the left)
+        H, x0, x1 = geom.ymax, geom.xmin + shift, geom.xmax + shift
         try:
             # Eriksson's own rule (dt_solver README item 24): a strand is analysed only if the concrete reaches
             # d / (2 sqrt 2) beyond its centre on all four sides
             from dt_solver.ebf_import import strands_from, strands_in_concrete, topping_from
-            st = strands_from(self._g("Reinforcement.StrandGroups"), shape)
+            st = strands_from(self._g("Reinforcement.StrandGroups"), shape, shift)
             tp = self._g("ConcreteExtents.Topping", None) or {}
             top = (topping_from(tp, shape, float(self._g("ConcreteExtents.Length")), [])
                    if tp.get("IsIncluded") else None)
@@ -2083,7 +2102,7 @@ class BeamFile:
             if m.get("Orientation", 1) == 1:
                 pts = [(x, m.get("Elevation", 0.0)) for x in _wires(x0 + a0, x1 - a1, w.get("Spacing", 0.0))]
             else:
-                pts = [(m.get("Elevation", 0.0), y) for y in _wires(a0, H - a1, w.get("Spacing", 0.0))]
+                pts = [(m.get("Elevation", 0.0) + shift, y) for y in _wires(a0, H - a1, w.get("Spacing", 0.0))]
             bad = [(x, y) for x, y in pts if not inside(x, y)]
             if not pts:
                 out.append(f"mesh {i}: no line wires fit between its extents")

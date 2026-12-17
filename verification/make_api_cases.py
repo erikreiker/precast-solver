@@ -484,6 +484,27 @@ def typical_section(stem_side=None, **dims):
     return f
 
 
+def stem_placement(ecc=None, location=None, centred=None):
+    """Inverted tee / L beam stem: StemEccentricity (public; the stem centre from the flange centre, + right) and
+    the private stemLocation / centerStem fields, each only when given (dt_solver README item 31: Eriksson places
+    the stem by StemEccentricity, and re-derives a 0 of an uncentred stem as (W - bw) / 2 + stemLocation on
+    opening the file)."""
+    def f(p):
+        import System
+        ts = p.ConcreteExtents.TypicalSection
+        if ecc is not None:
+            setp(ts, "StemEccentricity", ecc)
+        BF = System.Reflection.BindingFlags
+        fds = {fd.Name: fd for fd in ts.GetType().GetFields(BF.Instance | BF.Public | BF.NonPublic)}
+        if location is not None:
+            fds["stemLocation"].SetValue(ts, System.Double(float(location)))
+        if centred is not None:
+            fds["centerStem"].SetValue(ts, System.Boolean(bool(centred)))
+        print("   StemEccentricity", ts.GetType().GetProperty("StemEccentricity").GetValue(ts), "stemLocation",
+              fds["stemLocation"].GetValue(ts), "centerStem", fds["centerStem"].GetValue(ts))
+    return f
+
+
 def girder_point_loads(p):
     """Two web point loads (composite dead + live), one near the quarter point, one past midspan."""
     from Eriksson.Core.Project.Beam import ConcentratedLoad
@@ -714,6 +735,26 @@ CASES = {
     # L beam with a 16 in ledge: the right ledge (no width, its 11.5 in thickness still in the file) is the
     # thinner one, so H = 28.5 + 11.5 = 40 in, not 28.5 + 16 (README 31)
     "T-L Beam ledge16 dnc15": ("T-L Beam 60ft fc7000 dnc15.ebf", typical_section(FlangeLeftThickness=16.0)),
+    # L beam stem placement (README 31): Eriksson places the stem by StemEccentricity alone, and when it opens a
+    # file whose L beam has StemEccentricity 0 it re-derives it as (W - bw) / 2 + stemLocation, here 4 + 2 = 6 in:
+    # the stem (10..34) stands 2 in out beyond the 32 in flange, the member 34 in wide with no right ledge (read
+    # by stemLocation, the stem was 2 in in from the right edge: 6..30, a 2 in right ledge); the top strands 2 in
+    # right so the left one stays in the stem
+    "T-L Beam stem eccentricity 0 location 2": ("T-L Beam point loads.ebf", combine(
+        stem_placement(ecc=0.0, location=2.0), strand_group(3, left=12.0))),
+    # ... and a flange widened to 36 in through Eriksson's API keeps StemEccentricity 4: the stem (10..34) has a
+    # 2 in ledge on its right, though stemLocation 0 (the stem at the right edge) says otherwise; ACI torsion
+    "T-L Beam flange36 stale eccentricity": ("T-L Beam torsion ACI.ebf", combine(
+        typical_section(FlangeWidth=36.0), strand_group(3, left=12.0, right=4.0))),
+    # ... and Eriksson's Calculated sum(x^2 y) where the stem stands out (README 31, criteria.torsion_xxy_ledges):
+    # the out side is a ledge of negative width. W 48, stem 16, StemHeight 18, ledges 24 / 20, e 0 with stemLocation
+    # 2 -> e 18, the stem 34..50 standing 2 in out on the right: (1) 16^2 x 38 + 24^2 x 34 + 2^2 x 20 = 29392
+    # (Eriksson's Xxy) beats the bottom flange up to the 20 in out side's top (23808; to the 24 in ledge's 30784,
+    # over the member's 50 in 31936 - the member outline's); Zia-Hsu torsion near the supports
+    "T-L Beam stem standing out xxy": ("T-L Beam tall ledge xxy.ebf", combine(
+        typical_section(FlangeWidth=48.0, StemWidth=16.0, StemHeight=18.0, FlangeLeftThickness=24.0,
+                        FlangeRightThickness=20.0),
+        stem_placement(ecc=0.0, location=2.0), strand_group(3, left=38.0, right=4.0, bottom=36.0))),
     # calculated sum(x^2 y) (README 32): the larger of the two rectangle partitions. L beam with a 22 in
     # ledge, 48 in deep (stem 24 in, ledge 8 in): the full-height stem + ledge give 27648 + 1408 = 29056 in^4,
     # the bottom flange 32 x 22 + the stem above 24 x 26 give 15488 + 14976 = 30464 (Eriksson's Xxy); the

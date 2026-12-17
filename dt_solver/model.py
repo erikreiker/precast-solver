@@ -380,6 +380,13 @@ class Criteria:
     # flange up to the thinner ledge's top, the stem above it and the rest of the taller ledge; "eriksson" =
     # Eriksson Beam leaves the rest of the taller ledge out (a smaller sum, conservative; .ebf imports)
     torsion_xxy_split: str = "max"
+    # calculated sum(x^2 y) of an .ebf inverted tee / L beam whose stem stands out beyond its flange (README item
+    # 31): None = the member's own outline (a stem standing out is the member's edge, no ledge on that side);
+    # ((left protrusion, thickness), (right protrusion, thickness)) = Eriksson Beam's ledges on the file's flange,
+    # signed - negative on the side where the stem stands out: that side adds protrusion^2 x thickness to the
+    # stem partition and its thickness bounds the bottom-flange partition, which spans the flange only (a larger
+    # stem partition: not conservative; set by .ebf imports only)
+    torsion_xxy_ledges: Optional[tuple] = None
     torsion_support_location: float = 12.0    # slender spandrel: bottom tieback height above the bottom, in
     torsion_support_spacing: float = 72.0      # slender spandrel: bottom to top tieback, in
     strand_dev_multiplier: float = 1.0
