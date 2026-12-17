@@ -341,6 +341,41 @@ def scale_loads(k):
     return f
 
 
+def scale_dead(k_nc, k_c):
+    """Multiply every distributed and concentrated non-composite dead load by k_nc, composite dead load by k_c."""
+    def f(p):
+        sm = p.StructuralModel
+        for d in sm.DistributedLoads:
+            for end in ("StartLoad", "EndLoad"):
+                ld = getattr(d, end)
+                ld.DeadNonComposite, ld.DeadComposite = ld.DeadNonComposite * k_nc, ld.DeadComposite * k_c
+        for c in sm.ConcentratedLoads:
+            c.DeadNonComposite, c.DeadComposite = c.DeadNonComposite * k_nc, c.DeadComposite * k_c
+    return f
+
+
+def point_load(x_frac, dead=0.0, live=0.0, dead_nc=0.0):
+    """One concentrated load at x_frac of the length (composite dead, live, non-composite dead; lb)."""
+    def f(p):
+        from Eriksson.Core.Project.Beam import ConcentratedLoad
+        c = ConcentratedLoad()
+        c.Location = round(x_frac * p.ConcreteExtents.Length, 2)
+        c.DeadComposite, c.Live, c.DeadNonComposite = float(dead), float(live), float(dead_nc)
+        p.StructuralModel.ConcentratedLoads.Add(c)
+        print("   point load at", c.Location, dead, live, dead_nc)
+    return f
+
+
+def split_point_loads(k_nc, k_c, k_l):
+    """Every concentrated load: non-composite dead = k_nc x its composite dead D, composite dead = k_c x D,
+    live x k_l."""
+    def f(p):
+        for c in p.StructuralModel.ConcentratedLoads:
+            D = c.DeadComposite
+            c.DeadNonComposite, c.DeadComposite, c.Live = k_nc * D, k_c * D, k_l * c.Live
+    return f
+
+
 def concrete(fc=None, fci=None):
     """f'c / f'ci with Ec, Eci = 33 wc^1.5 sqrt(f) (as the design files carry them)."""
     def f(p):
@@ -578,6 +613,16 @@ CASES = {
     "CK IT 40ft wind point": ("T-Inverted T.ebf", combine(
         length(480), no_line_wind, wind_point_loads((60.0, 100000.0)),
         analysis_points(66.0, 100.0, 150.0, 190.0, 212.0, 218.0, 220.0, 220.8, 222.0, 224.0, 226.0, 228.0))),
+    # untopped members whose non-composite dead load cracks them (README 17): the cracked I of the Dnc stage is
+    # Eriksson's NonCompositeCracked, which on an untopped member is its CompositeCracked - the cracked section
+    # under the combination's total moment, live and wind included - not the precast under Dnc + SW alone.
+    # 60 ft L beam, dead loads x 1.7, a 40 kip live point load at midspan (Dnc stage f 0.2046; was 7.4 % low in
+    # total deflection)
+    "T-L Beam 60ft untopped dead17": ("T-L Beam 60ft fc7000.ebf", combine(
+        untopped, scale_dead(1.7, 1.7), point_load(0.5, live=40000.0))),
+    # 30 ft spandrel, its point loads 4.5 x D non-composite and 0.5 x D composite, no live load (Dnc stage f
+    # 0.2983; the composite stage moves the cracked section: was 4.8 % low)
+    "T-Spandrel untopped Dnc cracked": ("T-Spandrel.ebf", split_point_loads(4.5, 0.5, 0.0)),
 }
 
 

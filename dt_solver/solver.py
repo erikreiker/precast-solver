@@ -2679,11 +2679,13 @@ class DoubleTeeSolver:
         R where sustained) - each crack by their own fraction f_k (_stage_crack_ratio, max over the
         member, 0..1; the combination's dead-load factor on every moment, 0.6D: 0.6), and add
         f_k (delta(M_k / Ec Icr,k) - delta(M_k / Ec I)), not scaled by the long-term multipliers:
-        Icr,k the precast's own cracked I under the whole non-composite moment (_nc_cracked_I,
-        Eriksson's NonCompositeCracked) for stages 1 and 2 against the transformed precast I, the
-        combination's cracked section (icr_c, per point: its CompositeCracked under the total moment)
-        for stage 3 against the composite I. Returns ([f1, f2, f3] - None for a stage without load -,
-        deflections at self._defl_x)."""
+        Icr,k for stages 1 and 2 Eriksson's NonCompositeCracked against the transformed precast I - on
+        a topped member the precast's own cracked I under the whole non-composite moment
+        (_nc_cracked_I), on an untopped one the combination's cracked section (its NonCompositeCracked
+        is its CompositeCracked there) -, for stage 3 the combination's cracked section (icr_c, per
+        point: its CompositeCracked under the total moment; None where uncracked) against the
+        composite I. Returns ([f1, f2, f3] - None for a stage without load -, deflections at
+        self._defl_x)."""
         fr = self._defl_fr()
         fd = self.combo_factor(combo, "Dc")
         fsus = {k: self.combo_factor(combo, k) for k in self.sustained}
@@ -2714,7 +2716,10 @@ class DoubleTeeSolver:
             nc, cp = self.section_at(st["x"])
             k = 0.0
             if f1 or f2:
-                inc = self._nc_cracked_I(st, Mnc)
+                # untopped: Eriksson's NonCompositeCracked is the combination's CompositeCracked (the
+                # cracked section under the combination's total moment, README 17); topped: the precast
+                # alone under the non-composite moment
+                inc = self._nc_cracked_I(st, Mnc) if self.has_topping else (icr or nc.I)
                 k += (f1 * m[1] + f2 * m[2]) * (1.0 / inc - 1.0 / nc.I) / Ec
             if f3 and icr:
                 k += f3 * m[3] * (1.0 / icr - 1.0 / cp.I) / Ec
