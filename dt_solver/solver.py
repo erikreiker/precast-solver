@@ -1822,14 +1822,32 @@ class DoubleTeeSolver:
         - spacing (ACI 24.3.2, Table 24.3.2): min(15(40000/fs) - 2.5 cc, 12(40000/fs)) x 2/3 for
           strands alone, x 5/6 with developed deformed bars in tension at or below the strand centroid
           as well; fs = delta fps (24.3.2.2), cc = clear cover of the steel nearest the bottom face;
-          never below 0."""
+          never below 0 (a negative value: no spacing satisfies the limit).
+        Eriksson Beam (.ebf imports, README items 8 / 30): 5/6 with any bar or mesh wire in the section
+        (crack_control_bars = "any"), cc = the least clear cover of every bonded strand and every such bar
+        to its nearest precast surface (crack_control_cover = "nearest"), and the value as computed, also
+        when negative (crack_spacing_negative = "eriksson")."""
         con = self.dt.concrete
         lim_t = self.c.class_t * self.lam_limit() * math.sqrt(con.fc)
         unsym = getattr(self.nc, "u", None) is not None
         # Eriksson's analysis (cracked_prestress = "eriksson") runs at every point and decides cracking
         # itself: delta fps is reported wherever its cracked section has tension at the bottom
         own = getattr(self.c, "cracked_prestress", "consistent") == "eriksson"
+        any_bar = getattr(self.c, "crack_control_bars", "tension_layer") == "any"
+        near = getattr(self.c, "crack_control_cover", "tension_face") == "nearest"
+        signed = getattr(self.c, "crack_spacing_negative", "zero") == "eriksson"
         ymin = self.geom.ymin
+        g = self.geom
+        cover_cache = {}
+
+        def surface_cover(x0, y0, d):
+            """Clear cover of a bar or strand at (x0, y0) to the nearest precast surface (to the bottom face
+            outside the precast, e.g. a bar in the topping)."""
+            key = (round(x0, 6), round(y0, 6), d)
+            if key not in cover_cache:
+                cover_cache[key] = (shp.surface_distance(g.solids, g.voids, x0, y0)
+                                    if shp.in_concrete(g.solids, g.voids, x0, y0) else y0 - ymin) - d / 2
+            return cover_cache[key]
         worst = None
         for label, rows in res.combos.items():
             for i, row in enumerate(rows):
@@ -1846,31 +1864,38 @@ class DoubleTeeSolver:
                 x = st["x"]
                 # deformed bars (not mesh) in tension, developed at x and in the tension-face layer (at or
                 # below the strand centroid) combine with the strands (Table 24.3.2, 5/6); Eriksson
-                # (crack_control_bars = "any", .ebf imports) takes any bonded bar or mesh wire in tension
-                bars = [(b, f) for b, f in getattr(self, "_last_bar_stress", []) if f > 0]
-                if getattr(self.c, "crack_control_bars", "tension_layer") != "any":
-                    bars = [(b, f) for b, f in bars if b.kind == "rebar" and b.y <= st["ycg"] + 1e-6
-                            and self.bar_developed(b, x, con.fc) > 0]
+                # (crack_control_bars = "any", .ebf imports; README item 8) takes every bar and mesh wire in
+                # the section at x, in tension or compression, developed or not (top bars of a cantilever
+                # over a sagging span: "PR DT 60ft cantilever x3")
+                if any_bar:
+                    bars = [self.dt.bars[j] for j in self.bars_at(x)]
+                else:
+                    bars = [b for b, f in getattr(self, "_last_bar_stress", []) if f > 0 and b.kind == "rebar"
+                            and b.y <= st["ycg"] + 1e-6 and self.bar_developed(b, x, con.fc) > 0]
                 lts = self._each(st["lt"])
                 on = [s for s, lt_s in zip(self.dt.strands, lts) if self.bond_fraction(s, x, lt_s) > 0]
-                low = min(on, key=lambda s: s.y_at(x)) if on else None
                 fs = dfps
-                # a bar's cc: its clear cover to the tension face (ACI 24.3.2); criteria.crack_control_cover =
-                # "nearest" (Eriksson Beam, .ebf imports; README item 30): to the nearest precast surface, so a
-                # bar near a side face gives the smaller cc
-                near = getattr(self.c, "crack_control_cover", "tension_face") == "nearest"
-                g = self.geom
-                covers = ([low.y_at(x) - low.diameter / 2 - ymin] if low else []) + \
-                         [(shp.surface_distance(g.solids, g.voids, b.x, b.y)
-                           if near and shp.in_concrete(g.solids, g.voids, b.x, b.y) else b.y - ymin)
-                          - b.diameter / 2 for b, _ in bars]
+                # cc: the clear cover to the tension face of the lowest bonded strand and of each bar
+                # (ACI 24.3.2); criteria.crack_control_cover = "nearest" (Eriksson Beam, .ebf imports; README
+                # item 30): of every bonded strand and bar to its nearest precast surface, so a bar near a side
+                # face or a ledge strand near the ledge top gives the smaller cc
+                if near:
+                    covers = [surface_cover(s.x, s.y_at(x), s.diameter) for s in on] + \
+                             [surface_cover(b.x, b.y, b.diameter) for b in bars]
+                else:
+                    low = min(on, key=lambda s: s.y_at(x)) if on else None
+                    covers = ([low.y_at(x) - low.diameter / 2 - ymin] if low else []) + \
+                             [b.y - ymin - b.diameter / 2 for b in bars]
                 cc = min(covers) if covers else 0.0
                 # Table 24.3.2: strands alone 2/3, bars combined with strands 5/6 (fs = delta fps,
                 # 24.3.2.2; cc to the steel nearest the tension face) - as Eriksson
                 k = 5.0 / 6.0 if bars else 2.0 / 3.0
                 if fs > 0:
                     r = 40000.0 / fs
-                    row["crack_spacing_max"] = max(0.0, k * min(15 * r - 2.5 * cc, 12 * r))
+                    s_max = k * min(15 * r - 2.5 * cc, 12 * r)
+                    # a negative limit (2.5 cc > 15(40000/fs)): no spacing satisfies it, 0 by default;
+                    # Eriksson reports the negative value (crack_spacing_negative = "eriksson", README item 30)
+                    row["crack_spacing_max"] = s_max if signed else max(0.0, s_max)
                     row["crack_fs"] = fs
                     row["crack_cc"] = cc
                 if row["crack_spacing_max"] is not None and (worst is None or row["crack_spacing_max"] < worst[0]):

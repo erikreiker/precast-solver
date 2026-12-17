@@ -74,7 +74,7 @@ fibre analysis, the shear bw·d (web polygons) and torsion.
 | Shear | Vci / Vcw + Vp (ACI 22.5.8.3), d = max(0.8h, tension-steel depth), provided stirrup zones (Vs, Av,min) or Av required |
 | Torsion | From load eccentricities, every Eriksson TorsionMethod: PCI Zia-Hsu (Tc, Vc reduction, At/s, Aℓ with 400x/fy term, φTn,max / φVn,max; Tc = Vc = 0 when Tu > φTn,max — kept for .ebf imports, `torsion_over_tnmax`, as Eriksson — or Σx²y = 0), ACI 318-14 22.7 (θ = 37.5° prestressed, Aℓ ≥ 5√f'c Acp/fy − …, Tth, cross-section limit) and PCI slender spandrel (inner-face Asv/s and Aℓ, end/transition regions, tieback location/spacing); Σx²y user-defined or calculated (gross web + ledges) |
 | Horizontal shear | Check row (ties required with Av in²/ft, fail beyond φVnh,max); vuh = Vu/(bv·d) (total or composite-load demand), ACI 16.4 limits 80 / 260λ / 500 psi (λ on all three for .ebf imports, item 14) with Av,min and shear friction (μ = 1.0 rough / 0.6 smooth, optional μe), φVnh,max; PCI method Fh = min(0.85 f'c A_topping, Aps fps) over lvh |
-| Crack control | Δfps from the staged no-tension analysis; Class C with Δfps > 20 ksi → bonded-reinforcement spacing limit (ACI 24.3.2, 2/3 for strands only) |
+| Crack control | Δfps from the staged no-tension analysis; Class C with Δfps > 20 ksi → bonded-reinforcement spacing limit (ACI 24.3.2, 2/3 for strands only); Eriksson's bars, cc and negative values for .ebf imports (items 8, 30) |
 | Loads | Line and point loads by case with eccentricity, applied point moments, cantilevers, pattern live load (span / overhangs, and one-side eccentric live load for ledge torsion) |
 | Deflection | Release / erection / long-term camber with PCI multipliers, live and total along the whole member (cantilever tips longer than the depth: 2 × overhang / n; bearing stubs: span / n; downward only). Cracked members (Class T/C): PCI bilinear — cracked fraction f = max (Ma − Mcr)/Ml, Δ = (1 − f)·Δ(Ml/EcI) + f·Δ(Ml/EcIcr); `criteria.live_defl_cracked` "pci" (default) = one Icr, the cracked transformed section at the point of maximum moment, over the whole member; "bilinear" (.ebf imports, Eriksson) = Icr(x) at every point; "fibre" = staged no-tension curvatures. Messages flag a top cracked in a hogging zone and a bottom cracked under sustained load alone (dead-load deflection stays uncracked). `criteria.live_defl_cases` "all" (default) = every transient load in the live check, "L" (.ebf imports) = floor live load only; `total_defl_dead` "full" (default) / "combination" (.ebf imports); `deflection_integration` "exact" (default) / "stations" (.ebf imports: the analysis points, trapezoid rule); `camber_lt` "camber" (default) / "final" (.ebf imports: the in-place camber with the in-place transfer length) - Known differences, items 18 and 22 |
 | Analysis points | `extra_points_in` (in from the left end) added to every stage's stations, rows flagged `user_point` |
@@ -324,10 +324,11 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    - bonded bars carry, besides their elastic share, the compression the concrete's shrinkage and creep put in
      them, (SH + CR)·Es/Eps, which relieves the concrete (both modes; it lowers the stage-1 precompression);
    - spacing: Table 24.3.2 × 2/3 with strands only, × 5/6 when developed deformed bars (not mesh) in tension
-     lie in the tension-face layer (at or below the strand centroid); Eriksson applies 5/6 with any bonded
-     bar or mesh wire in tension (stem-mesh cases: 2/3 would be 20 % off), so the .ebf import sets
+     lie in the tension-face layer (at or below the strand centroid); Eriksson applies 5/6 with any bar or
+     mesh wire in the section at the point, in tension or in compression, developed or not (stem-mesh cases:
+     2/3 would be 20 % off; top bars over a sagging span, item 30), so the .ebf import sets
      `criteria.crack_control_bars = "any"` (JSON default "tension_layer"); fs = Δfps, cc = cover of the steel
-     nearest the tension face; never below 0.
+     nearest the tension face (Eriksson's cc: item 30); never below 0 (Eriksson's negative values: item 30).
    The staged model was within 1.2 % on the double tees but 3–54 % off on the girders and spandrels (item 17),
    which Eriksson's single-profile analysis now matches. Ruled out on the way: nonlinear concrete, topping n = 1, a uniform P reduction, the
    linear cracked formula n(M − Mdc)(c − y)/Icr, single-stage decompression variants, fdc from P and Mnc only
@@ -443,7 +444,9 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    deflection's fr; flagged only when λ < 1),
    `stirrup_credit` ("eriksson" on import, "spacing" default; item 27), `slender_flexure_region`
    ("eriksson" on import, "none" default; item 10), `crack_control_cover` ("nearest" on import,
-   "tension_face" default; item 30). With
+   "tension_face" default; item 30). `crack_spacing_negative` ("eriksson" on import, "zero" default; item 30:
+   a negative Table 24.3.2 limit reported as computed instead of 0 - either way no spacing satisfies it) is
+   Eriksson's reporting, not less conservative, and not flagged. With
    `cracked_prestress = "eriksson"` the cracking moment (1.2 Mcr) is Eriksson's staged one (never lower: the
    conservative side of 1.2 Mcr ≤ φMn); with
    `live_defl_cracked = "bilinear"` the live load's cracked fraction starts from an inverted tee's ledge top
@@ -931,15 +934,44 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    check's count). In the same probes (no wind load in the model, wind combinations included) Eriksson still
    runs every wind combination a second time with suction; the .ebf import now adds the suction twins whatever
    the wind load (P2: 9 combinations and 9 bearing results; was 6).
-30. (Resolved for .ebf imports) Crack-control cover of a bar (ACI 24.3.2, Table 24.3.2): Eriksson's cc for a
+30. (Resolved for .ebf imports) Crack-control cover of a bar or strand, the bars that count and negative limits
+   (ACI 24.3.2, Table 24.3.2): Eriksson's cc for a
    bonded bar is its clear cover to the nearest precast surface, not to the tension face. Found on the r2
    discovery case "T-Spandrel D13 36ft cracked bars" (#6 bars 1.5 in from the spandrel's face at 7 in: Eriksson's
    spacing is the 12(40000/fs) branch, i.e. cc ≤ 1.13 in = the side cover 1.125 in, not the strands' 1.74 in;
    the spacing limit was 16.8 % low) and confirmed on two probes with #5 bars 1.25 in from the side faces
    ("T-Inverted T P8 60ft side bars crack control" 15.5 % → 0.0000 %, "T-Spandrel P9 36ft side bars crack
    control" 23.7 % → 0.0003 %); every suite case unchanged (bars there have their least cover at the bottom).
-   The strands keep their cover to the bottom face (matched on every Class C case). `criteria.crack_control_cover
-   = "nearest"` (.ebf imports; not conservative: a smaller cc allows a larger spacing); default "tension_face".
+   `criteria.crack_control_cover = "nearest"` (.ebf imports; not conservative: a smaller cc allows a larger
+   spacing); default "tension_face". The round-3 corpus run (227 Eriksson cases) completed the rule:
+   - Strands: cc is the least clear cover of every bonded strand to its nearest precast surface, in any
+     direction and in tension or not, as for the bars ("nearest" now covers both). "P IT ledge10" (10 in
+     ledges, ledge strands 0.5 in below the ledge top, 0.2 in clear): Eriksson's spacing is 2/3 × 12(40000/fs)
+     at all 177 crack-control points, i.e. cc ≤ 1.0 in, where dt_solver took the bottom strands' 1.7 in (17.5 %
+     low). Probes built from it, each matched at every point: the ledge strands 1.0 / 1.5 in below the ledge
+     top (cc 0.7 / 1.2 in, 177 points each); the corner strands 1 in from the ledge end faces with the ledge
+     row at mid-ledge height (cc 0.7 in, their side cover - their vertical covers are 1.7 in and more: 173
+     points); the two top strands 1 in below the top of the precast, in the compression zone (cc 0.7 in, 177
+     points). Suite case "T-Inverted T side strands crack control" (60 ft, Δfps up to 93 ksi, the side-cover
+     probe's strands) pins it.
+   - Bars: every bar and mesh wire in the section at the point counts, in tension or in compression and also
+     inside its development length - for the 5/6 factor (item 8) and with its cover in cc. "PR DT 60ft cantilever
+     x3" (#5 top bars 1 in below the top of the 2 in flange from x = 360 in, in compression over the sagging
+     span): past 360 in Eriksson's spacing is 5/6 × the limit with cc = 0.69 in, the bars' cover; dt_solver
+     (bars in tension only) took 2/3 and the strands' 1.75 in, 63.5 % low. Probes: the bars 0.25 in higher
+     (cc 0.44 in) and starting at 400 in (2/3 and 1.75 in up to 400 in, 5/6 and 0.69 in past it), 67 points
+     each, all matched. Bars in the topping: the .ebf import drops them (it keeps bars inside the precast); a
+     probe with the cantilever's top bars in the topping shows Eriksson keeping them (5/6 and the
+     12(40000/fs) branch, cc ≤ 0.52 in, at the 19 points past 360 in) - open, no corpus case has them.
+   - Sign: Eriksson reports k·min(15(40000/fs) − 2.5 cc, 12(40000/fs)) as computed, negative where
+     2.5 cc > 15(40000/fs) (Δfps above about 138 ksi with cc 1.74 in); dt_solver reported 0 (no spacing
+     satisfies the limit). Matched at every point of "spd_sec" (−0.01 to −0.32 in), "HO4 SP dead x5.5",
+     "P DT dnc700", "P IT 80 nodnc b" (−1.04 in), "PR DT 60ft cantilever x5" and "ho_dt60_nc840" with
+     `criteria.crack_spacing_negative = "eriksson"` (.ebf imports; default "zero").
+   Suite case "T-Spandrel top bars negative crack spacing" (40 ft, loads × 4, Δfps up to 277 ksi; two #5 bars
+   1.5 in below the top over the whole length, in compression: 5/6 and cc 1.19 in; negative limits at 80 of
+   its 168 crack-control points) pins the bars' rule and the sign. The eight corpus rows (17.5 % to 100 % off)
+   are now within 0.0001 %; no other corpus row changed.
 
 Other Eriksson options reproduced: user analysis points (`Settings.AnalysisPoints` → `extra_points_in`, rows
 flagged `user_point`; values at the points match Eriksson), pattern live load on ledges

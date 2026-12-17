@@ -191,6 +191,7 @@ CRITERIA_ENUMS = {
     "cracked_prestress": ("consistent", "eriksson"),
     "crack_control_bars": ("tension_layer", "any"),
     "crack_control_cover": ("tension_face", "nearest"),
+    "crack_spacing_negative": ("zero", "eriksson"),
     "comp_zone_steel": ("none", "eriksson"),
     "strand_curve": ("pci", "eriksson"),
     "phi_dev_transition": ("min", "interpolate"),

@@ -600,10 +600,12 @@ def load_ebf(path):
         cracked_prestress="eriksson",
         # Eriksson's live deflection: PCI bilinear with Icr(x) along the member
         live_defl_cracked="bilinear",
-        # Eriksson's crack-control 5/6 factor: any bonded bar or mesh wire in tension
+        # Eriksson's crack-control 5/6 factor: any bar or mesh wire in the section, in tension or not
         crack_control_bars="any",
-        # ... and a bar's cc to the nearest precast surface (README item 30)
+        # ... cc of every bonded strand and bar to its nearest precast surface (README item 30)
         crack_control_cover="nearest",
+        # ... and a negative spacing limit reported as computed (README item 30)
+        crack_spacing_negative="eriksson",
         # Eriksson's deflections: in-place camber with the in-place (final) transfer length; curvature at
         # its analysis stations, trapezoidal rule between them
         camber_lt="final",

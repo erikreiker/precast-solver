@@ -295,12 +295,17 @@ class Criteria:
     cracked_prestress: str = "consistent"
     # crack-control spacing (Table 24.3.2) with bars: the 5/6 factor applies when "tension_layer" =
     # developed deformed bars (not mesh) in tension at or below the strand centroid, else 2/3; "any" =
-    # any bonded bar or mesh wire in tension (Eriksson Beam; .ebf imports)
+    # any bar or mesh wire in the section, in tension or compression; its cover counts in cc (Eriksson
+    # Beam; .ebf imports)
     crack_control_bars: str = "tension_layer"
-    # cc of a bar in the crack-control spacing (Table 24.3.2): "tension_face" = its clear cover to the tension
-    # face (ACI 24.3.2); "nearest" = Eriksson Beam: its clear cover to the nearest precast surface - a bar near
-    # a side face gives a smaller cc and a larger spacing (not conservative; .ebf imports)
+    # cc in the crack-control spacing (Table 24.3.2): "tension_face" = the clear cover to the tension face of
+    # the lowest bonded strand and of each bar (ACI 24.3.2); "nearest" = Eriksson Beam: the clear cover of
+    # every bonded strand and bar to its nearest precast surface - a bar near a side face or a ledge strand
+    # near the ledge top gives a smaller cc and a larger spacing (not conservative; .ebf imports)
     crack_control_cover: str = "tension_face"
+    # a negative crack-control spacing (2.5 cc > 15 (40000/fs)): "zero" = reported as 0 (no spacing satisfies
+    # the limit); "eriksson" = Eriksson Beam: the negative value as computed (.ebf imports)
+    crack_spacing_negative: str = "zero"
     # reinforcement inside the flexural compression zone (above the neutral axis): "none" = each bar or
     # strand at its own strain-compatible stress (the default); "eriksson" = Eriksson Beam: the stress of
     # the concrete at its level (Popovics curve, eps0 = 0.003) is taken off its stress magnitude - the
