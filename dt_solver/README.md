@@ -238,7 +238,8 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    with a cracked I that varies along the member,
    Δlive = (1 − f)·Δ(Ml / Ec I) + f·Δ(Ml / Ec Icr(x)), f = max over the points of (Ma − Mcr)/Ml (0..1, its
    `percentCracked`; Ma the combination's total moment, Mcr the total moment cracking the bottom fibre at
-   7.5√f'c - on an L beam with the prestress's lateral bending at the bottom corner, item 18), both
+   7.5√f'c - with the prestress's lateral bending at the bottom corner where its force is off the section's
+   vertical centroidal axis, L beams, eccentric inverted tees and spandrels, item 18), both
    deflections integrated along the member. Icr(x) (`CompositeCracked.Izz`) is the transformed
    I (about its own centroid) of the concrete in compression plus the steel (n·A; (n − 1)·A where the
    concrete around it is in compression) of the cracked section under the combination's total moment,
@@ -515,15 +516,19 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
      (dt_solver writes a message then) are +2.5 %, +8.8 % and +14.7 % off in total deflection, the one
      not cracked by its dead load −0.1 %.
    Probe and fitting scripts: the session scratchpad (not kept in the repo).
-18. (Resolved) L beams. Eriksson bends the L beam about its horizontal
+18. (Resolved) L beams, and the cracked fraction's lateral prestress term (L beams, inverted tees,
+   spandrels). Eriksson bends the L beam about its horizontal
    centroidal axis with Izz alone, for loads and in the cracked analysis: its load deflections are Izz
    bending (not I_eff = Izz − Izy²/Iyy, not the principal axes; reproduced to 0.0001 % at every point), and
    its `CompositeCracked` properties at a cracked point are those of the no-tension section clipped at a
    horizontal neutral axis (Izy reported 0; its Cx, Iyy, area and centroid follow). dt_solver does the same:
    the cracked analysis (item 17's for .ebf imports, item 8's staged fibre model otherwise) runs for L beams
-   (only the stadium riser's `unsymmetric_bending` stays elastic). One rule is L-beam specific: Eriksson's cracked fraction f (`percentCracked`, item 2) adds to the
-   bottom-fibre stress the lateral bending of the prestress, P·(xc − xcg)·(xv − xc)/Iyy at the worst bottom
-   corner xv (transformed precast section with the strands bonded at x, area-weighted strand centroid xcg,
+   (only the stadium riser's `unsymmetric_bending` stays elastic). One rule concerns the cracked fraction of
+   every section whose prestress is off its vertical centroidal axis (L beams, inverted tees with an
+   eccentric strand pattern, spandrels): Eriksson's cracked fraction f (`percentCracked`, item 2) adds to the
+   bottom-fibre stress the lateral bending of the prestress, P·(xc − xp)·(xv − xc)/Iyy at the worst bottom
+   corner xv (transformed precast section with the strands bonded at x; xp the lateral line of the prestress
+   force, the bonded strands' x weighted by their force A·fse·(transferred fraction) as their height ycg is;
    Izy not coupled), at the points the service stress alone already cracks (fb > fr); its reported service
    stresses and `CrackingMoment` leave the term out. Found on "T-L Beam 60ft fc7000" (its Mcr' = Ma − f·Ml is
    25.21e6 lb-in against its CrackingMoment 26.64e6, the same in every combination) and four Eriksson variants
@@ -531,15 +536,36 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    and 0 in the others (also with no Dnc, and where the term alone would crack: the no-Dc variant's 0.75L
    combination, "T-L Beam point loads"); it holds on new L-beam sections, with the strands' lateral
    eccentricity of either sign, and on an inverted tee with an eccentric bottom row (holdouts: f to 1e-6 in
-   all 9 cracked combinations). It is applied to the inverted tee / L beam section only: on a cracked
-   spandrel (a holdout with the loads × 2.2, Class C) Eriksson adds a load-independent bottom stress too, but
-   about 2.9 × this term (237 psi against 82 psi at midspan), so neither choice matches there and dt_solver's
-   spandrel f is 0.17–0.23 low (cracked-spandrel live deflection 16–21 % off; open, no verification case is a
-   cracked spandrel; "T-Spandrel 40ft" / "fc8000 heavy" are Class U, where the fb > fr gate already gives
-   f = 0). Load eccentricity plays no part (probed). Ruled out on the way: I_eff/yb·(fr + fpe) (+0.9 %), gross moduli
-   (+3.5 %), the full biaxial prestress stress with Izy at the corner (+11.7 %), NC-only moduli, principal-axis
-   moduli, a scaled fr. dt_solver applies it with `criteria.live_defl_cracked = "bilinear"` (.ebf imports)
-   only. Live deflection of the 60 ft L beam −14.6 % → +0.40 % with this rule and the staged Icr of item 8
+   all 9 cracked combinations; verification case "T-Inverted T eccentric strands"). On these members every
+   strand has the same pull, so force and area weighting agree. On spandrels they do not: the ledge strands
+   carry 0.11 of fpu against the stem's 0.70, which moves the force's line 1.36 in toward the stem side of the
+   area centroid on the 40 ft spandrel. Eriksson's f on cracked spandrels (Class C) needs, at midspan,
+   236.76 / 95.33 / 266.49 / 244.46 psi more bottom stress than the service stress on four probes built from
+   the 40 ft spandrel with its loads × 2.2 - ledge pull 0.11; all pulls 0.70 (where force and area weighting
+   coincide); a 10 in stem with a 6 × 16 in ledge, ledge pull 0.25; the stem on the right, ledge pull 0.30 -
+   and the term gives 236.755 / 95.324 / 266.495 / 244.451 psi (area weighting: 82.4 psi on the first). The
+   probes also showed that a one-column strand group sits midway between its left and right column
+   locations (Eriksson's transformed Cx and Iyy; item 24). Then, on a new spandrel built for the check ("T-Spandrel 36ft cracked stem
+   right": 9 in stem, 7 × 12 in ledge on the left, pulls 0.75 / 0.65 / 0.15, a one-column ledge group with
+   different column locations, f'c 7000, loads × 1.5), Eriksson needs 173.102 psi and the term gives
+   173.101 psi (area weighting 81 psi, at the other corner). Verification cases "T-Spandrel 40ft cracked"
+   (the first probe) and "T-Spandrel 36ft cracked stem right" hold f to 4e-6 and the live and total deflection
+   to 0.007 % at every point (live 16–30 %, total 14–25 % off before, f 0.15–0.23 low). The fb > fr gate
+   holds on spandrels too: "T-Spandrel 40ft" / "fc8000 heavy" are 20 / 47 psi under fr where the term
+   (235 / 237 psi) would crack them, and Eriksson's f is 0. The term is 0 for strand patterns centred on the
+   section (double tees, hollow core). Two limits of the same f: a combination without transient load
+   (1.0D) on a member its sustained load alone cracks has f = 1, (Ma − Mcr)/Ml → +∞ (Eriksson's
+   percentCracked in the 1.0D combinations of "T-Inverted T 60ft fc7000"; no deflection depends on it); and an
+   unsymmetric (laterally unrestrained, untopped) section takes its Mcr from its biaxial stresses, the moment
+   at which the first vertex reaches fr, as its service stresses are (the Class U stadium riser: f = 0 as in
+   Eriksson, was 0.22 from the Izz-only bottom stress; no cracked riser has been compared, and its
+   deflection stays elastic either way). Load eccentricity plays no part (probed). Ruled out on the way:
+   I_eff/yb·(fr + fpe) (+0.9 %), gross moduli (+3.5 %), the full biaxial prestress stress with Izy at the
+   corner (+11.7 %), NC-only moduli, principal-axis moduli, a scaled fr; on spandrels area weighting (82 psi
+   of 237) and the biaxial prestress stress minus the Izz-only one (105 psi). dt_solver applies it with
+   `criteria.live_defl_cracked = "bilinear"` (.ebf imports) only; the f / live / total rows of verify_all
+   check it on every section (f) and on the ledger sections and spandrels (deflection at every point).
+   Live deflection of the 60 ft L beam −14.6 % → +0.40 % with this rule and the staged Icr of item 8
    (0.3–0.8 % below Eriksson's CompositeCracked.Izz), → 0.000 % with item 17's cracked analysis (total
    −3.4 % → 0.000 %; live and total within 0.001 % at every point of every combination). Δfps at the L beams'
    cracked points (Class T, so not checked by the crack-control rows; no Class C L-beam case exists) is
@@ -691,8 +717,9 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
      re-entrant corner counts as concrete; the top of the precast counts where a topping or haunch covers it;
      a strand above the precast (in a haunch or topping) is in the in-place analysis but not at release, and
      dt_solver, with one strand set for every stage, leaves it out (warned).
-   - A single strand column sits midway between the group's left and right column locations (Eriksson's
-     strand list).
+   - A single strand column sits midway between the group's left and right column locations, as a one-column
+     rebar group does (Eriksson's strand list, and its transformed Cx and Iyy on the spandrel probes of item
+     18; the importer took the left location before).
    - Debonding and draping name strands by number, and Eriksson numbers each group's strands from the first
      number of its ID text ("21-30" → 21, 22, ...; "22-22" → 22, ...; overlapping ranges reach a strand of
      each group; a text without a dash, e.g. "21" or "", gives the group no numbers), not by counting through
@@ -764,8 +791,9 @@ item 22); deflections are integrated from the curvature at the analysis stations
 Eriksson's numbers only with Eriksson's own stations, which verify_all passes - the CLI and GUI use dt_solver's);
 the floor live load's deflection of a cracked member is taken with the cracked fraction of the whole
 combination (item 22); a double-tee strand group fills
-the first and last stems only; hollow-core results are reported per foot in Eriksson (dt_solver keeps whole-slab
-values; `per_foot` converts).
+the first and last stems only; a one-column strand group sits midway between its left and right column
+locations, as a one-column rebar group does (item 24); hollow-core results are reported per foot in Eriksson
+(dt_solver keeps whole-slab values; `per_foot` converts).
 
 
 ## Volume-change shortening (`checks/shortening.py`, double tees)

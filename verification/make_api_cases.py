@@ -358,6 +358,36 @@ def humidity(h):
     return lambda p: setattr(p.DesignCriteria.LossParameters, "Humidity", float(h))
 
 
+def strand_group(i, left=None, right=None, cols=None, rows=None, bottom=None, spacing=None, pull=None):
+    """Edit strand group i: column locations (from its own datums), columns, rows, bottom row, row
+    spacing, pull."""
+    def f(p):
+        g = p.Reinforcement.StrandGroups[i]
+        for obj, attr, v, cast in ((g.LeftColumnLocation, "Location", left, float),
+                                   (g.RightColumnLocation, "Location", right, float),
+                                   (g, "ColumnQuantity", cols, int), (g, "RowQuantity", rows, int),
+                                   (g.BottomRowLocation, "Location", bottom, float), (g, "RowSpacing", spacing, float),
+                                   (g, "PercentPull", pull, float)):
+            if v is not None:
+                setattr(obj, attr, cast(v))
+        print("   strand group", g.ID, "L", g.LeftColumnLocation.Location, "R", g.RightColumnLocation.Location,
+              "cols", g.ColumnQuantity, "rows", g.RowQuantity, "pull", g.PercentPull)
+    return f
+
+
+def typical_section(stem_side=None, **dims):
+    """Typical-section dimensions (setp) and, for a spandrel, the stem side ("Left" / "Right")."""
+    def f(p):
+        ts = p.ConcreteExtents.TypicalSection
+        if stem_side is not None:
+            import System
+            prop = ts.GetType().GetProperty("StemSide")
+            prop.SetValue(ts, System.Enum.Parse(prop.PropertyType, stem_side))
+        for k, v in dims.items():
+            setp(ts, k, v)
+    return f
+
+
 def girder_point_loads(p):
     """Two web point loads (composite dead + live), one near the quarter point, one past midspan."""
     from Eriksson.Core.Project.Beam import ConcentratedLoad
@@ -404,6 +434,8 @@ GIRDER_50 = (12.0, 27.0, 44.0, 96.0, 132.0, 133.0, 220.0, 347.5, 348.0, 455.0)
 SPANDREL_24 = (6.0, 13.0, 28.0, 47.5, 100.0, 144.0, 230.0)
 SPANDREL_40 = (8.0, 21.0, 40.0, 70.0, 155.5, 240.0, 333.0, 440.0)
 SPANDREL_30 = (5.0, 16.0, 33.0, 58.0, 121.0, 180.0, 247.0)
+SPANDREL_36 = (7.0, 19.0, 38.0, 66.0, 140.0, 216.0, 290.0, 397.0)
+GIRDER_58 = (14.0, 25.0, 40.0, 120.0, 140.0, 210.0, 290.0, 348.0, 470.0)
 
 CASES = {
     # strength and losses at discrete locations on the three girder products (more spans, loads, concrete)
@@ -434,6 +466,18 @@ CASES = {
         bearings(10.0, 30.0, 6.0, 10.0),
         ecc_point_loads((585.0, 3000.0, 4000.0, 18.0)),
         analysis_points(11.0, 12.0, 560.0, 565.0, 568.0, 575.0, 585.0))),
+    # cracked fraction f with the prestress's lateral bending (README 18): cracked spandrels (Class C), the
+    # force's lateral line off the strands' area centroid by the 0.11-pull ledge strands; a new section with
+    # the stem on the right, three pulls and a one-column ledge group with different column locations (it
+    # sits midway); an inverted tee with its bottom row off the vertical axis
+    "T-Spandrel 40ft cracked": ("T-Spandrel.ebf", combine(length(480), scale_loads(2.2), analysis_points(*SPANDREL_40))),
+    "T-Spandrel 36ft cracked stem right": ("T-Spandrel.ebf", combine(
+        typical_section("Right", StemThickness=9.0, StemHeight=64.0, FlangeWidth=7.0, FlangeThickness=12.0),
+        strand_group(0, left=9.0, right=2.0, pull=0.75),
+        strand_group(1, left=9.0, right=2.0, rows=3, bottom=12.0, spacing=30.0, pull=0.65),
+        strand_group(2, left=1.5, right=11.0, cols=1, rows=2, bottom=2.0, spacing=8.0, pull=0.15),
+        length(432), concrete(7000, 5000), scale_loads(1.5), analysis_points(*SPANDREL_36))),
+    "T-Inverted T eccentric strands": ("T-Inverted T.ebf", combine(strand_group(1, left=8.0), analysis_points(*GIRDER_58))),
     # user-defined analysis points (Eriksson Settings.AnalysisPoints)
     "T-Inverted T user points": ("T-Inverted T.ebf", analysis_points(37.3, 123.7, 301.1, 555.55)),
     "DT 50ft user points": ("DT 50ft 750.ebf", analysis_points(17.0, 88.8, 250.25)),

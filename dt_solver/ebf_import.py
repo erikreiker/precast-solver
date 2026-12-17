@@ -175,7 +175,9 @@ def strands_from(groups, shape):
             lc, rc = g["LeftColumnLocation"], g["RightColumnLocation"]
             xl = x_left + lc["Location"] if lc.get("Datum", 0) == 0 else x_right - lc["Location"]
             xr = x_right - rc["Location"] if rc.get("Datum", 1) == 1 else x_left + rc["Location"]
-            # a single column sits midway between the two column locations (probed: Eriksson's strand list)
+            # a one-column group sits midway between its left and right column locations, as a one-column
+            # rebar group does (probed: Eriksson's strand list; L 2 from the left and R 2 from the right of a
+            # 16 in spandrel put its transformed Cx / Iyy at a column x = 8, not 2; README 24)
             xs = [(xl + xr) / 2.0] if cols == 1 else [xl + (xr - xl) * k / (cols - 1) for k in range(cols)]
         first = group_first_id(g)
         k = 0
