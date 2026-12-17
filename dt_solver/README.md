@@ -468,7 +468,9 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    deflection's fr; flagged only when λ < 1),
    `stirrup_credit` ("eriksson" on import, "spacing" default; item 27), `slender_flexure_region`
    ("eriksson" on import, "none" default; item 10), `crack_control_cover` ("nearest" on import,
-   "tension_face" default; item 30). `crack_spacing_negative` ("eriksson" on import, "zero" default; item 30:
+   "tension_face" default; item 30), `topping_strands` ("inplace" on import, "none" default: a strand outside
+   the precast is an input error; item 24: a strand in the composite topping counted in place, flagged when
+   one is). `crack_spacing_negative` ("eriksson" on import, "zero" default; item 30:
    a negative Table 24.3.2 limit reported as computed instead of 0 - either way no spacing satisfies it) is
    Eriksson's reporting, not less conservative, and not flagged. With
    `cracked_prestress = "eriksson"` the cracking moment (1.2 Mcr) is Eriksson's staged one (never lower: the
@@ -929,7 +931,20 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    has 1.0, one over a stem 1.3), ψs = 0.8 for No. 6 and smaller. Probed on the DT cantilever's top bars (bar
    centre 0.5 / 0.75 / 1.0 / 1.5 in below the top, No. 4 / 5 / 6, 2 / 3 / 6 / 12 bars across): Eriksson's
    developed area `AsTension` exact at every point of every probe and case (DT 50 ft rebar φMn 0.13 % → 0.000 %,
-   DT 60 ft cantilever 0.55 % → 0.0003 %). Not probed: half the bar spacing as cb (never governing there).
+   DT 60 ft cantilever 0.55 % → 0.0003 %). A bar in the composite topping is developed within the topping (its
+   f'c, cb and ψt), and a bar in compression over ldc (ACI 25.4.9.2) - item 30.
+   Open: bar spacing in cb (ACI: half the centre-to-centre spacing of the bars being developed; dt_solver
+   leaves it out). Never governing on the probes above, but it does on the round-4 probe "PR IT haunch and
+   stem bars stacked" (inverted tee: two #6 in the haunch at (12, 35) / (28, 35) in and two #6 right below them
+   in the stem at y = 33 in, the precast's top at 34 in): near the far end, where both are in tension, Eriksson's
+   AsTension gives (cb + Ktr)/db = 1.0 for both groups - ld 41.95 in for the stem bars (0.075 × 60000 × 1.3 ×
+   0.8 × 0.75 / √7000), 42.69 for the haunch bars - where each alone (probes "PR IT stem bars y33
+   compression", "T-Inverted T topping bars haunch") has cb = 1.0 in, K = 1.33. Half the centre-to-centre
+   spacing (1.0 in) does not reach that, half the clear spacing ((2 − 0.75) / 2 = 0.625 in) does, and with it
+   every row of that probe but release As provided (Eriksson's K 1.0 also at release, when the haunch bars do
+   not exist yet) and the crack-control Δfps (0.15 %) comes within 0.1 %; one probe does not pin it (mesh
+   wires, a few inches apart, would move with it), so it is not implemented. The verification case of item 30
+   keeps its stem bars clear of the haunch bars.
 21. (Resolved) Torque diagram with a bearing set back from the member end: the member is restrained against
    twist at both bearings, so a torque between them divides in inverse proportion to its distance from each,
    and a torque on the overhang goes to the adjacent bearing in full (`SimpleBeam.torque`). The torque was
@@ -1029,9 +1044,27 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
      "H1b": prestress 3.7 % low, 33 values off, now none). Pinned by moving strands toward faces: the
      cut-off lies between 0.132 / 0.14 in (3/8 in strand, r = 0.1326), 0.17 / 0.18 (1/2 in, 0.1768),
      0.18 / 0.185 (0.52 in, 0.1838), 0.211 / 0.2125 (0.6 in, 0.2121) and 0.246 / 0.25 (0.7 in, 0.2475); a
-     re-entrant corner counts as concrete; the top of the precast counts where a topping or haunch covers it;
-     a strand above the precast (in a haunch or topping) is in the in-place analysis but not at release, and
-     dt_solver, with one strand set for every stage, leaves it out (warned).
+     re-entrant corner counts as concrete; the top of the precast counts where a topping or haunch covers it.
+   - A strand above the precast (in a haunch or topping; not physical - a pretensioned strand is cast in the
+     precast) is in Eriksson's in-place analysis but not at release, stripping, transportation, erection or
+     construction. In place it is in every result: the prestress force (Aps 6.944 in² against 6.51 at release
+     on the corpus case "HX IT ledges10-16 nodnc live25", two 0.6 in strands at 38 in in its 3 in topping over a
+     2 in haunch, the precast 34 in deep), Mzi = P (Cy_nc,gross − ycg of every strand), the in-place losses
+     (ES from fcir with every strand: 10,692 psi, fcir 1,580, against the construction stage's 12,239 / 1,809),
+     the composite transformed section (the topping strands at (Eps/Ec − n_top) A: CompositeTransformed.Area
+     1,252.3338 = 1,223.565 + 26.6155 of the precast strands + 2.1533 = 0.434 × 4.9615 of the two), φMn, the
+     cracked analysis, shear and the deflections; NonCompositeTransformed leaves them out. The earlier stages
+     are the member without them, but their transfer length is the one the same stage iterates with every
+     strand (release lt 35.2927 in, construction 35.342 - the precast strands alone give 34.92 / 35.05, which
+     left the release P near the ends 1.0 % high). dt_solver: `criteria.topping_strands = "inplace"` (.ebf
+     imports; default "none": a strand outside the precast is an input error) - the in-place stage with every
+     strand, the stages before it (and the construction-stage axial shortening) from `precast_solver()` (the
+     member without the topping steel, its per-stage lt taken from the full member), warned on import. Before:
+     dropped, 38 rows beyond 0.1 % on each of
+     "HX IT ledges10-16 nodnc live25" and its mirror "PR IT ledges16-10 nodnc live25" (in-place stresses 659 %,
+     total deflection 113 %, horizontal-shear Av 100 %, final P 10.5 %); now 2 each, the summary vuh / Vs
+     req'd of item 31's support round-off, as on "PR IT ledges10-16 top32" (the top strands inside the
+     precast; unchanged). Verification case "T-Inverted T ledges 10-16 topping strands" (the corpus case).
    - A single strand column sits midway between the group's left and right column locations, as a one-column
      rebar group does (Eriksson's strand list, and its transformed Cx and Iyy on the spandrel probes of item
      18; the importer took the left location before).
@@ -1179,9 +1212,44 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
      span): past 360 in Eriksson's spacing is 5/6 × the limit with cc = 0.69 in, the bars' cover; dt_solver
      (bars in tension only) took 2/3 and the strands' 1.75 in, 63.5 % low. Probes: the bars 0.25 in higher
      (cc 0.44 in) and starting at 400 in (2/3 and 1.75 in up to 400 in, 5/6 and 0.69 in past it), 67 points
-     each, all matched. Bars in the topping: the .ebf import drops them (it keeps bars inside the precast); a
-     probe with the cantilever's top bars in the topping shows Eriksson keeping them (5/6 and the
-     12(40000/fs) branch, cc ≤ 0.52 in, at the 19 points past 360 in) - open, no corpus case has them.
+     each, all matched.
+   - Bars in the topping (or haunch): Eriksson keeps them, and the .ebf import now does too (it dropped every
+     bar outside the precast). They act from the in-place stage on - not at release, handling or construction
+     (`precast_solver()`, item 24) - and in every composite check: φMn (sagging and hogging, d from the bottom
+     of the precast), the composite transformed section at (Es/Ec − n_top) A, the cracked analysis (Icr, Δfps)
+     at (Es/Ec − 1) A, like every other steel there (with n_top Icr was up to 0.7 % off, 0.0000 % with 1.0), the
+     5/6 factor and cc of the crack spacing, and the shear and horizontal-shear d. A one-row group sits midway
+     between its bottom row (from the bottom) and its top row measured from the top of the PRECAST: the r3 probe
+     "DT bars topping" (rows 33.5 in from the bottom and 1.0 in from the top of the 32 in precast) has its bar at
+     32.25 in (φMn exact there, 1.4–1.7 % off at 33.5 / 33.75). Rules, found on that probe and two built from it
+     (6 in topping, the bar 1 in above the precast "PR DT bars topping6 y33" and 1 in below the topping's top
+     "... y37"), each exact at every point:
+     - cc: the bar's clear cover to the nearest surface of the topping (and haunch) alone, its interface with
+       the precast a surface: 1.0 − 0.3125 = 0.6875 in on both probes (Eriksson's spacing is k(15(40000/fs) −
+       2.5 cc) with exactly that cc at every point past 360 in where the 12(40000/fs) branch does not hide it;
+       the composite's nearest surface would give 4.6875 in, the bottom face the strands' 1.75 in: 58 % off).
+     - Development (item 20's `bar_cover = "section"` rules, taken within the topping): the topping's f'c, cb
+       to the nearest topping surface, (cb + Ktr)/db within 1.0 .. 2.5, ψt from the topping concrete below the
+       bar. The #5 bars' ld: 35.577 in on "DT bars topping" (cb 0.25 in, K held at 1.0, f'c 4000: 0.075 × 60000
+       × 0.8 × 0.625 / 63.25), 22.236 on y33 (cb 1.0, K 1.6), fitted from φMn at the points inside it (the
+       precast's 5000 psi, K 2.5 and ψt 1.3 gave 16.55 in: φMn 0.75 % off).
+     - Bars in compression develop over ldc = max(0.02 fy / (λ√f'c) db, 0.0003 fy db, 8 in) (ACI 25.4.9.2), in
+       the topping's f'c for a topping bar - every bar, not only the topping's: "T-Inverted T topping bars
+       haunch" (two #6 in the haunch 1 in above the precast from 360 in, in the compression zone, c = 13.7 in;
+       a holdout of the rules above) gave 14.230 in = 0.02 × 60000 × 0.75 / √4000 (φMn 0.48 % off with the
+       tension ld); "PR IT stem bars y33 compression" (the same bars in the stem, 1 in below the top of the
+       7000 psi precast) 13.5 in = 0.0003 fy db (Eriksson's AsCompression 0.4693 = 0.88 × 7.2 / 13.5 at 7.2 in
+       past the bar end, exact; the tension ld, 31.5 in, was 0.28 % off in φMn). The same rule explains round 3's
+       spandrel with #5 top bars from 312 in (corpus "B1 / B2 / B3 SP x3 / x4 / x5": φMn 0.56 % off within about
+       20 in of the bar ends, now 0.0023 %) and moves 8 more corpus cases closer, none farther (the L beams
+       "HX LB partial top bars x3 / x5" and five "ho_lb50_*", the inverted tee "D4 50ft overhang bars pattern":
+       φMn, Vc, horizontal shear and torsion rows from up to 0.025 % to at most 0.0053 %). dt_solver's flexure
+       (sagging and hogging) develops each bar over ld where it is in tension and over ldc where it is in
+       compression - ACI 318-14, the default too.
+     Before: "DT bars topping" 21 rows beyond 0.1 % (hogging φMn −61.8 against 883.9 kip-ft, crack spacing
+     67.7 %), now none; the two probes and the holdout none (but item 31's support round-off on the inverted
+     tees). Verification case "T-Inverted T haunch bars compression" (the haunch bars from 360 in, the stem bars
+     from 400 in).
    - Sign: Eriksson reports k·min(15(40000/fs) − 2.5 cc, 12(40000/fs)) as computed, negative where
      2.5 cc > 15(40000/fs) (Δfps above about 138 ksi with cc 1.74 in); dt_solver reported 0 (no spacing
      satisfies the limit). Matched at every point of "spd_sec" (−0.01 to −0.32 in), "HO4 SP dead x5.5",
@@ -1215,12 +1283,12 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    was not) Eriksson takes the point as hogging, with item 5's d = h = 34 in instead of 0.8h = 27.2 in; its
    summary vuh and Vs req'd then come from the next point, 0.000174 L in (dt_solver, Mu = 0 at the support,
    keeps 0.8h: vuh 556.2 against 521.5 psi, Vs req'd 292.9 against 279.5 kip, conservative; the point rows
-   leave the support out and match). The corpus case itself keeps two other causes: its top strands, 2 in below
+   leave the support out and match). The corpus case itself had two other causes: its top strands, 2 in below
    the top of the 40 in base, sit at 38 in in the topping of the 34 in member, which Eriksson analyses in place
-   but not at release and dt_solver leaves out (item 24: final prestress force 10.5 %, losses 10.3 %, in-place
-   stresses, Icr, Δfps, Vc and deflections off); and its ledge strands at 9.5 in, 0.2 in clear below the 10 in
-   ledge's top, which Eriksson's crack-control cc takes (item 30's nearest-surface cover of the strands:
-   spacing 11.4 % off on the corpus case with the top strands at 32 in without it, within 0.1 % with it).
+   but not at release (item 24, now matched: verification case "T-Inverted T ledges 10-16 topping strands");
+   and its ledge strands at 9.5 in, 0.2 in clear below the 10 in ledge's top, which Eriksson's crack-control cc
+   takes (item 30's nearest-surface cover of the strands: spacing 11.4 % off on the corpus case with the top
+   strands at 32 in without it, within 0.1 % with it).
 32. (Resolved) Calculated Σx²y of ledger beams and spandrels (PCI Zia-Hsu torsion: Tmin = φ 0.5λ√f'c γ Σx²y,
    T'c, Ct = bw d / Σx²y, φTn,max, and through them Tc, the Vc reduction, At/s and Aℓ). A section that is a
    stem on a wider bottom flange - inverted tee, L beam, spandrel - is divided into rectangles both ways and

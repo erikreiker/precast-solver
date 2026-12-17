@@ -502,8 +502,13 @@ KNOWN.update({("T-Stadium Riser", k): "README 17: unsymmetric section, no cracke
 # free-end rule) instead of 0.8h = 27.2 in; its summary vuh / Vs req'd then come from the next point (dt_solver,
 # Mu = 0 at the support: 0.8h, vuh 556.2 against 521.5 psi, Vs req'd 292.9 against 279.5 kip; every point row in
 # tolerance). Round-off, not reproducible
-KNOWN.update({("T-Inverted T ledges 10-16 nodnc live25", k): "README 31: Eriksson's round-off end moment taken as "
-              "hogging (d = h at x = 0, L)" for k in ("vuh (psi)", "Vs req'd (kip)")})
+# The same member with its top strands in the topping (README 24) and with bars in the haunch and the stem
+# (README 30) has the same round-off end moments (identical Mz at x = 0, L; Eriksson's support vuh 444.9 psi =
+# 0.8 x 556.2): the summary vuh comes from x = 0.000174 L (531.2 psi) and, with the bars, from 0.99 L (545.0 psi),
+# where the point rows match
+KNOWN.update({(c, k): "README 31: Eriksson's round-off end moment taken as hogging (d = h at x = 0, L)"
+              for c in ("T-Inverted T ledges 10-16 nodnc live25", "T-Inverted T ledges 10-16 topping strands",
+                        "T-Inverted T haunch bars compression") for k in ("vuh (psi)", "Vs req'd (kip)")})
 # same cause in the shortening (dap section cut, self weight and V/S at the daps): up to 4 % on the flexure term
 KNOWN.update({("DT 50ft dapped modified", "shortening: " + k + s): "modify concrete extents: dap section cut "
               "not modelled in the member analysis" for s in ("", " (Eriksson P)") for k in (
