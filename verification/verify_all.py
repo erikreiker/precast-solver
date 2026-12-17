@@ -347,7 +347,8 @@ POINT_TOL = {"in-place stresses": 0.01, "phiMn along member": 0.001,
              "release As provided": 0.01, "horizontal shear vuh": 0.001,
              # Av required and At/s: the shear d of the transfer zone comes from the flexural strain
              # compatibility with Eriksson's strand curve (README 9, 19); seen <= 0.005 % / 0.027 %, were
-             # 0.38 % / 0.15 % ("T-Inverted T bearing" / "T-L Beam bearing") with the PCI curve
+             # 0.38 % / 0.15 % ("T-Inverted T bearing" / "T-L Beam bearing") with the PCI curve;
+             # "T-Inverted T setback 20 7" (d just past a 20 in set-back bearing) 0.0004 %, was 0.20 %
              "horizontal shear Av required": 0.001, "horizontal shear phiVnh max": 0.001,
              "torsion At/s required": 0.001, "torsion Al required": 0.001, "torsion Tc / Tmin": 0.001,
              "torsion Tu": 0.001, "torsion TuMax (slender)": 0.001, "torsion TuMax (ACI, Eriksson Ao)": 0.001,
@@ -379,14 +380,9 @@ KNOWN_ENVELOPE = {
     "delta fps (all Class C points)": 0.005, "Icr (cracked points)": 0.01,
 }
 # documented differences (README "Known differences"): reported as KNOWN, not FAIL
-KNOWN = {
-    ("DT 60ft cantilever", "phiVn along member"): "hogging zone at the interior support: Eriksson's shear d = h + "
-                                                  "tension-steel depth (47.9 in on a 32 in tee); dt_solver d = max(d, 0.8h)",
-    ("DT 60ft cantilever", "vuh (psi)"): "same shear d in the hogging zone",
-    ("DT 60ft cantilever", "horizontal shear vuh"): "same shear d in the hogging zone",
-    ("DT 60ft cantilever", "horizontal shear Av required"): "same shear d in the hogging zone",
-    ("DT 60ft cantilever", "horizontal shear phiVnh max"): "same shear d in the hogging zone (crack length = d)",
-}
+# (the hogging shear d of "DT 60ft cantilever", h + tension-steel depth, is matched by README item 5's option:
+# its phiVn, vuh and horizontal-shear rows are within tolerance, so they carry no KNOWN entry any more)
+KNOWN = {}
 
 
 # variants built from a base case (extra reinforcement) share its documented differences

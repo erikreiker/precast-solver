@@ -449,6 +449,9 @@ def load_ebf(path):
         # Eriksson's Vci where the dead load alone cracks the bottom fibre: Mcre = |Mcr - Md| instead of
         # ACI's negative value (not conservative; .ebf imports only, JSON / GUI default "aci")
         vci_mcre="eriksson",
+        # Eriksson's Vi = |Vu - Vd| where |Mu| > |Md| but |Vu| < |Vd| (0.9D combinations; ACI's Vi = 0
+        # there is lower; .ebf imports only, JSON / GUI default "aci")
+        vci_vi="eriksson",
         # Eriksson's cracked analysis (delta fps, crack control, Icr; README item 17): one strain profile
         # from decompression, fictitious topping force, its neutral-axis bisection (.ebf imports only)
         cracked_prestress="eriksson",

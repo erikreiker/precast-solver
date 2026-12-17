@@ -4047,6 +4047,53 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | discrete points: Mu, Vc, phiMn | 0.00% | ok |
 | discrete points: final losses | 0.00% | ok |
 
+## T-Inverted T setback 20 7
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 2404.6 | 2404.6 | +0.0 | ok |
+| phiMn (kip-ft) | 4579.7 | 4579.7 | -0.0 | ok |
+| Mu/phiMn | 0.524 | 0.524 | +0.000 | ok |
+| fps (ksi) | 244.8 | 244.8 | +0.0 | ok |
+| Vu (kip) | 244.9 | 244.9 | +0.0 | ok |
+| Vs req'd (kip) | 39.2 | 39.2 | +0.0 | ok |
+| vuh (psi) | 302.7 | 302.7 | +0.0 | ok |
+| ft any fibre (psi) | 566 | 566 | -0 | ok |
+| fc total (psi) | 1814 | 1814 | -0 | ok |
+| fc sustained (psi) | 1814 | 1814 | -0 | ok |
+| live defl (in) | -0.09 | -0.09 | -0.00 | ok |
+| total defl (in) | -0.12 | -0.12 | +0.00 | ok |
+| losses (%) | 17.0 | 17.0 | -0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
+| release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+| discrete points: Mu, Vc, phiMn | 0.00% | ok |
+| discrete points: final losses | 0.00% | ok |
+
 ## T-Inverted T top steel fy40
 
 | Quantity | dt_solver | Eriksson | Diff | Status |
