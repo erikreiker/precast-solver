@@ -607,8 +607,21 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
      (20.244140625 in, Icr 40087.4159 in⁴ both): under Eriksson's Mz dt_solver gives 19998.62 psi, and with
      Ec + 1 psi Eriksson itself gives 20001.33 psi and requires crack control (dt_solver 20000.70: the flags
      then agree). `verify_all.py` reports such a flag difference KNOWN (`at_20ksi`: both programs Class C at the
-     point, their Δfps on either side of 20 ksi and within the Δfps rows' 0.1 % of each other); every other
-     flag difference fails (that case: 1 point, KNOWN).
+     point, their Δfps on either side of 20 ksi and within the Δfps rows' 0.1 % of each other; that case: 1
+     point, KNOWN). The flag's other threshold, the Class T limit (Eriksson's flag is exactly "Class C and Δfps
+     > 20 ksi" at all 373571 in-place points of the suite and corpus), follows the same round-off through the
+     bottom tension: "DT 60ft class C boundary point load" (the round 4 holdout "HO DT60 pt classC": 60 ft double
+     tee, line live load halved, a 4.105 kip live point load at 0.41L) at 0.42L under 1.0D + 1.0L, Eriksson's Mz
+     4.3e-6 above statics, its bottom tension 848.5386 psi (Class C, crack control; Δfps 41246.06) against
+     dt_solver's 848.5281 under the 848.5281 psi limit (Class T, Δfps 41245.26; 41246.02 under Eriksson's Mz);
+     with Ec + 2, + 3, − 2 or − 3 psi Eriksson's own tension falls to 848.48–848.52 psi and it gives Class T
+     and no crack control (Ec ± 1, ± 5: 848.53–848.54, Class C). `verify_all.py` reports such a flag
+     difference KNOWN too (`at_class_t`: both Δfps above 20 ksi, Eriksson's class following its own bottom
+     tension at the point - ServiceClass "C" exactly where Tension > ClassTTensionLimit, not so at 50 points of
+     one hogging case whose class another fibre decides - and the two bottom stresses on either side of the
+     limit and within 0.1 % of it of each other; that case: 1 point, KNOWN). Every other flag difference fails
+     (the corpus's round 3 holdout "DT bars topping", bottom stresses 2.2 psi or 0.26 % apart with Eriksson's
+     moment within 5e-6 of statics, still fails).
    - Unsymmetric sections (item 18) get no cracked analysis: "T-Stadium Riser" (Δfps up to 1.3 ksi in
      Eriksson, Class U) reports none.
    - Hogging: beyond a bearing set back from the end and over a cantilever's support Eriksson also reports a
