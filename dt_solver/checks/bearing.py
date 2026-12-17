@@ -7,8 +7,11 @@ Per bearing point (the support reaction divided by the number of bearing points,
   Vu      factored reaction of the combination                      sum(factor x unfactored reaction)
   VuSus   its dead ("sustained") part                               sum over the dead cases (+ roof when roof
                                                                     is not treated as live)
-  Vs      unfactored service reaction: the dead cases always, other cases when their factor is non-zero
-          (reported only)
+  Vs      unfactored service reaction: the dead cases always, other cases when their factor is non-zero,
+          with the factor's sign (-E subtracts the seismic reaction); Eriksson (.ebf imports):
+          vs_roof_always - the roof reaction in every combination, whatever its factor; vs_as_loaded - every
+          other case with a non-zero factor as loaded, whatever the factor's sign, the seismic reaction
+          reversed in the -E twins only (reported only)
   (dapped ends with Eriksson's "modify concrete extents": the dap concrete is removed from the self
    weight and the crack planes are taken on the nib above the dap: h = depth - dap height, b measured at
    dap height + 1 % of h)
@@ -45,6 +48,8 @@ Units: lb, in, psi inside; to_dict / from_dict use in, ksi.
 import math
 from dataclasses import dataclass, field
 
+from ..model import SEISMIC_TWIN_SUFFIX
+
 NAME = "bearing"
 TITLE = "Bearing at the supports (PCI bearing on concrete, end-region reinforcement)"
 INTRO = ("Bearing pad stress on plain concrete and the end reinforcement (shear friction across the vertical "
@@ -78,6 +83,9 @@ class Options:
     mu_e_max: float = 3.4
     phi_bearing: float = 0.65
     phi_shear_friction: float = 0.75
+    vs_roof_always: bool = False     # Eriksson (.ebf imports): the roof reaction is in Vs of every combination
+    vs_as_loaded: bool = False       # Eriksson (.ebf imports): Vs takes the cases as loaded, not with the factor's
+                                     # sign; only the -E twins reverse the seismic reaction
 
 
 FIELDS = [
@@ -113,6 +121,15 @@ FIELDS = [
      "group": "Advanced", "advanced": True, "help": "Strength reduction factor for bearing."},
     {"key": "phi_shear_friction", "label": "phi (shear friction)", "unit": "-", "type": "number", "default": 0.75,
      "group": "Advanced", "advanced": True, "help": "Strength reduction factor for the reinforcement."},
+    {"key": "vs_roof_always", "label": "Roof always in the service reaction", "type": "bool", "default": False,
+     "group": "Advanced", "advanced": True,
+     "help": "Eriksson Beam: the reported service reaction Vs carries the roof load in every combination "
+             "(reported only; .ebf imports turn it on)."},
+    {"key": "vs_as_loaded", "label": "Service reaction as loaded", "type": "bool", "default": False,
+     "group": "Advanced", "advanced": True,
+     "help": "Eriksson Beam: the reported service reaction Vs adds each load case of a combination as loaded, "
+             "whatever the sign of its factor; only the reversed-seismic (-E) combinations subtract the "
+             "seismic reaction (reported only; .ebf imports turn it on)."},
 ]
 
 
@@ -122,7 +139,8 @@ def to_dict(o):
             "bearing_points": int(o.bearing_points), "friction_coeff": o.friction_coeff, "nu_vu": o.nu_vu,
             "a1_a2": o.a1_a2, "concrete_type": o.concrete_type, "fy_ksi": o.fy / 1000.0,
             "override_cr": bool(o.override_cr), "cr": o.cr, "ld_in": o.ld, "mu_e_max": o.mu_e_max,
-            "phi_bearing": o.phi_bearing, "phi_shear_friction": o.phi_shear_friction}
+            "phi_bearing": o.phi_bearing, "phi_shear_friction": o.phi_shear_friction,
+            "vs_roof_always": bool(o.vs_roof_always), "vs_as_loaded": bool(o.vs_as_loaded)}
 
 
 def from_dict(d):
@@ -141,7 +159,9 @@ def from_dict(d):
                    override_cr=bool(d.get("override_cr", False)), cr=float(d.get("cr", 1.0)),
                    ld=float(d.get("ld_in", 21.0)), mu_e_max=float(d.get("mu_e_max", 3.4)),
                    phi_bearing=float(d.get("phi_bearing", 0.65)),
-                   phi_shear_friction=float(d.get("phi_shear_friction", 0.75)))
+                   phi_shear_friction=float(d.get("phi_shear_friction", 0.75)),
+                   vs_roof_always=bool(d.get("vs_roof_always", False)),
+                   vs_as_loaded=bool(d.get("vs_as_loaded", False)))
 
 
 def from_ebf(p, member):
@@ -160,7 +180,7 @@ def from_ebf(p, member):
                    a1_a2=float(br.get("A1A2Ratio", 1.0) or 1.0), override_cr=bool(br.get("OverrideCr", False)),
                    cr=float(br.get("UserDefinedCrValue", 0.0) or 0.0),
                    concrete_type=EBF_CONCRETE.get(int(pre.get("ConcreteType", 2)), "normalweight"),
-                   fy=float(steel.get("Yield", 60000.0)))
+                   fy=float(steel.get("Yield", 60000.0)), vs_roof_always=True, vs_as_loaded=True)
 
 
 # ---------------------------------------------------------------- geometry
@@ -245,6 +265,22 @@ def design(opts, pad, Vu, VuSus, Vs, fc, b, h, label=""):
             "reinforcement_required": reinf, "confinement_required": conf}
 
 
+def _vs_term(opts, case, factor, reaction, dead, label):
+    """One load case's part of the service reaction Vs of a combination. The dead cases always; the others when
+    the combination's factor is non-zero, with the factor's sign (a "-E" combination takes the seismic reaction
+    off). Eriksson (.ebf imports, README "Bearing design"): the roof reaction in every combination
+    (vs_roof_always), and the cases as loaded whatever the sign of their factor - a user combination with a
+    negative wind, live, roof or seismic factor still adds that reaction - the seismic reaction reversed in the
+    -E twins only (vs_as_loaded; r4 holdouts "T-Spandrel HO4 / HO7")."""
+    if dead or (case == "R" and opts.vs_roof_always):
+        return reaction
+    if factor == 0:
+        return 0.0
+    if opts.vs_as_loaded:
+        return -reaction if case == "E" and label.endswith(SEISMIC_TWIN_SUFFIX) else reaction
+    return reaction if factor > 0 else -reaction
+
+
 def run(solver, res, opts):
     """Bearing design at both supports for every included strength combination. Returns
     {"start": {"rows": [...], "governing": row}, "end": {...}, "b": .., "h": ..}."""
@@ -263,8 +299,7 @@ def run(solver, res, opts):
             f = {k: solver.combo_factor(cb, k) for k in cases}
             Vu = sum(f[k] * R[k][i] for k in cases) / n
             VuSus = sum(f[k] * R[k][i] for k in dead) / n
-            # service reaction: the dead cases always, the others when the combination includes them
-            Vs = sum(R[k][i] for k in cases if f[k] != 0 or k in dead) / n
+            Vs = sum(_vs_term(opts, k, f[k], R[k][i], k in dead, cb.label) for k in cases) / n
             rows.append(design(opts, pad, Vu, VuSus, Vs, fc, bs, hs, cb.label))
         gov = max(rows, key=lambda r: (r["utilization"], r["As"])) if rows else None
         out[side] = {"rows": rows, "governing": gov, "b": bs, "h": hs,

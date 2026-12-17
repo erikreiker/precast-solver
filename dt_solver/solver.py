@@ -672,12 +672,13 @@ class DoubleTeeSolver:
         where that clear spacing is at least 2 db and the clear cover at least db, else 1.0. A bar in the
         composite topping: its surface distance and the concrete below it within the topping (and haunch)
         alone - its interface with the precast is a surface (Eriksson: probes "PR DT bars topping6 y33 / y37",
-        README 30)."""
+        README 30). A mesh wire is developed on its cover alone (no neighbour; it still counts as a neighbour of
+        the bars; README 39)."""
         if getattr(self.c, "bar_cover", "fixed") != "section":
             return None
         at = b.start if at is None else at
         cache = self.__dict__.setdefault("_bar_cover_cache", {})
-        key = (b.x, b.y, b.diameter, b.start, b.end, at)
+        key = (b.x, b.y, b.diameter, b.kind, b.start, b.end, at)
         if key not in cache:
             g = self.geom
             if self.in_topping(b.y) and shp.in_concrete(self.top_polys, (), b.x, b.y):
@@ -690,8 +691,8 @@ class DoubleTeeSolver:
                 surface = shp.surface_distance(polys, voids, b.x, b.y)
                 clear = math.inf
                 # the neighbours: the member's bars, those in the topping too even before it is cast
-                # (precast_solver's _neighbour_bars; README 20)
-                for o in getattr(self, "_neighbour_bars", None) or self.dt.bars:
+                # (precast_solver's _neighbour_bars; README 20); none for a mesh wire (README 39)
+                for o in (getattr(self, "_neighbour_bars", None) or self.dt.bars) if b.kind != "mesh" else ():
                     dist = math.hypot(o.x - b.x, o.y - b.y)
                     if dist > 1e-6 and o.start - 1e-6 <= at <= o.end + 1e-6:
                         clear = min(clear, dist - b.diameter / 2 - o.diameter / 2)

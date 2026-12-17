@@ -157,7 +157,11 @@ code class is `PciDesignHandbook_7th.BearingChecks`), as Eriksson Beam v5.3 repo
   Cr = (s·w/200)^(Nu/Vu); φBn = 0.65·0.85 f'c Cr A1 √(A2/A1); reinforcement required when Vu > φBn;
   confinement steel required when Vu > 2·0.65·0.85 f'c A1; Avf = Vu/(φ fy μe), An = Nu/(φ fy), As = Avf + An,
   Ash = As/μe (= As fy/(μe fys)); μe = φ·1000 λ Acr μ / Vu ≤ 3.4 with Acr = b·h (full depth incl. haunch and
-  topping); Acr for the horizontal crack = b·ld (reported); Vs = unfactored service reaction (reported).
+  topping); Acr for the horizontal crack = b·ld (reported); Vs = unfactored service reaction (reported): the
+  dead cases always, the other cases when the combination's factor is non-zero, with its sign (a −E
+  combination subtracts the seismic reaction); options (.ebf imports; JSON defaults off): `vs_roof_always` adds
+  the roof reaction to every combination's Vs, `vs_as_loaded` takes the other cases as loaded whatever the
+  sign of their factor, the seismic reaction reversed only in the −E twins the import adds.
 - **Eriksson's rules found by probing** (not obvious from the Handbook): Eriksson's s·w in Cr = min(lb²/2, 9 in²)
   (lb = bearing length; the bearing width does not enter; Cr = 1 when Nu = 0); √(A2/A1) is not capped at 2;
   φ = 0.65 / 0.75 fixed (not the member's resistance factors); μe cap 3.4 whatever μ (unlike the dap); λ from the
@@ -165,13 +169,23 @@ code class is `PciDesignHandbook_7th.BearingChecks`), as Eriksson Beam v5.3 repo
   fy = rebar yield; ld = 21 in fixed; b = section width at 1 % of the depth above the bottom, except tees:
   (n − 1)(s/2 + bw) for n stems at spacing s (bw = one stem's width there), bw/2 for a single stem; Eriksson's
   "Utilization" field holds −φBn/Vu when no reinforcement is needed and As = Avf + An (in²) when it is
-  (dt_solver reports Vu/φBn plus that value); Vs counts the dead cases even when a combination has no dead factor
-  for roof. With a dap and "modify concrete extents" the dap concrete leaves the self weight and the crack planes
-  are taken on the nib (h − dap height).
+  (dt_solver reports Vu/φBn plus that value); Vs counts the dead cases even when a combination has no dead factor,
+  and the roof reaction in every combination whatever its factor and whether roof is treated as live
+  (`vs_roof_always`; r4 discovery cases "T-Inverted T R4 C6 ..." / "C8 ...": 1.4D's Vs was 10.1 % / 7.7 % low
+  without the roof; probe with ledge roof and seismic loads and the seismic combinations on: roof in 1.4D and
+  0.9D ± 1.0E, the seismic reaction subtracted in the −E twins - all exact). A negative factor the user gives a
+  combination does not change the sign (`vs_as_loaded`): r4 holdouts on a spandrel (one ledge, unequal end
+  reactions, upward seismic load) with 0.9D − 1.0W, 1.2D − 0.5L + 0.5R, 1.2D + 1.0L − 1.6R and 0.9D − 1.0E:
+  Eriksson's Vs adds the wind, live, roof and seismic reactions as loaded in those combinations and reverses the
+  seismic reaction only in the −E twins (an upward seismic load: D + R + |E| there) - exact; with the factor's
+  sign Vs was up to 108 % off (L), 17.6 % (W), 22 % (E). Exact on an L beam and a double tee (2 stems) with roof
+  and seismic loads too. With a dap and "modify concrete
+  extents" the dap concrete leaves the self weight and the crack planes are taken on the nib (h − dap height).
 - **Verified**: every quantity of every combination at both ends of all cases (`verification\extract_bearing.py`,
   `check_bearing.py`) plus `DT 50ft bearing pads`, `T-Inverted T bearing`, `T-L Beam bearing`,
   `T-Spandrel bearing` (`verification\cases_bearing.py`: small pads, Cr below its cap, reinforcement and
-  confinement required, μe below its cap, offset supports, Nu/Vu, A1/A2, Cr override).
+  confinement required, μe below its cap, offset supports, Nu/Vu, A1/A2, Cr override) and `T-Inverted T bearing
+  roof seismic` (`make_api_cases.py`: Vs with roof and ±E).
 
 ## Verification against Eriksson Beam
 
@@ -1262,6 +1276,10 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    solver of the early stages takes the member's whole bar list for the neighbours, `_neighbour_bars`): 11 of
    its rows over 0.1 % before (release As provided 33 %, horizontal shear Av required 25.6 %, Vcw / φVn /
    φVnh 1.39 %, φMn 0.24 %), 2 with it - the summary Vs req'd (4.8 %) and vuh (2.7 %), unchanged, open.
+   The girders discovery of round 4 found the same rule independently (item 39: its probes and holdouts,
+   the verification cases "T-Inverted T bars neighbour spacing" and "T-Inverted T bars clear spacing table"),
+   and that a mesh wire is developed on its cover alone (no neighbour), while it counts as a neighbour of the
+   bars beside it.
 21. (Resolved) Torque diagram with a bearing set back from the member end: the member is restrained against
    twist at both bearings, so a torque between them divides in inverse proportion to its distance from each,
    and a torque on the overhang goes to the adjacent bearing in full (`SimpleBeam.torque`). The torque was
@@ -1954,6 +1972,63 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    imports; dt_solver still checks Vs required against 8√f'c bw d either way); default `"cap"`. Verification
    case "T-Spandrel 20ft sandLW Vs over max setback pattern" (R4-08 sand-lightweight on set-back bearings with
    pattern live load: also the slender TuMax without λ, item 23, and the span / overhang patterns, item 29).
+39. (Resolved for .ebf imports) Bar spacing in the development length (`bar_cover = "section"`, item 20).
+   Eriksson's cb is the lesser of the cover (item 20) and half the CLEAR spacing (centre distance less both
+   half diameters) to the nearest other bar or mesh wire of any group (strands do not count) that is present
+   at the end the bar develops from; each end of a bar has its own. Found on the r4 discovery case "T-Inverted
+   T R4 C5 40ft bars partial top ledge mesh cracked" (inverted tee, #5 top bars 2..120 / 360..478 in at y 37
+   beside vertical stem mesh with a wire 2.83 in away): Eriksson's release development length of the top bars
+   22.68 in, dt_solver's 17.44 (= 2.5 / 1.922: cb = (2.828 − (0.625 + 0.226)/2)/2 = 1.2015 in to the mesh
+   wire, not the 3 in cover); release As provided 25.7 % off, in place the shear d and φMn near the ends
+   (Vc / Vcw / φVn 0.86 %, horizontal shear Av 4.1 %, φMn 0.21 %). Probes (inverted tee, f'c 7000 / f'ci
+   4500, release ld backed out of `ProvidedTensionSteel`, in place of `AsTension`):
+   - two #5 top bars 2.5 in apart, nothing else near: (cb + Ktr)/db = 1.5 - half the clear spacing (0.9375 in),
+     not half the centre spacing (2.0) nor the cover (2.5);
+   - #4 neighbours 2.5 in beside the #5 bars from 2 to 120 in only: the #5 bars' start develops with K 1.55
+     (ld 28.13 in at release), their end at 478 in - no #4 there - with K 2.5 (17.44 in): per bar end;
+   - #4 neighbours from 10 to 120 in and from 466 in to the end: the #5 start (no neighbour at 2 in) K 2.5
+     although a neighbour starts inside its development length, the #5 end (neighbour present at 478) K 1.55:
+     the bars present AT the bar end count.
+   All probes and C5 exact at every point afterwards (no row over 0.1 %). JSON default ("fixed", K = 2.5)
+   unchanged. Verification case "T-Inverted T bars neighbour spacing" (the third probe plus bottom #6 pairs
+   3.5 in apart, K 1.83).
+   Holdout correction (r4 holdouts): the lower bound of (cb + Ktr)/db is ACI's simplified Table 25.4.2.2, not a
+   fixed 1.0 - Eriksson uses the lesser ld of 25.4.2.3 and the table: K = min(2.5, max(cb/db, Ks)), Ks = 1.5
+   (the table's 1/25 for No. 6 and smaller, 1/20 for No. 7 and larger) where the clear spacing to the nearest bar
+   present at the bar end is at least 2 db and the clear cover (cover − db/2) at least db, else 1.0 (3/50, 3/40);
+   Ktr = 0 and the table's first row (clear spacing ≥ db with code-minimum stirrups) is not used, even with
+   stirrups provided. Mesh wires are developed on their cover alone (no neighbour; ld = max(ACI, 2 × cross-wire
+   spacing, 8 in) as before); they still count as neighbours of bars. Evidence (release ld backed out of
+   `ProvidedTensionSteel`; each holdout varied one thing the investigation's probes held fixed):
+   - a vertical stack of two #6 (2.5 in apart, clear 1.75 in = 2.33 db) on an inverted tee: K 1.5 at both ends
+     (ld 34.88 in), not half the clear spacing's 1.167 (44.85 in) nor the cover's 2.5;
+   - double tee flange bars: #5 bars 2 in from a #4 (clear 1.44 in ≥ 2 db, cover 1.0 in): K 1.5 for both (half
+     the clear spacing 1.15 / 1.44); four #4 at 2 in: 1.5 either way;
+   - #7 pair 1.5 in apart (clear 0.625 in < db) on an L beam: K 1.0 (half the clear spacing 0.357);
+   - #6 pair 1.75 in apart (clear 1.0 in = 1.33 db): K 1.0 - with no stirrups and with #4 stirrups at 6 in
+     provided (the table's first row would give 1.5, Ktr = 40 Atr/(s n) about 2.44);
+   - a vertical stem mesh wire with a #8 bar 1.0 in from it (L beam) or a #4 bar 0.5 in from it (inverted tee) at
+     the wire's end: the wire develops over 12 in (2 × 6 in cross wires) as without the bar; the bars develop
+     with K 1.0 from the wire;
+   - one #4 beside only one of a pair of #5 bars (inverted tee, at each end): the neighbour sets K for that bar
+     alone (per bar, not per group).
+   With the per-end fixed floor 1.0 the holdouts were up to 12.9 % off (release As provided; φVn 0.67 %, φMn
+   0.22 %); after the correction all of them, the probes, C5 and the corpus are exact (rows identical).
+   Verification case "T-Inverted T bars clear spacing table" (the stack, the 1.33 db pair, the wire beside a
+   bar). Not probed: bars across a void, lap splices (two bars ending at the same point), Ktr from ties around
+   bars in a flange.
+40. (Not modelled; warned) A line load entered backwards - its start past its end along the member, e.g. the
+   End datum with start 50 / end 400 in. dt_solver applies it over its span (the import swaps the ends);
+   Eriksson Beam v5.3 applies it by its analysis points: probes (624 in inverted tee, D 200 + Dnc 1500 plf at
+   −16 in) give identical results for "start 224 / end 574 from the start" and "start 400 / end 50 from the
+   end" (both exact in dt_solver), and identical - but different - ones for "start 50 / end 400 from the end"
+   and "start 574 / end 224 from the start": the torque then takes the load only from the first analysis point
+   after 224 in to the last one before 574 in (224.5 .. 573.5 with points every 0.5 in there; 224.64 .. 567.84
+   with the default grid), the shear a different amount again (part of the interval before the start). The
+   effect depends on the analysis-point grid - no code rule; on the discovery case "T-girder template R4 C16"
+   (built that way first) reactions up to 0.6 %, Tu 2.3 % off and every threshold quantity after them
+   (torsion design on/off, Vci, horizontal shear). The import warns ("entered backwards ... enter it
+   start-to-end"); the discovery case was rebuilt start-to-end (exact).
 
 Other Eriksson options reproduced: user analysis points (`Settings.AnalysisPoints` → `extra_points_in`, rows
 flagged `user_point`; values at the points match Eriksson), pattern live load on ledges

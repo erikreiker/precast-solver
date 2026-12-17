@@ -13,7 +13,7 @@ from eriksson_beam import codec  # noqa: E402
 
 from .model import (Concrete, Criteria, DeflectionMultipliers, DoubleTee, HandlingStage,
                     LineLoad, LoadCombination, LossOptions, MildBar, PointLoad, PointMoment, Strand, StrandSteel, StirrupZone,
-                    Topping, MildSteel)
+                    Topping, MildSteel, SEISMIC_TWIN_SUFFIX)
 from .shapes import DoubleTeeShape, HollowCoreShape, LedgerShape, RiserShape, SpandrelShape
 
 
@@ -618,6 +618,14 @@ def load_ebf(path):
         w1 = {k: v / 12.0 for k, v in _case_values(e, roof_as_live).items()}
         e0, e1 = s.get("Eccentricity", 0.0) or 0.0, e.get("Eccentricity", 0.0) or 0.0
         if x1 < x0:
+            # a load entered backwards (its start lies past its end along the member, e.g. End-datum start 50 /
+            # end 400): Eriksson Beam v5.3 applies it by its analysis points -- its torsion takes the load only
+            # from the first analysis point after the span start to the last one before the span end, its shear
+            # differently again; entered start-to-end the same load is exact (r4 probes, README item 40).
+            # dt_solver applies it over its span.
+            top_warn.append(f"line load {len(line_loads)} is entered backwards (start at {x0:g} in, end at {x1:g} in "
+                            "from the member start): Eriksson Beam applies such a load only between the analysis "
+                            "points inside it, dt_solver over its whole span; enter it start-to-end")
             x0, x1, w0, w1, e0, e1 = x1, x0, w1, w0, e1, e0
         line_loads.append(LineLoad(x0, x1, w0, w1, e0, e1))
     for cl in sm.get("ConcentratedLoads", []) or []:
@@ -657,7 +665,7 @@ def load_ebf(path):
             if c.factors.get("E"):
                 f = dict(c.factors)
                 f["E"] = -f["E"]
-                out.append(LoadCombination(c.label + " (-E)", f, c.include))
+                out.append(LoadCombination(c.label + SEISMIC_TWIN_SUFFIX, f, c.include))
         return out
 
     sr = dc["ServiceabilityRequirements"]

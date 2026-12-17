@@ -181,6 +181,11 @@ class LoadCombination:
     include: bool = True
 
 
+# label suffix of the seismic twin an .ebf import adds for every combination with a seismic factor (Eriksson runs
+# each one with the seismic load reversed); the bearing check's Eriksson service reaction keys on it
+SEISMIC_TWIN_SUFFIX = " (-E)"
+
+
 @dataclass
 class HandlingStage:
     include: bool = True

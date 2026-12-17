@@ -41,11 +41,12 @@ def harped_1pt(p):
 
 
 def bars(p, size, rows, cols, bottom, top, left, right, start=2.0, end=2.0, bottom_datum="Bottom", top_datum="Top",
-         start_cond=None, end_cond=None):
+         start_cond=None, end_cond=None, start_datum=None, end_datum=None):
     """Rebar group: rows evenly from `bottom` to `top` (heights measured from the given datums),
     columns evenly from `left` (from the left edge) to `right` (from the right edge), along the
-    member from `start` (from the start) to `end` (from the end); start_cond / end_cond: the bar-end
-    condition by name (Straight, Headed, Hook90, Hook180, MechanicallyAnchored)."""
+    member from `start` (from the start) to `end` (from the end; start_datum / end_datum "Start" or "End"
+    measure them from the other end); start_cond / end_cond: the bar-end condition by name (Straight,
+    Headed, Hook90, Hook180, MechanicallyAnchored)."""
     from Eriksson.Core.Project.Beam import Rebar
     rb = Rebar()
     rb.Size = getattr(type(rb.Size), size)
@@ -61,6 +62,10 @@ def bars(p, size, rows, cols, bottom, top, left, right, start=2.0, end=2.0, bott
     rb.TopRowLocation.Location = top
     rb.LeftColumnLocation.Location, rb.RightColumnLocation.Location = left, right
     rb.StartPosition.Location, rb.EndPosition.Location = start, end
+    if start_datum:
+        rb.StartPosition.Datum = getattr(type(rb.StartPosition.Datum), start_datum)
+    if end_datum:
+        rb.EndPosition.Datum = getattr(type(rb.EndPosition.Datum), end_datum)
     p.Reinforcement.Rebar.Add(rb)
 
 
@@ -124,6 +129,21 @@ def dt_mesh(p):
     m.StartPositionInCrossSection = m.EndPositionInCrossSection = 4.0
     m.LineWire.Spacing = 6.0
     p.Reinforcement.Mesh.Add(m)
+
+
+def mesh_vertical(x, bottom=3.0, top=3.0, spacing=6.0, start=2.0, end=2.0):
+    """A vertical mesh sheet at x (from the left edge), wires from `bottom` (above the bottom) to `top` (below the
+    top) at `spacing`, along the member from `start` (from the start) to `end` (from the end)."""
+    def f(p):
+        from Eriksson.Core.Project.Beam import Mesh
+        m = Mesh()
+        m.Orientation = type(m.Orientation).Vertical
+        m.Elevation = float(x)
+        m.StartPositionInCrossSection, m.EndPositionInCrossSection = float(bottom), float(top)
+        m.StartPositionDownLength, m.EndPositionDownLength = float(start), float(end)
+        m.LineWire.Spacing = float(spacing)
+        p.Reinforcement.Mesh.Add(m)
+    return f
 
 
 def dt60_rebar(p):
@@ -618,6 +638,43 @@ def no_line_wind(p):
             ld.Pressure = 0.0
             ld.Suction = 0.0
     print("   line wind removed")
+
+
+def keep_line_loads(*idx):
+    """Keep only the distributed loads at these indices."""
+    def f(p):
+        dl = p.StructuralModel.DistributedLoads
+        keep = [dl[i] for i in idx]
+        dl.Clear()
+        for d in keep:
+            dl.Add(d)
+    return f
+
+
+def full_line_load(ecc, **plf):
+    """A full-length distributed load (plf) at eccentricity ecc: D, Dnc, L, R (roof), W, E (seismic)."""
+    keys = {"D": "DeadComposite", "Dnc": "DeadNonComposite", "L": "Live", "R": "Roof", "W": "Pressure",
+            "E": "Seismic"}
+
+    def f(p):
+        from Eriksson.Core.Project.Beam import DistributedLoad
+        d = DistributedLoad()
+        for ld, datum in ((d.StartLoad, "Start"), (d.EndLoad, "End")):   # 0 in from the start to 0 from the end
+            ld.Datum = getattr(type(ld.Datum), datum)
+            ld.Location = 0.0
+            ld.Eccentricity = float(ecc)
+            for k, v in plf.items():
+                setattr(ld, keys[k], float(v))
+        p.StructuralModel.DistributedLoads.Add(d)
+    return f
+
+
+def seismic_combinations(p):
+    """Switch on every service and strength combination with a seismic factor."""
+    for kind in ("ServiceCombinations", "StrengthCombinations"):
+        for c in getattr(p.DesignCriteria, kind):
+            if c.E != 0:
+                c.IncludeCombination = True
 
 
 def ecc_point_loads(*specs):
@@ -1232,6 +1289,52 @@ CASES = {
         lambda p: bars(p, "US_Rebar_5", 1, 1, 4.5, 4.5, 21.0, 26.0 - 21.0, 150.0, 2.0, bottom_datum="Top"),
         analysis_points(40.0, 45.0, 50.0, 55.0, 60.0, 65.0, 70.0, 75.0, 90.0, 100.0, 120.0, 130.0, 140.0, 145.0, 150.0,
                         155.0, 160.0, 170.0, 180.0, 200.0, 250.0, 258.0, 262.0, 280.0, 290.0, 300.0, 306.0))),
+    # bar development (README 20 / 39): cb is also at most half the clear spacing to the nearest bar present at
+    # the end the bar develops from. Inverted tee, 40 ft, loads x1.5: two #5 top bars full length; #4 top bars
+    # 2.5 in beside them (clear 1.94 in) from 10 to 120 in - they start inside the #5 bars' development length
+    # and do not count there (K 2.5, release ld 17.44 in) - and from 466 in to the end, where they do (K 1.55,
+    # ld 28.13 in); two pairs of #6 bottom bars 3.5 in apart (K 1.375 / 0.75 = 1.83)
+    "T-Inverted T bars neighbour spacing": ("T-Inverted T.ebf", combine(
+        length(480), concrete(7000, 4500), scale_loads(1.5),
+        lambda p: bars(p, "US_Rebar_6", 1, 2, 7.0, 33.0, 16.0, 16.0),
+        lambda p: bars(p, "US_Rebar_6", 1, 2, 7.0, 33.0, 12.5, 12.5),
+        lambda p: bars(p, "US_Rebar_5", 1, 2, 37.0, 3.0, 12.0, 12.0, start_datum="Start", end_datum="End"),
+        lambda p: bars(p, "US_Rebar_4", 1, 2, 37.0, 3.0, 14.5, 14.5, 10.0, 120.0, start_datum="Start",
+                       end_datum="Start"),
+        lambda p: bars(p, "US_Rebar_4", 1, 2, 37.0, 3.0, 14.5, 14.5, 466.0, 2.0, start_datum="Start",
+                       end_datum="End"),
+        analysis_points(4.0, 6.0, 8.0, 9.5, 10.5, 12.0, 14.0, 16.0, 20.0, 24.0, 28.0, 450.0, 456.0, 460.0,
+                        464.0, 465.5, 467.0, 470.0, 473.0, 476.0))),
+    # bearing service reaction Vs (README "Bearing design"): Eriksson's carries the roof reaction in every
+    # combination (1.4D and 0.9D + 1.0W too; roof treated as live here) and the seismic reaction reversed in the
+    # -E twins. 36 ft inverted tee, the seismic combinations switched on, roof and seismic load on both ledges
+    "T-Inverted T bearing roof seismic": ("T-Inverted T.ebf", combine(
+        length(432), keep_line_loads(0), concrete(7000, 5000), seismic_combinations,
+        full_line_load(-16.0, Dnc=1500.0, D=200.0, L=800.0, R=300.0, E=250.0),
+        full_line_load(16.0, Dnc=1500.0, D=200.0, L=800.0, R=300.0, E=250.0),
+        analysis_points(30.0, 216.0))),
+    # bar development (README 39): the lesser ld of ACI 25.4.2.3 and the simplified Table 25.4.2.2 - (cb + Ktr)/db
+    # at least 1.5 where the clear spacing is at least 2 db and the clear cover at least db, else 1.0 - and mesh
+    # wires developed on their cover alone. Inverted tee, 40 ft, loads x1.5, #6 x3 bottom: a vertical stack of two
+    # #6 bars (x 20, y 33 / 35.5: clear 1.75 in = 2.33 db) from 2 to 120 in - half the clear spacing gives 1.167,
+    # Eriksson 1.5 (release ld 34.88 in); a #6 pair 1.75 in apart (clear 1.0 in = 1.33 db) from 360 in to the end -
+    # 1.0 (ld 52.33 in); vertical stem mesh at x 10 from 300 to 430 in and a #4 bar 0.5 in beside its top wire from
+    # 400 in to the end - the #4 develops from 400 with K 1.0 (ld 34.88 in), the wire ends at 430 over 12 in
+    # (two cross wires) as without the bar (r4 holdouts "T-Inverted T HO1 / HO5 / HO6", "DT HO3")
+    "T-Inverted T bars clear spacing table": ("T-Inverted T.ebf", combine(
+        length(480), concrete(7000, 4500), scale_loads(1.5),
+        lambda p: bars(p, "US_Rebar_6", 1, 3, 7.0, 33.0, 14.0, 14.0),
+        lambda p: bars(p, "US_Rebar_6", 2, 1, 33.0, 4.5, 20.0, 20.0, 2.0, 120.0, start_datum="Start",
+                       end_datum="Start"),
+        lambda p: bars(p, "US_Rebar_6", 1, 2, 37.0, 3.0, 19.125, 19.125, 360.0, 2.0, start_datum="Start",
+                       end_datum="End"),
+        mesh_vertical(10.0, start=300.0, end=50.0),
+        lambda p: bars(p, "US_Rebar_4", 1, 1, 35.0, 5.0, 10.5, 29.5, 400.0, 2.0, start_datum="Start",
+                       end_datum="End"),
+        analysis_points(3.0, 4.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 18.0, 20.0, 22.0, 24.0, 26.0, 28.0, 30.0, 32.0,
+                        34.0, 36.0, 38.0, 40.0, 296.0, 300.0, 304.0, 308.0, 312.0, 316.0, 396.0, 400.0, 404.0, 408.0,
+                        412.0, 416.0, 420.0, 422.0, 424.0, 426.0, 428.0, 429.0, 431.0, 432.0, 436.0, 440.0, 444.0,
+                        448.0, 452.0, 456.0, 460.0, 462.0, 464.0, 468.0, 472.0, 476.0))),
 }
 
 
