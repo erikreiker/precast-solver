@@ -57,6 +57,21 @@ def worst_rel(pairs, floor):
     return w
 
 
+def worst_abs(pairs):
+    """The largest |ours - Eriksson| (cracked fractions)."""
+    return max((abs(a - b) for a, b in pairs if a is not None and b is not None), default=0.0)
+
+
+class At(tuple):
+    """An (ours, Eriksson) pair that also says where it was taken: x (Eriksson's x / L) and the combination or
+    stage. It unpacks as a plain pair; verify_corpus.py reports the worst pair's place."""
+
+    def __new__(cls, a, b, x=None, where=""):
+        t = tuple.__new__(cls, (a, b))
+        t.x, t.where = x, where
+        return t
+
+
 def match(ref_combos, ours_by_label, mkey, idx, kf, tkey=None):
     """Pair Eriksson combinations with ours by their moment diagrams (Eriksson's list order differs), and by
     their torque diagrams (tkey vs Eriksson's Mx) where those are given: pattern live load on a ledge gives
@@ -109,13 +124,15 @@ def run_case(ebf, ref, ref_dir=None):
     pts = {}
     tr = ref["stages"]["Transfer"]["ServiceResults"][0]["points"]
     pts["transfer stresses"] = worst_rel(
-        [(res["transfer"].points[idx[round(p['x'], 9)]]["compression"], p.get("Service.AllStresses[0].CompressionTotal")) for p in tr], 50)
+        [At(res["transfer"].points[idx[round(p['x'], 9)]]["compression"], p.get("Service.AllStresses[0].CompressionTotal"),
+            p["x"], "Transfer compression") for p in tr], 50)
     # release reinforcement (ACI 24.5.3.2.1): required where the tension exceeds the limit, and provided
     tr_rows = [(res["transfer"].points[idx[round(p['x'], 9)]], p) for p in tr]
     if any(p.get("Service.RequiredTensionSteel", 0) > 0 or p.get("Service.ProvidedTensionSteel", 0) > 0 for _, p in tr_rows):
-        pts["release As required"] = worst_rel([(o["As_req"], p.get("Service.RequiredTensionSteel")) for o, p in tr_rows], 0.05)
-        pts["release As provided"] = worst_rel([(o["As_prov"], p.get("Service.ProvidedTensionSteel")) for o, p in tr_rows
-                                                if o["As_req"] > 0], 0.05)
+        pts["release As required"] = worst_rel([At(o["As_req"], p.get("Service.RequiredTensionSteel"), p["x"], "Transfer")
+                                               for o, p in tr_rows], 0.05)
+        pts["release As provided"] = worst_rel([At(o["As_prov"], p.get("Service.ProvidedTensionSteel"), p["x"], "Transfer")
+                                                for o, p in tr_rows if o["As_req"] > 0], 0.05)
     # every stage before the in-place one (release, stripping, transportation and erection when the case
     # includes them, construction): compression and tension at every point
     es = []
@@ -126,8 +143,8 @@ def run_case(ebf, ref, ref_dir=None):
                 if round(p["x"], 9) not in idx:   # handling stages: Eriksson adds the stage's lift points
                     continue
                 o = res[key].points[idx[round(p["x"], 9)]]
-                es += [(o["compression"], p.get("Service.AllStresses[0].CompressionTotal")),
-                       (o["tension"], p.get("Service.AllStresses[0].Tension"))]
+                es += [At(o["compression"], p.get("Service.AllStresses[0].CompressionTotal"), p["x"], stage + " compression"),
+                       At(o["tension"], p.get("Service.AllStresses[0].Tension"), p["x"], stage + " tension")]
     pts["transfer..construction stresses"] = worst_rel(es, 50)
     labels = match(ref["stages"]["InPlace"]["ServiceResults"], ip.combos, "M", idx, kf)
     pr = []
@@ -135,7 +152,9 @@ def run_case(ebf, ref, ref_dir=None):
         rows_o = ip.combos[labels[ci]]
         for p in combo["points"]:
             o = rows_o[idx[round(p["x"], 9)]]
-            pr += [(o["tension"], p.get("Service.AllStresses[0].Tension")), (o["comp_total"], p.get("Service.AllStresses[0].CompressionTotal"))]
+            c = combo.get("label") or labels[ci]
+            pr += [At(o["tension"], p.get("Service.AllStresses[0].Tension"), p["x"], c + " tension"),
+                   At(o["comp_total"], p.get("Service.AllStresses[0].CompressionTotal"), p["x"], c + " compression")]
     pts["in-place stresses"] = worst_rel(pr, 50)
     if s.has_topping:
         # composite topping (Eriksson's AllStresses[1]): compression at its top, total and sustained (README 26)
@@ -144,17 +163,22 @@ def run_case(ebf, ref, ref_dir=None):
             rows_o = ip.combos[labels[ci]]
             for p in combo["points"]:
                 o = rows_o[idx[round(p["x"], 9)]]
-                tp += [(o["topping_comp_total"], p.get("Service.AllStresses[1].CompressionTotal")),
-                       (o["topping_comp_sustained"], p.get("Service.AllStresses[1].CompressionSustained"))]
+                c = combo.get("label") or labels[ci]
+                tp += [At(o["topping_comp_total"], p.get("Service.AllStresses[1].CompressionTotal"), p["x"], c + " total"),
+                       At(o["topping_comp_sustained"], p.get("Service.AllStresses[1].CompressionSustained"), p["x"],
+                          c + " sustained")]
                 # and its tension there under a hogging composite moment (README 33)
-                tt.append((o["topping_tension"], p.get("Service.AllStresses[1].Tension")))
+                tt.append(At(o["topping_tension"], p.get("Service.AllStresses[1].Tension"), p["x"], c))
         pts["topping compression (every combination)"] = worst_rel(tp, 50)
         pts["topping tension (every combination)"] = worst_rel(tt, 50)
     sl = match(ref["stages"]["InPlace"]["StrengthResults"], ip.strength, "Mu", idx, kf, tkey="Tu")
     st0 = ref["stages"]["InPlace"]["StrengthResults"][0]["points"]
-    pts["phiMn along member"] = worst_rel([(ip.capacity[idx[round(p['x'], 9)]]["phiMn"] * kf, p.get("Strength.Flexure.PhiMnz")) for p in st0 if inspan(p["x"])], 1e5)
-    pts["phiVn along member"] = worst_rel([(ip.strength[sl[0]][idx[round(p['x'], 9)]]["phiVn"] * kf, p.get("Strength.Shear.PhiVn")) for p in st0 if inspan(p["x"])], 1e3)
-    pts["final prestress force"] = worst_rel([(next(iter(ip.combos.values()))[idx[round(p['x'], 9)]]["P"], -p["reinf.PrestressForce"])
+    c0 = ref["stages"]["InPlace"]["StrengthResults"][0].get("label") or sl[0]
+    pts["phiMn along member"] = worst_rel([At(ip.capacity[idx[round(p['x'], 9)]]["phiMn"] * kf, p.get("Strength.Flexure.PhiMnz"), p["x"], c0)
+                                           for p in st0 if inspan(p["x"])], 1e5)
+    pts["phiVn along member"] = worst_rel([At(ip.strength[sl[0]][idx[round(p['x'], 9)]]["phiVn"] * kf, p.get("Strength.Shear.PhiVn"), p["x"], c0)
+                                           for p in st0 if inspan(p["x"])], 1e3)
+    pts["final prestress force"] = worst_rel([At(next(iter(ip.combos.values()))[idx[round(p['x'], 9)]]["P"], -p["reinf.PrestressForce"], p["x"])
                                              for p in ref["stages"]["InPlace"]["ServiceResults"][0]["points"]], 1e3)
     # horizontal shear (Strength.HorizontalShear.*), every strength combination, in-span points
     if s.has_topping:
@@ -166,12 +190,13 @@ def run_case(ebf, ref, ref_dir=None):
                     continue
                 o = rows_o[idx[round(p["x"], 9)]]
                 g = lambda k: p["Strength.HorizontalShear." + k]
-                hs["horizontal shear vuh"].append((o["vuh"], g("vuh")))
-                hs["horizontal shear Av required"] += [(o["hs_Av_req_rough_ft"], g("AvRequiredRoughened")),
-                                                       (o["hs_Av_req_smooth_ft"], g("AvRequiredSmooth")),
-                                                       (o["hs_Av_min_ft"], g("AvMinimum"))]
-                hs["horizontal shear phiVnh max"] += [(o["hs_phiVnh_max_rough"], g("VnhMaxRoughened")),
-                                                      (o["hs_phiVnh_max_smooth"], g("VnhMaxSmooth"))]
+                c, x = combo.get("label") or sl[ci], p["x"]
+                hs["horizontal shear vuh"].append(At(o["vuh"], g("vuh"), x, c))
+                hs["horizontal shear Av required"] += [At(o["hs_Av_req_rough_ft"], g("AvRequiredRoughened"), x, c + " roughened"),
+                                                       At(o["hs_Av_req_smooth_ft"], g("AvRequiredSmooth"), x, c + " smooth"),
+                                                       At(o["hs_Av_min_ft"], g("AvMinimum"), x, c + " minimum")]
+                hs["horizontal shear phiVnh max"] += [At(o["hs_phiVnh_max_rough"], g("VnhMaxRoughened"), x, c + " roughened"),
+                                                      At(o["hs_phiVnh_max_smooth"], g("VnhMaxSmooth"), x, c + " smooth")]
         floors = {"horizontal shear vuh": 1.0, "horizontal shear Av required": 0.01, "horizontal shear phiVnh max": 1e3}
         for k, v in hs.items():
             pts[k] = worst_rel(v, floors[k])   # interface values are whole-member (hollow core too)
@@ -186,18 +211,19 @@ def run_case(ebf, ref, ref_dir=None):
                     continue
                 o = rows_o[idx[round(p["x"], 9)]]
                 g = lambda k: p.get("Strength.Torsion." + k) or 0.0
+                c, x = combo.get("label") or sl[ci], p["x"]
                 if "Mx" in p:   # the torque diagram (references extracted with Mx)
-                    tq["torsion Tu"].append((o["Tu"] * kf, p["Mx"]))
-                tq["torsion At/s required"].append((o["At_s_req"] * 12, g("Ati")))   # in2/ft per leg
-                tq["torsion Al required"].append((o["Al_req"], g("Al")))
+                    tq["torsion Tu"].append(At(o["Tu"] * kf, p["Mx"], x, c))
+                tq["torsion At/s required"].append(At(o["At_s_req"] * 12, g("Ati"), x, c))   # in2/ft per leg
+                tq["torsion Al required"].append(At(o["Al_req"], g("Al"), x, c))
                 if dt.criteria.torsion_method == "Slender" and "Strength.Torsion.TuMax" in p:
-                    tq.setdefault("torsion TuMax (slender)", []).append((o.get("Tn_max_phi") or 0.0, g("TuMax")))
+                    tq.setdefault("torsion TuMax (slender)", []).append(At(o.get("Tn_max_phi") or 0.0, g("TuMax"), x, c))
                 if dt.criteria.torsion_method == "ACI" and o.get("Tu_max_eriksson") is not None and g("TuMax"):
-                    tq.setdefault("torsion TuMax (ACI, Eriksson Ao)", []).append((o["Tu_max_eriksson"], g("TuMax")))
+                    tq.setdefault("torsion TuMax (ACI, Eriksson Ao)", []).append(At(o["Tu_max_eriksson"], g("TuMax"), x, c))
                 if dt.criteria.torsion_method == "PCI" and "Strength.Torsion.TuMin" in p:
-                    tq["torsion Tc / Tmin"].append((o["Tmin"] * kf, g("TuMin")))
+                    tq["torsion Tc / Tmin"].append(At(o["Tmin"] * kf, g("TuMin"), x, c + " Tmin"))
                     if p.get("Strength.Torsion.TorsionDesignRequired"):
-                        tq["torsion Tc / Tmin"].append((o["Tc"] * kf, g("Tc")))
+                        tq["torsion Tc / Tmin"].append(At(o["Tc"] * kf, g("Tc"), x, c + " Tc"))
         floors = {"torsion At/s required": 0.005, "torsion Al required": 0.05, "torsion Tc / Tmin": 1e4,
                   "torsion TuMax (slender)": 1e4, "torsion TuMax (ACI, Eriksson Ao)": 1e4, "torsion Tu": 1e4}
         for k, v in tq.items():
@@ -213,9 +239,10 @@ def run_case(ebf, ref, ref_dir=None):
             req = bool(p.get("Service.CrackControlRequired", False))
             flags += req != o.get("crack_control", False)
             if req:
-                dl.append((o["delta_fps"], p.get("Service.DeltaFps")))
+                c = combo.get("label") or labels[ci]
+                dl.append(At(o["delta_fps"], p.get("Service.DeltaFps"), p["x"], c))
                 if o.get("crack_spacing_max") is not None:
-                    sp.append((o["crack_spacing_max"], p.get("Service.MaximumAllowableSpacing")))
+                    sp.append(At(o["crack_spacing_max"], p.get("Service.MaximumAllowableSpacing"), p["x"], c))
     pts["crack control required (points differing)"] = float(flags)
     if dl:
         pts["delta fps (crack-control points)"] = worst_rel(dl, 1000.0)
@@ -234,9 +261,10 @@ def run_case(ebf, ref, ref_dir=None):
         for k, f in enumerate(sf.get(labels[ci], []), start=1):
             key = "Service.Deflections.Total.subResults[%d].percentCracked" % k
             if f is not None and any(key in p for p in combo["points"]):
-                fk.append(abs(f - max(p.get(key, 0.0) for p in combo["points"])))
+                fk.append(At(f, max(p.get(key, 0.0) for p in combo["points"]), None,
+                             "%s stage %d" % (combo.get("label") or labels[ci], k)))
     if fk:
-        pts["cracked fraction f_k (every stage and combination)"] = max(fk)
+        pts["cracked fraction f_k (every stage and combination)"] = worst_abs(fk)
     # girders, L beams and spandrels: live and total deflection at every point of every combination, cracked
     # or not (live: the floor live load L in the combination's cracked state, total: the combination's own
     # dead-load factors, its cracked dead-load stages and every transient load; README 17, 18, 22)
@@ -251,9 +279,14 @@ def run_case(ebf, ref, ref_dir=None):
             j = px.get(round(p["x"], 9))
             if j is None or "Service.Deflections.Total.deltaY[0]" not in p:
                 continue
+            c = combo.get("label") or labels[ci]
             if lp is not None:
-                lv.append((lp[j], p.get("Service.Deflections.LiveLoad.deltaY[0]", 0.0)))
-            tv.append((dp[j] + (tp[j] if tp is not None else 0.0), p["Service.Deflections.Total.deltaY[0]"]))
+                # Eriksson reports LiveLoad.deltaY at every point (0 without live load); a point without the key
+                # is an extraction gap, not a zero: extract_reference's flatten skips an object whose
+                # RuntimeHelpers.GetHashCode it has already seen at that point (one point of "DT 60ft dry 35 10
+                # days" and of the corpus's "HO IT ledge26 pattern heavy", whose AllCases[9].deltaY[0] holds it)
+                lv.append(At(lp[j], p.get("Service.Deflections.LiveLoad.deltaY[0]"), p["x"], c))
+            tv.append(At(dp[j] + (tp[j] if tp is not None else 0.0), p["Service.Deflections.Total.deltaY[0]"], p["x"], c))
     if tv:
         pts["live deflection along member (every combination)"] = worst_rel(lv, 0.01)
         pts["total deflection along member (every combination)"] = worst_rel(tv, 0.01)
@@ -261,7 +294,7 @@ def run_case(ebf, ref, ref_dir=None):
     # the bottom fibre at fr, staged on a topped member whose non-composite load cracks the precast; README
     # 17) at every point dt_solver takes as sagging (its hogging Mcr cracks the top fibre); whole member
     st_rows = next(iter(ip.strength.values()))
-    mcr = [(s.cracking_moment(idx[round(p["x"], 9)], ip), p["Cracking.CrackingMoment"])
+    mcr = [At(s.cracking_moment(idx[round(p["x"], 9)], ip), p["Cracking.CrackingMoment"], p["x"])
            for p in ref["stages"]["InPlace"]["ServiceResults"][0]["points"]
            if "Cracking.CrackingMoment" in p and st_rows[idx[round(p["x"], 9)]]["Mu"] >= -1e-6]
     if mcr:
@@ -276,15 +309,16 @@ def run_case(ebf, ref, ref_dir=None):
     for ci, combo in enumerate(ref["stages"]["InPlace"]["ServiceResults"]):
         rows_o = ip.combos[labels[ci]]
         cpts = crk[ci]["points"] if crk is not None else []
+        c = combo.get("label") or labels[ci]
         for k, p in enumerate(combo["points"]):
             e = p.get("Service.DeltaFps") or 0.0
             if e <= 0:
                 continue
             o = rows_o[idx[round(p["x"], 9)]]
-            da.append((o["delta_fps"], e))
+            da.append(At(o["delta_fps"], e, p["x"], c))
             q = cpts[k] if k < len(cpts) else None
             if q is not None and abs(q["x"] - p["x"]) < 1e-9 and "CompositeCracked.Izz" in q:
-                ic.append((o.get("Icr") or 0.0, q["CompositeCracked.Izz"]))
+                ic.append(At(o.get("Icr") or 0.0, q["CompositeCracked.Izz"], p["x"], c))
     if da:
         pts["delta fps (all Class C points)"] = worst_rel(da, 1000.0)
     if ic:
@@ -310,11 +344,12 @@ def strength_points(s, dt, ip, ref, idx, sl, kf, inspan):
                 continue
             o = rows_o[idx[round(p["x"], 9)]]
             g = lambda k: p.get("Strength.Shear." + k)
+            c, x = combo.get("label") or sl[ci], p["x"]
             # Eriksson gives hollow-core Mu and Vc per foot of width but Vci and Vcw for the whole slab
-            mu.append((o["Mu"] * kf, p["Mz"]))
-            vc.append((o["Vc"] * kf, g("Vc")))
-            vci.append((o["Vci"], g("Vci")))
-            vcw.append((o["Vcw"], g("Vcw")))
+            mu.append(At(o["Mu"] * kf, p["Mz"], x, c))
+            vc.append(At(o["Vc"] * kf, g("Vc"), x, c))
+            vci.append(At(o["Vci"], g("Vci"), x, c))
+            vcw.append(At(o["Vcw"], g("Vcw"), x, c))
             if round(p["x"], 9) in user_x:
                 user["Mu"].append((o["Mu"] * kf, p["Mz"]))
                 user["Vc"].append((o["Vc"] * kf, g("Vc")))
