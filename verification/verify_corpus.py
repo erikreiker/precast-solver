@@ -15,10 +15,13 @@ On top of verify's status every row gets a relative difference, and the rows ove
   - summary rows: |ours - Eriksson| / max(|Eriksson|, floor), the floors of the matching point rows
     (stresses 50 psi, forces 1 kip, moments 1e5 lb-in, deflections 0.01 in); the service class: 0 or 1;
   - point rows: verify_all's worst relative difference over all points (its floors); the worst pair's
-    ours / Eriksson values are kept. "crack control required (points differing)" is a count (over when
-    > 0); "cracked fraction f_k" an absolute difference of fractions;
+    ours / Eriksson values are kept, and the note gives where it was taken (x / L, x in inches, the
+    combination or stage: verify_all.At). "crack control required (points differing)" is a count (over
+    when > 0); "cracked fraction f_k" an absolute difference of fractions;
   - dap / bearing / shortening rows: |ours - Eriksson| / max(|Eriksson|, 1e-9) and the module's own ok.
-Crashes (import or solver) are rows with status CRASH.
+Crashes (import or solver) are rows with status CRASH; a case the .ebf import refuses on purpose
+(NotImplementedError: a geometry it does not model, documented in the README) is one row REFUSED. Both
+count as over the threshold.
 """
 import argparse
 import csv
@@ -44,30 +47,45 @@ FIELDS = ["case", "product", "family", "label", "ours", "eriksson", "rel_diff", 
 
 
 class Rel(float):
-    """A worst relative difference that remembers its pair (ours, Eriksson) and its index in the list."""
+    """A worst difference that remembers its pair (ours, Eriksson), its index in the list and where it was taken
+    (verify_all.At: x / L and the combination or stage)."""
     ours = theirs = None
     index = None
     count = 0
+    x = None
+    where = ""
 
 
-def worst_rel(pairs, floor):
-    """verify_all.worst_rel, keeping the worst pair."""
-    w, best = 0.0, (None, None, None)
-    n = 0
-    for i, (a, b) in enumerate(pairs):
+def _worst(pairs, diff):
+    w, best, n = 0.0, None, 0
+    for i, pr in enumerate(pairs):
+        a, b = pr
         if a is None or b is None or not math.isfinite(a) or not math.isfinite(b):
             continue
         n += 1
-        r = abs(a - b) / max(abs(b), floor)
-        if best[0] is None or r > w:
-            w, best = max(w, r), (a, b, i)
+        r = diff(a, b)
+        if best is None or r > w:
+            w, best = max(w, r), (a, b, i, getattr(pr, "x", None), getattr(pr, "where", ""))
     out = Rel(w)
-    out.ours, out.theirs, out.index = best
+    if best is not None:
+        out.ours, out.theirs, out.index, out.x, out.where = best
     out.count = n
     return out
 
 
-va.worst_rel = worst_rel   # run_case / strength_points look it up in verify_all's globals
+def worst_rel(pairs, floor):
+    """verify_all.worst_rel, keeping the worst pair and its place."""
+    return _worst(pairs, lambda a, b: abs(a - b) / max(abs(b), floor))
+
+
+def worst_abs(pairs):
+    """verify_all.worst_abs, keeping the worst pair and its place."""
+    return _worst(pairs, lambda a, b: abs(a - b))
+
+
+# run_case / strength_points look them up in verify_all's globals
+va.worst_rel = worst_rel
+va.worst_abs = worst_abs
 
 
 def product(dt):
@@ -84,7 +102,7 @@ def run_one(args):
     out = []
 
     def row(family, label, o, e, rel, st, note=""):
-        over = st == "CRASH" or (rel is not None and rel > threshold)
+        over = st in ("CRASH", "REFUSED") or (rel is not None and rel > threshold)
         out.append({"case": name, "product": prod, "family": family, "label": label,
                     "ours": o, "eriksson": e, "rel_diff": rel, "status": st, "over": over, "note": note})
 
@@ -92,13 +110,20 @@ def run_one(args):
     try:
         from dt_solver.ebf_import import load_ebf
         prod = product(load_ebf(ebf))
+    except NotImplementedError as ex:
+        # the import's own refusal of a geometry it does not model (documented in the README): not a crash,
+        # but no check of the case is computed, so it stays over the threshold
+        row("import", "load_ebf", None, None, None, "REFUSED", f"{type(ex).__name__}: {ex}")
+        return out
     except Exception as ex:
         row("import", "load_ebf", None, None, None, "CRASH", f"{type(ex).__name__}: {ex}")
         return out
+    L = None
     if os.path.exists(rp):
         try:
             ref = json.load(open(rp, encoding="utf-8-sig"))
             dt, rows, pts = va.run_case(ebf, ref, ref_dir=folder)
+            L = dt.length
         except Exception as ex:
             tb = traceback.format_exc().strip().splitlines()
             row("member", "run_case", None, None, None, "CRASH", f"{type(ex).__name__}: {ex} | {tb[-3].strip() if len(tb) > 2 else ''}")
@@ -114,7 +139,14 @@ def run_one(args):
         for k, v in pts.items():
             st = va.point_status(sname, k, v)
             o, e = getattr(v, "ours", None), getattr(v, "theirs", None)
-            note = f"worst of {v.count} pairs (#{v.index})" if isinstance(v, Rel) and v.index is not None else ""
+            note = ""
+            if isinstance(v, Rel) and v.index is not None:
+                place = []
+                if v.x is not None:
+                    place.append(f"x/L {v.x:.4f}" + (f" ({v.x * L:.1f} in)" if L else ""))
+                if v.where:
+                    place.append(v.where.strip())
+                note = f"worst of {v.count} pairs (#{v.index})" + (": " + ", ".join(place) if place else "")
             row("point", k, o, e, float(v), st, note)
     try:
         for cname, rows_x in va.extra_checks(name, ebf, ref_dir=folder):
@@ -187,7 +219,7 @@ def main(argv=None):
     over = [r for r in rows if r["over"]]
     # girders, L beams and spandrels first, then the rest; worst first within each
     rank = {"inverted tee": 0, "L beam": 0, "spandrel": 0}
-    over.sort(key=lambda r: (rank.get(r["product"], 1), r["status"] != "CRASH", -(r["rel_diff"] or 0.0)))
+    over.sort(key=lambda r: (rank.get(r["product"], 1), r["status"] not in ("CRASH", "REFUSED"), -(r["rel_diff"] or 0.0)))
     for path, data in ((out_csv, rows), (over_csv, over)):
         with open(path, "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=FIELDS)
