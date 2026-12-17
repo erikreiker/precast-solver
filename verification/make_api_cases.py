@@ -609,6 +609,18 @@ CASES = {
     # (uplift): D + L and D + 0.75L stay under fr, so their dead-load stages do not crack (f = 0) although
     # their own end stress is over fr; 1.0D cracks (README 17)
     "T-Spandrel 40ft dead x3.08 live x-0.5": ("T-Spandrel.ebf", combine(length(480), scale_dead_live(3.08, 3.08, -0.5))),
+    # the transient stage when its load does not sag (README 17). Untopped 50 ft L beam (r3 holdout ho_lb50_upw40),
+    # Dnc x 2.9 cracks it (the prestress and the non-composite dead load alone exceed fr), live x 1.5, two bottom
+    # #7 bars, a 40 kip upward wind point load at midspan: 1.0D + 0.6W measured from zero stress at its end stress,
+    # f_4 = 0.481083 (the empty stage of 1.0D 0.569296; dt_solver had 0, total deflection 2.75 % off)
+    "T-L Beam 50ft untopped dnc x2.9 wind uplift 40": ("T-L Beam top steel.ebf", combine(
+        untopped, scale_dead_live(2.9, 1.0, 1.5),
+        lambda p: bars(p, "US_Rebar_7", 1, 2, 2.5, 2.5, 12.0, 6.0, bottom_datum="Bottom", top_datum="Bottom"),
+        wind_point_loads((300.0, -40000.0)))),
+    # spandrel 40 ft, dead x3.5 (its composite ledge loads crack it; the prestress and self weight alone do not),
+    # live x -0.3 (uplift): D + 0.75L + 0.75R ends over fr - the stage starts and ends cracked, f_4 = 1 (dt_solver
+    # had 0: live deflection 89 %, total 21 % off); D + L ends under fr, f = 0 at every stage
+    "T-Spandrel 40ft dead x3.5 live x-0.3": ("T-Spandrel.ebf", combine(length(480), scale_dead_live(3.5, 3.5, -0.3))),
     # the stem strands at the top (80 to 88 in, above the centroid: the prestress tensions the bottom), loads
     # x 1.2: Eriksson's least cracked I (5 % of the uncracked I) and its live-load stage measured from zero
     # stress where the prestress and the non-composite dead load alone crack (0.75L), from the stage start near

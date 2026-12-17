@@ -2516,11 +2516,15 @@ class DoubleTeeSolver:
             trans_p[combo.label] = self._live_deflection(beam, ld, ps, loads, combo=combo)
             dfps[combo.label] = self._last_dfps
             cfrac[combo.label] = self._last_cracked_fraction
-            # the transient stage's fraction where the combination has transient load (without it, cfrac is
-            # 1 where the sustained load alone cracks the member - Eriksson's percentCracked on the inverted
-            # tee and spandrels, not on every L beam: README 18 - and no deflection depends on it)
+            # the transient stage's fraction; also where the combination has no transient load (1.0D: no
+            # deflection depends on it) with Eriksson's stage rule (live_defl_cracked = "bilinear": from zero
+            # stress where the prestress and the non-composite dead load alone crack the member, else 1 where
+            # the sustained load cracks it; README 17), but not on the unsymmetric riser's biaxial branch,
+            # whose empty stage is not modelled (README 18)
             loaded = any(abs(beam.VM(ld, st["x"])[1]) > 1e-6 for st in ps)
-            sfrac[combo.label] = [None, None, None, cfrac[combo.label] if loaded else None]
+            empty_ok = (getattr(self.c, "live_defl_cracked", "") == "bilinear"
+                        and not (self.dt.unsymmetric_bending and not self.has_topping))
+            sfrac[combo.label] = [None, None, None, cfrac[combo.label] if loaded or empty_ok else None]
             if staged:
                 fk, d_cr = self._dead_stage_cracking(beam, ps, loads, combo, self._last_icr_points, ld)
                 sfrac[combo.label][:3] = fk
@@ -2756,7 +2760,7 @@ class DoubleTeeSolver:
         """Station i is one of the in-place stage's own (self.inplace_xr; every station when None)."""
         return self.inplace_xr is None or round(self.xr[i], 9) in self.inplace_xr
 
-    def _stage_crack_ratio(self, st, start, end, fr, gate=None, live=False):
+    def _stage_crack_ratio(self, st, start, end, fr, gate=None, live=False, flat=False):
         """Eriksson Beam's cracked fraction of one loading stage at st["x"] before its max over the
         member and the 0..1 clamp (percentCracked, README 17):
 
@@ -2778,6 +2782,10 @@ class DoubleTeeSolver:
         prestress tensioning the bottom: strands above the centroid), Eriksson measures the live stage
         from zero stress instead, (se - fr) / se (found black-box on top-strand spandrels and members with
         Dnc / a topping, README 17; the dead-load stages keep (se - fr) / (se - ss)).
+        flat (with live: the transient stage at a point where it does not sag - no transient load, the 1.0D
+        combinations, or an upward one, wind suction or uplift): the same zero-stress start where that gate
+        holds, whatever the sign of the stage's moment, and elsewhere 1 where the stage's end leaves the bottom
+        over fr - the stage starts and ends cracked (README 17); None where its end is at or below fr.
         start, end: (non-composite, composite) moments. gate: the (non-composite, composite) moments of
         the combination's whole service load - dead and transient - whose bottom stress (without the
         term) above fr adds the term (README 17, 18: a dead-load stage of a combination its transient
@@ -2816,6 +2824,8 @@ class DoubleTeeSolver:
             s0 = max(sv(vy, (start[0], 0.0)) + (lat(vx) if lat is not None else 0.0) for vx, vy in verts)
             if s0 > fr:
                 return (se - fr) / se
+            if flat:
+                return 1.0      # a stage that does not sag here, starting and ending cracked
         if se <= ss:
             return None
         return (se - fr) / (se - ss)
@@ -2916,7 +2926,9 @@ class DoubleTeeSolver:
         Eriksson's stage rule, _stage_crack_ratio: on an inverted tee / L beam whose dead-load state is
         hogging the stage starts from the ledge top, and from zero stress, (se - fr) / se, at points the
         prestress and the non-composite dead load alone crack (strands above the centroid, a member its Dnc
-        cracks, README 17); on an
+        cracks, README 17) - at those points also where the transient load does not sag (none, or upward:
+        wind suction, uplift), from the stage's end stress, and elsewhere f = 1 at points a non-sagging stage
+        leaves over fr (it starts and ends cracked); on an
         unsymmetric section the first vertex at fr under biaxial bending (approximate on cracked
         stadium risers, README 18);
         f = 1 where the sustained load alone cracks a point without transient moment), and
@@ -2981,6 +2993,14 @@ class DoubleTeeSolver:
                 else:
                     f_lat = self.lateral_ps_tension(x, st) if mode == "bilinear" and fb > fr else 0.0
                     excess = fb + f_lat - fr
+                    if mode == "bilinear" and st["P"] > 0:
+                        # a transient stage that does not sag here - no transient load (1.0D) or an upward
+                        # one (wind suction, uplift): the stage rule at the stage's end stress, whatever the
+                        # sign of its moment - from zero stress where the prestress and the non-composite dead
+                        # load alone exceed fr, else 1 where the end leaves the bottom over fr (the stage
+                        # starts and ends cracked), none where it does not (README 17)
+                        fi = self._stage_crack_ratio(st, (Mnc, Mdc), (Mnc, Mdc + Ml), fr, live=True, flat=True)
+                        excess = 0.0
                 if abs(Ml) <= tiny and excess > 0:
                     # cracked by the sustained load alone where there is no transient moment: (Ma - Mcr) /
                     # Ml -> +infinity, f = 1 (Eriksson's percentCracked of a 1.0D combination; README 18)

@@ -223,10 +223,11 @@ def run_case(ebf, ref, ref_dir=None):
     # cracked fraction f_k of every loading stage (Eriksson's Total.subResults[k].percentCracked, the same at
     # every point: Dnc, topping weight, composite dead load, transient loads; README 2, 17, 18), every
     # service combination, |f - f_E|, on every section type; the transient stage is f of the bilinear live
-    # deflection (with the prestress's lateral bending at the bottom corner). Stages without load are left out:
-    # no deflection depends on them, and Eriksson's value there (1 once the member is cracked on the inverted
-    # tee and spandrels, 1 - fr / sigma_bottom on "T-L Beam 60ft fc7000 dnc15"'s 1.0D) is not modelled
-    # (README 18)
+    # deflection (with the prestress's lateral bending at the bottom corner), also in a combination without
+    # transient load (1.0D: README 17's rule for a stage that does not sag - from zero stress where the prestress
+    # and the non-composite dead load alone crack the member, else 1 where it is cracked; the solver leaves it
+    # None on the unsymmetric riser, not modelled). Dead-load stages without load are left out: no deflection
+    # depends on them, and Eriksson's value there (1 once the member is cracked) is not modelled (README 18)
     d = ip.deflection
     sf = d.get("stage_cracked_fraction", {})
     fk = []
