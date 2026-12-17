@@ -187,7 +187,8 @@ Cases: 9 straight-strand double tees; Eriksson's 5 built-in templates (inverted 
 core, stadium riser); harped 1- and 2-point drapes; rebar (two spans) and mesh; inverted tee / L beam with top
 release steel and untopped; stirrup zones; point loads; applied moments; an 8 ft cantilever with and without
 pattern live load; wind pressure + suction; transportation and erection stages; 0.6 in strands; lightweight
-concrete; 0.75 pull; manual losses; 3-stem and single tee; 2 ft hollow core.
+concrete; 0.75 pull; manual losses; 3-stem and single tee; 2 ft hollow core; inverted tees and an L beam
+cracked by their dead load or from a hogging dead-load state (item 17).
 
 - Section properties, composite properties, shear sections and strand positions: exact for every case checked.
 - Harped strands: stresses, losses, camber, φMn, Vcw with Vp and φVn exact.
@@ -239,7 +240,8 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    Δlive = (1 − f)·Δ(Ml / Ec I) + f·Δ(Ml / Ec Icr(x)), f = max over the points of (Ma − Mcr)/Ml (0..1, its
    `percentCracked`; Ma the combination's total moment, Mcr the total moment cracking the bottom fibre at
    7.5√f'c - with the prestress's lateral bending at the bottom corner where its force is off the section's
-   vertical centroidal axis, L beams, eccentric inverted tees and spandrels, item 18), both
+   vertical centroidal axis, L beams, eccentric inverted tees and spandrels, item 18; on an inverted tee / L
+   beam whose dead-load state is hogging, from the ledge top: item 17's stage rule), both
    deflections integrated along the member. Icr(x) (`CompositeCracked.Izz`) is the transformed
    I (about its own centroid) of the concrete in compression plus the steel (n·A; (n − 1)·A where the
    concrete around it is in compression) of the cracked section under the combination's total moment,
@@ -253,8 +255,9 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    maximum moment - over the whole member (more conservative: DT 55 ft −0.711 in vs −0.570, DT 60 ft −3.25 vs
    −2.84, inverted tee −0.398 vs −0.336). The old no-tension curvature method stays available as `"fibre"`
    (conservative for lightly cracked tees, 21 % low on the 2 ft hollow core). Not covered by any mode (messages
-   only): a top cracked in a hogging zone, and a bottom cracked under sustained load alone (the dead / long-term
-   deflection then still uses the uncracked section; Eriksson's stage rule for it: item 17).
+   only): a top cracked in a hogging zone, and - for JSON / GUI models - a bottom cracked under sustained load
+   alone (the dead / long-term deflection then uses the uncracked section; .ebf imports take Eriksson's
+   stage-wise cracked dead-load deflection, item 17).
 3. (Resolved for .ebf imports) Mixed strand pulls (spandrel with 0.11 "dummy" strands). Found from the
    strength internals (`Strength.Flexure.Ap` = Σ A·f_dev/fpu, `Fps`, `PrestressDepth`) and the per-point
    losses: Eriksson (a) takes relaxation at the mean pull of the strands at x, weighted by area × transferred
@@ -411,7 +414,12 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    "camber" default; item 22: a shorter lt, slightly more camber), `live_defl_cases` ("L" on import, "all"
    default; item 22), `total_defl_dead` ("combination" on import, "full" default; item 22), `lambda_rules`
    ("eriksson" on import, "conservative" default; item 23: no λ on the Class U / T limits or in the cracked
-   deflection's fr; flagged only when λ < 1). A JSON / GUI design
+   deflection's fr; flagged only when λ < 1). With
+   `cracked_prestress = "eriksson"` the cracking moment (1.2 Mcr) is Eriksson's staged one (never lower: the
+   conservative side of 1.2 Mcr ≤ φMn); with
+   `live_defl_cracked = "bilinear"` the live load's cracked fraction starts from an inverted tee's ledge top
+   where the dead-load state is hogging; with both and `total_defl_dead = "combination"` (the import's set)
+   the dead-load deflection takes Eriksson's stage-wise cracked fractions (all item 17). A JSON / GUI design
    with any of these set to the Eriksson value gets a result message naming them. `losses.early_relaxation`
    ("eriksson" / "magura") and `losses.handling_losses` ("release" / "construction") are also set on import
    only (item 1); they lower the losses before the in-place stage (more prestress at release and handling: the
@@ -500,21 +508,59 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    - Hogging: beyond a bearing set back from the end and over a cantilever's support Eriksson also reports a
      negative Δfps from a top-cracked section; dt_solver reports none there (not compared; crack control is
      checked on the sagging face only, item 15).
-   - The total deflection of a member its dead load cracks ("T-Inverted T 60ft fc7000", 13 % low). Eriksson cracks
-     each loading stage k (Dnc, topping weight, composite dead, live): per combination, Δtotal = Σ_k
-     [multiplier_k·Δ(M_k/Ec I) + f_k·(Δ(M_k/Ec Icr,k(x)) − Δ(M_k/Ec I))], Icr,k the NonCompositeCracked Izz(x)
-     for the non-composite stages and the combination's CompositeCracked Izz(x) for the composite dead and live
-     load (each stage within 0.1 %, a combination's total within 0.003 % with Eriksson's own f_k). The
-     cracked fractions f_k (`Total.subResults[k].percentCracked`, one per stage and member; Ma the total moment
-     up to that stage, Mcr Eriksson's `Cracking.CrackingMoment`) are not all found: the composite dead stage
-     fits (Ma − Mcr)/M_Dc, the live stage without composite dead load (Ma − Mcr)/(Ma − Sb,nc·fpe), and the
-     partly cracked non-composite dead stage (Ma − Mcr)/(Ma − M0), Ma = M_SW + M_Dnc, with M0 = 11.63e6 lb-in
-     for Dnc × 0.9…1.05 whatever the topping weight and composite dead load, and ≈ 7.96·P + 2.17e6 with the
-     pull changed (the slope near the gross Sb/A = 7.97 in; origin not identified). Only a fit would close
-     it, so the stage rule is not implemented (the dead-load deflection stays uncracked). It is not rare:
-     three of five holdout members built in Eriksson whose bottom cracks under the sustained load alone
-     (dt_solver writes a message then) are +2.5 %, +8.8 % and +14.7 % off in total deflection, the one
-     not cracked by its dead load −0.1 %.
+   - (Resolved) The total deflection of a member its dead load cracks ("T-Inverted T 60ft fc7000" was 13.5 %
+     low). Eriksson cracks each loading stage k after the prestress and self weight - 1 Dnc, 2 the topping
+     weight, 3 the sustained composite loads (Dc; R where sustained), 4 the transient loads - and per
+     combination Δtotal = Σ_k [multiplier_k·Δ(M_k/Ec I) + f_k·(Δ(M_k/Ec Icr,k(x)) − Δ(M_k/Ec I))]: the cracked
+     increment is not scaled by the long-term multipliers, every M_k carries the combination's dead-load factor
+     (0.6D: 0.6). Icr,k is its `NonCompositeCracked.Izz` for stages 1 and 2 - this item's analysis of the
+     precast alone (same strand and precast-bar prestrains, no topping force) under the whole non-composite
+     moment, against the transformed precast I (Izz exact at every cracked point but one bisection stop; no
+     prestress at x = 0: uncracked) - and the combination's `CompositeCracked.Izz` (item 2's Icr(x)) for stages
+     3 and 4, against the composite I. The fraction of each stage (`Total.subResults[k].percentCracked`, one
+     per stage and combination):
+         f_k = max over the member of (σe − fr)/(σe − σs), 0..1,
+     σe the bottom-fibre stress at the end of the stage, σs the stress at its start - the largest at the
+     vertices of the precast's outline below the centroid of the transformed precast section (stresses
+     staged: the non-composite moment on the transformed precast, the composite moment on the composite
+     section, the prestress at its eccentricity; points with σe > σs). Where the stage starts sagging, and on
+     double tees and hollow cores (no vertex but the bottom below the centroid), σs is the bottom's and f_k =
+     (Ma − Mcr)/M_k (item 2's live rule). On an inverted tee or L beam that starts the stage hogging (the
+     prestress bending the precast up: the self weight alone before Dnc, or no Dnc) the ledge top has the
+     larger start stress and sets f_k (larger than the bottom's (Ma − Mcr)/M_k). On an L beam whose bottom
+     the stage's end stress cracks, item 18's lateral prestress bending is added at every vertex (σe at the
+     worst bottom corner). Found black-box: the partly cracked Dnc stage of "T-Inverted T 60ft fc7000" fits
+     (Ma − Mcr)/(Ma − M0) with M0 linear in P·e and M_SW; varying Dnc, the topping weight, Dc, the pull, the
+     strand row, f'c, f'ci, humidity and the unit weight puts the start fibre at y = 11.500 in, the ledge top
+     (10.000 in with 10 in ledges). Confirmed in Eriksson on 15 probes and 8 holdouts (f_k to 1e-6 at every
+     loaded stage of every combination, 1e-4 on the hollow cores): the girder with ledges 10 in,
+     no Dnc eccentricity, no Dc, no Dnc with Dc × 10 (stage 3 partly cracked from a hogging start: 0.086570,
+     0.071365 from the bottom) and with live × 2.5 (stage 4 0.278589 / 0.005862 / 0.114344), an 80 ft girder
+     without Dnc (topping stage 0.239217, 0.6D + 0.6W live stage 0.465350); a 60 ft double tee with Dnc 700
+     plf and a hollow core with Dnc 650 plf (bottom start); the L beam with Dnc × 1.5 (Dnc stage 0.086048:
+     0.025394 without the lateral term, 0.097081 with it at the bottom only); item 18's L-beam and
+     inverted-tee holdouts (live stage unchanged); and the cracked-symmetric holdouts (deep-haunch inverted
+     tee, harped double tee with manual losses, hollow core with a thick topping, bars at 40 % RH, untopped
+     lightweight tee). With Eriksson's stations (item 22) the total deflection of every combination then
+     matches at every point: "T-Inverted T 60ft fc7000" −6.074 → −7.01882 in (Eriksson −7.01882; every point
+     within 0.0005 %), the holdouts that were +2.5 %, +8.8 % and +14.7 % off within 0.03 %, 0.08 % and 0.008 %.
+     Eriksson's `Cracking.CrackingMoment` (the same in every combination, unfactored loads) is staged the same
+     way, max(Sb,nc·(fr + fpe), Mnc + Sb,c·(fr + fpe − Mnc/Sb,nc)): where the non-composite load alone cracks
+     the precast its cracking moment is the precast's own (exact at every sagging point of every case but the
+     stadium riser - unsymmetric, not found - and "DT 50ft dapped modified"'s dap section cut; at hogging
+     points Eriksson still reports this bottom-fibre value, dt_solver its top-fibre one). dt_solver: the
+     staged cracking moment with `cracked_prestress = "eriksson"` (the 60 ft girder's midspan Mcr from 2378.8
+     to Eriksson's 2514.9 kip-ft, used in 1.2 Mcr ≤ φMn), the ledge-top start of the live stage with `live_defl_cracked = "bilinear"`,
+     the cracked dead-load stages (`_dead_stage_cracking`) with those and `total_defl_dead = "combination"`
+     (.ebf imports; JSON / GUI models keep the uncracked dead-load deflection with a message). Verification
+     cases: "T-Inverted T 60ft nodnc dc10", "T-Inverted T 60ft nodnc live25" and "T-L Beam 60ft fc7000 dnc15"
+     (the probes above; were 7.7 %, 7.5 % and 9.4 % low in total deflection); `verify_all.py` checks every
+     stage's f_k (0.001), the cracking moment (0.1 %) and, on girders, L beams and spandrels, the live and
+     total deflection at every point of every combination (0.1 %). Open: with an empty composite-dead stage
+     after the dead load has cracked the member (the Dc × 0 probe) Eriksson's live-stage f is 1 − K/M_L
+     (K ≈ 91.7e3 lb-in: 0.9930 for D + L) where the rule gives 1 (total 0.17 %, live 0.67 % off there); a
+     stage without load is reported as 1 once the member is cracked, with one exception on an L beam (item
+     18; no deflection depends on it; not compared).
    Probe and fitting scripts: the session scratchpad (not kept in the repo).
 18. (Resolved) L beams, and the cracked fraction's lateral prestress term (L beams, inverted tees,
    spandrels). Eriksson bends the L beam about its horizontal
@@ -529,7 +575,8 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    bottom-fibre stress the lateral bending of the prestress, P·(xc − xp)·(xv − xc)/Iyy at the worst bottom
    corner xv (transformed precast section with the strands bonded at x; xp the lateral line of the prestress
    force, the bonded strands' x weighted by their force A·fse·(transferred fraction) as their height ycg is;
-   Izy not coupled), at the points the service stress alone already cracks (fb > fr); its reported service
+   Izy not coupled; item 17's stage rule adds it at every vertex of the start state too), at the points the
+   service stress alone already cracks (fb > fr); its reported service
    stresses and `CrackingMoment` leave the term out. Found on "T-L Beam 60ft fc7000" (its Mcr' = Ma − f·Ml is
    25.21e6 lb-in against its CrackingMoment 26.64e6, the same in every combination) and four Eriksson variants
    of it (live × 1.5, untopped, topping f'c 6000, no Dc): f reproduced to 1e-6 in all 18 cracked combinations,
@@ -555,7 +602,11 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    (235 / 237 psi) would crack them, and Eriksson's f is 0. The term is 0 for strand patterns centred on the
    section (double tees, hollow core). Two limits of the same f: a combination without transient load
    (1.0D) on a member its sustained load alone cracks has f = 1, (Ma − Mcr)/Ml → +∞ (Eriksson's
-   percentCracked in the 1.0D combinations of "T-Inverted T 60ft fc7000"; no deflection depends on it); and an
+   percentCracked in the 1.0D combinations of "T-Inverted T 60ft fc7000" and of spandrel holdouts with the
+   dead load × 3.0–5.5; no deflection depends on it). Not on every L beam: the 1.0D combinations of "T-L Beam
+   60ft fc7000 dnc15" (cracked by its Dnc, lateral term 137 psi) report 0.425193 = 1 − fr/(σb + lateral term),
+   as if the empty stage started from zero stress (not found; dt_solver reports 1 there, and `verify_all.py`
+   leaves stages without load out of its f_k row); and an
    unsymmetric (laterally unrestrained, untopped) section takes its Mcr from its biaxial stresses, the moment
    at which the first vertex reaches fr, as its service stresses are (the Class U stadium riser: f = 0 as in
    Eriksson, was 0.22 from the Izz-only bottom stress; no cracked riser has been compared, and its
@@ -563,8 +614,8 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    I_eff/yb·(fr + fpe) (+0.9 %), gross moduli (+3.5 %), the full biaxial prestress stress with Izy at the
    corner (+11.7 %), NC-only moduli, principal-axis moduli, a scaled fr; on spandrels area weighting (82 psi
    of 237) and the biaxial prestress stress minus the Izz-only one (105 psi). dt_solver applies it with
-   `criteria.live_defl_cracked = "bilinear"` (.ebf imports) only; the f / live / total rows of verify_all
-   check it on every section (f) and on the ledger sections and spandrels (deflection at every point).
+   `criteria.live_defl_cracked = "bilinear"` (.ebf imports) only; verify_all's f_k row checks it on every
+   section, its live / total rows on the inverted tees, L beams and spandrels (deflection at every point).
    Live deflection of the 60 ft L beam −14.6 % → +0.40 % with this rule and the staged Icr of item 8
    (0.3–0.8 % below Eriksson's CompositeCracked.Izz), → 0.000 % with item 17's cracked analysis (total
    −3.4 % → 0.000 %; live and total within 0.001 % at every point of every combination). Δfps at the L beams'
@@ -681,7 +732,7 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    `verify_all.py` holds Class U deflections to 0.1 %. On the Class T / C inverted tees the remaining
    total-deflection gap was the cracked live-load gap of item 2 to 1e-5 in (dead-load profile within
    0.002 %), closed by item 17's cracked analysis; the live and total deflection of every Class T / C member
-   whose dead load does not crack it now match too (item 17 lists the one that does).
+   now match too, those cracked by their dead load with item 17's stage rule.
 23. (Resolved for .ebf imports) Lightweight concrete, λ. The importer read only `CalculatedLambda`; Eriksson
    uses two λ, probed on 27 combinations of concrete type, λ method and stored values (its per-stage
    `Service.AllStresses[i].Lambda`, transfer tension limit, release-bar development, Vcw, horizontal shear and
@@ -750,6 +801,12 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    Class C total deflection, item 17). Verification case "T-Inverted T topping offset" (offset 6 in, bay
    30 in, stored width 100 in and haunch width 30 in, both stale: Eriksson's width 24 + min(18, 15, L/12)
    = 39 in): 28 values beyond 0.1 % before (φMn 15 %), none now.
+26. Summary compression: Eriksson's summary compression (`ControllingCompressionTotal` / `...Sustained`) is the
+   precast's or the topping's, whichever is the larger fraction of its own limit; dt_solver reports the
+   precast's (`fc_total_psi`, `fc_sust_psi`) and the topping's (`topping_fc_total_psi`, per point
+   `topping_comp_sustained`) apart, every point exact, and `verify_all.py` compares the controlling one. Open
+   (not conservative): dt_solver's compression check covers the precast only; "T-Inverted T 60ft nodnc dc10"
+   (Dc × 10) has 2961 psi in its topping against 0.6 f'c = 2400 psi, which Eriksson's summary flags.
 
 Other Eriksson options reproduced: user analysis points (`Settings.AnalysisPoints` → `extra_points_in`, rows
 flagged `user_point`; values at the points match Eriksson), pattern live load on ledges

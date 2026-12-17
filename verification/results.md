@@ -33,7 +33,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.03% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -99,7 +100,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
@@ -176,7 +178,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
@@ -253,7 +256,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -332,7 +336,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
@@ -410,7 +415,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -489,7 +495,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -568,7 +575,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -712,7 +720,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 43.75% | KNOWN |
 | horizontal shear phiVnh max | 77.78% | KNOWN |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 385.07% | KNOWN |
 | delta fps (all Class C points) | 0.20% | KNOWN |
 | Icr (cracked points) | 0.74% | KNOWN |
 | in-place losses ES/CR/SH/RE | 3.39% | KNOWN |
@@ -856,7 +865,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -969,7 +979,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -1113,7 +1124,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -1192,7 +1204,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -1271,7 +1284,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -1313,7 +1327,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -1368,7 +1383,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -1447,7 +1463,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -1528,7 +1545,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -1609,7 +1627,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.01% | ok |
 | crack spacing limit | 0.01% | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.04% | ok |
 | Icr (cracked points) | 0.72% | KNOWN |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -1688,7 +1707,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.03% | ok |
 | Icr (cracked points) | 0.41% | KNOWN |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -1767,7 +1787,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -1848,7 +1869,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -1924,7 +1946,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
@@ -2001,7 +2024,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -2045,7 +2069,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -2124,7 +2149,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -2203,7 +2229,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -2284,7 +2311,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -2365,7 +2393,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -2446,7 +2475,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.00% | ok |
 | crack spacing limit | 0.00% | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -2490,7 +2520,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.00% | ok |
 | crack spacing limit | 0.00% | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -2547,7 +2578,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.00% | ok |
 | crack spacing limit | 0.00% | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -2628,7 +2660,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.00% | ok |
 | crack spacing limit | 0.00% | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -2672,7 +2705,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.00% | ok |
 | crack spacing limit | 0.00% | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -2716,7 +2750,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.00% | ok |
 | crack spacing limit | 0.00% | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -2760,7 +2795,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.00% | ok |
 | crack spacing limit | 0.00% | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -2804,7 +2840,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.00% | ok |
 | crack spacing limit | 0.00% | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -2848,7 +2885,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.00% | ok |
 | crack spacing limit | 0.00% | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -2929,7 +2967,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.00% | ok |
 | crack spacing limit | 0.00% | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -2973,7 +3012,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.00% | ok |
 | crack spacing limit | 0.00% | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -3017,7 +3057,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.00% | ok |
 | crack spacing limit | 0.00% | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -3061,7 +3102,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.00% | ok |
 | crack spacing limit | 0.00% | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -3105,7 +3147,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.00% | ok |
 | crack spacing limit | 0.00% | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.01% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -3149,7 +3192,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.00% | ok |
 | crack spacing limit | 0.00% | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.01% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -3230,7 +3274,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.00% | ok |
 | crack spacing limit | 0.00% | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.01% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -3309,7 +3354,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -3390,7 +3436,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
@@ -3456,7 +3503,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.00% | ok |
 | crack spacing limit | 0.00% | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.03% | ok |
 | Icr (cracked points) | 0.09% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -3522,7 +3570,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | horizontal shear Av required | 0.00% | ok |
 | horizontal shear phiVnh max | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.01% | ok |
+| cracked fraction f_k (every stage and combination) | 0.01% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.03% | ok |
 | Icr (cracked points) | 0.08% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -3594,9 +3643,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
@@ -3622,7 +3672,7 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | fc total (psi) | 4835 | 4835 | +0 | ok |
 | fc sustained (psi) | 3950 | 3950 | +0 | ok |
 | live defl (in) | -2.11 | -2.11 | -0.00 | ok |
-| total defl (in) | -6.07 | -7.02 | +0.94 (-13.5%) | KNOWN |
+| total defl (in) | -7.02 | -7.02 | -0.00 | ok |
 | losses (%) | 9.5 | 9.5 | -0.0 | ok |
 | service class | C | C | same | ok |
 
@@ -3646,9 +3696,120 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | crack control required (points differing) | 0 | ok |
 | delta fps (crack-control points) | 0.00% | ok |
 | crack spacing limit | 0.00% | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 16.12% | KNOWN |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+| discrete points: Mu, Vc, phiMn | 0.00% | ok |
+| discrete points: final losses | 0.00% | ok |
+
+## T-Inverted T 60ft nodnc dc10
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 5842.8 | 5842.8 | +0.0 | ok |
+| phiMn (kip-ft) | 4727.6 | 4727.6 | +0.0 | ok |
+| Mu/phiMn | 1.236 | 1.236 | -0.000 | ok |
+| fps (ksi) | 253.4 | 253.4 | -0.0 | ok |
+| Vu (kip) | 389.5 | 389.5 | +0.0 | ok |
+| Vs req'd (kip) | 294.5 | 294.5 | +0.0 | ok |
+| vuh (psi) | 507.2 | 507.2 | +0.0 | ok |
+| ft any fibre (psi) | 1790 | 1790 | +0 | ok |
+| fc total (psi) | 2961 | 2961 | +0 | ok |
+| fc sustained (psi) | 2115 | 2115 | +0 | ok |
+| live defl (in) | -2.24 | -2.24 | -0.00 | ok |
+| total defl (in) | -4.90 | -4.90 | -0.00 | ok |
+| losses (%) | 9.5 | 9.5 | -0.0 | ok |
+| service class | C | C | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
+| release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| delta fps (crack-control points) | 0.00% | ok |
+| crack spacing limit | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.01% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+| discrete points: Mu, Vc, phiMn | 0.00% | ok |
+| discrete points: final losses | 0.00% | ok |
+
+## T-Inverted T 60ft nodnc live25
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 5513.4 | 5513.4 | +0.0 | ok |
+| phiMn (kip-ft) | 4717.8 | 4717.8 | +0.0 | ok |
+| Mu/phiMn | 1.169 | 1.169 | +0.000 | ok |
+| fps (ksi) | 251.8 | 251.8 | +0.0 | ok |
+| Vu (kip) | 367.6 | 367.6 | +0.0 | ok |
+| Vs req'd (kip) | 265.2 | 265.2 | +0.0 | ok |
+| vuh (psi) | 478.6 | 478.6 | +0.0 | ok |
+| ft any fibre (psi) | 1254 | 1254 | +0 | ok |
+| fc total (psi) | 2326 | 2326 | +0 | ok |
+| fc sustained (psi) | 1809 | 1809 | -0 | ok |
+| live defl (in) | -2.12 | -2.12 | -0.00 | ok |
+| total defl (in) | -1.04 | -1.04 | -0.00 | ok |
+| losses (%) | 16.9 | 16.9 | -0.0 | ok |
+| service class | C | C | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
+| release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| delta fps (crack-control points) | 0.00% | ok |
+| crack spacing limit | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.01% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -3697,9 +3858,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.01% | ok |
-| total deflection along member (ledger, spandrel) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.01% | ok |
+| total deflection along member (every combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -3770,9 +3932,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -3872,58 +4035,6 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | reinforcement required | False | False | same | ok |
 | confinement required | False | False | same | ok |
 
-## T-Inverted T eccentric strands
-
-| Quantity | dt_solver | Eriksson | Diff | Status |
-|---|---:|---:|---:|---|
-| Mu (kip-ft) | 3847.5 | 3847.5 | +0.0 | ok |
-| phiMn (kip-ft) | 4758.9 | 4758.9 | -0.0 | ok |
-| Mu/phiMn | 0.808 | 0.808 | +0.000 | ok |
-| fps (ksi) | 253.7 | 253.7 | +0.0 | ok |
-| Vu (kip) | 307.8 | 307.8 | -0.0 | ok |
-| Vs req'd (kip) | 170.0 | 170.0 | -0.0 | ok |
-| vuh (psi) | 400.8 | 400.8 | -0.0 | ok |
-| ft any fibre (psi) | 917 | 917 | +0 | ok |
-| fc total (psi) | 3129 | 3129 | +0 | ok |
-| fc sustained (psi) | 2493 | 2493 | +0 | ok |
-| live defl (in) | -0.43 | -0.43 | -0.00 | ok |
-| total defl (in) | -1.48 | -1.48 | -0.00 | ok |
-| losses (%) | 11.5 | 11.5 | -0.0 | ok |
-| service class | T | T | same | ok |
-
-| Point-by-point (worst over all analysis points) | Difference | Status |
-|---|---:|---|
-| transfer stresses | 0.00% | ok |
-| release As required | 0.00% | ok |
-| release As provided | 0.00% | ok |
-| transfer..construction stresses | 0.00% | ok |
-| in-place stresses | 0.00% | ok |
-| phiMn along member | 0.00% | ok |
-| phiVn along member | 0.00% | ok |
-| final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.00% | ok |
-| horizontal shear Av required | 0.00% | ok |
-| horizontal shear phiVnh max | 0.00% | ok |
-| torsion At/s required | 0.00% | ok |
-| torsion Al required | 0.00% | ok |
-| torsion Tc / Tmin | 0.00% | ok |
-| torsion Tu | 0.00% | ok |
-| crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.00% | ok |
-| delta fps (all Class C points) | 0.00% | ok |
-| Icr (cracked points) | 0.00% | ok |
-| in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.00% | ok |
-| transfer..construction loss RE | 0.00% | ok |
-| Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.00% | ok |
-| Vci along member (every combination) | 0.00% | ok |
-| Vcw along member (every combination) | 0.00% | ok |
-| discrete points: Mu, Vc, phiMn | 0.00% | ok |
-| discrete points: final losses | 0.00% | ok |
-
 ## T-Inverted T hs PCI
 
 | Quantity | dt_solver | Eriksson | Diff | Status |
@@ -3960,9 +4071,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -4009,9 +4121,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -4058,9 +4171,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -4108,9 +4222,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -4160,9 +4275,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.02% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.02% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.01% | ok |
 | Icr (cracked points) | 0.18% | KNOWN |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -4174,53 +4290,6 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vcw along member (every combination) | 0.00% | ok |
 | discrete points: Mu, Vc, phiMn | 0.00% | ok |
 | discrete points: final losses | 0.00% | ok |
-
-## T-Inverted T sand lightweight user lambda
-
-| Quantity | dt_solver | Eriksson | Diff | Status |
-|---|---:|---:|---:|---|
-| Mu (kip-ft) | 3847.5 | 3847.5 | +0.0 | ok |
-| phiMn (kip-ft) | 4780.5 | 4780.5 | -0.0 | ok |
-| Mu/phiMn | 0.805 | 0.805 | +0.000 | ok |
-| fps (ksi) | 254.3 | 254.3 | +0.0 | ok |
-| Vu (kip) | 307.8 | 307.8 | +0.0 | ok |
-| Vs req'd (kip) | 206.0 | 206.0 | +0.0 | ok |
-| vuh (psi) | 400.8 | 400.8 | +0.0 | ok |
-| ft any fibre (psi) | 888 | 888 | +0 | ok |
-| fc total (psi) | 3058 | 3058 | +0 | ok |
-| fc sustained (psi) | 2429 | 2429 | +0 | ok |
-| live defl (in) | -0.32 | -0.32 | -0.00 | ok |
-| total defl (in) | -1.33 | -1.33 | -0.00 | ok |
-| losses (%) | 11.4 | 11.4 | -0.0 | ok |
-| service class | T | T | same | ok |
-
-| Point-by-point (worst over all analysis points) | Difference | Status |
-|---|---:|---|
-| transfer stresses | 0.00% | ok |
-| release As required | 0.00% | ok |
-| release As provided | 0.00% | ok |
-| transfer..construction stresses | 0.00% | ok |
-| in-place stresses | 0.00% | ok |
-| phiMn along member | 0.00% | ok |
-| phiVn along member | 0.00% | ok |
-| final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.00% | ok |
-| horizontal shear Av required | 0.00% | ok |
-| horizontal shear phiVnh max | 0.00% | ok |
-| torsion At/s required | 0.00% | ok |
-| torsion Al required | 0.00% | ok |
-| torsion Tc / Tmin | 0.00% | ok |
-| torsion Tu | 0.00% | ok |
-| crack control required (points differing) | 0 | ok |
-| delta fps (all Class C points) | 0.00% | ok |
-| Icr (cracked points) | 0.00% | ok |
-| in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.00% | ok |
-| transfer..construction loss RE | 0.00% | ok |
-| Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.00% | ok |
-| Vci along member (every combination) | 0.00% | ok |
-| Vcw along member (every combination) | 0.00% | ok |
 
 ## T-Inverted T top steel fy40
 
@@ -4259,9 +4328,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -4309,9 +4379,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -4358,9 +4429,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -4394,53 +4466,6 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | f'c (psi) | 8000 | 8000 | +0 | ok - worst: start, 1.4D |
 | reinforcement required | False | False | same | ok |
 | confinement required | False | False | same | ok |
-
-## T-Inverted T topping offset
-
-| Quantity | dt_solver | Eriksson | Diff | Status |
-|---|---:|---:|---:|---|
-| Mu (kip-ft) | 3808.8 | 3808.8 | +0.0 | ok |
-| phiMn (kip-ft) | 4323.4 | 4323.4 | +0.0 | ok |
-| Mu/phiMn | 0.881 | 0.881 | -0.000 | ok |
-| fps (ksi) | 249.0 | 249.0 | +0.0 | ok |
-| Vu (kip) | 304.7 | 304.7 | +0.0 | ok |
-| Vs req'd (kip) | 165.9 | 165.9 | +0.0 | ok |
-| vuh (psi) | 396.8 | 396.8 | +0.0 | ok |
-| ft any fibre (psi) | 959 | 959 | +0 | ok |
-| fc total (psi) | 3264 | 3264 | -0 | ok |
-| fc sustained (psi) | 2479 | 2479 | +0 | ok |
-| live defl (in) | -0.41 | -0.41 | -0.00 | ok |
-| total defl (in) | -1.45 | -1.45 | -0.00 | ok |
-| losses (%) | 11.6 | 11.6 | -0.0 | ok |
-| service class | T | T | same | ok |
-
-| Point-by-point (worst over all analysis points) | Difference | Status |
-|---|---:|---|
-| transfer stresses | 0.00% | ok |
-| release As required | 0.00% | ok |
-| release As provided | 0.00% | ok |
-| transfer..construction stresses | 0.00% | ok |
-| in-place stresses | 0.00% | ok |
-| phiMn along member | 0.01% | ok |
-| phiVn along member | 0.00% | ok |
-| final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.00% | ok |
-| horizontal shear Av required | 0.00% | ok |
-| horizontal shear phiVnh max | 0.00% | ok |
-| torsion At/s required | 0.00% | ok |
-| torsion Al required | 0.00% | ok |
-| torsion Tc / Tmin | 0.00% | ok |
-| torsion Tu | 0.00% | ok |
-| crack control required (points differing) | 0 | ok |
-| delta fps (all Class C points) | 0.00% | ok |
-| Icr (cracked points) | 0.00% | ok |
-| in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.00% | ok |
-| transfer..construction loss RE | 0.00% | ok |
-| Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.00% | ok |
-| Vci along member (every combination) | 0.00% | ok |
-| Vcw along member (every combination) | 0.00% | ok |
 
 ## T-Inverted T torsion ACI
 
@@ -4479,9 +4504,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tu | 0.00% | ok |
 | torsion TuMax (ACI, Eriksson Ao) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -4525,9 +4551,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -4599,9 +4626,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -4651,9 +4679,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -4725,9 +4754,65 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+| discrete points: Mu, Vc, phiMn | 0.00% | ok |
+| discrete points: final losses | 0.00% | ok |
+
+## T-L Beam 60ft fc7000 dnc15
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 3763.6 | 3763.6 | +0.0 | ok |
+| phiMn (kip-ft) | 3820.6 | 3820.6 | +0.0 | ok |
+| Mu/phiMn | 0.985 | 0.985 | -0.000 | ok |
+| fps (ksi) | 251.2 | 251.2 | +0.0 | ok |
+| Vu (kip) | 250.9 | 250.9 | -0.0 | ok |
+| Vs req'd (kip) | 254.5 | 254.5 | -0.0 | ok |
+| vuh (psi) | 326.7 | 326.7 | -0.0 | ok |
+| ft any fibre (psi) | 1598 | 1598 | +0 | ok |
+| fc total (psi) | 3676 | 3676 | -0 | ok |
+| fc sustained (psi) | 3098 | 3098 | +0 | ok |
+| live defl (in) | -1.14 | -1.14 | -0.00 | ok |
+| total defl (in) | -4.60 | -4.60 | -0.00 | ok |
+| losses (%) | 9.1 | 9.1 | +0.0 | ok |
+| service class | C | C | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.00% | ok |
+| release As required | 0.00% | ok |
+| release As provided | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.01% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| horizontal shear vuh | 0.00% | ok |
+| horizontal shear Av required | 0.00% | ok |
+| horizontal shear phiVnh max | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tc / Tmin | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| delta fps (crack-control points) | 0.00% | ok |
+| crack spacing limit | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
@@ -4775,9 +4860,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
@@ -4825,9 +4911,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.01% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.01% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
@@ -4896,9 +4983,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.01% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.01% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
@@ -5002,59 +5090,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.01% | ok |
-| in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.00% | ok |
-| transfer..construction loss RE | 0.00% | ok |
-| Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.00% | ok |
-| Vci along member (every combination) | 0.00% | ok |
-| Vcw along member (every combination) | 0.00% | ok |
-| discrete points: Mu, Vc, phiMn | 0.00% | ok |
-| discrete points: final losses | 0.00% | ok |
-
-## T-L Beam overhang
-
-| Quantity | dt_solver | Eriksson | Diff | Status |
-|---|---:|---:|---:|---|
-| Mu (kip-ft) | 1855.9 | 1855.9 | +0.0 | ok |
-| phiMn (kip-ft) | 3798.2 | 3798.2 | +0.0 | ok |
-| Mu/phiMn | 0.486 | 0.486 | +0.000 | ok |
-| fps (ksi) | 248.0 | 248.0 | +0.0 | ok |
-| Vu (kip) | 160.0 | 160.0 | +0.0 | ok |
-| Vs req'd (kip) | 92.2 | 92.2 | +0.0 | ok |
-| vuh (psi) | 196.7 | 196.7 | +0.0 | ok |
-| ft any fibre (psi) | 612 | 612 | -0 | ok |
-| fc total (psi) | 1848 | 1848 | -0 | ok |
-| fc sustained (psi) | 1844 | 1844 | -0 | ok |
-| live defl (in) | -0.11 | -0.11 | -0.00 | ok |
-| total defl (in) | -0.22 | -0.22 | +0.00 | ok |
-| losses (%) | 15.2 | 15.2 | -0.0 | ok |
-| service class | U | U | same | ok |
-
-| Point-by-point (worst over all analysis points) | Difference | Status |
-|---|---:|---|
-| transfer stresses | 0.00% | ok |
-| release As required | 0.00% | ok |
-| release As provided | 0.00% | ok |
-| transfer..construction stresses | 0.00% | ok |
-| in-place stresses | 0.00% | ok |
-| phiMn along member | 0.00% | ok |
-| phiVn along member | 0.00% | ok |
-| final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.00% | ok |
-| horizontal shear Av required | 0.00% | ok |
-| horizontal shear phiVnh max | 0.00% | ok |
-| torsion At/s required | 0.00% | ok |
-| torsion Al required | 0.00% | ok |
-| torsion Tc / Tmin | 0.00% | ok |
-| torsion Tu | 0.00% | ok |
-| crack control required (points differing) | 0 | ok |
-| cracked fraction f (L beam, every combination) | 0.00% | ok |
-| live deflection along member (L beam) | 0.00% | ok |
-| total deflection along member (L beam) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.01% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
@@ -5102,9 +5141,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.04% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.04% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.02% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
@@ -5115,54 +5155,6 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vcw along member (every combination) | 0.00% | ok |
 | discrete points: Mu, Vc, phiMn | 0.00% | ok |
 | discrete points: final losses | 0.00% | ok |
-
-## T-L Beam strands near faces
-
-| Quantity | dt_solver | Eriksson | Diff | Status |
-|---|---:|---:|---:|---|
-| Mu (kip-ft) | 2151.4 | 2151.4 | +0.0 | ok |
-| phiMn (kip-ft) | 3621.0 | 3621.0 | +0.0 | ok |
-| Mu/phiMn | 0.594 | 0.594 | +0.000 | ok |
-| fps (ksi) | 257.0 | 257.0 | +0.0 | ok |
-| Vu (kip) | 172.1 | 172.1 | +0.0 | ok |
-| Vs req'd (kip) | 139.7 | 139.7 | +0.0 | ok |
-| vuh (psi) | 224.1 | 224.1 | +0.0 | ok |
-| ft any fibre (psi) | 442 | 442 | -0 | ok |
-| fc total (psi) | 1629 | 1629 | +0 | ok |
-| fc sustained (psi) | 1606 | 1606 | -0 | ok |
-| live defl (in) | -0.15 | -0.15 | -0.00 | ok |
-| total defl (in) | -0.19 | -0.19 | -0.00 | ok |
-| losses (%) | 13.1 | 13.1 | -0.0 | ok |
-| service class | U | U | same | ok |
-
-| Point-by-point (worst over all analysis points) | Difference | Status |
-|---|---:|---|
-| transfer stresses | 0.00% | ok |
-| release As required | 0.00% | ok |
-| release As provided | 0.00% | ok |
-| transfer..construction stresses | 0.00% | ok |
-| in-place stresses | 0.00% | ok |
-| phiMn along member | 0.00% | ok |
-| phiVn along member | 0.00% | ok |
-| final prestress force | 0.00% | ok |
-| horizontal shear vuh | 0.00% | ok |
-| horizontal shear Av required | 0.00% | ok |
-| horizontal shear phiVnh max | 0.00% | ok |
-| torsion At/s required | 0.00% | ok |
-| torsion Al required | 0.00% | ok |
-| torsion Tc / Tmin | 0.00% | ok |
-| torsion Tu | 0.00% | ok |
-| crack control required (points differing) | 0 | ok |
-| cracked fraction f (L beam, every combination) | 0.00% | ok |
-| live deflection along member (L beam) | 0.00% | ok |
-| total deflection along member (L beam) | 0.01% | ok |
-| in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.00% | ok |
-| transfer..construction loss RE | 0.00% | ok |
-| Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.00% | ok |
-| Vci along member (every combination) | 0.00% | ok |
-| Vcw along member (every combination) | 0.00% | ok |
 
 ## T-L Beam top steel
 
@@ -5200,9 +5192,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.01% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.01% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
@@ -5272,9 +5265,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tu | 0.00% | ok |
 | torsion TuMax (ACI, Eriksson Ao) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.01% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.01% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
@@ -5316,9 +5310,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion Tc / Tmin | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.01% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.01% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
@@ -5388,9 +5383,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.01% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.01% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
@@ -5455,107 +5451,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tu | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.01% | ok |
-| in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.00% | ok |
-| transfer..construction loss RE | 0.00% | ok |
-| Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.00% | ok |
-| Vci along member (every combination) | 0.00% | ok |
-| Vcw along member (every combination) | 0.00% | ok |
-| discrete points: Mu, Vc, phiMn | 0.00% | ok |
-| discrete points: final losses | 0.00% | ok |
-
-## T-Spandrel 36ft cracked stem right
-
-| Quantity | dt_solver | Eriksson | Diff | Status |
-|---|---:|---:|---:|---|
-| Mu (kip-ft) | 2690.8 | 2690.8 | -0.0 | ok |
-| phiMn (kip-ft) | 1941.2 | 1941.2 | +0.0 | ok |
-| Mu/phiMn | 1.386 | 1.386 | -0.000 | ok |
-| fps (ksi) | 237.9 | 237.9 | -0.0 | ok |
-| Vu (kip) | 299.0 | 299.0 | -0.0 | ok |
-| Vs req'd (kip) | 238.4 | 238.4 | -0.0 | ok |
-| vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
-| ft any fibre (psi) | 1219 | 1219 | -0 | ok |
-| fc total (psi) | 2331 | 2331 | -0 | ok |
-| fc sustained (psi) | 970 | 970 | -0 | ok |
-| live defl (in) | -1.06 | -1.06 | +0.00 | ok |
-| total defl (in) | -1.21 | -1.21 | +0.00 | ok |
-| losses (%) | 7.6 | 7.6 | +0.0 | ok |
-| service class | C | C | same | ok |
-
-| Point-by-point (worst over all analysis points) | Difference | Status |
-|---|---:|---|
-| transfer stresses | 0.00% | ok |
-| transfer..construction stresses | 0.00% | ok |
-| in-place stresses | 0.00% | ok |
-| phiMn along member | 0.00% | ok |
-| phiVn along member | 0.00% | ok |
-| final prestress force | 0.00% | ok |
-| torsion At/s required | 0.00% | ok |
-| torsion Al required | 0.00% | ok |
-| torsion Tu | 0.00% | ok |
-| torsion TuMax (slender) | 0.00% | ok |
-| crack control required (points differing) | 0 | ok |
-| delta fps (crack-control points) | 0.00% | ok |
-| crack spacing limit | 0.00% | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.01% | ok |
-| delta fps (all Class C points) | 0.00% | ok |
-| Icr (cracked points) | 0.00% | ok |
-| in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.00% | ok |
-| transfer..construction loss RE | 0.00% | ok |
-| Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.00% | ok |
-| Vci along member (every combination) | 0.00% | ok |
-| Vcw along member (every combination) | 0.00% | ok |
-| discrete points: Mu, Vc, phiMn | 0.00% | ok |
-| discrete points: final losses | 0.00% | ok |
-
-## T-Spandrel 40ft cracked
-
-| Quantity | dt_solver | Eriksson | Diff | Status |
-|---|---:|---:|---:|---|
-| Mu (kip-ft) | 4339.6 | 4339.6 | -0.0 | ok |
-| phiMn (kip-ft) | 2292.6 | 2292.6 | +0.0 | ok |
-| Mu/phiMn | 1.893 | 1.893 | -0.000 | ok |
-| fps (ksi) | 237.2 | 237.2 | -0.0 | ok |
-| Vu (kip) | 434.0 | 434.0 | -0.0 | ok |
-| Vs req'd (kip) | 422.5 | 422.5 | -0.0 | ok |
-| vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
-| ft any fibre (psi) | 1707 | 1707 | -0 | ok |
-| fc total (psi) | 2969 | 2969 | -0 | ok |
-| fc sustained (psi) | 1235 | 1235 | -0 | ok |
-| live defl (in) | -2.25 | -2.25 | +0.00 | ok |
-| total defl (in) | -2.50 | -2.50 | +0.00 | ok |
-| losses (%) | 7.5 | 7.5 | +0.0 | ok |
-| service class | C | C | same | ok |
-
-| Point-by-point (worst over all analysis points) | Difference | Status |
-|---|---:|---|
-| transfer stresses | 0.00% | ok |
-| transfer..construction stresses | 0.00% | ok |
-| in-place stresses | 0.01% | ok |
-| phiMn along member | 0.00% | ok |
-| phiVn along member | 0.00% | ok |
-| final prestress force | 0.00% | ok |
-| torsion At/s required | 0.00% | ok |
-| torsion Al required | 0.00% | ok |
-| torsion Tu | 0.00% | ok |
-| torsion TuMax (slender) | 0.00% | ok |
-| crack control required (points differing) | 0 | ok |
-| delta fps (crack-control points) | 0.00% | ok |
-| crack spacing limit | 0.00% | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.00% | ok |
-| delta fps (all Class C points) | 0.01% | ok |
-| Icr (cracked points) | 0.08% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.01% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
 | transfer..construction loss ES | 0.00% | ok |
 | transfer..construction loss RE | 0.00% | ok |
@@ -5598,9 +5497,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tu | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.01% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.01% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.01% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -5644,9 +5544,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.01% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.01% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -5712,9 +5613,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Al required | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.01% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.01% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -5846,9 +5748,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tu | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.01% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.01% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -5893,9 +5796,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tu | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.01% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.01% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -5938,9 +5842,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tu | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.01% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.01% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -5951,48 +5856,6 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | Vci along member (every combination) | 0.00% | ok |
 | Vcw along member (every combination) | 0.00% | ok |
 | discrete points: Mu, Vc, phiMn | 0.00% | ok |
-| discrete points: final losses | 0.00% | ok |
-
-## T-Spandrel setback pads
-
-| Quantity | dt_solver | Eriksson | Diff | Status |
-|---|---:|---:|---:|---|
-| Mu (kip-ft) | 1114.5 | 1114.5 | +0.0 | ok |
-| phiMn (kip-ft) | 2292.9 | 2292.9 | +0.0 | ok |
-| Mu/phiMn | 0.486 | 0.486 | -0.000 | ok |
-| fps (ksi) | 236.8 | 236.8 | -0.0 | ok |
-| Vu (kip) | 158.9 | 158.9 | +0.0 | ok |
-| Vs req'd (kip) | 64.7 | 64.7 | +0.0 | ok |
-| vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
-| ft any fibre (psi) | 54 | 54 | +0 | ok |
-| fc total (psi) | 868 | 868 | +0 | ok |
-| fc sustained (psi) | 536 | 536 | +0 | ok |
-| live defl (in) | -0.02 | -0.02 | -0.00 | ok |
-| total defl (in) | -0.02 | -0.02 | -0.00 | ok |
-| losses (%) | 8.7 | 8.7 | -0.0 | ok |
-| service class | U | U | same | ok |
-
-| Point-by-point (worst over all analysis points) | Difference | Status |
-|---|---:|---|
-| transfer stresses | 0.00% | ok |
-| transfer..construction stresses | 0.00% | ok |
-| in-place stresses | 0.00% | ok |
-| phiMn along member | 0.07% | ok |
-| phiVn along member | 0.00% | ok |
-| final prestress force | 0.00% | ok |
-| torsion At/s required | 0.00% | ok |
-| torsion Al required | 0.00% | ok |
-| torsion Tu | 0.00% | ok |
-| torsion TuMax (slender) | 0.00% | ok |
-| crack control required (points differing) | 0 | ok |
-| in-place losses ES/CR/SH/RE | 0.00% | ok |
-| transfer..construction loss ES | 0.00% | ok |
-| transfer..construction loss RE | 0.00% | ok |
-| Mu along member (every combination) | 0.00% | ok |
-| Vc along member (every combination) | 0.00% | ok |
-| Vci along member (every combination) | 0.00% | ok |
-| Vcw along member (every combination) | 0.00% | ok |
-| discrete points: Mu, Vc, phiMn | 0.07% | ok |
 | discrete points: final losses | 0.00% | ok |
 
 ## T-Spandrel slender fc8000
@@ -6027,9 +5890,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tu | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.01% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.01% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -6072,9 +5936,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tu | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.01% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.01% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -6117,9 +5982,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tu | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.01% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.01% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -6162,9 +6028,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tu | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.01% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.01% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -6207,9 +6074,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tu | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.01% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.01% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -6252,9 +6120,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tu | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.01% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.01% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -6297,9 +6166,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tu | 0.00% | ok |
 | torsion TuMax (ACI, Eriksson Ao) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.01% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.01% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -6342,9 +6212,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.01% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.01% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -6387,9 +6258,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tu | 0.00% | ok |
 | torsion TuMax (slender) | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.01% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.01% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -6454,7 +6326,8 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | phiVn along member | 0.00% | ok |
 | final prestress force | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 32.39% | KNOWN |
+| cracking moment Mcr (sagging points) | 25.75% | KNOWN |
 | delta fps (all Class C points) | 100.00% | KNOWN |
 | Icr (cracked points) | 100.00% | KNOWN |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -6526,9 +6399,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
@@ -6576,9 +6450,10 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | torsion Tc / Tmin | 0.00% | ok |
 | torsion Tu | 0.00% | ok |
 | crack control required (points differing) | 0 | ok |
-| cracked fraction f (every combination) | 0.00% | ok |
-| live deflection along member (ledger, spandrel) | 0.00% | ok |
-| total deflection along member (ledger, spandrel) | 0.00% | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
 | delta fps (all Class C points) | 0.00% | ok |
 | Icr (cracked points) | 0.00% | ok |
 | in-place losses ES/CR/SH/RE | 0.00% | ok |
