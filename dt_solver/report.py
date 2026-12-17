@@ -88,6 +88,10 @@ def text_report(dt, solver, res, tenth_points=True):
     w(f"  Bottom tension {s['ft_psi']:.0f} psi ({s['ft_combo']}, x/L {s['ft_at_xr']:.2f}) -> Class {s['service_class']}"
       f"  (U <= {s['class_u_limit_psi']:.0f}, T <= {s['class_t_limit_psi']:.0f}); max tension any fibre {s['ft_any_psi']:.0f} psi")
     w(f"  Compression total {s['fc_total_psi']:.0f} / {s['fc_total_limit_psi']:.0f} psi, sustained {s['fc_sust_psi']:.0f} / {s['fc_sust_limit_psi']:.0f} psi")
+    if "topping_fc_total_psi" in s:
+        w(f"  Topping compression total {s['topping_fc_total_psi']:.0f} / {s['topping_fc_total_limit_psi']:.0f} psi, "
+          f"sustained {s['topping_fc_sust_psi']:.0f} / {s['topping_fc_sust_limit_psi']:.0f} psi"
+          f"{'  -> EXCEEDED' if s['topping_fc_total_psi'] > s['topping_fc_total_limit_psi'] or s['topping_fc_sust_psi'] > s['topping_fc_sust_limit_psi'] else ''}")
     if s.get("delta_fps_psi"):
         w(f"  Cracked section: delta fps {s['delta_fps_psi'] / 1000:.1f} ksi (Class C limit 36 ksi)")
     w("")

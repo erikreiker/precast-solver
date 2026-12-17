@@ -68,7 +68,7 @@ fibre analysis, the shear bw·d (web polygons) and torsion.
 | Losses | PCI Design Handbook (Zia et al.) at every point; per-strand pull (mixed pulls); manual losses (Eriksson's split) |
 | Stages | Transfer and stripping (lift points), optional transportation/erection, construction, in-place |
 | Release tension | Beyond the limit: bonded reinforcement As = T / (0.6 fy ≤ 30 ksi, as Eriksson — probed at fy 40/60/75 ksi) from the uncracked tension block (ACI 24.5.3.2.1), developed bars credited |
-| Service | Fibre stresses for every combination, total & sustained compression, topping, Class U/T/C |
+| Service | Fibre stresses for every combination, total & sustained compression of the precast and of a composite topping (its own f'c, item 26), Class U/T/C |
 | Cracked section | Staged strain-compatibility fibre analysis (strands and bars, no concrete tension): cracked transformed Icr per point, Δfps (36 ksi Class C limit) |
 | Flexure | Strain compatibility, PCI strand curve (or Eriksson's, item 19), development (ACI 25.4.8) and φ (21.2.3, with the 21.2.2 transition zone); steel inside the compression zone (Eriksson's displaced-concrete rule as an option, item 19); biaxial for unsymmetric members; hogging capacity over interior supports / overhangs; 1.2Mcr |
 | Shear | Vci / Vcw + Vp (ACI 22.5.8.3), d = max(0.8h, tension-steel depth), provided stirrup zones (Vs, Av,min) or Av required |
@@ -851,12 +851,24 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    Class C total deflection, item 17). Verification case "T-Inverted T topping offset" (offset 6 in, bay
    30 in, stored width 100 in and haunch width 30 in, both stale: Eriksson's width 24 + min(18, 15, L/12)
    = 39 in): 28 values beyond 0.1 % before (φMn 15 %), none now.
-26. Summary compression: Eriksson's summary compression (`ControllingCompressionTotal` / `...Sustained`) is the
-   precast's or the topping's, whichever is the larger fraction of its own limit; dt_solver reports the
-   precast's (`fc_total_psi`, `fc_sust_psi`) and the topping's (`topping_fc_total_psi`, per point
-   `topping_comp_sustained`) apart, every point exact, and `verify_all.py` compares the controlling one. Open
-   (not conservative): dt_solver's compression check covers the precast only; "T-Inverted T 60ft nodnc dc10"
-   (Dc × 10) has 2961 psi in its topping against 0.6 f'c = 2400 psi, which Eriksson's summary flags.
+26. (Resolved) Topping compression. Eriksson checks a composite topping's compression on its own: its
+   `AllStresses[1]` at every point are the stress at the top of the topping under the composite loads (total:
+   Dc and the transient loads; sustained: the sustained ones, Dc and a sustained roof load; the precast's
+   prestress and non-composite loads put none there), n_top times the composite section's stress, against
+   0.60 / 0.45 × the topping's f'c (the same `CompressionTotalLoad` / `...SustainedLoad` factors as the
+   precast's limits; its transfer limit 0.70 f'c plays no part in place). Its summary compression
+   (`ControllingCompressionTotal` / `...Sustained`, with its limit) is the precast's or the topping's,
+   whichever is the larger fraction of its own limit, chosen for total and sustained apart. dt_solver did not
+   check the topping (not conservative): "T-Inverted T 60ft nodnc dc10" (Dc × 10) has 2961 psi total and
+   2115 psi sustained in its topping against 2400 / 1800 psi, which Eriksson's summary flags; its precast
+   (3254 / 4200, 2369 / 3150) passed. Now the topping's top stress of every point and combination
+   (`topping_comp_total`, `topping_comp_sustained`; ACI 24.5.4.1 with the topping's f'c) gives the summary
+   `topping_fc_total_psi` / `topping_fc_sust_psi` against `topping_fc_*_limit_psi`, a check row "topping
+   compression" (fails there, with a message) and the controlling summary value Eriksson reports
+   (`fc_total_ctrl_psi`, `fc_sust_ctrl_psi`, their limits and `fc_*_ctrl_in` = "precast" / "topping"); the
+   precast's own check is unchanged. `verify_all.py` compares the controlling value and its limit with
+   Eriksson's summary (the topping controls on "nodnc dc10", both, and "nodnc live25", total 2326 / 2400 psi:
+   exact) and the topping's compression at every point of every combination (≤ 1e-7).
 27. (Resolved for .ebf imports) Provided stirrup zones (Av provided mode). Eriksson reports
    `Strength.Shear.AvProvided` per foot (Av/s × 12) and its `VsProvided` = Av/s·fy·d. Found on the r2 discovery
    cases "T-Inverted T D5 40ft dapped bars cracked", "T-L Beam D7 24ft heavy ledge stirrups" and "T-Spandrel

@@ -1970,10 +1970,38 @@ class DoubleTeeSolver:
             "fc_total_psi": comp[0], "fc_total_limit_psi": c.service_comp_total * fc, "fc_total_at_xr": comp[2]["xr"],
             "fc_sust_psi": sust[0], "fc_sust_limit_psi": c.service_comp_sustained * fc,
         })
+        # the summary compression of each kind (total, sustained): the precast's or the composite topping's,
+        # whichever is the larger fraction of its own limit (as Eriksson Beam's ControllingCompressionTotal /
+        # ...Sustained; README 26)
+        for kind in ("total", "sust"):
+            res.summary.update({f"fc_{kind}_ctrl_psi": res.summary[f"fc_{kind}_psi"],
+                                f"fc_{kind}_ctrl_limit_psi": res.summary[f"fc_{kind}_limit_psi"],
+                                f"fc_{kind}_ctrl_in": "precast"})
         if self.has_topping:
+            # composite topping (ACI 24.5.4.1, its own f'c): the stress at the top of the topping under the
+            # composite loads - total: Dc and the transient loads, sustained: the sustained ones - against
+            # 0.60 / 0.45 f'c of the topping (Eriksson's AllStresses[1] and its limits, exact)
             ft_c = self.dt.topping.concrete.fc
-            tc = max(r["topping_comp_total"] for rows in res.combos.values() for r in rows)
-            res.summary.update({"topping_fc_total_psi": tc, "topping_fc_total_limit_psi": c.service_comp_total * ft_c})
+            tc = near_max(((r["topping_comp_total"], l, r) for l, rows in res.combos.items() for r in rows),
+                          key=lambda t: t[0])
+            ts = near_max(((r["topping_comp_sustained"], l, r) for l, rows in res.combos.items() for r in rows),
+                          key=lambda t: t[0])
+            res.summary.update({"topping_fc_total_psi": tc[0], "topping_fc_total_limit_psi": c.service_comp_total * ft_c,
+                                "topping_fc_total_at_xr": tc[2]["xr"], "topping_fc_total_combo": tc[1],
+                                "topping_fc_sust_psi": ts[0], "topping_fc_sust_limit_psi": c.service_comp_sustained * ft_c,
+                                "topping_fc_sust_at_xr": ts[2]["xr"]})
+            for kind in ("total", "sust"):
+                v, lim = res.summary[f"topping_fc_{kind}_psi"], res.summary[f"topping_fc_{kind}_limit_psi"]
+                pv, plim = res.summary[f"fc_{kind}_psi"], res.summary[f"fc_{kind}_limit_psi"]
+                if lim > 0 and (plim <= 0 or v / lim > pv / plim):
+                    res.summary.update({f"fc_{kind}_ctrl_psi": v, f"fc_{kind}_ctrl_limit_psi": lim,
+                                        f"fc_{kind}_ctrl_in": "topping"})
+            over = [f"{n} {res.summary[f'topping_fc_{k}_psi']:.0f} psi > {res.summary[f'topping_fc_{k}_limit_psi']:.0f}"
+                    for k, n in (("total", "total"), ("sust", "sustained"))
+                    if res.summary[f"topping_fc_{k}_psi"] > res.summary[f"topping_fc_{k}_limit_psi"] + 1e-6]
+            if over:
+                res.messages.append("Topping compression exceeds its limit (ACI 24.5.4.1, topping f'c "
+                                    f"{ft_c:.0f} psi): " + ", ".join(over))
         if cls == "C":
             res.messages.append("Class C: cracked-section stress (delta fps) and crack-control checks apply")
         if getattr(self.dt, "source", "json") != "ebf":
@@ -2956,6 +2984,14 @@ def checks(res):
         ("service class", s["service_class"] != "C" or s.get("delta_fps_psi", 0.0) <= 36000, f"Class {s['service_class']}"),
         ("compression", s["fc_total_psi"] <= s["fc_total_limit_psi"] and s["fc_sust_psi"] <= s["fc_sust_limit_psi"],
          f"{s['fc_total_psi']:.0f} / {s['fc_total_limit_psi']:.0f} psi"),
+    ]
+    if "topping_fc_total_psi" in s:   # composite topping: the top of the topping against its own f'c
+        out.append(("topping compression",
+                    s["topping_fc_total_psi"] <= s["topping_fc_total_limit_psi"]
+                    and s["topping_fc_sust_psi"] <= s["topping_fc_sust_limit_psi"],
+                    f"total {s['topping_fc_total_psi']:.0f} / {s['topping_fc_total_limit_psi']:.0f} psi, sustained "
+                    f"{s['topping_fc_sust_psi']:.0f} / {s['topping_fc_sust_limit_psi']:.0f} psi"))
+    out += [
         ("live deflection", s.get("defl_live_ratio", 0.0) <= 1.0, _defl_detail(s, "live")),
         ("total deflection", s.get("defl_total_ratio", 0.0) <= 1.0, _defl_detail(s, "total")),
     ]

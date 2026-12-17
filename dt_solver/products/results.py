@@ -134,6 +134,10 @@ def check_rows(res, dt=None):
             util = max(_ratio(s["fc_total_psi"], s["fc_total_limit_psi"]) or 0.0,
                        _ratio(s["fc_sust_psi"], s["fc_sust_limit_psi"]) or 0.0)
             label = "stress / limit"
+        elif name == "topping compression":
+            util = max(_ratio(s["topping_fc_total_psi"], s["topping_fc_total_limit_psi"]) or 0.0,
+                       _ratio(s["topping_fc_sust_psi"], s["topping_fc_sust_limit_psi"]) or 0.0)
+            label = "stress / limit"
         elif name == "live deflection":
             util, label = s.get("defl_live_ratio"), "deflection / allowable"
             detail = f"{_defl(s['defl_live_in'])} (allow {s['defl_live_allow_in']:.2f} in)"

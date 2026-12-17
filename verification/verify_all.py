@@ -28,8 +28,12 @@ SUMMARY = [  # label, ours(summary), eriksson(summary key), scale, decimals
     ("Vs req'd (kip)", lambda s: s["Vs_req_at_av_max"] * s["_kf"] / 1000, "vs_req_k", 1),
     ("vuh (psi)", lambda s: s["vuh_max"], "vuh_psi", 1),
     ("ft any fibre (psi)", lambda s: s["ft_any_psi"], "ft_psi", 0),
-    ("fc total (psi)", lambda s: s["fc_total_psi"], "fc_total_psi", 0),
-    ("fc sustained (psi)", lambda s: s["fc_sust_psi"], "fc_sust_psi", 0),
+    # Eriksson's summary compression is the controlling one of the precast and the composite topping (the
+    # larger fraction of its own limit; README 26): dt_solver reports the same (fc_*_ctrl_*), and its limit
+    ("fc total (psi)", lambda s: s["fc_total_ctrl_psi"], "fc_total_psi", 0),
+    ("fc total limit (psi)", lambda s: s["fc_total_ctrl_limit_psi"], "fc_total_limit_psi", 0),
+    ("fc sustained (psi)", lambda s: s["fc_sust_ctrl_psi"], "fc_sust_psi", 0),
+    ("fc sustained limit (psi)", lambda s: s["fc_sust_ctrl_limit_psi"], "fc_sust_limit_psi", 0),
     ("live defl (in)", lambda s: s["defl_live_in"], "defl_live_in", 2),
     ("total defl (in)", lambda s: s["defl_total_down_in"], "defl_total_in", 2),
     ("losses (%)", None, "losses_pct", 1),
@@ -96,20 +100,6 @@ def run_case(ebf, ref):
                 theirs *= rpm.get("Strength.Flexure.Ap", aps_x) / aps_x
         rows.append((label, ours, theirs, dec))
     rows.append(("service class", sm["service_class"], rs["service_class"], None))
-    # Eriksson's summary compression (its ControllingCompressionTotal / ...Sustained) is the precast's or the
-    # topping's, whichever is the larger fraction of its own limit; dt_solver's summary keeps the precast's
-    # (fc_total_psi, fc_sust_psi) and the topping's (topping_fc_total_psi, rows' topping_comp_sustained)
-    # apart: compare the controlling one (README 26)
-    if s.has_topping:
-        ftc = dt.topping.concrete.fc
-        top_sus = max(r["topping_comp_sustained"] for rr in ip.combos.values() for r in rr)
-        for lab_c, pre, lim_p, top, lim_t in (
-                ("fc total (psi)", sm["fc_total_psi"], sm["fc_total_limit_psi"], sm["topping_fc_total_psi"],
-                 s.c.service_comp_total * ftc),
-                ("fc sustained (psi)", sm["fc_sust_psi"], sm["fc_sust_limit_psi"], top_sus,
-                 s.c.service_comp_sustained * ftc)):
-            if lim_t > 0 and lim_p > 0 and top / lim_t > pre / lim_p:
-                rows = [(lb, top if lb == lab_c else o, e, dc) for lb, o, e, dc in rows]
 
     # point-by-point worst relative differences, in-span
     a0, a1 = dt.bearing_start / dt.length, 1 - dt.bearing_end / dt.length
@@ -146,6 +136,16 @@ def run_case(ebf, ref):
             o = rows_o[idx[round(p["x"], 9)]]
             pr += [(o["tension"], p.get("Service.AllStresses[0].Tension")), (o["comp_total"], p.get("Service.AllStresses[0].CompressionTotal"))]
     pts["in-place stresses"] = worst_rel(pr, 50)
+    if s.has_topping:
+        # composite topping (Eriksson's AllStresses[1]): compression at its top, total and sustained (README 26)
+        tp = []
+        for ci, combo in enumerate(ref["stages"]["InPlace"]["ServiceResults"]):
+            rows_o = ip.combos[labels[ci]]
+            for p in combo["points"]:
+                o = rows_o[idx[round(p["x"], 9)]]
+                tp += [(o["topping_comp_total"], p.get("Service.AllStresses[1].CompressionTotal")),
+                       (o["topping_comp_sustained"], p.get("Service.AllStresses[1].CompressionSustained"))]
+        pts["topping compression (every combination)"] = worst_rel(tp, 50)
     sl = match(ref["stages"]["InPlace"]["StrengthResults"], ip.strength, "Mu", idx, kf, tkey="Tu")
     st0 = ref["stages"]["InPlace"]["StrengthResults"][0]["points"]
     pts["phiMn along member"] = worst_rel([(ip.capacity[idx[round(p['x'], 9)]]["phiMn"] * kf, p.get("Strength.Flexure.PhiMnz")) for p in st0 if inspan(p["x"])], 1e5)
@@ -376,13 +376,16 @@ def fmt(v, dec):
 # flexural strength (README 19, 20): phiMn, Mu/phiMn and fps within 0.1 % (seen <= 0.02 %, riser)
 TOL = {"Mu (kip-ft)": (0.001, 0.2), "phiMn (kip-ft)": (0.001, 0.0), "Mu/phiMn": (0.001, 0.0), "fps (ksi)": (0.001, 0.0),
        "Vu (kip)": (0.001, 0.1), "Vs req'd (kip)": (0.01, 0.2), "vuh (psi)": (0.01, 0.2), "ft any fibre (psi)": (0.01, 5),
-       "fc total (psi)": (0.01, 5), "fc sustained (psi)": (0.01, 5), "live defl (in)": (0.05, 0.01),
+       "fc total (psi)": (0.01, 5), "fc sustained (psi)": (0.01, 5), "fc total limit (psi)": (0.0, 0.5),
+       "fc sustained limit (psi)": (0.0, 0.5), "live defl (in)": (0.05, 0.01),
        "total defl (in)": (0.05, 0.02), "losses (%)": (0.01, 0.1)}
 # members uncracked in service (Eriksson Class U): the long-term deflections match to 0.1 % (README 22;
 # seen: within 0.03 %); Class T / C keep the looser tolerance above (cracked live load, README 2)
 TOL_UNCRACKED = {"live defl (in)": (0.001, 0.00005), "total defl (in)": (0.001, 0.00005)}
 # phiMn along the member and at discrete points within 0.1 % (README 19, 20; seen <= 0.042 %, the riser)
 POINT_TOL = {"in-place stresses": 0.01, "phiMn along member": 0.001,
+             # composite topping: the top of the topping under the composite loads (README 26; seen 1e-7)
+             "topping compression (every combination)": 0.001,
              "phiVn along member": 0.001, "final prestress force": 0.01,
              # stages before in place, with Eriksson's early relaxation (README item 1): seen <= 0.05 %
              # (hollow core construction tension; transfer compression 0.005 %), release As 1e-7
@@ -463,7 +466,8 @@ KNOWN.update({("DT 50ft dapped modified", k): "modify concrete extents: dap sect
               "member analysis" for k in ("phiMn (kip-ft)", "Mu/phiMn", "fps (ksi)", "Vu (kip)", "Vs req'd (kip)",
                                           "vuh (psi)", "ft any fibre (psi)", "fc total (psi)", "fc sustained (psi)",
                                           "live defl (in)", "total defl (in)", "losses (%)", "service class",
-                                          "transfer stresses", "in-place stresses", "phiMn along member",
+                                          "transfer stresses", "in-place stresses",
+                                          "topping compression (every combination)", "phiMn along member",
                                           "phiVn along member", "final prestress force", "release As required",
                                           "release As provided", "Mu (kip-ft)", "horizontal shear vuh",
                                           "horizontal shear Av required", "horizontal shear phiVnh max",
