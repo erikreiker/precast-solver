@@ -105,11 +105,16 @@ namespace PrecastSolver
             => solids.Any(p => Inside(p, x, y)) && !voids.Any(p => Inside(p, x, y));
 
         /// <summary>Shortest distance from (x, y) to a concrete surface: the edges of the solids and voids, leaving
-        /// out edges with concrete on both sides (where two solid polygons meet).</summary>
+        /// out the parts of edges with concrete on both sides (where two solid polygons meet). An edge is split
+        /// at every other polygon's vertex lying on it, so a part of it can be a surface and a part not: the bottom
+        /// of a composite topping's slab is a surface where it overhangs the haunch, not where the haunch is below
+        /// it (Eriksson: holdout "HO IT overhang topping bars ledge fc3000", README 30).</summary>
         public static double SurfaceDistance(IList<List<(double, double)>> solids, IList<List<(double, double)>> voids, double x, double y)
         {
+            var polys = solids.Concat(voids).ToList();
+            var verts = polys.SelectMany(pts => pts).ToList();
             double best = double.PositiveInfinity;
-            foreach (var pts in solids.Concat(voids))
+            foreach (var pts in polys)
             {
                 int n = pts.Count;
                 for (int i = 0; i < n; i++)
@@ -119,11 +124,25 @@ namespace PrecastSolver
                     double dx = x2 - x1, dy = y2 - y1;
                     double L = Py.Hypot(dx, dy);
                     if (L < 1e-12) continue;
-                    double mx = (x1 + x2) / 2, my = (y1 + y2) / 2, ex = -dy / L * 1e-4, ey = dx / L * 1e-4;
-                    if (InConcrete(solids, voids, mx + ex, my + ey) && InConcrete(solids, voids, mx - ex, my - ey))
-                        continue;
-                    double t = Math.Max(0.0, Math.Min(1.0, ((x - x1) * dx + (y - y1) * dy) / (L * L)));
-                    best = Math.Min(best, Py.Hypot(x - x1 - t * dx, y - y1 - t * dy));
+                    var tset = new SortedSet<double> { 0.0, 1.0 };
+                    foreach (var (qx, qy) in verts)
+                    {
+                        double tq = ((qx - x1) * dx + (qy - y1) * dy) / (L * L);
+                        if (1e-9 < tq && tq < 1 - 1e-9 && Math.Abs((qx - x1) * dy - (qy - y1) * dx) / L < 1e-9)
+                            tset.Add(tq);
+                    }
+                    var ts = tset.ToList();
+                    double ex = -dy / L * 1e-4, ey = dx / L * 1e-4;
+                    for (int k = 0; k + 1 < ts.Count; k++)
+                    {
+                        double ta = ts[k], tb = ts[k + 1];
+                        double tm = (ta + tb) / 2;
+                        double mx = x1 + tm * dx, my = y1 + tm * dy;
+                        if (InConcrete(solids, voids, mx + ex, my + ey) && InConcrete(solids, voids, mx - ex, my - ey))
+                            continue;
+                        double t = Math.Max(ta, Math.Min(tb, ((x - x1) * dx + (y - y1) * dy) / (L * L)));
+                        best = Math.Min(best, Py.Hypot(x - x1 - t * dx, y - y1 - t * dy));
+                    }
                 }
             }
             return best;

@@ -162,6 +162,8 @@ namespace PrecastSolver.Checks
 
         public static PyDict Run(DoubleTeeSolver solver, PyDict res, Options o)
         {
+            // the construction stage is the member without the steel in its topping (README 24, 30)
+            solver = solver.PrecastSolver();
             var dt = solver.Dt;
             var lo = solver.C.Losses;
             double t = o.TimeDays ?? lo.TimeErectionHr / 24.0;

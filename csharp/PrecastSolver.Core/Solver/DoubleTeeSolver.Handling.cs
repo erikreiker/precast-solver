@@ -1,4 +1,4 @@
-﻿// Port of dt_solver/solver.py, class DoubleTeeSolver (part 1, SOLVER-A): release / handling stages and the
+// Port of dt_solver/solver.py, class DoubleTeeSolver (part 1, SOLVER-A): release / handling stages and the
 // deflection helpers they use (_ps_curvature, _nearest, _load_curvature, handling_camber). See csharp/PORTING.md.
 using System;
 using System.Collections.Generic;
@@ -111,26 +111,39 @@ namespace PrecastSolver
 
         /// <summary>Deflection at x from a curvature function: integrated along the member ("exact", default)
         /// or, with criteria.deflection_integration = "stations" (Eriksson Beam, .ebf imports), from the
-        /// curvatures at the analysis stations by the trapezoidal rule (SimpleBeam.deflection_stations).</summary>
-        internal double Deflect(SimpleBeam beam, Func<double, double> curvature, double x)
+        /// curvatures at the analysis stations by the trapezoidal rule (SimpleBeam.deflection_stations) -
+        /// for the in-place deflections (inplace=True) at the in-place stage's own stations only
+        /// (self.inplace_xr where given: a transfer-stage point such as an end debond point is not one of
+        /// them; README item 22).</summary>
+        internal double Deflect(SimpleBeam beam, Func<double, double> curvature, double x, bool inplace = false)
         {
             if (C.DeflectionIntegration == "stations")
             {
-                var xs = Xr.Select(r => r * L).ToList();
+                var xs = DeflectStations(inplace);
                 return beam.DeflectionStations(xs, xs.Select(curvature).ToList(), x);
             }
             return beam.Deflection(curvature, x);
         }
 
         /// <summary>_deflect with a list of points.</summary>
-        internal List<double> Deflect(SimpleBeam beam, Func<double, double> curvature, IList<double> x)
+        internal List<double> Deflect(SimpleBeam beam, Func<double, double> curvature, IList<double> x, bool inplace = false)
         {
             if (C.DeflectionIntegration == "stations")
             {
-                var xs = Xr.Select(r => r * L).ToList();
+                var xs = DeflectStations(inplace);
                 return beam.DeflectionStations(xs, xs.Select(curvature).ToList(), x);
             }
             return beam.Deflection(curvature, x);
+        }
+
+        /// <summary>[r * L for i, r in enumerate(self.xr) if not inplace or self._in_place_station(i)]</summary>
+        List<double> DeflectStations(bool inplace)
+        {
+            var xs = new List<double>();
+            for (int i = 0; i < Xr.Count; i++)
+                if (!inplace || InPlaceStation(i))
+                    xs.Add(Xr[i] * L);
+            return xs;
         }
 
         internal Func<double, double> PsCurvature(List<PyDict> ps, double E)
@@ -138,9 +151,9 @@ namespace PrecastSolver
             return x =>
             {
                 int j = Nearest(x);
-                // recompute force exactly at x with the stage's fse/lt
+                // recompute force exactly at x with the stage's fse/lt (the deflections' fse: prestress_state)
                 var st = ps[j];
-                var fse_i = (List<double>)st["fse_i"]!;
+                var fse_i = (List<double>)(st.Has("fse_defl_i") ? st["fse_defl_i"] : st["fse_i"])!;
                 var lt = (List<double>)st["lt"]!;
                 var (P, ycg) = StrandForce(x, fse_i, lt);
                 var nc = SectionAt(x).Item1;

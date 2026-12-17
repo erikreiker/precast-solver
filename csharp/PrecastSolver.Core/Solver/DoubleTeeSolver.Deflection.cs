@@ -1,4 +1,4 @@
-﻿// Port of dt_solver/solver.py: cracking_moment, inplace_deflections, _fibre_section,
+// Port of dt_solver/solver.py: cracking_moment, inplace_deflections, _fibre_section,
 // _sustained_composite_moment, cracked_point, _live_deflection, _deflection_summary.
 // Line-by-line translation; see csharp/PORTING.md.
 using System;
@@ -64,7 +64,7 @@ namespace PrecastSolver
             // deflections at midspan (first) and at every analysis point (overhang tips included)
             DeflX = new List<double> { mid }.Concat(Xr.Select(r => r * L)).ToList();
             var defX = DeflX;
-            Func<Func<double, double>, List<double>> D = k => Deflect(beam, k, defX).ToList();
+            Func<Func<double, double>, List<double>> D = k => Deflect(beam, k, defX, inplace: true).ToList();
             var p_ps = D(PsCurvature(psCam, Eci));
             double base_ps_release = Deflect(beam, PsCurvature(psRel, Eci), mid);
             var p_sw = D(LoadCurvature(beam, loads["SW"], Eci));
@@ -150,11 +150,14 @@ namespace PrecastSolver
                 dfps[combo.Label] = LastDfps;
                 double cf = LastCrackedFraction ?? 0.0;
                 cfrac[combo.Label] = cf;
-                // the transient stage's fraction where the combination has transient load (without it, cfrac is
-                // 1 where the sustained load alone cracks the member - Eriksson's percentCracked on the inverted
-                // tee and spandrels, not on every L beam: README 18 - and no deflection depends on it)
+                // the transient stage's fraction; also where the combination has no transient load (1.0D: no
+                // deflection depends on it) with Eriksson's stage rule (live_defl_cracked = "bilinear": from zero
+                // stress where the prestress and the non-composite dead load alone crack the member, else 1 where
+                // the sustained load cracks it; README 17), but not on the unsymmetric riser's biaxial branch,
+                // whose empty stage is not modelled (README 18)
                 bool loaded = ps.Any(st => Math.Abs(beam.VM(ld, st.D("x")).Item2) > 1e-6);
-                var sf = new List<object?> { null, null, null, loaded ? (object?)cf : null };
+                bool emptyOk = C.LiveDeflCracked == "bilinear" && !(Dt.UnsymmetricBending && !HasTopping);
+                var sf = new List<object?> { null, null, null, loaded || emptyOk ? (object?)cf : null };
                 sfrac[combo.Label] = sf;
                 if (staged)
                 {
@@ -240,8 +243,11 @@ namespace PrecastSolver
         /// SectionProperties.CompositeCracked); "consistent" (default) takes Aps min(fse, fdc).
         /// With criteria.cracked_prestress = "eriksson" (.ebf imports) the point is analysed instead as
         /// Eriksson Beam does (_eriksson_cracked: one strain profile, decompression from the loss
-        /// stresses, a fictitious topping force, its neutral-axis bisection; README item 17).</summary>
-        public (double k, double dfps, bool cracked) CrackedPoint(int i, PyDict st, double Mnc, double Mdc, double McTotal, double? fr = null)
+        /// stresses, a fictitious topping force, its neutral-axis bisection; README item 17).
+        /// top=True (Eriksson's analysis only, its Service.DeltaFps and CompositeCracked): a hogging point
+        /// (total moment &lt; 0) is analysed from its top face (_eriksson_cracked; README item 17).</summary>
+        public (double k, double dfps, bool cracked) CrackedPoint(int i, PyDict st, double Mnc, double Mdc, double McTotal, double? fr = null,
+                                                                  bool top = false)
         {
             double x = st.D("x");
             var (nc, cp) = SectionAt(x);
@@ -256,10 +262,11 @@ namespace PrecastSolver
             bool cracked = (fb > frv || (eriksson && frv <= 0)) && P > 0 && nc.U == null;
             LastBarStress = new List<(MildBar, double)>();
             LastIcr = cp.I;
+            LastCrackFace = cracked ? "bottom" : null;   // the cracked face (_eriksson_cracked: "top")
             if (!cracked)
                 return (McTotal / (Ec * cp.I), 0.0, false);
             if (eriksson)
-                return EriksonCracked(st, nc, cp, Mnc, McTotal);
+                return EriksonCracked(st, nc, cp, Mnc, McTotal, top);
             var fs = FibreSectionOf();
             double n = Eps / Ec;
             // the precast carries Aps min(fse, fdc) (fdc: decompression stress of the strands under the
@@ -329,8 +336,19 @@ namespace PrecastSolver
 
         /// <summary>Eriksson Beam's cracked analysis (criteria.cracked_prestress = "eriksson"; found black-box
         /// on Service.DeltaFps and SectionProperties.CompositeCracked, README item 17). See solver.py
-        /// _eriksson_cracked. Returns (curvature of Mc_total, delta fps, cracked).</summary>
-        (double, double, bool) EriksonCracked(PyDict st, Props nc, Props cp, double Mnc, double McTotal)
+        /// _eriksson_cracked.
+        /// top=True (Eriksson's face rule, its Service.DeltaFps and CompositeCracked; README item 17): the
+        /// face is that of the point's total moment Mnc + Mc - at a hogging point (&lt; 0) the top. The point
+        /// is then cracked when that section has tension at the top, and analysed as the mirror image - the
+        /// concrete below the axis in compression, the same steel, floor and delta fps (n x the concrete
+        /// stress at the strand force centroid), its Height c the bisection variable over [T, h] with
+        /// the axis at c - T above the bottom (T the topping depth, 0 untopped: the axis within the precast)
+        /// - without the topping force; a hogging point with tension at the bottom only is not cracked, nor
+        /// a topped one whose precast has no tension with the axis at its top (the topping alone in tension).
+        /// The crack-control rows use it (_crack_control); the cracked deflections take the same top-face
+        /// analysis at hogging points only with criteria.hogging_defl_icr = "eriksson" (_hogging_cracked_I).
+        /// Returns (curvature of Mc_total, delta fps, cracked).</summary>
+        (double, double, bool) EriksonCracked(PyDict st, Props nc, Props cp, double Mnc, double McTotal, bool top = false)
         {
             double Ec_ = Ec;
             double n = Eps / Ec_;
@@ -338,7 +356,10 @@ namespace PrecastSolver
             var (steel, bar_list) = EriksonSteel(st);
             int ns = steel.Count - bar_list.Count;
             double N = 0.0, M = Mnc + McTotal;
-            if (HasTopping && TopPolys.Count > 0)
+            // hogging: below zero by more than round-off (at an inflection point that falls on an analysis point
+            // Eriksson's own Mz is a round-off +-1e-3 lb-in, and it runs no top-face analysis there)
+            top = top && M < -1e-6 * Py.Max(1.0, Math.Abs(Mnc) + Math.Abs(McTotal));
+            if (HasTopping && TopPolys.Count > 0 && !top)
             {
                 double A_top = 0; foreach (var p in TopPolys) A_top += Section.PolygonTerms(p).Item1;
                 double T = Hc - H;
@@ -350,7 +371,13 @@ namespace PrecastSolver
                 N = R;
                 M = M - (R * ym + NTop * k * A_top * T * T / 12.0);
             }
-            var (cracked, c, A, cy, I, sig) = EriksonSection().Analyse(steel, N, M);
+            // top-cracked on a topped member: Eriksson's bisection runs its Height over [T, h], the trial axis the
+            // topping depth T below it - anywhere in the precast, never in the topping; uncracked where an axis at
+            // the precast's top has no tension there (README item 17)
+            var tcs0 = EriksonSection();
+            var (cracked, c, A, cy, I, sig) = tcs0.Analyse(steel, N, M, top: top,
+                                                           topOffset: top && HasTopping ? Hc - H : 0.0);
+            LastCrackFace = tcs0.Face;
             I = PMax(I, Solver.ERIKSSON_ICR_FLOOR * cp.I);
             LastCrackedProps = (A, cy, I, c);
             if (!cracked)
@@ -406,9 +433,12 @@ namespace PrecastSolver
             foreach (var b in bar_list)
             {
                 double Es_b = BarSteel(b).Es;
+                // a bar in the topping: developed in the topping concrete (bar_ld); it displaces concrete at the
+                // precast's modulus like every other steel here, not the topping's (Eriksson, probes "PR DT bars
+                // topping6 y33 / y37" and "DT bars topping": Icr and delta fps exact with 1.0, up to 0.7 % off with
+                // n_top; README 30)
                 double dv = BarDeveloped(b, x, Dt.Concrete.Fc);
-                double wd = HasTopping && b.Y > H ? NTop : 1.0;
-                steel.Add((b.Y, b.Area, Es_b / Ec_, -long_term * Es_b / Eps_ * dv, wd));
+                steel.Add((b.Y, b.Area, Es_b / Ec_, -long_term * Es_b / Eps_ * dv, 1.0));
             }
             return (steel, bar_list);
         }
@@ -440,8 +470,21 @@ namespace PrecastSolver
         double NcCrackedI(PyDict st, double Mnc)
         {
             var nc = SectionAt(st.D("x")).Item1;
+            if (Mnc < 0 && HoggingIcrOn())
+            {
+                // hogging (criteria.hogging_defl_icr = "eriksson"): the precast's top-cracked section under Mnc
+                double? hi = HoggingCrackedI(st, Mnc, precastOnly: true);
+                return hi.HasValue && hi.Value != 0 ? hi.Value : nc.I;
+            }
             if (st.D("P") <= 0 || Mnc <= 0 || nc.U != null)
                 return nc.I;
+            var (steel, _) = EriksonSteel(st, precastOnly: true);
+            var an = EriksonNcSection().Analyse(steel, 0.0, Mnc);
+            return an.Cracked ? PMax(an.I, Solver.ERIKSSON_ICR_FLOOR * nc.I) : nc.I;
+        }
+
+        TransformedCrackedSection EriksonNcSection()
+        {
             if (_eriNcSection == null)
             {
                 var g = Geom;
@@ -449,9 +492,56 @@ namespace PrecastSolver
                     new List<(IList<List<(double, double)>> Solids, IList<List<(double, double)>> Voids, double W)> { (g.Solids, g.Voids, 1.0) },
                     g.Ymin, H);
             }
-            var (steel, _) = EriksonSteel(st, precastOnly: true);
-            var an = _eriNcSection.Analyse(steel, 0.0, Mnc);
-            return an.Cracked ? PMax(an.I, Solver.ERIKSSON_ICR_FLOOR * nc.I) : nc.I;
+            return _eriNcSection;
+        }
+
+        /// <summary>Eriksson's top-cracked section at hogging points in the cracked deflection (README 17): with
+        /// criteria.hogging_defl_icr = "eriksson" (.ebf imports), its cracked analysis (cracked_prestress =
+        /// "eriksson") and the bilinear Icr(x) (live_defl_cracked = "bilinear").</summary>
+        internal bool HoggingIcrOn()
+        {
+            var c = C;
+            return c.HoggingDeflIcr == "eriksson" && c.CrackedPrestress == "eriksson" && c.LiveDeflCracked == "bilinear";
+        }
+
+        /// <summary>Eriksson Beam's cracked section at a hogging point (README item 17; its CompositeCracked Izz
+        /// where the combination's total moment M is negative, its NonCompositeCracked of a topped member under
+        /// a negative non-composite moment with precast_only): the mirror image of _eriksson_cracked -
+        /// one linear strain profile, the precast's concrete in compression below the neutral axis (the
+        /// topping, on the tension side, has no part in it and no fictitious force), every bonded strand at
+        /// its decompression prestress and every bonded bar at its shrinkage / creep prestrain (the precast's
+        /// bars only with precast_only), the steel displacing the concrete below the axis; the axis anywhere in
+        /// the precast, by the bisection of the crack-control rows' top-face analysis (_eriksson_cracked with
+        /// top=True: TransformedCrackedSection.analyse(top=True), its Height over [T, h] on a topped member)
+        /// until the concrete stress there is below 1 psi; cracked when the uncracked section has tension at
+        /// the top (on a topped member also at the precast's top with the axis there). Its I is not below
+        /// ERIKSSON_ICR_FLOOR x the uncracked transformed composite I (the precast's with precast_only).
+        /// Eriksson reports CompositeCracked's Height as c plus the topping depth on a topped member,
+        /// NonCompositeCracked's as c (the precast's H where uncracked). None where the section stays
+        /// uncracked, M &gt;= 0 (the caller leaves out a round-off moment, as _eriksson_cracked's face rule), there
+        /// is no prestress or the section is unsymmetric (no cracked analysis, as in sagging).</summary>
+        double? HoggingCrackedI(PyDict st, double M, bool precastOnly = false)
+        {
+            var (nc, cp) = SectionAt(st.D("x"));
+            if (st.D("P") <= 0 || M >= 0 || nc.U != null)
+                return null;
+            var (steel, _) = EriksonSteel(st, precastOnly: precastOnly);
+            TransformedCrackedSection tcs;
+            double T;
+            if (precastOnly)
+            {
+                tcs = EriksonNcSection();
+                T = 0.0;
+            }
+            else
+            {
+                tcs = EriksonSection();
+                T = HasTopping ? Hc - H : 0.0;
+            }
+            var an = tcs.Analyse(steel, 0.0, M, top: true, topOffset: T);
+            if (!an.Cracked)
+                return null;
+            return PMax(an.I, Solver.ERIKSSON_ICR_FLOOR * (precastOnly ? nc.I : cp.I));
         }
 
         /// <summary>Station i is one of the in-place stage's own (self.inplace_xr; every station when None).</summary>
@@ -474,9 +564,19 @@ namespace PrecastSolver
         /// load cracks takes it, also where the dead load alone stays below fr) and at or below fr leaves
         /// the dead-load stage uncracked (None: a negative transient load keeping the combination under fr);
         /// the stage's end by default (the transient stage, the last). None where the stage does not raise
-        /// the stress (se &lt;= ss) or there is no prestress.</summary>
+        /// the stress (se &lt;= ss) or there is no prestress.
+        /// flat (with live: the transient stage at a point where it does not sag - no transient load, the 1.0D
+        /// combinations, or an upward one, wind suction or uplift): the same zero-stress start where that gate
+        /// holds, whatever the sign of the stage's moment, and elsewhere 1 where the stage's end leaves the bottom
+        /// over fr - the stage starts and ends cracked (README 17); None where its end is at or below fr.
+        /// Where the combination (gate, else end) cracks the top of the composite topping and the precast there
+        /// is not Class C (_topping_crack_fr; .ebf imports), every stage takes the topping's fr in place of fr,
+        /// on the same precast stresses, and a dead-load stage is not gated; the transient stage there is
+        /// (se - fr_top) / se where the prestress and the non-composite dead load alone exceed fr_top (0 where se
+        /// is at or below it), elsewhere 1 if dead_cracks (the combination's non-composite dead load cracks the
+        /// bottom somewhere against fr_top: _nc_dead_cracks_topping), else none (README 17).</summary>
         double? StageCrackRatio(PyDict st, (double, double) start, (double, double) end, double fr,
-                                (double, double)? gate = null, bool live = false)
+                                (double, double)? gate = null, bool live = false, bool flat = false, bool deadCracks = false)
         {
             double P = st.D("P");
             if (P <= 0)
@@ -485,6 +585,12 @@ namespace PrecastSolver
             var (nc, cp) = SectionAt(x);
             double e = nc.Yb - st.D("ycg");
             double y0 = Geom.Ymin;
+            double? frt = ToppingCrackFr(st, gate ?? end);
+            if (frt != null)
+            {
+                fr = frt.Value;
+                gate = null;
+            }
 
             double Sv(double y, (double, double) m) =>
                 -P / nc.A + (m.Item1 - P * e) * (nc.Yb - (y - y0)) / nc.I + m.Item2 * (cp.Yb - (y - y0)) / cp.I;
@@ -510,15 +616,76 @@ namespace PrecastSolver
             }
             else
                 ss = Py.Max(verts.Select(v => Sv(v.Item2, start)));
+            if (live && frt != null)
+            {
+                // the transient stage where the combination cracks the topping's top (README 17)
+                double s0 = Py.Max(verts.Select(v => Sv(v.Item2, (start.Item1, 0.0)) + (lat != null ? lat(v.Item1) : 0.0)));
+                if (s0 > fr)
+                    return se > fr ? (se - fr) / se : (double?)null;
+                return deadCracks ? 1.0 : (double?)null;
+            }
             if (live && se > fr)
             {
                 double s0 = Py.Max(verts.Select(v => Sv(v.Item2, (start.Item1, 0.0)) + (lat != null ? lat(v.Item1) : 0.0)));
                 if (s0 > fr)
                     return (se - fr) / se;
+                if (flat)
+                    return 1.0;      // a stage that does not sag here, starting and ending cracked
             }
             if (se <= ss)
                 return null;
             return (se - fr) / (se - ss);
+        }
+
+        /// <summary>The cracking stress of the stage fractions at st["x"] where the combination cracks the TOP of the
+        /// composite topping (README 17, sub-item "A transient stage that cracks the topping"): the topping's fr,
+        /// 7.5 lambda sqrt(f'c,topping) (no lambda with lambda_rules = "eriksson"), where the combination's whole
+        /// service state whole = (non-composite, composite) moments puts the top of the topping over it and the
+        /// precast there is not Class C (its tension at or under class_t sqrt(f'c)); None elsewhere, untopped,
+        /// on unsymmetric sections, without prestress, and unless live_defl_cracked = "bilinear" (.ebf imports).</summary>
+        double? ToppingCrackFr(PyDict st, (double, double) whole)
+        {
+            if (C.LiveDeflCracked != "bilinear" || !HasTopping || st.D("P") <= 0
+                || SectionAt(st.D("x")).Item1.U != null)
+                return null;
+            bool eri = C.LambdaRules == "eriksson";
+            var tcon = Dt.Topping.Concrete;
+            var con = Dt.Concrete;
+            double frt = C.Fr * (eri ? 1.0 : tcon.LightweightLambda) * Math.Sqrt(tcon.Fc);
+            var (fb, ft, ftt) = Stresses(st.D("x"), st.D("P"), st.D("ycg"), whole.Item1, whole.Item2, true);
+            if (ftt > frt && PMax(fb, ft) <= C.ClassT * (eri ? 1.0 : con.LightweightLambda) * Math.Sqrt(con.Fc))
+                return frt;
+            return null;
+        }
+
+        /// <summary>Whether the prestress and the combination's whole non-composite dead load (fd x (SW + Dt + Dnc))
+        /// alone put a precast vertex below the composite centroid over the topping's fr at some in-place
+        /// station (README 17, "A transient stage that cracks the topping"); False untopped and unless
+        /// live_defl_cracked = "bilinear".</summary>
+        bool NcDeadCracksTopping(SimpleBeam beam, List<PyDict> ps, Dictionary<string, Loading> loads, double fd)
+        {
+            if (C.LiveDeflCracked != "bilinear" || !HasTopping)
+                return false;
+            bool eri = C.LambdaRules == "eriksson";
+            var tcon = Dt.Topping.Concrete;
+            double frt = C.Fr * (eri ? 1.0 : tcon.LightweightLambda) * Math.Sqrt(tcon.Fc);
+            double y0 = Geom.Ymin;
+            for (int i = 0; i < ps.Count; i++)
+            {
+                var st = ps[i];
+                double P = st.D("P");
+                if (P <= 0 || !InPlaceStation(i))
+                    continue;
+                double Mnc0 = 0; foreach (var k in new[] { "SW", "Dt", "Dnc" }) Mnc0 += beam.VM(loads[k], st.D("x")).Item2;
+                double Mnc = fd * Mnc0;
+                var (nc, cp) = SectionAt(st.D("x"));
+                double e = nc.Yb - st.D("ycg");
+                foreach (var poly in Geom.Solids)
+                    foreach (var (vx, vy) in poly)
+                        if (vy - y0 < cp.Yb - 1e-9 && -P / nc.A + (Mnc - P * e) * (nc.Yb - (vy - y0)) / nc.I > frt)
+                            return true;
+            }
+            return false;
         }
 
         /// <summary>Deflections at self._defl_x from curvatures ks at the points xs (stations or interpolated).</summary>
@@ -526,7 +693,16 @@ namespace PrecastSolver
         {
             var at = DeflX ?? new List<double> { L / 2 };
             if (C.DeflectionIntegration == "stations")
+            {
+                if (InplaceXr != null)
+                {
+                    // the in-place stage's own stations only (see _deflect)
+                    var keep = Enumerable.Range(0, xs.Count).Where(j => InplaceXr.Contains(Py.Round(xs[j] / L, 9))).ToList();
+                    xs = keep.Select(j => xs[j]).ToList();
+                    ks = keep.Select(j => ks[j]).ToList();
+                }
                 return beam.DeflectionStations(xs, ks, at);
+            }
 
             double Curv(double x)
             {
@@ -642,6 +818,11 @@ namespace PrecastSolver
             var mps = new List<double>(); var mas = new List<double>(); var icrs = new List<double?>();
             var dfps = new List<double[]>();
             double frac = 0.0;
+            // where the combination cracks the topping's top: does its non-composite dead load crack the bottom
+            // somewhere (README 17, "A transient stage that cracks the topping")
+            bool deadCracks = mode == "bilinear" && NcDeadCracksTopping(beam, ps, loads, fd);
+            // Eriksson's top-cracked section where the combination's total moment is negative (README 17)
+            bool hogIcr = mode == "bilinear" && HoggingIcrOn();
             for (int i = 0; i < ps.Count; i++)
             {
                 var st = ps[i];
@@ -660,11 +841,20 @@ namespace PrecastSolver
                     double fb = LastFb;
                     var u = SectionAt(x).Item1.U;
                     bool cracked0 = fb > fr && st.D("P") > 0 && u == null;
+                    double icr_x = LastIcr;
+                    if (hogIcr && Mnc + Mdc + Ml < -1e-6 * Py.Max(1.0, Math.Abs(Mnc) + Math.Abs(Mdc + Ml)))
+                    {
+                        // hogging point (below zero by more than round-off, as _eriksson_cracked's face rule): the
+                        // top-cracked section (uncracked: no tension at the top) in place of the bottom-cracked one,
+                        // at the member's cracked fraction (README 17)
+                        double? hi = HoggingCrackedI(st, Mnc + Mdc + Ml);
+                        icr_x = hi.HasValue && hi.Value != 0 ? hi.Value : cp.I;
+                    }
                     ke.Add(Mp / (Ec * cp.I));
-                    kc.Add(LastIcr > 0 ? Mp / (Ec * LastIcr) : ke[ke.Count - 1]);
+                    kc.Add(icr_x > 0 ? Mp / (Ec * icr_x) : ke[ke.Count - 1]);
                     mps.Add(Mp);
                     mas.Add(Mnc + Mdc + Ml);
-                    icrs.Add(0 < LastIcr && LastIcr < cp.I - 1e-9 ? LastIcr : (double?)null);
+                    icrs.Add(0 < icr_x && icr_x < cp.I - 1e-9 ? icr_x : (double?)null);
                     double tiny = 1e-6 * Py.Max(1.0, Math.Abs(Mnc) + Math.Abs(Mdc));
                     double excess;
                     double? fi = null;      // this point's fraction (max over the in-place stage's stations, README 17)
@@ -685,7 +875,7 @@ namespace PrecastSolver
                             // dead-load state is hogging -, with the lateral prestress bending at points
                             // cracked by the service stress alone (README 17, 18); from zero stress where the
                             // prestress and the non-composite dead load alone exceed fr (strands above the centroid)
-                            fi = StageCrackRatio(st, (Mnc, Mdc), (Mnc, Mdc + Ml), fr, live: true);
+                            fi = StageCrackRatio(st, (Mnc, Mdc), (Mnc, Mdc + Ml), fr, live: true, deadCracks: deadCracks);
                         }
                         else
                             fi = (fb - fr) * cp.Sb / Ml;
@@ -695,6 +885,16 @@ namespace PrecastSolver
                     {
                         double f_lat = mode == "bilinear" && fb > fr ? LateralPsTension(x, st) : 0.0;
                         excess = fb + f_lat - fr;
+                        if (mode == "bilinear" && st.D("P") > 0)
+                        {
+                            // a transient stage that does not sag here - no transient load (1.0D) or an upward
+                            // one (wind suction, uplift): the stage rule at the stage's end stress, whatever the
+                            // sign of its moment - from zero stress where the prestress and the non-composite dead
+                            // load alone exceed fr, else 1 where the end leaves the bottom over fr (the stage
+                            // starts and ends cracked), none where it does not (README 17)
+                            fi = StageCrackRatio(st, (Mnc, Mdc), (Mnc, Mdc + Ml), fr, live: true, flat: true, deadCracks: deadCracks);
+                            excess = 0.0;
+                        }
                     }
                     if (Math.Abs(Ml) <= tiny && excess > 0)
                         // cracked by the sustained load alone where there is no transient moment: (Ma - Mcr) /

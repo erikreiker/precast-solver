@@ -4423,7 +4423,7 @@
  "input": "L beam girder 50ft.json",
  "loadtable": {
   "error": "ValueError: load table: the design has more than one line load; combine them into one uniform load first.",
-  "trace": "Traceback (most recent call last):\n  File \"C:\\Users\\erikr\\AppData\\Local\\Temp\\claude\\s\\700748667887\\scratchpad\\wf\\csharp-sync3\\wt\\csharp\\golden\\make_golden.py\", line 30, in call\n    return server.clean(fn(*a))\n                        ~~^^^^\n  File \"C:\\Users\\erikr\\AppData\\Local\\Temp\\claude\\s\\700748667887\\scratchpad\\wf\\csharp-sync3\\wt\\dt_solver\\gui\\server.py\", line 244, in loadtable\n    return load_table(dt, spans, body.get(\"sdl_plf\"), allow_class_t=not body.get(\"class_u\", False))\n  File \"C:\\Users\\erikr\\AppData\\Local\\Temp\\claude\\s\\700748667887\\scratchpad\\wf\\csharp-sync3\\wt\\dt_solver\\loadtable.py\", line 112, in load_table\n    check_loads_scalable(dt)\n    ~~~~~~~~~~~~~~~~~~~~^^^^\nValueError: load table: the design has more than one line load; combine them into one uniform load first.\n"
+  "trace": "Traceback (most recent call last):\n  File \"C:\\Users\\erikr\\AppData\\Local\\Temp\\claude\\s\\700748667887\\scratchpad\\wf\\csharp-sync4\\wt\\csharp\\golden\\make_golden.py\", line 30, in call\n    return server.clean(fn(*a))\n                        ~~^^^^\n  File \"C:\\Users\\erikr\\AppData\\Local\\Temp\\claude\\s\\700748667887\\scratchpad\\wf\\csharp-sync4\\wt\\dt_solver\\gui\\server.py\", line 244, in loadtable\n    return load_table(dt, spans, body.get(\"sdl_plf\"), allow_class_t=not body.get(\"class_u\", False))\n  File \"C:\\Users\\erikr\\AppData\\Local\\Temp\\claude\\s\\700748667887\\scratchpad\\wf\\csharp-sync4\\wt\\dt_solver\\loadtable.py\", line 112, in load_table\n    check_loads_scalable(dt)\n    ~~~~~~~~~~~~~~~~~~~~^^^^\nValueError: load table: the design has more than one line load; combine them into one uniform load first.\n"
  },
  "open": {
   "model": {
@@ -4442,6 +4442,7 @@
    },
    "criteria": {
     "bar_cover": "fixed",
+    "bar_dev_compression": "tension",
     "camber_lt": "camber",
     "check_shear_within_critical": true,
     "class_t": 12.0,
@@ -4452,6 +4453,7 @@
     "crack_spacing_negative": "zero",
     "cracked_prestress": "consistent",
     "debond_dev_multiplier": 2.0,
+    "debond_point_test": "distance",
     "defl_live_limit": 360.0,
     "defl_total_limit": 240.0,
     "deflection": {
@@ -4466,8 +4468,10 @@
     },
     "deflection_integration": "exact",
     "dev_area_model": true,
+    "drape_slope_tie": "right",
     "ecu": 0.003,
     "fr": 7.5,
+    "hogging_defl_icr": "uncracked",
     "hs_demand": "total",
     "hs_fc": "precast",
     "hs_method": "ACI",
@@ -4492,6 +4496,7 @@
      "time_erection_hr": 720.0,
      "time_release_hr": 8.0
     },
+    "lt_iteration": "fixed_point",
     "mild_dev_multiplier": 1.0,
     "mixed_pull_fse": "absolute",
     "per_foot_width": "slab",
@@ -4731,12 +4736,14 @@
       "label": "0.9D + 1.0W (suction)"
      }
     ],
+    "topping_strands": "none",
     "torsion_cover": 1.0,
     "torsion_method": "PCI",
     "torsion_over_tnmax": "no_concrete",
     "torsion_support_location": 12.0,
     "torsion_support_spacing": 72.0,
     "torsion_xxy": null,
+    "torsion_xxy_ledges": null,
     "torsion_xxy_split": "max",
     "total_defl_dead": "full",
     "transfer_compression": 0.6,
@@ -4745,7 +4752,9 @@
     "transfer_tension": 3.0,
     "transfer_tension_end": 6.0,
     "vci_mcre": "aci",
-    "vci_vi": "aci"
+    "vci_vi": "aci",
+    "vp_sign": "oppose",
+    "vs_cap": "cap"
    },
    "erection": {
     "include": false,

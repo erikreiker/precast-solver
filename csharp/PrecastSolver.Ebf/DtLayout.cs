@@ -32,9 +32,22 @@ namespace PrecastSolver.Ebf
         /// <summary>shape.geometry()</summary>
         public static Geometry Geometry(Shape shape) => shape.Geometry();
 
-        /// <summary>[(s.x, s.y) for s in strands_from(groups, shape)]</summary>
-        public static List<(double x, double y)> StrandsFrom(List<object?> groups, Shape shape) =>
-            EbfImport.StrandsFrom((List<object?>)Plain(groups)!, shape).Select(s => (s.X, s.Y)).ToList();
+        /// <summary>[(s.x, s.y) for s in strands_from(groups, shape, shift)]</summary>
+        public static List<(double x, double y)> StrandsFrom(List<object?> groups, Shape shape, double shift = 0.0) =>
+            EbfImport.StrandsFrom((List<object?>)Plain(groups)!, shape, shift).Select(s => (s.X, s.Y)).ToList();
+
+        /// <summary>dt_solver.ebf_import.datum_shift</summary>
+        public static double DatumShift(PyDict typicalSection) => EbfImport.DatumShift((PyDict)Plain(typicalSection)!);
+
+        /// <summary>dt_solver.ebf_import.stem_eccentricity(ts)[0]</summary>
+        public static double StemEccentricity(PyDict typicalSection) => EbfImport.StemEccentricity((PyDict)Plain(typicalSection)!).E;
+
+        /// <summary>topping_from(tp, shape, L, []) if tp.get("IsIncluded") else None.</summary>
+        public static Topping? ToppingOf(PyDict topping, Shape shape, double L)
+        {
+            var tp = (PyDict)Plain(topping)!;
+            return PyV.Truthy(tp.Get("IsIncluded")) ? EbfImport.ToppingFrom(tp, shape, L, new List<string>()) : null;
+        }
 
         /// <summary>topping_from(dict(tp) with CalculateWidthMethod = 0, shape, L, []).width: Eriksson's calculated
         /// topping width.</summary>
@@ -46,14 +59,12 @@ namespace PrecastSolver.Ebf
             return EbfImport.ToppingFrom(tp, shape, L, new List<string>()).Width;
         }
 
-        /// <summary>[s in dropped for s in st] with st = strands_from(groups, shape) and dropped from
-        /// strands_in_concrete(st, shape, topping_from(tp, shape, L, []) if tp.get("IsIncluded") else None).</summary>
-        public static List<bool> StrandsDropped(List<object?> groups, Shape shape, PyDict topping, double L)
+        /// <summary>[s in dropped for s in st] with st = strands_from(groups, shape, shift) and dropped from
+        /// strands_in_concrete(st, shape, top).</summary>
+        public static List<bool> StrandsDropped(List<object?> groups, Shape shape, Topping? top, double shift)
         {
+            var st = EbfImport.StrandsFrom((List<object?>)Plain(groups)!, shape, shift);
             if (StrandsInConcreteFault != null) throw StrandsInConcreteFault();
-            var st = EbfImport.StrandsFrom((List<object?>)Plain(groups)!, shape);
-            var tp = (PyDict)Plain(topping)!;
-            var top = PyV.Truthy(tp.Get("IsIncluded")) ?EbfImport.ToppingFrom(tp, shape, L, new List<string>()) : null;
             var (_, dropped) = EbfImport.StrandsInConcrete(st, shape, top);
             var drop = new HashSet<Strand>(dropped, ReferenceEqualityComparer<Strand>.Instance);
             return st.Select(s => drop.Contains(s)).ToList();

@@ -479,7 +479,7 @@ namespace PrecastSolver.Products
                 var mid = ProductInterop.Rows(combos[combos.Keys.First()]);
                 var m = Py.MinBy(mid, r => Math.Abs(r.D("xr") - 0.5));
                 return Hl(key, "Prestress at midspan", $"{Py.F(m.D("P") / 1000, ".0f")} kip",
-                          $"fse {Py.F(m.D("fse") / 1000, ".1f")} ksi, total loss {Py.F(m.D("loss_TL") / solver.Fpj() * 100, ".1f")}%", "info");
+                          $"fse {Py.F(m.D("fse") / 1000, ".1f")} ksi, total loss {Py.F((m.Has("loss_ratio") ? m.D("loss_ratio") : m.D("loss_TL") / solver.Fpj()) * 100, ".1f")}%", "info");
             }
             return null;
         }

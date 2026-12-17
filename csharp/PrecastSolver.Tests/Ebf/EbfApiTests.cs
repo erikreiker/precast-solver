@@ -616,6 +616,9 @@ namespace PrecastSolver.Tests.Ebf
             Roundtrip(b);
             Assert.Throws<EbfError>(() => b.SetSection(PyDict.Of("stem_eccentricity_in", 3.0)));   // derived, not an input
             Assert.Throws<EbfError>(() => b.SetSection(PyDict.Of("stem_location_in", 20.0)));      // stem off the flange
+            // centred: StemEccentricity 0, which Eriksson re-derives as 6 + 6 = 12 on opening (README 31)
+            Assert.Throws<EbfError>(() => b.SetSection(PyDict.Of("stem_location_in", 6.0)));
+            Assert.Equal(4.0, N(b.Doc.Get("ConcreteExtents.TypicalSection.StemEccentricity")));
             b.SetSection(PyDict.Of("center_stem", true));
             Assert.Equal(0.0, N(b.Doc.Get("ConcreteExtents.TypicalSection.StemEccentricity")));
         }

@@ -152,7 +152,7 @@
     "required": null,
     "stage": null,
     "status": "pass",
-    "util": 0.03844199283172096,
+    "util": 0.03844132819563409,
     "util_label": "deflection / allowable"
    },
    {
@@ -4942,21 +4942,21 @@
    "class_t_limit_psi": 929.51600308978,
    "class_u_limit_psi": 580.9475019311126,
    "crack_control_required": false,
-   "defl_dead_longterm_in": -0.02347800087187806,
+   "defl_dead_longterm_in": -0.02347700391774777,
    "defl_live_allow_in": 1.0,
    "defl_live_check_in": -0.03418498837570337,
    "defl_live_check_x_in": 180.0,
    "defl_live_in": -0.03418498837570337,
    "defl_live_ratio": 0.03418498837570337,
    "defl_total_allow_in": 1.5,
-   "defl_total_check_in": -0.05766298924758143,
+   "defl_total_check_in": -0.057661992293451134,
    "defl_total_check_x_in": 180.0,
-   "defl_total_down_in": -0.05766298924758143,
-   "defl_total_in": -0.05766298924758143,
-   "defl_total_ratio": 0.03844199283172096,
+   "defl_total_down_in": -0.057661992293451134,
+   "defl_total_in": -0.057661992293451134,
+   "defl_total_ratio": 0.03844132819563409,
    "delta_fps_at_x": 360.0,
    "delta_fps_psi": 0.0,
-   "erection_camber_in": 0.02443908855576126,
+   "erection_camber_in": 0.02443972408714415,
    "fc_sust_ctrl_in": "precast",
    "fc_sust_ctrl_limit_psi": 2700.0,
    "fc_sust_ctrl_psi": 546.865302221384,
@@ -4990,7 +4990,7 @@
    "phiMn_at_util": 27514360.774045043,
    "phiMn_mid": 27514360.774045043,
    "phiVn_at_vs_max": 117119.01638931228,
-   "release_camber_in": 0.013768409965949522,
+   "release_camber_in": 0.013768763038940016,
    "service_class": "U",
    "service_class_from": "precast, any fibre",
    "service_class_ft_psi": 266.4327839491819,
@@ -5033,6 +5033,7 @@
    },
    "criteria": {
     "bar_cover": "section",
+    "bar_dev_compression": "eriksson",
     "camber_lt": "final",
     "check_shear_within_critical": true,
     "class_t": 12.0,
@@ -5043,6 +5044,7 @@
     "crack_spacing_negative": "eriksson",
     "cracked_prestress": "eriksson",
     "debond_dev_multiplier": 2.0,
+    "debond_point_test": "fraction",
     "defl_live_limit": 360.0,
     "defl_total_limit": 240.0,
     "deflection": {
@@ -5057,8 +5059,10 @@
     },
     "deflection_integration": "stations",
     "dev_area_model": true,
+    "drape_slope_tie": "fraction",
     "ecu": 0.003,
     "fr": 7.5,
+    "hogging_defl_icr": "eriksson",
     "hs_demand": "total",
     "hs_fc": "precast",
     "hs_method": "ACI",
@@ -5083,6 +5087,7 @@
      "time_erection_hr": 720.0,
      "time_release_hr": 8.0
     },
+    "lt_iteration": "eriksson",
     "mild_dev_multiplier": 1.0,
     "mixed_pull_fse": "proportional",
     "per_foot_width": "topping",
@@ -5368,12 +5373,14 @@
       "label": "0.9D + 1.0E (-E)"
      }
     ],
+    "topping_strands": "inplace",
     "torsion_cover": 1.0,
     "torsion_method": "Slender",
     "torsion_over_tnmax": "eriksson",
     "torsion_support_location": 6.0,
     "torsion_support_spacing": 72.0,
     "torsion_xxy": 0.0,
+    "torsion_xxy_ledges": null,
     "torsion_xxy_split": "eriksson",
     "total_defl_dead": "combination",
     "transfer_compression": 0.7,
@@ -5382,7 +5389,9 @@
     "transfer_tension": 6.0,
     "transfer_tension_end": 6.0,
     "vci_mcre": "eriksson",
-    "vci_vi": "eriksson"
+    "vci_vi": "eriksson",
+    "vp_sign": "magnitude",
+    "vs_cap": "eriksson"
    },
    "erection": {
     "include": false,
@@ -5411,7 +5420,9 @@
      "start": {
       "length_in": 6.0,
       "width_in": 15.5
-     }
+     },
+     "vs_as_loaded": true,
+     "vs_roof_always": true
     }
    },
    "length_ft": 30.0,

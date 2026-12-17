@@ -9,7 +9,7 @@ to build and check verification cases.
 Branch `csharp-port` builds on `feature-parity`. It adds `csharp/`, a C# port of the solver, checks, products, GUI API and `ebf_api`, plus a Revit add-in that shows the same GUI pages in WebView2. Read `csharp/README.md` and `csharp/PORTING.md`.
 
 **Status.** Done and pushed:
-- 870/870 tests pass on net8.0 and on net48. That includes the golden replay of the Python API over 153 designs.
+- 1045/1045 tests pass on net8.0 and on net48. That includes the golden replay of the Python API over 188 designs.
 - The add-in builds for Revit 2025 (net8.0-windows) and Revit 2021–2024 (net48) with 0 warnings.
 
 **On the work computer:**
@@ -49,11 +49,15 @@ python csharp\golden\checks\make_checks_golden.py
 python csharp\golden\foundation\make_foundation_golden.py
 python csharp\golden\ebf\make_ebf_golden.py
 ```
-The port is in step with the Python of `wf/integrate-3` (178746b), including its new Eriksson-matching
-options (`dt_solver\README.md`: `crack_spacing_negative`, `torsion_xxy_split`, the composite topping's
-tension in the service class, the developed strand area in hogging, the Icr floor and staged-cracking gate
-of the deflections, the ledger-beam StemHeight of `.ebf` imports) and the `ebf_api` section-height and
-outside-concrete fallback changes.
+The port is in step with the Python of `wf/integrate-4` (5062bfa), including its new Eriksson-matching
+options (`dt_solver\README.md`: `lt_iteration`, `hogging_defl_icr` with the top-face cracked analysis,
+`bar_dev_compression` and the `mechanical` bar anchor, `drape_slope_tie`, `vp_sign`, `debond_point_test`,
+`vs_cap`, `torsion_xxy_ledges`, `topping_strands` with the precast-only solver of the stages before the
+topping, the bearing check's Eriksson service reaction, the `.ebf` stem eccentricity and width datums) and
+the `ebf_api` changes (member width with a stem standing out, steel above the precast reported, a
+stem location that centres an L beam's stem refused). The strength combinations' Mu / Vu / Tu sums use
+`PySumFloats` (`DoubleTeeSolver.InPlace.cs`), CPython 3.12+'s compensated float `sum()`, so that ties at the
+two ends of a symmetric member break as in the Python (`Py.Sum` stays the plain sum).
 `TemplatesRebuildIdentically` compares `ebf_api/templates/*.json` byte for byte, so it fails in a checkout
 that turned them into CRLF (`core.autocrlf=true`); the repository files are LF.
 

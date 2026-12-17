@@ -141,7 +141,16 @@ namespace PrecastSolver.Ebf
         public double? SectionWidthIn()
         {
             var t = SectionClass;
-            if (t == "TBeamSection" || t == "InvertedTSection") return D(Sec("FlangeWidth"));
+            if (t == "InvertedTSection")
+            {
+                // the flange, or wider where the stem stands out beyond it: Eriksson centres the stem at W / 2 +
+                // StemEccentricity (re-derived on opening when an L beam's is 0; dt_solver README item 31) - as
+                // dt_solver's shape_from
+                double W = D(Sec("FlangeWidth")), bw = D(Sec("StemWidth"));
+                double e = DtLayout.StemEccentricity(P(G("ConcreteExtents.TypicalSection")));
+                return Py.Max(W, W / 2.0 + e + bw / 2.0) - Py.Min(0.0, W / 2.0 + e - bw / 2.0);
+            }
+            if (t == "TBeamSection") return D(Sec("FlangeWidth"));
             if (t == "SpandrelSection") return D(Sec("StemThickness")) + D(Sec("FlangeWidth"));
             if (t == "HollowCoreSection") return D(Sec("SlabWidth"));
             if (t == "StadiumRiserSection") return PyV.L(Sec("NumberOfRises")) * D(Sec("DeckLength")) + D(Sec("LegWidth"));
@@ -208,7 +217,7 @@ namespace PrecastSolver.Ebf
         List<string> Paths(string lst) => Enumerable.Range(0, Doc.ListLen(lst)).Select(i => $"{lst}[{i}]").ToList();
 
         /// <summary>Change cross-section dimensions of the file's section type (only the dimensions given change).
-        /// Returns check() warnings about steel now outside the concrete.</summary>
+        /// Returns check() warnings about steel now outside the concrete or above the precast (in the topping).</summary>
         public List<string> SetSection(PyArg dims) => Tx(() =>
         {
             var dims_ = dims.Value;
@@ -286,7 +295,8 @@ namespace PrecastSolver.Ebf
                 }
             }
             SyncEndSections();
-            return Check().Where(w => w.Contains("outside the concrete") || w.Contains("outside the section")).ToList();
+            return Check().Where(w => w.Contains("outside the concrete") || w.Contains("outside the section")
+                                      || w.Contains("above the precast")).ToList();
         });
 
         List<double> StemCentres()
@@ -368,8 +378,15 @@ namespace PrecastSolver.Ebf
                         throw new EbfError($"stem_location_in {Str(loc)} puts the {Str(sw)} in stem outside the {Str(fw)} in flange");
                 }
                 // StemEccentricity = offset of the stem centre from the flange centre (sample L beam:
-                // flange 32, stem 24, stemLocation 0 -> 4.0); 0 for a centred stem
+                // flange 32, stem 24, stemLocation 0 -> 4.0); 0 for a centred stem. Eriksson places the stem by it
+                // alone, and re-derives an L beam's 0 as (W - bw) / 2 + stemLocation when it opens the file
+                // (dt_solver README item 31): a mid-flange stem location cannot be saved as an L beam
                 var ecc = centred ? 0.0 : (D(fw) - D(sw)) / 2.0 - D(Sec("stemLocation", 0.0));
+                if (!centred && ecc == 0.0 && T(Sec("stemLocation", 0.0)))
+                    throw new EbfError($"stem_location_in {Py.F(D(Sec("stemLocation", 0.0)), "g")} centres the {Py.F(D(sw), "g")} in stem on the "
+                                       + $"{Py.F(D(fw), "g")} in flange: Eriksson Beam would re-derive its StemEccentricity 0 as "
+                                       + $"{Py.F((D(fw) - D(sw)) / 2.0 + D(Sec("stemLocation", 0.0)), "g")} in when it opens the file; "
+                                       + "set center_stem true for a centred stem");
                 try { S(bas + SecKey("StemEccentricity"), ecc); }
                 catch (EbfError) { }
             }

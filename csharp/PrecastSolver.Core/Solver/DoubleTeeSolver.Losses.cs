@@ -89,6 +89,43 @@ namespace PrecastSolver
             return num / Py.Sum(w);
         }
 
+        /// <summary>Mean jacking ratio fpj / fpu of the strands present at x (past their debonding), weighted by
+        /// area alone - not by the transferred fraction. With mixed pulls Eriksson's prestress for the
+        /// deflections (the camber of every stage) takes its proportional loss as a fraction of this mean
+        /// (README item 3 (c)).</summary>
+        internal double PresentPull(double x)
+        {
+            var w = Dt.Strands.Select(s => Present(s, x) ? s.Area : 0.0).ToList();
+            if (Py.Sum(w) <= 0)
+            {
+                double s = 0;
+                int m = Math.Min(Dt.Strands.Count, Pulls.Count);
+                for (int i = 0; i < m; i++) s += Dt.Strands[i].Area * Pulls[i];
+                return Py.Div(s, Dt.Aps);
+            }
+            double num = 0;
+            int k = Math.Min(w.Count, Pulls.Count);
+            for (int i = 0; i < k; i++) num += w[i] * Pulls[i];
+            return num / Py.Sum(w);
+        }
+
+        /// <summary>Mean jacking ratio fpj / fpu of the strands present at x (as _present_pull), each strand counted
+        /// once whatever its area: with manual losses and mixed pulls Eriksson's reported loss is the manual
+        /// percentage of this mean (README item 3 (d)).</summary>
+        internal double CountPresentPull(double x)
+        {
+            var w = Dt.Strands.Select(s => Present(s, x) ? 1.0 : 0.0).ToList();
+            if (Py.Sum(w) <= 0)
+                return Py.Sum(Pulls) / Pulls.Count;
+            double num = 0;
+            int k = Math.Min(w.Count, Pulls.Count);
+            for (int i = 0; i < k; i++) num += w[i] * Pulls[i];
+            return num / Py.Sum(w);
+        }
+
+        /// <summary>criteria.mixed_pull_fse = "proportional" (Eriksson Beam, .ebf imports) with more than one pull.</summary>
+        internal bool ProportionalPulls() => C.MixedPullFse == "proportional" && new HashSet<double>(FpjI).Count > 1;
+
         static readonly string[] LossKeys = { "ES", "CR", "SH", "RE" };
 
         /// <summary>Loss components (psi) at x for 'transfer', 'construction' or 'final'.</summary>
@@ -121,13 +158,19 @@ namespace PrecastSolver
                 {
                     tl = lo.ManualFinal; parts = split;
                 }
+                // every strand loses the percentage of its own jacking stress (TL_i). With mixed pulls and the
+                // proportional split (Eriksson, .ebf imports) the loss it reports - and the one the deflections'
+                // prestress takes as a fraction of the present mean (prestress_state) - is the percentage of the
+                // count-weighted mean jacking stress of the strands present at x (README item 3 (d))
+                double fref = ProportionalPulls() ? CountPresentPull(x) * sp.Fpu : fpj;
                 var mo = new PyDict();
                 foreach (var k in LossKeys)
-                    mo[k] = (parts.TryGetValue(k, out var pk) ? pk : 0.0) * tl * fpj;
-                mo["TL"] = tl * fpj;
+                    mo[k] = (parts.TryGetValue(k, out var pk) ? pk : 0.0) * tl * fref;
+                mo["TL"] = tl * fref;
                 mo["fcir"] = 0.0;
                 mo["fcds"] = 0.0;
                 mo["TL_i"] = FpjI.Select(f => tl * f).ToList();
+                mo["ratio"] = tl;
                 return mo;
             }
             var (A, _) = BondedAreaCentroid(x, LtRef);
@@ -284,10 +327,34 @@ namespace PrecastSolver
             return out_;
         }
 
+        readonly Dictionary<string, List<double>> _stageLtCache = new Dictionary<string, List<double>>();
+
+        /// <summary>Per-strand transfer length of a stage (prestress_state's iteration on the midspan effective
+        /// stress), cached.</summary>
+        public List<double> StageLt(string stage)
+        {
+            if (!_stageLtCache.TryGetValue(stage, out var v))
+            {
+                v = PrestressLt(stage, BeamFor(stage));
+                _stageLtCache[stage] = v;
+            }
+            return v;
+        }
+
+        /// <summary>self._lt_source: (the full solver, the indices of its strands this precast_solver keeps) - the
+        /// stages before the composite topping take their transfer length from it (getattr default None).</summary>
+        internal (DoubleTeeSolver Full, List<int> Keep)? LtSource;
+
+        /// <summary>prestress_state(stage, beam, lt_only=True): the stage's per-strand transfer length alone.</summary>
+        public List<double> PrestressLt(string stage, SimpleBeam beam) => (List<double>)PrestressStateImpl(stage, beam, true);
+
         /// <summary>Per-point losses and effective force for a stage. Iterates the transfer length on the
-        /// midspan effective stress, as Eriksson does. Rows: "x", "losses" (PyDict, "TL_i" a List&lt;double&gt;),
-        /// "fse", "fse_i" (List&lt;double&gt;), "P", "ycg", "lt" (List&lt;double&gt;, shared by all rows), "lt_mean".</summary>
-        public List<PyDict> PrestressState(string stage, SimpleBeam beam)
+        /// midspan effective stress, as Eriksson does (lt_only: PrestressLt). Rows: "x", "losses" (PyDict, "TL_i" a
+        /// List&lt;double&gt;), "fse", "fse_i" (List&lt;double&gt;), "fse_defl_i", "P", "ycg", "lt" (List&lt;double&gt;, shared
+        /// by all rows), "lt_mean", "fse_lt".</summary>
+        public List<PyDict> PrestressState(string stage, SimpleBeam beam) => (List<PyDict>)PrestressStateImpl(stage, beam, false);
+
+        object PrestressStateImpl(string stage, SimpleBeam beam, bool ltOnly)
         {
             var inplaceBeam = BeamFor("inplace");
             var sw = CaseLoading("SW");
@@ -326,21 +393,32 @@ namespace PrecastSolver
             }
 
             double A = Dt.Aps;
-            bool proportional = C.MixedPullFse == "proportional" && new HashSet<double>(FpjI).Count > 1;
+            bool proportional = ProportionalPulls();
+            bool manual = C.Losses.Method.ToUpperInvariant() == "MANUAL";
 
-            List<double> FseOf(PyDict lo, double x)
+            List<double> FseOf(PyDict lo, double x, Func<double, double>? meanPull = null)
             {
                 var tli = (List<double>)lo["TL_i"]!;
-                if (proportional)
+                if (proportional && !(manual && meanPull == null))
                 {
                     // Eriksson: the loss as a fraction of the mean jacking stress at x (weighted by the
                     // transferred area, _mean_pull), applied to every strand: the same force as an absolute
-                    // loss, but more of it in the high-pull strands and a longer lt for the low-pull ones
-                    double st = 0;
-                    int n = Math.Min(Dt.Strands.Count, tli.Count);
-                    for (int i = 0; i < n; i++) st += Dt.Strands[i].Area * tli[i];
-                    double tl = Py.Div(st, A);
-                    double fref = MeanPull(x) * Dt.StrandSteel.Fpu;
+                    // loss, but more of it in the high-pull strands and a longer lt for the low-pull ones.
+                    // Manual losses: the stresses' prestress is each strand's own percentage (TL_i, below); only
+                    // the deflections' (mean_pull = _present_pull) takes Eriksson's reported loss - the percentage
+                    // of the count-weighted present mean (losses_at) - as a fraction of the present mean
+                    // (README item 3 (d))
+                    double tl;
+                    if (manual)
+                        tl = lo.D("TL");
+                    else
+                    {
+                        double st = 0;
+                        int n = Math.Min(Dt.Strands.Count, tli.Count);
+                        for (int i = 0; i < n; i++) st += Dt.Strands[i].Area * tli[i];
+                        tl = Py.Div(st, A);
+                    }
+                    double fref = (meanPull ?? MeanPull)(x) * Dt.StrandSteel.Fpu;
                     return FpjI.Select(f => PMax(f * (1.0 - Py.Div(tl, fref)), 0.0)).ToList();
                 }
                 var res = new List<double>();
@@ -355,11 +433,79 @@ namespace PrecastSolver
             // stays fpj - ES - RE (CR and SH left out; with mixed pulls its proportional losses are kept, only the
             // lt follows the final stage). Default "camber": lt from the camber stress (longer lt, less camber)
             string ltKind = kind == "camber" && C.CamberLt == "final" ? "final" : kind;
-            for (int it = 0; it < 4; it++)
+            // the losses at midspan depend on lt where midspan lies inside a debonded strand's (doubled) transfer
+            // length. criteria.lt_iteration "fixed_point" (default): 4 passes from fpj db / 3000 toward lt =
+            // fse(lt) db / 3000, every strand's lt from the midspan fse; "eriksson" (.ebf imports; README item 34):
+            // Eriksson Beam's two passes, the first with lt = 0 (every strand present fully effective), the stage
+            // then analysed with the second pass's lt (short of the fixed point; matched on every stage to 1e-12).
+            // Each strand's lt comes from the fse at the analysis station nearest the centre of its own bonded
+            // length - midspan, unless its debonding differs at the two ends - with every debonded strand counted
+            // there at its peak fraction (bond_fraction, _lt_peak): for equal debonding at both ends these are
+            // midspan and the strand's own midspan fraction
+            List<double> fseLt = new List<double>();
+            if (LtSource != null && !ltOnly)
             {
-                var lm = Loss(mid, ltKind);
-                LtRef = ZipLt(FseOf(lm, mid), dbs);
+                // a stage before the composite topping of a member with strands in the topping (precast_solver):
+                // Eriksson's transfer length is the one the same stage iterates with every strand, the topping's
+                // included (README 24: the release P near the ends was 1.0 % high with the precast strands' own);
+                // the fse each lt came from, 3000 lt / db, for the development ramp (README 34)
+                var (full, keep) = LtSource.Value;
+                var ltAll = full.StageLt(stage);
+                LtRef = keep.Select(i => ltAll[i]).ToList();
+                fseLt = new List<double>();
+                int nz = Math.Min(LtRef.Count, dbs.Count);
+                for (int i = 0; i < nz; i++) fseLt.Add(3000.0 * LtRef[i] / dbs[i]);
             }
+            else if (C.LtIteration == "eriksson")
+            {
+                var stations = Xr.Select(r => r * L).ToList();
+                var xm = new List<double>();
+                foreach (var s in Dt.Strands)
+                {
+                    if (Math.Abs(s.DebondStart - s.DebondEnd) <= 1e-9)
+                        xm.Add(mid);
+                    else
+                    {
+                        double c = 0.5 * (s.DebondStart + L - s.DebondEnd);
+                        xm.Add(Py.MinBy(stations, q => Math.Abs(q - c)));
+                    }
+                }
+                var ltPass = Enumerable.Repeat(0.0, dbs.Count).ToList();
+                _ltPeak = true;
+                try
+                {
+                    for (int it = 0; it < 2; it++)
+                    {
+                        LtRef = ltPass;
+                        var at = new Dictionary<double, List<double>>();
+                        fseLt = new List<double>();   // per strand: the fse this pass's lt comes from
+                        for (int i = 0; i < xm.Count; i++)
+                        {
+                            double x = xm[i];
+                            if (!at.ContainsKey(x))
+                                at[x] = FseOf(Loss(x, ltKind), x);
+                            fseLt.Add(at[x][i]);
+                        }
+                        ltPass = ZipLt(fseLt, dbs);
+                    }
+                }
+                finally
+                {
+                    _ltPeak = false;
+                }
+                LtRef = ltPass;
+            }
+            else
+            {
+                for (int it = 0; it < 4; it++)
+                {
+                    var lm = Loss(mid, ltKind);
+                    fseLt = FseOf(lm, mid);   // the midspan fse this pass's lt comes from
+                    LtRef = ZipLt(fseLt, dbs);
+                }
+            }
+            if (ltOnly)
+                return new List<double>(LtRef);
             var lt = new List<double>(LtRef);
             var out_ = new List<PyDict>();
             foreach (var r in Xr)
@@ -372,15 +518,23 @@ namespace PrecastSolver
                 for (int i = 0; i < n; i++) sf += Dt.Strands[i].Area * fse_i[i];
                 double fse = Py.Div(sf, A);
                 var (P, ycg) = StrandForce(x, fse_i, lt);
+                // the prestress of the deflections (camber of every stage, _ps_curvature): with mixed pulls
+                // Eriksson takes the proportional loss as a fraction of the mean pull of the strands present at
+                // x, weighted by area alone (_present_pull), not of the transferred mean its stresses use - the
+                // two differ only where strands of different pulls are part-way through their transfer length
+                // (README item 3 (c); manual losses: item 3 (d))
+                var fse_d = proportional ? FseOf(lo, x, PresentPull) : fse_i;
                 var row = new PyDict();
                 row["x"] = x;
                 row["losses"] = lo;
                 row["fse"] = fse;
                 row["fse_i"] = fse_i;
+                row["fse_defl_i"] = fse_d;
                 row["P"] = P;
                 row["ycg"] = ycg;
                 row["lt"] = lt;
                 row["lt_mean"] = Py.Div(Py.Sum(lt), lt.Count);
+                row["fse_lt"] = fseLt;
                 out_.Add(row);
             }
             return out_;

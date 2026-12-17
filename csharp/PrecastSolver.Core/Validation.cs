@@ -98,6 +98,12 @@ namespace PrecastSolver
 
             if (dt.Strands.Count == 0)
                 throw new PyValueError("no strands: add prestressing strands");
+            // a composite topping (and its haunch) holds bars - they act from the in-place stage on - and, with
+            // criteria.topping_strands = "inplace" (Eriksson Beam, .ebf imports; README 24), strands
+            var tops = t.Present && t.Composite ? g.ToppingPolys(t) : new List<List<(double, double)>>();
+            bool InPrecast(double x, double y) => g.Solids.Any(p => Inside(p, x, y)) && !g.Voids.Any(v => Inside(v, x, y));
+            bool InTopping(double x, double y) => y > g.Ymax + 1e-9 && tops.Any(p => Inside(p, x, y));
+            bool topStrands = dt.Criteria.ToppingStrands == "inplace";
             for (int i = 1; i <= dt.Strands.Count; i++)
             {
                 var s = dt.Strands[i - 1];
@@ -108,13 +114,13 @@ namespace PrecastSolver
                 Num($"strand {i} pull", s.Pull ?? sp.Pull, 0.0, 0.85);
                 Num($"strand {i} debond", s.DebondStart, 0.0);
                 Num($"strand {i} debond", s.DebondEnd, 0.0);
-                if (!g.Solids.Any(p => Inside(p, s.X, s.Y)) || g.Voids.Any(v => Inside(v, s.X, s.Y)))
+                if (!(InPrecast(s.X, s.Y) || (topStrands && InTopping(s.X, s.Y))))
                     throw new PyValueError($"strand {i} at ({G(s.X)}, {G(s.Y)}) in is outside the concrete");
                 foreach (var (xp, yp) in s.Profile ?? new List<(double, double)>())
                 {
                     Num($"strand {i} drape point x", xp, -1e-6, L + 1e-6);
                     Num($"strand {i} drape point height", yp);
-                    if (!g.Solids.Any(p => Inside(p, s.X, yp)) || g.Voids.Any(v => Inside(v, s.X, yp)))
+                    if (!(InPrecast(s.X, yp) || (topStrands && InTopping(s.X, yp))))
                         throw new PyValueError($"strand {i}: drape point ({G(xp / 12)} ft, height {G(yp)} in) is outside the concrete");
                 }
                 if (s.Profile != null && s.Profile.Count > 0 && Py.Pairwise(s.Profile).Any(ab => ab.Item2.Item1 < ab.Item1.Item1 - 1e-9))
@@ -129,13 +135,13 @@ namespace PrecastSolver
                     Num($"bar {i} {nm}", v);
                 if (b.Area <= 0 || b.Diameter <= 0)
                     throw new PyValueError($"bar {i}: area and diameter must be positive");
-                if (!g.Solids.Any(p => Inside(p, b.X, b.Y)) || g.Voids.Any(v => Inside(v, b.X, b.Y)))
+                if (!(InPrecast(b.X, b.Y) || InTopping(b.X, b.Y)))
                     throw new PyValueError($"bar {i} at ({G(b.X)}, {G(b.Y)}) in is outside the concrete");
                 if (!(-1e-6 <= b.Start && b.Start < b.End && b.End <= L + 1e-6))
                     throw new PyValueError($"bar {i}: extent {G(b.Start / 12)}-{G(b.End / 12)} ft is outside the member");
-                string[] anchors = { "straight", "hook", "headed" };
+                string[] anchors = { "straight", "hook", "headed", "mechanical" };
                 if (!anchors.Contains(b.StartAnchor) || !anchors.Contains(b.EndAnchor))
-                    throw new PyValueError($"bar {i}: anchorage must be straight, hook or headed");
+                    throw new PyValueError($"bar {i}: anchorage must be straight, hook, headed or mechanical");
             }
             if (dt.Strands.Any(s => (s.Pull ?? sp.Pull) > 0.80))
                 warnings.Add("strand pull above 0.80 fpu (ACI 20.3.2.5.1 limits jacking stress to 0.80 fpu)");

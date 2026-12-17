@@ -99,7 +99,7 @@ namespace PrecastSolver
             var m = Py.MinBy(mid, r => Math.Abs(r.D("xr") - 0.5));
             w("PRESTRESS LOSSES AT MIDSPAN (PCI Design Handbook)");
             w($"  ES {Py.F(m.D("loss_ES"), ".0f")}  CR {Py.F(m.D("loss_CR"), ".0f")}  SH {Py.F(m.D("loss_SH"), ".0f")}  RE {Py.F(m.D("loss_RE"), ".0f")} psi  ->  "
-              + $"total {Py.F(m.D("loss_TL"), ".0f")} psi ({Py.F(m.D("loss_TL") / solver.Fpj() * 100, ".1f")}%), fse {Py.F(m.D("fse"), ".0f")} psi, "
+              + $"total {Py.F(m.D("loss_TL"), ".0f")} psi ({Py.F((m.Has("loss_ratio") ? m.D("loss_ratio") : m.D("loss_TL") / solver.Fpj()) * 100, ".1f")}%), fse {Py.F(m.D("fse"), ".0f")} psi, "
               + $"Pe {Py.F(K(m.D("P")), ".1f")} kip");
             w("");
             foreach (var key in new[] { "transfer", "stripping", "transportation", "erection", "construction" })

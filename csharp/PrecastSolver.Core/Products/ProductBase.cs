@@ -1,4 +1,4 @@
-﻿// Port of dt_solver/products/base.py (module-level part): form-schema helpers, the shared form sections,
+// Port of dt_solver/products/base.py (module-level part): form-schema helpers, the shared form sections,
 // check modules as form sections, error message -> model path, and the strand helpers.
 // The Product class itself is in Product.cs.
 //
@@ -340,8 +340,10 @@ namespace PrecastSolver.Products
             Col("size", "Bar size", "", "bar_size", "help", "Sets the area and diameter"),
             Col("area_in2", "Area", "in²"), Col("diameter_in", "Diameter", "in"),
             Col("start_ft", "From", "ft"), Col("end_ft", "To", "ft"),
-            Col("start_anchor", "Left end", "", "choice", "choices", L("straight", "hook", "headed"), "group", "anchor"),
-            Col("end_anchor", "Right end", "", "choice", "choices", L("straight", "hook", "headed"), "group", "anchor"));
+            Col("start_anchor", "Left end", "", "choice", "choices", L("straight", "hook", "headed", "mechanical"),
+                "group", "anchor"),
+            Col("end_anchor", "Right end", "", "choice", "choices", L("straight", "hook", "headed", "mechanical"),
+                "group", "anchor"));
 
         public static List<object?> WireColumns() => L(
             Col("x_in", "x", "in"), Col("y_in", "y", "in"), Col("area_in2", "Area", "in²"),
@@ -514,6 +516,10 @@ namespace PrecastSolver.Products
                          P("bilinear", "Bilinear, cracked I along the member (Eriksson)"),
                          P("fibre", "No-tension curvature integration")),
                        "ACI 318-14 24.2.3.9. Files opened from Eriksson use its method.", "default", "pci", "advanced", true),
+                Choice("criteria.hogging_defl_icr", "Cracked deflection at hogging points (overhangs)",
+                       L(P("uncracked", "Uncracked section there (a top crack is reported by a message)"),
+                         P("eriksson", "Top-cracked section at the member's cracked fraction (Eriksson)")),
+                       "With the bilinear Icr(x) and Eriksson's cracked analysis.", "default", "uncracked", "advanced", true),
                 Choice("criteria.crack_control_bars", "Crack-control spacing factor with bars",
                        L(P("tension_layer", "5/6 only for developed bars in the tension-face layer (ACI)"),
                          P("any", "5/6 with any bar or mesh in the section, in tension or not (Eriksson)")),
@@ -549,6 +555,17 @@ namespace PrecastSolver.Products
                        L(P("fixed", "(cb + Ktr)/db = 2.5, ψt from the bar height"),
                          P("section", "Each bar's cover cb, (cb + Ktr)/db 1.0 to 2.5, ψt from the concrete below it (Eriksson)")),
                        "ACI 318-14 25.4.2.3.", "default", "fixed", "advanced", true),
+                Choice("criteria.bar_dev_compression", "Development of bars in the flexural compression zone",
+                       L(P("tension", "Tension development length, as every bar (conservative)"),
+                         P("aci", "Compression development length ldc (ACI 25.4.9), hooks and heads not counted"),
+                         P("eriksson", "ldc, a hooked start fully developed from 0.8 ldh (Eriksson, not conservative)")),
+                       "ACI 318-14 25.4.9.", "default", "tension", "advanced", true),
+                Choice("criteria.topping_strands", "Strands in the composite topping",
+                       L(P("none", "An input error: a pretensioned strand is cast in the precast"),
+                         P("inplace", "Counted in place only, not at release (Eriksson, not conservative)")),
+                       "Bars in the topping always count, from the in-place stage on. Files opened from Eriksson use its "
+                       + "rule.",
+                       "default", "none", "advanced", true),
                 Choice("criteria.vci_mcre", "Vci where dead load alone cracks the bottom (Mcre < 0)",
                        L(P("aci", "Keep ACI's negative Mcre: Vci = 1.7λ√f'c bw d (conservative)"),
                          P("eriksson", "Mcre = |Mcr − Md| (Eriksson, not conservative)")),
@@ -561,6 +578,24 @@ namespace PrecastSolver.Products
                        L(P("spacing", "One spacing past the end stirrups, overlaps counted once (conservative)"),
                          P("eriksson", "12 in past each zone end, overlapping zones summed (Eriksson, not conservative)")),
                        "Files opened from Eriksson use its rule.", "default", "spacing", "advanced", true),
+                Choice("criteria.drape_slope_tie", "Vp at a station on a drape point",
+                       L(P("right", "Strand slope just right of the station (on the drape point within 1e-6 in)"),
+                         P("fraction", "Segment holding the station's x/L, compared exactly (Eriksson)")),
+                       "ACI 318-14 22.5.8.3.2. Files opened from Eriksson use its rule.", "default", "right", "advanced", true),
+                Choice("criteria.vp_sign", "Vp of draped strands in Vcw",
+                       L(P("oppose", "Only where it opposes the shear (conservative)"),
+                         P("magnitude", "Its magnitude at every station (Eriksson, not conservative)")),
+                       "ACI 318-14 22.5.8.3.2. Files opened from Eriksson use its rule.", "default", "oppose", "advanced", true),
+                Choice("criteria.vs_cap", "Vs of the stirrups in φVn",
+                       L(P("cap", "At most 8√f'c bw d (conservative)"),
+                         P("eriksson", "Av fy d / s, no cap; the 8√f'c bw d limit on Vs required only (Eriksson, not "
+                                       + "conservative)")),
+                       "ACI 318-14 22.5.1.2 / 22.5.10.5.3. Files opened from Eriksson use its rule.", "default", "cap",
+                       "advanced", true),
+                Choice("criteria.debond_point_test", "Debonded strand exactly at its debond point",
+                       L(P("distance", "In the section from its debond point on (measured in inches)"),
+                         P("fraction", "Tested on x/L in floating point, as Eriksson (can leave it out at an end)")),
+                       "Files opened from Eriksson use its rule.", "default", "distance", "advanced", true),
                 Choice("criteria.service_class_fibre", "Class U / T / C from",
                        L(P("bottom", "Tension in the precompressed tension zone (bottom; ACI 24.5.2.1)"),
                          P("any", "Largest tension in any fibre, or in a composite topping against its own f'c "
@@ -597,6 +632,11 @@ namespace PrecastSolver.Products
                 Num("criteria.strand_dev_multiplier", "Strand development multiplier", "", "", "min", 0L, "default", 1.0, "advanced", adv),
                 Num("criteria.debond_dev_multiplier", "Debonded strand development multiplier", "", "", "min", 0L, "default", 2.0,
                     "advanced", adv),
+                Choice("criteria.lt_iteration", "Transfer length from the midspan fse",
+                       L(P("fixed_point", "Iterated to lt = fse(lt)·db/3000"),
+                         P("eriksson", "Two passes, the first with every strand fully effective (Eriksson, not conservative)")),
+                       "ACI 318-14 25.4.8.1. Differs only where midspan lies inside a debonded strand's transfer length. "
+                       + "Files opened from Eriksson use its rule.", "default", "fixed_point", "advanced", true),
                 Num("criteria.mild_dev_multiplier", "Bar development multiplier", "", "", "min", 0L, "default", 1.0, "advanced", adv),
                 Subhead("Horizontal shear (composite topping)"),
                 Choice("criteria.hs_method", "Horizontal shear method", L(P("ACI", "ACI 318-14 16.4 (vuh = Vu / bv d)"),

@@ -195,8 +195,76 @@ namespace PrecastSolver
 
         static double GD(PyDict d, params string[] names) => Py.ToDouble(G(d, null, names));
 
-        /// <summary>Eriksson typical section -> dt_solver shape (fillets/chamfers ignored, as in Eriksson's properties).</summary>
-        public static Shape ShapeFrom(PyDict ts)
+        /// <summary>(e, note): the offset of an inverted tee's / L beam's stem centre from the flange centre (+ right) as
+        /// Eriksson Beam places the stem once it has opened the file, and a warning when the file's own fields say
+        /// otherwise (README 31). Probed on 29 files written field by field: the outline follows `StemEccentricity`
+        /// alone - `stemLocation` changes nothing while e is not 0, and `centerStem` does not centre a stem whose e
+        /// is not 0 - except that on opening a file whose uncentred (L beam) stem has e exactly 0, Eriksson
+        /// re-derives it as (W - bw) / 2 + stemLocation (W 32, bw 24: stemLocation 0 -> 4, 2 -> 6, 4 -> 8, 10 ->
+        /// 14, -2 -> 2; W 40 -> 8; bw 16 -> 8; e 1e-9 is kept).</summary>
+        public static (double E, string? Note) StemEccentricity(PyDict ts)
+        {
+            double W = Req(ts, "FlangeWidth"), bw = Req(ts, "StemWidth");
+            bool centred = Py.Truthy(G(ts, true, "centerStem", "CenterStem"));
+            object? loc = G(ts, null, "stemLocation", "StemLocation");
+            object? ev = G(ts, 0.0, "StemEccentricity", "_stemEccentricity");
+            double e = Py.Truthy(ev) ? Py.ToDouble(ev) : 0.0;
+            double half = (W - bw) / 2.0;
+            if (!centred && e == 0.0)
+            {
+                e = half + (Py.Truthy(loc) ? Py.ToDouble(loc) : 0.0);
+                if (Py.Truthy(loc))
+                    return (e, $"StemEccentricity 0 with stemLocation {Py.F(Py.ToDouble(loc), "g")} in: Eriksson Beam re-derives the eccentricity"
+                               + $" as (W - bw) / 2 + stemLocation = {Py.F(e, "g")} in when it opens the file - the stem's right face"
+                               + $" {Py.F(-(half - e), "g")} in {(e > half ? "beyond" : "inside")} the right edge of the {Py.F(W, "g")} in"
+                               + " flange; analysed as Eriksson places it");
+                return (e, null);
+            }
+            if (centred && e != 0.0)
+                return (e, $"the stem is set centred but StemEccentricity is {Py.F(e, "g")} in: Eriksson Beam offsets it by that much;"
+                           + " analysed as Eriksson places it");
+            if (!centred && loc != null && Math.Abs((half - e) - Py.ToDouble(loc)) > 1e-6)
+                return (e, $"stemLocation {Py.F(Py.ToDouble(loc), "g")} in (the stem's right face from the right edge) disagrees with "
+                           + $"StemEccentricity {Py.F(e, "g")} in (right face {Py.F(half - e, "g")} in from it): Eriksson Beam places the stem by "
+                           + "StemEccentricity; analysed as Eriksson places it");
+            return (e, null);
+        }
+
+        static string SectionType(PyDict ts) => ts.Has("_type") ? Key(ts["_type"]) : "TBeamSection";
+
+        /// <summary>How far right of the member's own left edge Eriksson's width datums lie (README 31). Eriksson lays strand,
+        /// bar and mesh positions across the width from the flange's left edge, the right datum the member's width
+        /// further on: the member's own edges, except where an inverted tee's / L beam's stem stands out beyond the
+        /// flange's LEFT edge, by d - then both datums lie d to the right of them (probe: W 32, bw 24, e -6, stem 2 in
+        /// out on the left: the strands 2 in right of their datums' positions, those 2 in from the right datum on the
+        /// member's right face and dropped, README 24). 0 for every other section.</summary>
+        public static double DatumShift(PyDict ts)
+        {
+            if (SectionType(ts) != "InvertedTSection")
+                return 0.0;
+            double e = StemEccentricity(ts).E;
+            return Py.Max(0.0, -(Req(ts, "FlangeWidth") / 2.0 + e - Req(ts, "StemWidth") / 2.0));
+        }
+
+        /// <summary>Eriksson's ledges for its Calculated sum(x^2 y) where an inverted tee's / L beam's stem stands out beyond the
+        /// flange (README 31; criteria.torsion_xxy_ledges): ((left protrusion, thickness), (right protrusion, thickness))
+        /// on the file's flange, the stem placed by stem_eccentricity - signed, negative on the side where the stem stands
+        /// out. None when the stem is within the flange (the shape's own ledges are Eriksson's then).</summary>
+        public static List<(double, double)>? XxyLedges(PyDict ts)
+        {
+            if (SectionType(ts) != "InvertedTSection")
+                return null;
+            double W = Req(ts, "FlangeWidth"), bw = Req(ts, "StemWidth");
+            double s0 = W / 2.0 + StemEccentricity(ts).E - bw / 2.0;
+            double a_left = s0, a_right = W - s0 - bw;
+            if (a_left >= -1e-9 && a_right >= -1e-9)
+                return null;
+            return new List<(double, double)> { (a_left, Req(ts, "FlangeLeftThickness")), (a_right, Req(ts, "FlangeRightThickness")) };
+        }
+
+        /// <summary>Eriksson typical section -> dt_solver shape (fillets/chamfers ignored, as in Eriksson's properties).
+        /// Import notes (e.g. an L beam's stem placed otherwise than its stemLocation says) go to `warn`.</summary>
+        public static Shape ShapeFrom(PyDict ts, List<string>? warn = null)
         {
             string t = ts.Has("_type") ? Key(ts["_type"]) : "TBeamSection";
             if (t == "TBeamSection")
@@ -221,12 +289,25 @@ namespace PrecastSolver
                 // H = 34 in, A = 1024 in2, Izz = 99,537 in4; the L beam's 16 in ledge with its hidden 11.5 in right
                 // ledge 40 in, its 10 in ledge 38.5 in). LedgerShape's stem height is above the deeper of the two.
                 double hs = Req(ts, "StemHeight") + Py.Min(tl, tr) - Py.Max(tl, tr);
+                // the stem's centre is at W / 2 + StemEccentricity, as Eriksson has it once it has opened the file
+                // (stem_eccentricity: not stemLocation, nor centerStem). A stem standing out beyond the flange widens the
+                // member, with no ledge on that side (W 32, bw 24, e 8: stem 12..36, Eriksson's NonCompositeGross 36 in
+                // wide, A 1092 in2); the member is then modelled by its own width, the stem at its edge
+                double W = Req(ts, "FlangeWidth"), bw = Req(ts, "StemWidth");
+                var (e, note) = StemEccentricity(ts);
+                if (note != null && note.Length > 0 && warn != null)
+                    warn.Add(note);
+                double e0 = W / 2.0 + e - bw / 2.0;
+                double e1 = e0 + bw;
+                if (e0 > W + 1e-9 || e1 < -1e-9)
+                    throw NotImplemented($"StemEccentricity {Py.F(e, "g")} in puts the {Py.F(bw, "g")} in stem off the {Py.F(W, "g")} in flange");
+                double x_lo = Py.Min(0.0, e0), x_hi = Py.Max(W, e1);
                 var shape = new LedgerShape
                 {
-                    FlangeWidth = Req(ts, "FlangeWidth"), FlangeLeftThickness = tl,
+                    FlangeWidth = x_hi - x_lo, FlangeLeftThickness = tl,
                     FlangeRightThickness = tr, StemHeight = hs,
-                    StemWidth = Req(ts, "StemWidth"),
-                    StemFromRight = centred ? (double?)null : Py.ToDouble(G(ts, 0.0, "stemLocation", "StemLocation")),
+                    StemWidth = bw,
+                    StemFromRight = centred && e == 0.0 ? (double?)null : x_hi - e1,
                     Kind = centred ? "inverted tee" : "L beam",
                 };
                 var (s0, s1) = shape.StemX();
@@ -291,12 +372,13 @@ namespace PrecastSolver
         }
 
         /// <summary>Strand groups -> strands, in order (row by row, column by column, group by group). Strand.id is
-        /// Eriksson's number, counted from the group's ID text (group_first_id); 0 when the group has none.</summary>
-        public static List<Strand> StrandsFrom(IList<object?> groups, Shape shape)
+        /// Eriksson's number, counted from the group's ID text (group_first_id); 0 when the group has none. The
+        /// width datums are the member's edges moved `shift` to the right (datum_shift).</summary>
+        public static List<Strand> StrandsFrom(IList<object?> groups, Shape shape, double shift = 0.0)
         {
             var strands = new List<Strand>();
             var geom = shape.Geometry();
-            double xLeft = geom.Xmin, xRight = geom.Xmax;
+            double xLeft = geom.Xmin + shift, xRight = geom.Xmax + shift;
             foreach (var go in groups)
             {
                 var g = AsDict(go);
@@ -436,9 +518,9 @@ namespace PrecastSolver
 
         /// <summary>Eriksson Beam's strand inclusion (README item 24): a strand counts when the four points
         /// d / (2 sqrt 2) to the left, right, below and above its centre all lie in the concrete -- the precast plus
-        /// haunch and topping, edges included, core (void) interiors excluded; at release (precast only) a strand
-        /// whose centre is above the precast is out as well. dt_solver has one strand set for every stage, so a
-        /// strand failing either test is dropped. Returns (kept, dropped).</summary>
+        /// haunch and topping, edges included, core (void) interiors excluded. A strand whose centre is above the
+        /// precast (in the haunch or topping) is analysed in place but not at release (criteria.topping_strands =
+        /// "inplace", which load_ebf sets). Returns (kept, dropped).</summary>
         public static (List<Strand> Kept, List<Strand> Dropped) StrandsInConcrete(IList<Strand> strands, Shape shape, Topping? topping)
         {
             var g = shape.Geometry();
@@ -454,16 +536,18 @@ namespace PrecastSolver
             foreach (var s in strands)
             {
                 double r = s.Diameter / (2.0 * Math.Sqrt(2.0));
-                bool ok = s.Y <= g.Ymax + 1e-9 && new[] { (s.X - r, s.Y), (s.X + r, s.Y), (s.X, s.Y - r), (s.X, s.Y + r) }
-                                                     .All(pt => Concrete(pt.Item1, pt.Item2));
+                bool ok = new[] { (s.X - r, s.Y), (s.X + r, s.Y), (s.X, s.Y - r), (s.X, s.Y + r) }
+                          .All(pt => Concrete(pt.Item1, pt.Item2));
                 (ok ? kept : dropped).Add(s);
             }
             return (kept, dropped);
         }
 
+        // Eriksson's bar-end conditions: Straight, Headed, Hook90, Hook180, MechanicallyAnchored (a device developing
+        // fy: fully developed from the bar end everywhere, README item 37)
         static readonly Dictionary<long, string> Anchor = new Dictionary<long, string>
         {
-            [0] = "straight", [1] = "headed", [2] = "hook", [3] = "hook", [4] = "headed",
+            [0] = "straight", [1] = "headed", [2] = "hook", [3] = "hook", [4] = "mechanical",
         };
 
         static string AnchorOf(PyDict g, string key)
@@ -489,13 +573,18 @@ namespace PrecastSolver
         }
 
         /// <summary>Rebar groups and mesh -> MildBar list. Rows (columns) are spaced evenly between the bottom and
-        /// top row (left and right column) locations, one row sits midway; bars outside the concrete are dropped.</summary>
-        public static List<MildBar> BarsFrom(PyDict reinf, Shape shape, double L)
+        /// top row (left and right column) locations, one row sits midway (heights from the top measured from the
+        /// top of the precast, also for a bar in the topping); bars outside the concrete are dropped - a bar in the
+        /// composite topping (or haunch) is kept, as Eriksson keeps it (README item 30). Width datums (and a
+        /// vertical mesh's x) are moved `shift` to the right, as the strands' (datum_shift).</summary>
+        public static List<MildBar> BarsFrom(PyDict reinf, Shape shape, double L, double shift = 0.0, Topping? topping = null)
         {
             var geom = shape.Geometry();
-            double H = geom.Ymax, x0 = geom.Xmin, x1 = geom.Xmax;
+            double H = geom.Ymax, x0 = geom.Xmin + shift, x1 = geom.Xmax + shift;
+            var tops = topping != null && topping.Present ? geom.ToppingPolys(topping) : new List<List<(double, double)>>();
             Func<double, double, bool> inside = (x, y) =>
-                geom.Solids.Any(p => Validation.Inside(p, x, y)) && !geom.Voids.Any(v => Validation.Inside(v, x, y));
+                (geom.Solids.Any(p => Validation.Inside(p, x, y)) && !geom.Voids.Any(v => Validation.Inside(v, x, y)))
+                || tops.Any(p => Validation.Inside(p, x, y));
             var out_ = new List<MildBar>();
             foreach (var go in LstOr(reinf, "Rebar"))
             {
@@ -532,7 +621,7 @@ namespace PrecastSolver
                 }
                 else                                     // vertical: wires up a stem at x = elevation
                 {
-                    pts = Wires(a0, H - a1, Num(w, "Spacing", 0.0)).Select(y => (Num(m, "Elevation", 0.0), y)).ToList();
+                    pts = Wires(a0, H - a1, Num(w, "Spacing", 0.0)).Select(y => (Num(m, "Elevation", 0.0) + shift, y)).ToList();
                 }
                 double s = Num(m, "StartPositionDownLength", 0.0), e = L - Num(m, "EndPositionDownLength", 0.0);
                 foreach (var (x, y) in pts)
@@ -703,7 +792,7 @@ namespace PrecastSolver
                                + (dflt.Count > 0 ? "; defaults used: " + string.Join(", ", dflt) : "; no defaults needed"));
             }
             var pre = Dct(Dct(dc, "Concrete"), "Precast");
-            var shape = ShapeFrom(ts);
+            var shape = ShapeFrom(ts, legacyWarn);
             var (lam, lamI, kcr, kcrI) = Lambdas(pre);
             var concrete = new Concrete(fc: Req(pre, "Fc"), fci: Req(pre, "Fci"), unitWeight: Req(pre, "Wc"), Ec: NumOrNone(pre, "Ec"),
                                         Eci: NumOrNone(pre, "Eci"), lightweightLambda: lam,
@@ -723,7 +812,8 @@ namespace PrecastSolver
             var ss = Dct(dc, "StrandSteel");
             var reinf = Dct(p, "Reinforcement");
             var groups = LstGet(reinf, "StrandGroups");
-            var strands = StrandsFrom(groups, shape);
+            double shift = DatumShift(ts);
+            var strands = StrandsFrom(groups, shape, shift);
             double pull = groups.Count > 0 ? Num(AsDict(groups[0]), "PercentPull", 0.75) : 0.75;
             // debonding / draping name strands by Eriksson's numbers, which count from each group's ID text (README
             // item 24): a stale text after a group was resized moves them to other strands, or to strands of two groups
@@ -794,6 +884,12 @@ namespace PrecastSolver
                 topWarn.Add("strand(s) " + string.Join(", ", outStrands.Select(s => $"{Py.Str(s.Id)} at ({Py.F(s.X, "g")}, {Py.F(s.Y, "g")})"))
                             + " left out: Eriksson Beam drops a strand unless the concrete reaches d/(2 sqrt 2) beyond "
                             + "its centre on all four sides (README item 24)");
+            double h_pre = shape.Geometry().Ymax;
+            var inTop = strands.Where(s => Py.Max(new[] { s.Y }.Concat((s.Profile ?? new List<(double, double)>()).Select(q => q.Item2))) > h_pre + 1e-9).ToList();
+            if (inTop.Count > 0)
+                topWarn.Add("strand(s) " + string.Join(", ", inTop.Select(s => $"{Py.Str(s.Id)} at ({Py.F(s.X, "g")}, {Py.F(s.Y, "g")})"))
+                            + $" lie in the topping, above the {Py.F(h_pre, "g")} in precast: analysed in place only, not at "
+                            + "release, handling or construction, as Eriksson Beam does (README item 24)");
 
             var sm = Dct(p, "StructuralModel");
             bool roofAsLive = Bool(sm, "TreatRoofLoadsAsLiveLoads", true);
@@ -809,6 +905,14 @@ namespace PrecastSolver
                 double e0 = NumOr(s, "Eccentricity", 0.0, 0.0), e1 = NumOr(e, "Eccentricity", 0.0, 0.0);
                 if (x1 < x0)
                 {
+                    // a load entered backwards (its start lies past its end along the member, e.g. End-datum start 50 /
+                    // end 400): Eriksson Beam v5.3 applies it by its analysis points -- its torsion takes the load only
+                    // from the first analysis point after the span start to the last one before the span end, its shear
+                    // differently again; entered start-to-end the same load is exact (r4 probes, README item 40).
+                    // dt_solver applies it over its span.
+                    topWarn.Add($"line load {lineLoads.Count.ToString(System.Globalization.CultureInfo.InvariantCulture)} is entered backwards (start at {Py.F(x0, "g")} in, end at {Py.F(x1, "g")} in "
+                                + "from the member start): Eriksson Beam applies such a load only between the analysis "
+                                + "points inside it, dt_solver over its whole span; enter it start-to-end");
                     (x0, x1, w0, w1, e0, e1) = (x1, x0, w1, w0, e1, e0);
                 }
                 lineLoads.Add(new LineLoad(x0, x1, w0, w1, e0, e1));
@@ -860,7 +964,7 @@ namespace PrecastSolver
                     {
                         var f = c.Factors.Copy();
                         f["E"] = -Py.ToDouble(f["E"]);
-                        out_.Add(new LoadCombination(c.Label + " (-E)", f, c.Include));
+                        out_.Add(new LoadCombination(c.Label + Model.SeismicTwinSuffix, f, c.Include));
                     }
                 }
                 return out_;
@@ -905,6 +1009,9 @@ namespace PrecastSolver
                 // Eriksson's calculated sum(x^2 y) with unequal ledges: the bottom-flange partition leaves the rest
                 // of the taller ledge out (README item 32; JSON / GUI default "max")
                 TorsionXxySplit = "eriksson",
+                // ... and a stem standing out beyond the flange: a ledge of negative width on that side (README item 31;
+                // JSON / GUI default None, the member's own outline)
+                TorsionXxyLedges = XxyLedges(ts),
                 // Eriksson's Vci where the dead load alone cracks the bottom fibre: Mcre = |Mcr - Md| instead of
                 // ACI's negative value (not conservative; .ebf imports only, JSON / GUI default "aci")
                 VciMcre = "eriksson",
@@ -916,6 +1023,9 @@ namespace PrecastSolver
                 CrackedPrestress = "eriksson",
                 // Eriksson's live deflection: PCI bilinear with Icr(x) along the member
                 LiveDeflCracked = "bilinear",
+                // ... and its top-cracked section at hogging points (overhangs), with the member's cracked fraction
+                // (README item 17; JSON / GUI default "uncracked")
+                HoggingDeflIcr = "eriksson",
                 // Eriksson's crack-control 5/6 factor: any bar or mesh wire in the section, in tension or not
                 CrackControlBars = "any",
                 // ... cc of every bonded strand and bar to its nearest precast surface (README item 30)
@@ -926,6 +1036,9 @@ namespace PrecastSolver
                 // its analysis stations, trapezoidal rule between them
                 CamberLt = "final",
                 DeflectionIntegration = "stations",
+                // Eriksson's transfer length: two passes on the midspan fse, the first with every strand fully
+                // effective there (README item 34; JSON / GUI default "fixed_point")
+                LtIteration = "eriksson",
                 // Eriksson's live-load deflection: the live load L alone (wind, seismic, roof in the total only)
                 LiveDeflCases = "L",
                 // Eriksson's total deflection: each combination's own dead-load factor (0.6D) and roof factor
@@ -936,6 +1049,18 @@ namespace PrecastSolver
                 ServiceClassFibre = "any",
                 // Eriksson's slender spandrel flexure region (3h or more from the bearings): no torsion steel there
                 SlenderFlexureRegion = "eriksson",
+                // Eriksson's Vp at a station on a drape point: the strand segment holding the station's fraction x/L,
+                // compared exactly with the drape points' fractions (README item 35)
+                DrapeSlopeTie = "fraction",
+                // Eriksson's Vp in Vcw: the magnitude of the net vertical prestress, whichever way it acts on the shear
+                // (README item 36; not conservative)
+                VpSign = "magnitude",
+                // Eriksson's debond-point test on x/L in floating point (a strand exactly at an end debond point can
+                // be out of the section; README item 17)
+                DebondPointTest = "fraction",
+                // Eriksson's phi Vn: Vs = Av fy d / s of the stirrups provided, not capped at 8 sqrt(f'c) bw d
+                // (README item 38)
+                VsCap = "eriksson",
                 // Eriksson's per-strand stress with mixed pulls: fpj_i (1 - TL / mean fpj)
                 MixedPullFse = "proportional",
                 // Eriksson's flexure: concrete stress (Popovics) taken off bars and strands above the neutral
@@ -945,8 +1070,13 @@ namespace PrecastSolver
                 PhiDevWeight = "area",
                 // bar development: each bar's own cover cb and psi_t from the concrete below it (Eriksson)
                 BarCover = "section",
+                // ... and a bar above the neutral axis over its compression development length (ACI 25.4.9), a
+                // hooked start counted fully developed from 0.8 ldh (README item 37)
+                BarDevCompression = "eriksson",
                 // Eriksson's strand curve (StrandCurve_PCI): Eps eps to 0.9 fpu, power branch shifted to meet it
                 StrandCurve = "eriksson",
+                // strands in the composite topping: in place only, not at release (README 24; not physical)
+                ToppingStrands = "inplace",
                 TorsionXxy = GetEq(ao, "XXYCalculationMethod", 1, 0) ? NumOr(ao, "TorsionXXY", 0.0, 0.0) : (double?)null,
                 TorsionSupportLocation = Num(ao, "TorsionSupportLocation", 12.0),
                 TorsionSupportSpacing = Num(ao, "TorsionSupportSpacing", 72.0),
@@ -996,7 +1126,7 @@ namespace PrecastSolver
             var strandSteel = new StrandSteel(fpu: Req(ss, "Ultimate"), Eps: Req(ss, "ElasticModulus"), pull: pull,
                                               lowRelaxation: GetEq(lp, "StrandType", 0, 0));
             var mildSteel = new MildSteel(fy: Req(trs, "Yield"), Es: Req(trs, "ElasticModulus"));
-            var bars = BarsFrom(reinf, shape, L);
+            var bars = BarsFrom(reinf, shape, L, shift, topping);
             var dt = new DoubleTee(NameOf(path), L, shape, concrete, strands)
             {
                 StrandSteel = strandSteel,

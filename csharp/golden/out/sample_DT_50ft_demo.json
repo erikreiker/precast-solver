@@ -4460,6 +4460,7 @@
    },
    "criteria": {
     "bar_cover": "fixed",
+    "bar_dev_compression": "tension",
     "camber_lt": "camber",
     "check_shear_within_critical": true,
     "class_t": 12.0,
@@ -4470,6 +4471,7 @@
     "crack_spacing_negative": "zero",
     "cracked_prestress": "consistent",
     "debond_dev_multiplier": 2.0,
+    "debond_point_test": "distance",
     "defl_live_limit": 360.0,
     "defl_total_limit": 240.0,
     "deflection": {
@@ -4484,8 +4486,10 @@
     },
     "deflection_integration": "exact",
     "dev_area_model": true,
+    "drape_slope_tie": "right",
     "ecu": 0.003,
     "fr": 7.5,
+    "hogging_defl_icr": "uncracked",
     "hs_demand": "total",
     "hs_fc": "precast",
     "hs_method": "ACI",
@@ -4510,6 +4514,7 @@
      "time_erection_hr": 720.0,
      "time_release_hr": 8.0
     },
+    "lt_iteration": "fixed_point",
     "mild_dev_multiplier": 1.0,
     "mixed_pull_fse": "absolute",
     "per_foot_width": "slab",
@@ -4657,12 +4662,14 @@
       "label": "1.2D + 1.6R + 1.0L"
      }
     ],
+    "topping_strands": "none",
     "torsion_cover": 1.0,
     "torsion_method": "ACI",
     "torsion_over_tnmax": "no_concrete",
     "torsion_support_location": 12.0,
     "torsion_support_spacing": 72.0,
     "torsion_xxy": null,
+    "torsion_xxy_ledges": null,
     "torsion_xxy_split": "max",
     "total_defl_dead": "full",
     "transfer_compression": 0.6,
@@ -4671,7 +4678,9 @@
     "transfer_tension": 3.0,
     "transfer_tension_end": 6.0,
     "vci_mcre": "aci",
-    "vci_vi": "aci"
+    "vci_vi": "aci",
+    "vp_sign": "oppose",
+    "vs_cap": "cap"
    },
    "erection": {
     "include": false,

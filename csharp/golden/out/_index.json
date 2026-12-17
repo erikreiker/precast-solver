@@ -192,6 +192,12 @@
   "verdict": "required"
  },
  {
+  "name": "case_DT_60ft_class_C_boundary_point_load",
+  "input": "DT 60ft class C boundary point load.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
   "name": "case_DT_60ft_creep",
   "input": "DT 60ft creep.ebf",
   "ok": true,
@@ -324,6 +330,12 @@
   "verdict": "fail"
  },
  {
+  "name": "case_T-Inverted_T_50ft_harped_user_points_below_drape_points",
+  "input": "T-Inverted T 50ft harped user points below drape points.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
   "name": "case_T-Inverted_T_60ft_fc7000",
   "input": "T-Inverted T 60ft fc7000.ebf",
   "ok": true,
@@ -342,6 +354,12 @@
   "verdict": "fail"
  },
  {
+  "name": "case_T-Inverted_T_D3_64ft_harped_h80",
+  "input": "T-Inverted T D3 64ft harped h80.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
   "name": "case_T-Inverted_T_D4_50ft_overhang_bars_pattern",
   "input": "T-Inverted T D4 50ft overhang bars pattern.ebf",
   "ok": true,
@@ -350,6 +368,30 @@
  {
   "name": "case_T-Inverted_T_D5_40ft_dapped_bars_cracked",
   "input": "T-Inverted T D5 40ft dapped bars cracked.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_LT3_24ft_debond_110",
+  "input": "T-Inverted T LT3 24ft debond 110.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_bars_clear_spacing_table",
+  "input": "T-Inverted T bars clear spacing table.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_bars_neighbour_spacing",
+  "input": "T-Inverted T bars neighbour spacing.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_bearing_roof_seismic",
+  "input": "T-Inverted T bearing roof seismic.ebf",
   "ok": true,
   "verdict": "fail"
  },
@@ -374,6 +416,12 @@
  {
   "name": "case_T-Inverted_T_eccentric_strands",
   "input": "T-Inverted T eccentric strands.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_haunch_bars_compression",
+  "input": "T-Inverted T haunch bars compression.ebf",
   "ok": true,
   "verdict": "fail"
  },
@@ -408,8 +456,20 @@
   "verdict": "fail"
  },
  {
+  "name": "case_T-Inverted_T_ledges_10-16_topping_strands",
+  "input": "T-Inverted T ledges 10-16 topping strands.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
   "name": "case_T-Inverted_T_overhang_hogging",
   "input": "T-Inverted T overhang hogging.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_overhang_topping_bars_ledge_fc3000",
+  "input": "T-Inverted T overhang topping bars ledge fc3000.ebf",
   "ok": true,
   "verdict": "fail"
  },
@@ -468,6 +528,12 @@
   "verdict": "fail"
  },
  {
+  "name": "case_T-Inverted_T_top_strands_overhang_hogging_96",
+  "input": "T-Inverted T top strands overhang hogging 96.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
   "name": "case_T-Inverted_T_topping_offset",
   "input": "T-Inverted T topping offset.ebf",
   "ok": true,
@@ -476,6 +542,24 @@
  {
   "name": "case_T-Inverted_T_torsion_ACI",
   "input": "T-Inverted T torsion ACI.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_untopped_Dnc_point_loads",
+  "input": "T-Inverted T untopped Dnc point loads.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_untopped_overhang96_dnc31",
+  "input": "T-Inverted T untopped overhang96 dnc31.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Inverted_T_untopped_top_strands_0.15",
+  "input": "T-Inverted T untopped top strands 0.15.ebf",
   "ok": true,
   "verdict": "fail"
  },
@@ -498,8 +582,44 @@
   "verdict": "fail"
  },
  {
+  "name": "case_T-L_Beam_26ft_bars_staggered_and_abutting",
+  "input": "T-L Beam 26ft bars staggered and abutting.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-L_Beam_26ft_top_bars_spacing_and_pair",
+  "input": "T-L Beam 26ft top bars spacing and pair.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
   "name": "case_T-L_Beam_36ft_heavy",
   "input": "T-L Beam 36ft heavy.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-L_Beam_50ft_untopped_dnc_x2.9_wind_uplift_40",
+  "input": "T-L Beam 50ft untopped dnc x2.9 wind uplift 40.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-L_Beam_58ft_end_debond_point_fraction",
+  "input": "T-L Beam 58ft end debond point fraction.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-L_Beam_60ft_dnc15_overhang72_dnc14",
+  "input": "T-L Beam 60ft dnc15 overhang72 dnc14.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-L_Beam_60ft_fc7000_dnc15_suction_-1400",
+  "input": "T-L Beam 60ft fc7000 dnc15 suction -1400.ebf",
   "ok": true,
   "verdict": "fail"
  },
@@ -528,14 +648,44 @@
   "verdict": "fail"
  },
  {
+  "name": "case_T-L_Beam_LT2_24ft_debond_120_x15",
+  "input": "T-L Beam LT2 24ft debond 120 x15.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-L_Beam_N1_30ft_two_asym_groups",
+  "input": "T-L Beam N1 30ft two asym groups.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
   "name": "case_T-L_Beam_bearing",
   "input": "T-L Beam bearing.ebf",
   "ok": true,
   "verdict": "fail"
  },
  {
+  "name": "case_T-L_Beam_bottom_row_0.5in_pull_0.55",
+  "input": "T-L Beam bottom row 0.5in pull 0.55.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-L_Beam_compression_bars_overhang",
+  "input": "T-L Beam compression bars overhang.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
   "name": "case_T-L_Beam_dapped",
   "input": "T-L Beam dapped.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-L_Beam_flange36_stale_eccentricity",
+  "input": "T-L Beam flange36 stale eccentricity.ebf",
   "ok": true,
   "verdict": "fail"
  },
@@ -564,6 +714,18 @@
   "verdict": "fail"
  },
  {
+  "name": "case_T-L_Beam_stem_eccentricity_0_location_2",
+  "input": "T-L Beam stem eccentricity 0 location 2.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-L_Beam_stem_standing_out_xxy",
+  "input": "T-L Beam stem standing out xxy.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
   "name": "case_T-L_Beam_strands_near_faces",
   "input": "T-L Beam strands near faces.ebf",
   "ok": true,
@@ -572,6 +734,12 @@
  {
   "name": "case_T-L_Beam_tall_ledge_xxy",
   "input": "T-L Beam tall ledge xxy.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-L_Beam_top_bars_mechanical_ends",
+  "input": "T-L Beam top bars mechanical ends.ebf",
   "ok": true,
   "verdict": "fail"
  },
@@ -600,6 +768,12 @@
   "verdict": "fail"
  },
  {
+  "name": "case_T-Spandrel_20ft_sandLW_Vs_over_max_setback_pattern",
+  "input": "T-Spandrel 20ft sandLW Vs over max setback pattern.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
   "name": "case_T-Spandrel_24ft",
   "input": "T-Spandrel 24ft.ebf",
   "ok": true,
@@ -626,6 +800,18 @@
  {
   "name": "case_T-Spandrel_40ft_dead_x3.08_live_x-0.5",
   "input": "T-Spandrel 40ft dead x3.08 live x-0.5.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_T-Spandrel_40ft_dead_x3.5_live_x-0.3",
+  "input": "T-Spandrel 40ft dead x3.5 live x-0.3.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Spandrel_40ft_opposing_single_drapes",
+  "input": "T-Spandrel 40ft opposing single drapes.ebf",
   "ok": true,
   "verdict": "required"
  },
@@ -684,6 +870,18 @@
   "verdict": "required"
  },
  {
+  "name": "case_T-Spandrel_overhang_hogging_72_top_bars",
+  "input": "T-Spandrel overhang hogging 72 top bars.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Spandrel_overhang_hogging_72",
+  "input": "T-Spandrel overhang hogging 72.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
   "name": "case_T-Spandrel_setback_40_ledge_pull_0.05",
   "input": "T-Spandrel setback 40 ledge pull 0.05.ebf",
   "ok": true,
@@ -738,6 +936,12 @@
   "verdict": "required"
  },
  {
+  "name": "case_T-Spandrel_top_bars_from_312_in_x3",
+  "input": "T-Spandrel top bars from 312 in x3.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
   "name": "case_T-Spandrel_top_bars_negative_crack_spacing",
   "input": "T-Spandrel top bars negative crack spacing.ebf",
   "ok": true,
@@ -770,6 +974,12 @@
  {
   "name": "case_T-Stadium_Riser",
   "input": "T-Stadium Riser.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-girder_template_manual_losses_mixed_pulls",
+  "input": "T-girder template manual losses mixed pulls.ebf",
   "ok": true,
   "verdict": "fail"
  },

@@ -127,6 +127,28 @@ namespace PrecastSolver
             return 0.0;
         }
 
+        /// <summary>dy/dx of the segment whose ends, as fractions of the member length (x_i / length), hold the
+        /// station's own fraction xr: x_i / L &lt;= xr &lt; x_i+1 / L, compared exactly (the last segment includes its
+        /// end). Eriksson Beam's choice at a station on or within float noise of a drape point (README item 35).</summary>
+        public double SlopeAtFraction(double xr, double length)
+        {
+            var p = Profile;
+            if (p == null || p.Count == 0) return 0.0;
+            var segs = new List<(double a, double b, double m)>();
+            for (int i = 0; i + 1 < p.Count; i++)
+            {
+                var (x0, y0) = p[i];
+                var (x1, y1) = p[i + 1];
+                if (x1 > x0) segs.Add((x0 / length, x1 / length, (y1 - y0) / (x1 - x0)));
+            }
+            for (int k = 0; k < segs.Count; k++)
+            {
+                var (a, b, m) = segs[k];
+                if ((a <= xr && xr < b) || (k == segs.Count - 1 && a <= xr && xr <= b)) return m;
+            }
+            return 0.0;
+        }
+
         public Strand Clone()
         {
             var c = (Strand)MemberwiseClone();
@@ -172,7 +194,8 @@ namespace PrecastSolver
         public double Start { get; set; }
         public double End { get; set; }
         public string Kind { get; set; } = "rebar";              // rebar | mesh (steel from dt.rebar_steel / dt.mesh_steel)
-        public string StartAnchor { get; set; } = "straight";   // straight | hook | headed (development at that bar end)
+        public string StartAnchor { get; set; } = "straight";   // straight | hook | headed | mechanical (development at that bar end;
+                                                                 // mechanical: a device developing fy, fully developed from the end)
         public string EndAnchor { get; set; } = "straight";
         public bool UseForFlexure { get; set; } = true;          // mesh: Eriksson's "use line wires for phiMn"
         public double CrossSpacing { get; set; } = 0.0;          // mesh: spacing of the sheet's cross wires (in; 0 = unknown); the wire
@@ -423,7 +446,10 @@ namespace PrecastSolver
         // effective stress of each strand with mixed pulls (e.g. 0.11 "dummy" strands): "absolute" = its
         // jacking stress minus the loss (psi); "proportional" = Eriksson Beam: fpj_i (1 - TL / mean fpj),
         // the same total force but more of it in the high-pull strands and a higher development stress for
-        // the low-pull ones (not conservative near the ends; .ebf imports)
+        // the low-pull ones (not conservative near the ends; .ebf imports); the deflections' prestress (camber)
+        // takes its fraction of the mean of the strands present at x, not of the transferred mean (README 3 (c));
+        // with manual losses every strand loses the percentage of its own pull and the reported loss is the
+        // percentage of the count-weighted mean pull of the strands present at x (README 3 (d))
         public string MixedPullFse { get; set; } = "absolute";
         // shear where the moment is hogging (overhangs, interior supports): "conservative" = d = max(tension-
         // steel depth, 0.8h) and Mcre at the (tensile) top fibre; "eriksson" = Eriksson Beam's d = h + depth of
@@ -458,6 +484,15 @@ namespace PrecastSolver
         // stage's lt, from fse after all losses (ACI 25.4.8.1), as Eriksson Beam (.ebf imports; a shorter lt,
         // slightly more camber)
         public string CamberLt { get; set; } = "camber";
+        // transfer length lt = fse db / 3000 (ACI 318-14 25.4.8.1) with each stage's fse at midspan, whose losses
+        // depend on lt where midspan lies inside a debonded strand's doubled transfer length: "fixed_point" =
+        // iterated toward lt = fse(lt) db / 3000 (4 passes from fpj db / 3000; the default); "eriksson" = Eriksson
+        // Beam's two passes, the first with every strand fully effective at midspan (lt = 0), the stage analysed
+        // with the second pass's lt - shorter than the fixed point, more prestress in the transfer zone (not
+        // conservative; README item 34; .ebf imports). With "eriksson" a strand whose debonding differs at the two
+        // ends takes its lt from the station nearest the centre of its bonded length, and the debonded strands
+        // count at their peak fraction in both passes
+        public string LtIteration { get; set; } = "fixed_point";
         // cracked-section analysis (delta fps, crack control, Icr): "consistent" = staged (precast elastic
         // under Aps min(fse, fdc), fdc = fse + n |fc at the strand centroid under the prestress and all
         // sustained loads|, then the composite no-tension section), the more cracked of the two prestress
@@ -465,6 +500,16 @@ namespace PrecastSolver
         // f (fse_i + n (fcir + fcds)), a fictitious topping force, its 1 psi neutral-axis bisection;
         // README item 17; .ebf imports)
         public string CrackedPrestress { get; set; } = "consistent";
+        // cracked I at hogging points (negative total moment: overhangs, set-back bearings) in the cracked
+        // live / total deflection with cracked_prestress = "eriksson" and live_defl_cracked = "bilinear":
+        // "uncracked" = the uncracked transformed I there (a top cracked in a hogging zone is reported by a
+        // message only); "eriksson" = Eriksson Beam: the mirror image of its cracked analysis - the precast's
+        // concrete in compression below the neutral axis, no topping, every bonded strand and bar at its
+        // prestrain - under the combination's total moment (its CompositeCracked; the precast-alone analysis
+        // under the non-composite moment for the Dnc / topping-weight stages of a topped member, its
+        // NonCompositeCracked), each stage's cracked increment at the member's fraction f_k, which the bottom
+        // fibre of the sagging span sets (README item 17; .ebf imports)
+        public string HoggingDeflIcr { get; set; } = "uncracked";
         // crack-control spacing (Table 24.3.2) with bars: the 5/6 factor applies when "tension_layer" =
         // developed deformed bars (not mesh) in tension at or below the strand centroid, else 2/3; "any" =
         // any bar or mesh wire in the section, in tension or compression; its cover counts in cc (Eriksson
@@ -503,6 +548,13 @@ namespace PrecastSolver
         // 1.3 only with more than 12 in of concrete directly below the bar (a flange bar between the stems
         // has 1.0; .ebf imports)
         public string BarCover { get; set; } = "fixed";
+        // development of a bar inside the flexural compression zone (above the neutral axis) in phiMn:
+        // "tension" = its tension development length, as every other bar (conservative); "aci" = the
+        // compression development length of ACI 318-14 25.4.9: ldc = max(0.02 fy/(lam sqrt(f'c)), 0.0003 fy) db
+        // x mild_dev_multiplier, at least 8 in, hooks and heads not counted (25.4.1.2); "eriksson" = Eriksson
+        // Beam: "aci", and a bar whose start is hooked counts fully developed from max(0.8 x 0.02 fy/(lam
+        // sqrt(f'c)) db x mild_dev_multiplier, 8 db, 6 in) past its start (not conservative; .ebf imports; README 37)
+        public string BarDevCompression { get; set; } = "tension";
         // deflections from curvature: "exact" = integrated along the member; "stations" = Eriksson Beam: the
         // curvature at the analysis stations only, rotation and deflection by the trapezoidal rule between
         // consecutive stations (a kink between stations - the end of a transfer length - is cut off;
@@ -546,12 +598,46 @@ namespace PrecastSolver
         // regions end; "eriksson" = Eriksson Beam's flexure region, 3h or more from the inner edges of both bearing
         // pads, with no torsion reinforcement designed there (At/s = Al = 0; not conservative; .ebf imports)
         public string SlenderFlexureRegion { get; set; } = "none";
+        // draped strands' slope in Vp (ACI 22.5.8.3.2) at a station on a drape point: "right" = the segment just
+        // right of the station (a station within 1e-6 in of a drape point is taken on it: the flat segment at the
+        // first drape point, the rising one at the second); "fraction" = Eriksson Beam: the segment whose ends as
+        // fractions of the length hold the station's fraction, x_i/L <= x/L < x_i+1/L compared exactly, so float
+        // noise of one ulp decides (a station a hair left of the first drape point gets the sloped segment's Vp,
+        // one left of the second none; README item 35; .ebf imports)
+        public string DrapeSlopeTie { get; set; } = "right";
+        // Vp in Vcw (ACI 22.5.8.3.2), the net vertical component of the draped strands' prestress at the station:
+        // "oppose" = counted only where it opposes the shear Vu (else 0); "magnitude" = Eriksson Beam's |net Vp| at
+        // every station, whichever way it acts on the shear (between an off-centre drape point and the point of
+        // zero shear, or where strands slope opposite ways; not conservative; README item 36; .ebf imports)
+        public string VpSign { get; set; } = "oppose";
+        // whether a debonded strand exactly at its debond point is in the section: "distance" = from its debond
+        // point on, measured in inches (x >= ds, L - x >= de); "fraction" = Eriksson Beam: the test on x/L in
+        // floating point (x/L >= ds/L, x/L <= 1 - de/L), which can leave the strand out at an end debond point
+        // (.ebf imports; README item 17)
+        public string DebondPointTest { get; set; } = "distance";
+        // Vs of the stirrups provided in phi Vn: "cap" = at most 8 sqrt(f'c) bw d (the ACI 22.5.1.2 section limit
+        // folded into the capacity; conservative); "eriksson" = Eriksson Beam: Av fy d / s with no cap (the
+        // section limit is only checked on Vs required; not conservative; .ebf imports; README item 38)
+        public string VsCap { get; set; } = "cap";
         public double? TorsionXxy { get; set; }                  // user-defined sum(x^2 y), in^4 (None: from the section)
         // calculated sum(x^2 y) of a ledger beam with unequal ledges (the larger of the two rectangle partitions
         // is taken either way, README item 32): "max" = the bottom-flange partition has every rectangle - the
         // flange up to the thinner ledge's top, the stem above it and the rest of the taller ledge; "eriksson" =
         // Eriksson Beam leaves the rest of the taller ledge out (a smaller sum, conservative; .ebf imports)
         public string TorsionXxySplit { get; set; } = "max";
+        // calculated sum(x^2 y) of an .ebf inverted tee / L beam whose stem stands out beyond its flange (README item
+        // 31): None = the member's own outline (a stem standing out is the member's edge, no ledge on that side);
+        // ((left protrusion, thickness), (right protrusion, thickness)) = Eriksson Beam's ledges on the file's flange,
+        // signed - negative on the side where the stem stands out: that side adds protrusion^2 x thickness to the
+        // stem partition and its thickness bounds the bottom-flange partition, which spans the flange only (a larger
+        // stem partition: not conservative; set by .ebf imports only)
+        public List<(double, double)>? TorsionXxyLedges { get; set; }
+        // a strand whose centre lies in the composite topping (above the precast): "none" = an input error (a
+        // pretensioned strand is cast in the precast); "inplace" = Eriksson Beam: the strand acts in the in-place
+        // stage only - its force and the losses of every strand there, the composite section, flexure, the cracked
+        // analysis - and not at release, stripping, transportation, erection or construction, whose transfer
+        // length is nevertheless the one iterated with every strand (README 24; not physical, .ebf imports)
+        public string ToppingStrands { get; set; } = "none";
         public double TorsionSupportLocation { get; set; } = 12.0;   // slender spandrel: bottom tieback height above the bottom, in
         public double TorsionSupportSpacing { get; set; } = 72.0;    // slender spandrel: bottom to top tieback, in
         public double StrandDevMultiplier { get; set; } = 1.0;
@@ -576,7 +662,25 @@ namespace PrecastSolver
             c.StrengthCombos = StrengthCombos.Select(x => x.Clone()).ToList();
             c.Losses = Losses.Clone();
             c.Deflection = Deflection.Clone();
+            c.TorsionXxyLedges = TorsionXxyLedges == null ? null : new List<(double, double)>(TorsionXxyLedges);
             return c;
+        }
+
+        /// <summary>torsion_xxy_ledges from a JSON value: None, or [[left protrusion, thickness], [right protrusion,
+        /// thickness]] (the solver reads it as ((float(a), float(t)) for a, t in own)).</summary>
+        static List<(double, double)>? LedgesFrom(object? v)
+        {
+            if (v == null) return null;
+            if (v is List<(double, double)> l) return new List<(double, double)>(l);
+            var outp = new List<(double, double)>();
+            foreach (var item in (System.Collections.IEnumerable)v)
+            {
+                if (item is ValueTuple<double, double> vt) { outp.Add(vt); continue; }
+                var pair = ((System.Collections.IEnumerable)item!).Cast<object?>().ToList();
+                if (pair.Count != 2) throw new PyValueError($"too many values to unpack (expected 2)");
+                outp.Add((Py.ToDouble(pair[0]), Py.ToDouble(pair[1])));
+            }
+            return outp;
         }
 
         /// <summary>The python field names of the scalar fields, in declaration order (dataclasses.fields(Criteria)
@@ -587,11 +691,13 @@ namespace PrecastSolver
             "transfer_tension", "transfer_tension_end", "transfer_supports", "service_comp_total", "service_comp_sustained",
             "class_u", "class_t", "fr", "defl_total_limit", "defl_live_limit", "check_shear_within_critical", "torsion_cover",
             "torsion_method", "dev_area_model", "mixed_pull_fse", "shear_d_hogging", "torsion_over_tnmax", "vci_mcre", "vci_vi",
-            "live_defl_cracked", "camber_lt", "cracked_prestress", "crack_control_bars", "crack_control_cover",
-            "crack_spacing_negative", "comp_zone_steel",
-            "strand_curve", "phi_dev_transition", "phi_dev_weight", "bar_cover", "deflection_integration", "live_defl_cases",
-            "total_defl_dead", "lambda_rules", "per_foot_width", "stirrup_credit", "service_class_fibre", "slender_flexure_region",
-            "torsion_xxy", "torsion_xxy_split", "torsion_support_location", "torsion_support_spacing", "strand_dev_multiplier",
+            "live_defl_cracked", "camber_lt", "lt_iteration", "cracked_prestress", "hogging_defl_icr", "crack_control_bars",
+            "crack_control_cover", "crack_spacing_negative", "comp_zone_steel",
+            "strand_curve", "phi_dev_transition", "phi_dev_weight", "bar_cover", "bar_dev_compression", "deflection_integration",
+            "live_defl_cases", "total_defl_dead", "lambda_rules", "per_foot_width", "stirrup_credit", "service_class_fibre",
+            "slender_flexure_region", "drape_slope_tie", "vp_sign", "debond_point_test", "vs_cap",
+            "torsion_xxy", "torsion_xxy_split", "torsion_xxy_ledges", "topping_strands", "torsion_support_location",
+            "torsion_support_spacing", "strand_dev_multiplier",
             "debond_dev_multiplier", "mild_dev_multiplier", "hs_demand", "hs_method", "hs_mue", "hs_fc",
         };
 
@@ -631,7 +737,9 @@ namespace PrecastSolver
                 case "vci_vi": return VciVi;
                 case "live_defl_cracked": return LiveDeflCracked;
                 case "camber_lt": return CamberLt;
+                case "lt_iteration": return LtIteration;
                 case "cracked_prestress": return CrackedPrestress;
+                case "hogging_defl_icr": return HoggingDeflIcr;
                 case "crack_control_bars": return CrackControlBars;
                 case "crack_control_cover": return CrackControlCover;
                 case "crack_spacing_negative": return CrackSpacingNegative;
@@ -640,6 +748,7 @@ namespace PrecastSolver
                 case "phi_dev_transition": return PhiDevTransition;
                 case "phi_dev_weight": return PhiDevWeight;
                 case "bar_cover": return BarCover;
+                case "bar_dev_compression": return BarDevCompression;
                 case "deflection_integration": return DeflectionIntegration;
                 case "live_defl_cases": return LiveDeflCases;
                 case "total_defl_dead": return TotalDeflDead;
@@ -648,8 +757,16 @@ namespace PrecastSolver
                 case "stirrup_credit": return StirrupCredit;
                 case "service_class_fibre": return ServiceClassFibre;
                 case "slender_flexure_region": return SlenderFlexureRegion;
+                case "drape_slope_tie": return DrapeSlopeTie;
+                case "vp_sign": return VpSign;
+                case "debond_point_test": return DebondPointTest;
+                case "vs_cap": return VsCap;
                 case "torsion_xxy": return TorsionXxy;
                 case "torsion_xxy_split": return TorsionXxySplit;
+                case "torsion_xxy_ledges":
+                    return TorsionXxyLedges == null ? null
+                        : TorsionXxyLedges.Select(p => (object?)new List<object?> { p.Item1, p.Item2 }).ToList();
+                case "topping_strands": return ToppingStrands;
                 case "torsion_support_location": return TorsionSupportLocation;
                 case "torsion_support_spacing": return TorsionSupportSpacing;
                 case "strand_dev_multiplier": return StrandDevMultiplier;
@@ -698,7 +815,9 @@ namespace PrecastSolver
                 case "vci_vi": VciVi = S(); break;
                 case "live_defl_cracked": LiveDeflCracked = S(); break;
                 case "camber_lt": CamberLt = S(); break;
+                case "lt_iteration": LtIteration = S(); break;
                 case "cracked_prestress": CrackedPrestress = S(); break;
+                case "hogging_defl_icr": HoggingDeflIcr = S(); break;
                 case "crack_control_bars": CrackControlBars = S(); break;
                 case "crack_control_cover": CrackControlCover = S(); break;
                 case "crack_spacing_negative": CrackSpacingNegative = S(); break;
@@ -707,6 +826,7 @@ namespace PrecastSolver
                 case "phi_dev_transition": PhiDevTransition = S(); break;
                 case "phi_dev_weight": PhiDevWeight = S(); break;
                 case "bar_cover": BarCover = S(); break;
+                case "bar_dev_compression": BarDevCompression = S(); break;
                 case "deflection_integration": DeflectionIntegration = S(); break;
                 case "live_defl_cases": LiveDeflCases = S(); break;
                 case "total_defl_dead": TotalDeflDead = S(); break;
@@ -715,8 +835,14 @@ namespace PrecastSolver
                 case "stirrup_credit": StirrupCredit = S(); break;
                 case "service_class_fibre": ServiceClassFibre = S(); break;
                 case "slender_flexure_region": SlenderFlexureRegion = S(); break;
+                case "drape_slope_tie": DrapeSlopeTie = S(); break;
+                case "vp_sign": VpSign = S(); break;
+                case "debond_point_test": DebondPointTest = S(); break;
+                case "vs_cap": VsCap = S(); break;
                 case "torsion_xxy": TorsionXxy = v == null ? (double?)null : D(); break;
                 case "torsion_xxy_split": TorsionXxySplit = S(); break;
+                case "torsion_xxy_ledges": TorsionXxyLedges = LedgesFrom(v); break;
+                case "topping_strands": ToppingStrands = S(); break;
                 case "torsion_support_location": TorsionSupportLocation = D(); break;
                 case "torsion_support_spacing": TorsionSupportSpacing = D(); break;
                 case "strand_dev_multiplier": StrandDevMultiplier = D(); break;
@@ -842,6 +968,11 @@ namespace PrecastSolver
     public static class Model
     {
         static PyDict F(params object[] kv) => PyDict.Of(kv);
+
+        /// <summary>label suffix of the seismic twin an .ebf import adds for every combination with a seismic factor
+        /// (Eriksson runs each one with the seismic load reversed); the bearing check's Eriksson service reaction
+        /// keys on it</summary>
+        public const string SeismicTwinSuffix = " (-E)";
 
         /// <summary>ASCE 7-16 2.4.1 (Lr, S and R as alternatives)</summary>
         public static readonly List<LoadCombination> DefaultService = new List<LoadCombination>

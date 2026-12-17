@@ -165,7 +165,7 @@
     "required": null,
     "stage": null,
     "status": "fail",
-    "util": 2.7929929203813506,
+    "util": 2.7929923780989125,
     "util_label": "deflection / allowable"
    },
    {
@@ -1456,9 +1456,9 @@
    ],
    "phiMn": [
     0.0,
-    215.20707832014352,
-    395.8986678239852,
-    574.8802369992716,
+    215.20488948576397,
+    396.0525363107128,
+    575.368512228296,
     752.0491685102069,
     925.233312556891,
     996.4924544085537,
@@ -1558,9 +1558,9 @@
     996.4924544085528,
     925.233312556891,
     752.0491685102086,
-    574.8802369992737,
-    395.898667823986,
-    215.207078320144,
+    575.3685122282975,
+    396.05253631071275,
+    215.2048894857644,
     0.0
    ],
    "phiMn_neg": [
@@ -4957,21 +4957,21 @@
    "crack_spacing_at_xr": 0.5,
    "crack_spacing_combo": "1.0D + 1.0L",
    "crack_spacing_max_in": -0.6684344465482361,
-   "defl_dead_longterm_in": -0.48469144959103344,
+   "defl_dead_longterm_in": -0.484690365026157,
    "defl_live_allow_in": 1.3333333333333333,
    "defl_live_check_in": -4.185133122957698,
    "defl_live_check_x_in": 240.0,
    "defl_live_in": -4.185133122957698,
    "defl_live_ratio": 3.1388498422182733,
    "defl_total_allow_in": 2.0,
-   "defl_total_check_in": -5.585985840762701,
+   "defl_total_check_in": -5.585984756197825,
    "defl_total_check_x_in": 240.0,
-   "defl_total_down_in": -5.585985840762701,
-   "defl_total_in": -5.585985840762701,
-   "defl_total_ratio": 2.7929929203813506,
+   "defl_total_down_in": -5.585984756197825,
+   "defl_total_in": -5.585984756197825,
+   "defl_total_ratio": 2.7929923780989125,
    "delta_fps_at_x": 240.0,
    "delta_fps_psi": 276927.93413566874,
-   "erection_camber_in": 0.027140236588320966,
+   "erection_camber_in": 0.027140889992619564,
    "fc_sust_ctrl_in": "precast",
    "fc_sust_ctrl_limit_psi": 2700.0,
    "fc_sust_ctrl_psi": 1969.2984691354943,
@@ -5005,7 +5005,7 @@
    "phiMn_at_util": 27844331.951258887,
    "phiMn_mid": 27844331.951258887,
    "phiVn_at_vs_max": 117119.01638931228,
-   "release_camber_in": 0.015674906581716948,
+   "release_camber_in": 0.015675269584105055,
    "service_class": "C",
    "service_class_from": "precast, any fibre",
    "service_class_ft_psi": 3396.142852868865,
@@ -5048,6 +5048,7 @@
    },
    "criteria": {
     "bar_cover": "section",
+    "bar_dev_compression": "eriksson",
     "camber_lt": "final",
     "check_shear_within_critical": true,
     "class_t": 12.0,
@@ -5058,6 +5059,7 @@
     "crack_spacing_negative": "eriksson",
     "cracked_prestress": "eriksson",
     "debond_dev_multiplier": 2.0,
+    "debond_point_test": "fraction",
     "defl_live_limit": 360.0,
     "defl_total_limit": 240.0,
     "deflection": {
@@ -5072,8 +5074,10 @@
     },
     "deflection_integration": "stations",
     "dev_area_model": true,
+    "drape_slope_tie": "fraction",
     "ecu": 0.003,
     "fr": 7.5,
+    "hogging_defl_icr": "eriksson",
     "hs_demand": "total",
     "hs_fc": "precast",
     "hs_method": "ACI",
@@ -5098,6 +5102,7 @@
      "time_erection_hr": 720.0,
      "time_release_hr": 8.0
     },
+    "lt_iteration": "eriksson",
     "mild_dev_multiplier": 1.0,
     "mixed_pull_fse": "proportional",
     "per_foot_width": "topping",
@@ -5383,12 +5388,14 @@
       "label": "0.9D + 1.0E (-E)"
      }
     ],
+    "topping_strands": "inplace",
     "torsion_cover": 1.0,
     "torsion_method": "Slender",
     "torsion_over_tnmax": "eriksson",
     "torsion_support_location": 12.0,
     "torsion_support_spacing": 72.0,
     "torsion_xxy": 0.0,
+    "torsion_xxy_ledges": null,
     "torsion_xxy_split": "eriksson",
     "total_defl_dead": "combination",
     "transfer_compression": 0.7,
@@ -5397,7 +5404,9 @@
     "transfer_tension": 6.0,
     "transfer_tension_end": 6.0,
     "vci_mcre": "eriksson",
-    "vci_vi": "eriksson"
+    "vci_vi": "eriksson",
+    "vp_sign": "magnitude",
+    "vs_cap": "eriksson"
    },
    "erection": {
     "include": false,
@@ -5426,7 +5435,9 @@
      "start": {
       "length_in": 6.0,
       "width_in": 15.5
-     }
+     },
+     "vs_as_loaded": true,
+     "vs_roof_always": true
     }
    },
    "length_ft": 40.0,

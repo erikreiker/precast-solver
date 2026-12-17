@@ -1,4 +1,4 @@
-// Port of dt_solver/solver.py: cast_solver, run, _flag_user_points.
+// Port of dt_solver/solver.py: cast_solver, precast_solver, run, _flag_user_points.
 // Line-by-line translation; see csharp/PORTING.md.
 using System;
 using System.Collections.Generic;
@@ -44,21 +44,70 @@ namespace PrecastSolver
             }
             d.Topping = new Topping();
             d.UnsymmetricBending = false;
-            return new DoubleTeeSolver(d, Xr);
+            var cast = new DoubleTeeSolver(d, Xr);
+            if (NeighbourBars != null)
+            {
+                cast.NeighbourBars = NeighbourBars.Select(b => b.Clone()).ToList();
+                foreach (var b in cast.NeighbourBars)
+                {
+                    double bx = b.X, by = b.Y;
+                    b.X = by; b.Y = bx - x0;
+                }
+            }
+            if (LtSource != null)
+                cast.LtSource = LtSource;   // same strands in the same order (precast_solver)
+            return cast;
+        }
+
+        DoubleTeeSolver? _precast;
+
+        /// <summary>Solver for the stages before the composite topping exists (release, stripping, transportation,
+        /// erection, construction): the member without the strands and bars that lie in the topping (README 24,
+        /// 30); this solver itself when there are none. Its transfer length at each stage is the one this solver
+        /// iterates for that stage with every strand (Eriksson: probe "HX IT ledges10-16 nodnc live25", two strands
+        /// in the topping - release P near the ends 1.0 % high with the precast strands' own lt, exact with it).</summary>
+        public DoubleTeeSolver PrecastSolver()
+        {
+            if (_precast == null)
+            {
+                var dt = Dt;
+                var keep = Enumerable.Range(0, TopStrand.Count).Where(i => !TopStrand[i]).ToList();
+                var bars = dt.Bars.Where(b => !InTopping(b.Y)).ToList();
+                if (keep.Count == dt.Strands.Count && bars.Count == dt.Bars.Count)
+                    _precast = this;
+                else
+                {
+                    // copy.copy(dt) with its own strands, bars and warnings (Clone is deep: the same values)
+                    var d = dt.Clone();
+                    d.Strands = keep.Select(i => dt.Strands[i].Clone()).ToList();
+                    d.Bars = bars.Select(b => b.Clone()).ToList();
+                    d.Warnings = new List<string>(dt.Warnings);
+                    var pre = new DoubleTeeSolver(d, Xr);
+                    pre.InplaceXr = InplaceXr;
+                    // a bar's neighbours in its cb (criteria.bar_cover = "section") include the bars in the topping
+                    // at release too (Eriksson: probe "PR IT haunch and stem bars stacked", README 20)
+                    pre.NeighbourBars = new List<MildBar>(dt.Bars);
+                    if (keep.Count < dt.Strands.Count)
+                        pre.LtSource = (this, keep);
+                    _precast = pre;
+                }
+            }
+            return _precast;
         }
 
         public PyDict Run()
         {
             var dt = Dt;
-            var cast = CastSolver();
+            var pre = PrecastSolver();
+            var cast = pre.CastSolver();
             var output = new PyDict { ["transfer"] = cast.HandlingStage("transfer", 1.0) };
             if (dt.Stripping.Include)
                 output["stripping"] = cast.HandlingStage("stripping", dt.Stripping.Multiplier);
             if (dt.Transportation.Include)
-                output["transportation"] = HandlingStage("transportation", dt.Transportation.Multiplier);
+                output["transportation"] = pre.HandlingStage("transportation", dt.Transportation.Multiplier);
             if (dt.Erection.Include)
-                output["erection"] = HandlingStage("erection", dt.Erection.Multiplier);
-            output["construction"] = HandlingStage("construction", 1.0);
+                output["erection"] = pre.HandlingStage("erection", dt.Erection.Multiplier);
+            output["construction"] = pre.HandlingStage("construction", 1.0);
             output["inplace"] = Inplace();
             FlagUserPoints(output);
             if (dt.Extras != null && dt.Extras.Count > 0)

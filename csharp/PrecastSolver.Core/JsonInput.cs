@@ -224,7 +224,7 @@ namespace PrecastSolver
 
         /// <summary>"mild": {"fy_psi", "Es_psi", "mesh_fy_psi",
         ///     "bars":   [{"x_in", "y_in", "size": "#5" | "area_in2", "start_ft", "end_ft",
-        ///                 "start_anchor" / "end_anchor": straight | hook | headed}],
+        ///                 "start_anchor" / "end_anchor": straight | hook | headed | mechanical}],
         ///     "groups": [{"size", "rows", "columns", "bottom_in", "top_in" (heights; one row sits midway),
         ///                 "x_left_in", "x_right_in" (from the left edge), "start_ft", "end_ft"}],
         ///     "mesh":   [{"orientation": horizontal | vertical, "at_in" (height, or x for vertical),
@@ -338,7 +338,9 @@ namespace PrecastSolver
             ("vci_vi", new[] { "aci", "eriksson" }),
             ("live_defl_cracked", new[] { "pci", "bilinear", "fibre" }),
             ("camber_lt", new[] { "camber", "final" }),
+            ("lt_iteration", new[] { "fixed_point", "eriksson" }),
             ("cracked_prestress", new[] { "consistent", "eriksson" }),
+            ("hogging_defl_icr", new[] { "uncracked", "eriksson" }),
             ("crack_control_bars", new[] { "tension_layer", "any" }),
             ("crack_control_cover", new[] { "tension_face", "nearest" }),
             ("crack_spacing_negative", new[] { "zero", "eriksson" }),
@@ -347,6 +349,7 @@ namespace PrecastSolver
             ("phi_dev_transition", new[] { "min", "interpolate" }),
             ("phi_dev_weight", new[] { "force", "area" }),
             ("bar_cover", new[] { "fixed", "section" }),
+            ("bar_dev_compression", new[] { "tension", "aci", "eriksson" }),
             ("deflection_integration", new[] { "exact", "stations" }),
             ("live_defl_cases", new[] { "all", "L" }),
             ("total_defl_dead", new[] { "full", "combination" }),
@@ -355,10 +358,15 @@ namespace PrecastSolver
             ("stirrup_credit", new[] { "spacing", "eriksson" }),
             ("service_class_fibre", new[] { "bottom", "any" }),
             ("slender_flexure_region", new[] { "none", "eriksson" }),
+            ("drape_slope_tie", new[] { "right", "fraction" }),
+            ("vp_sign", new[] { "oppose", "magnitude" }),
             ("torsion_xxy_split", new[] { "max", "eriksson" }),
+            ("debond_point_test", new[] { "distance", "fraction" }),
+            ("vs_cap", new[] { "cap", "eriksson" }),
             ("hs_demand", new[] { "total", "composite" }),
             ("hs_method", new[] { "ACI", "PCI" }),
             ("hs_fc", new[] { "precast", "weakest" }),
+            ("topping_strands", new[] { "none", "inplace" }),
         };
         public static readonly (string Key, string[] Allowed)[] LossEnums =
         {

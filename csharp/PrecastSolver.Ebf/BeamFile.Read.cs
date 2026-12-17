@@ -140,7 +140,8 @@ namespace PrecastSolver.Ebf
             {
                 var (geom, _, shape) = Layout();
                 if (geom == null) return null;
-                return DtLayout.StrandsFrom(Lst(G("Reinforcement.StrandGroups")), shape!);
+                return DtLayout.StrandsFrom(Lst(G("Reinforcement.StrandGroups")), shape!,
+                                            DtLayout.DatumShift(P(G("ConcreteExtents.TypicalSection"))));
             }
             catch (Exception)
             {
@@ -154,16 +155,37 @@ namespace PrecastSolver.Ebf
         {
             var (geom, inside, shape) = Layout();
             if (geom == null || inside == null) return new List<string>();
+            double shift;
+            try
+            {
+                shift = DtLayout.DatumShift(P(G("ConcreteExtents.TypicalSection")));
+            }
+            catch (Exception)
+            {
+                return new List<string>();
+            }
             var out_ = new List<string>();
-            double H = geom.Ymax, x0 = geom.Xmin, x1 = geom.Xmax;
+            // width datums as Eriksson takes them (dt_solver README item 31: moved right where a stem stands out on
+            // the left)
+            double H = geom.Ymax, x0 = geom.Xmin + shift, x1 = geom.Xmax + shift;
+            Topping? top = null;
+            try
+            {
+                var tpv = G("ConcreteExtents.Topping", null);
+                var tpd = T(tpv) ? P(tpv) : new PyDict();
+                top = DtLayout.ToppingOf(tpd, shape!, D(G("ConcreteExtents.Length")));
+            }
+            catch (Exception)
+            {
+                top = null;
+            }
             List<bool>? flags;
             try
             {
                 // Eriksson's own rule (dt_solver README item 24): a strand is analysed only if the concrete reaches
-                // d / (2 sqrt 2) beyond its centre on all four sides
-                var tpv = G("ConcreteExtents.Topping", null);
-                var tpd = T(tpv) ? P(tpv) : new PyDict();
-                flags = DtLayout.StrandsDropped(Lst(G("Reinforcement.StrandGroups")), shape!, tpd, D(G("ConcreteExtents.Length")));
+                // d / (2 sqrt 2) beyond its centre on all four sides (the topping's concrete too: a strand in the
+                // topping counts in place)
+                flags = DtLayout.StrandsDropped(Lst(G("Reinforcement.StrandGroups")), shape!, top, shift);
             }
             catch (Exception)
             {
@@ -189,8 +211,30 @@ namespace PrecastSolver.Ebf
                     out_.Add($"strand group {gi}: strand(s) {Repr(bad)} outside the concrete or within d/(2 sqrt 2) of a "
                              + $"face, which Eriksson leaves out of its analysis (e.g. x={Py.F(x, ".2f")}, y={Py.F(y, ".2f")} in)");
                 }
+                // kept but above the precast (in the haunch or topping): Eriksson analyses them in place only
+                var up = new List<object?>();
+                for (int k = sid; k < sid + n; k++)
+                    if (k < flags.Count && !flags[k] && k < pos.Count && pos[k].Item2 > H + 1e-9) up.Add((long)(k + 1));
+                if (up.Count > 0)
+                {
+                    var (x, y) = pos[(int)(long)up[0]! - 1];
+                    out_.Add($"strand group {gi}: strand(s) {Repr(up)} above the precast, in the topping, which Eriksson "
+                             + $"analyses in place only, not at release (e.g. x={Py.F(x, ".2f")}, y={Py.F(y, ".2f")} in)");
+                }
                 sid += n;
             }
+            // bars and mesh wires in a composite topping (or haunch) count from the in-place stage on, as Eriksson
+            // keeps them (dt_solver README item 30): reported, not as outside the concrete
+            List<List<(double, double)>> tops;
+            try
+            {
+                tops = top != null && top.Present ? geom.ToppingPolys(top) : new List<List<(double, double)>>();
+            }
+            catch (Exception)
+            {
+                tops = new List<List<(double, double)>>();
+            }
+            bool InTop(double x, double y) => !inside(x, y) && tops.Any(p => DtLayout.InsidePoly(p, x, y));
             var rebar = Lst(G("Reinforcement.Rebar"));
             for (int i = 0; i < rebar.Count; i++)
             {
@@ -203,10 +247,16 @@ namespace PrecastSolver.Ebf
                 var xr = Eq(rc.Get("Datum", 1L), 1L) ? x1 - D(rc["Location"]) : x0 + D(rc["Location"]);
                 var xs = cols == 1 ? new List<double> { (xl + xr) / 2 } : DtLayout.Spread(xl, xr, cols);
                 var bad = new List<(double, double)>();
-                foreach (var y in ys) foreach (var x in xs) if (!inside(x, y)) bad.Add((x, y));
+                foreach (var y in ys) foreach (var x in xs) if (!inside(x, y) && !InTop(x, y)) bad.Add((x, y));
+                var up = new List<(double, double)>();
+                foreach (var y in ys) foreach (var x in xs) if (InTop(x, y)) up.Add((x, y));
                 if (bad.Count > 0)
                     out_.Add($"rebar {i}: {bad.Count} of {xs.Count * ys.Count} bars outside the concrete "
                              + $"(e.g. x={Py.F(bad[0].Item1, ".2f")}, y={Py.F(bad[0].Item2, ".2f")} in)");
+                if (up.Count > 0)
+                    out_.Add($"rebar {i}: {up.Count} of {xs.Count * ys.Count} bars above the precast, in the topping, "
+                             + $"which Eriksson analyses from the in-place stage on (e.g. x={Py.F(up[0].Item1, ".2f")}, "
+                             + $"y={Py.F(up[0].Item2, ".2f")} in)");
             }
             var mesh = Lst(G("Reinforcement.Mesh"));
             for (int i = 0; i < mesh.Count; i++)
@@ -218,12 +268,17 @@ namespace PrecastSolver.Ebf
                 if (Eq(m.Get("Orientation", 1L), 1L))
                     pts = DtLayout.Wires(x0 + a0, x1 - a1, D(w.Get("Spacing", 0.0))).Select(x => (x, D(m.Get("Elevation", 0.0)))).ToList();
                 else
-                    pts = DtLayout.Wires(a0, H - a1, D(w.Get("Spacing", 0.0))).Select(y => (D(m.Get("Elevation", 0.0)), y)).ToList();
-                var bad = pts.Where(pt => !inside(pt.x, pt.y)).ToList();
+                    pts = DtLayout.Wires(a0, H - a1, D(w.Get("Spacing", 0.0))).Select(y => (D(m.Get("Elevation", 0.0)) + shift, y)).ToList();
+                var bad = pts.Where(pt => !inside(pt.x, pt.y) && !InTop(pt.x, pt.y)).ToList();
+                var up = pts.Where(pt => InTop(pt.x, pt.y)).ToList();
                 if (pts.Count == 0) out_.Add($"mesh {i}: no line wires fit between its extents");
                 else if (bad.Count > 0)
                     out_.Add($"mesh {i}: {bad.Count} of {pts.Count} line wires outside the concrete "
                              + $"(e.g. x={Py.F(bad[0].x, ".2f")}, y={Py.F(bad[0].y, ".2f")} in)");
+                if (up.Count > 0)
+                    out_.Add($"mesh {i}: {up.Count} of {pts.Count} line wires above the precast, in the topping, "
+                             + $"which Eriksson analyses from the in-place stage on (e.g. x={Py.F(up[0].x, ".2f")}, "
+                             + $"y={Py.F(up[0].y, ".2f")} in)");
             }
             return out_;
         }

@@ -3772,6 +3772,7 @@
    },
    "criteria": {
     "bar_cover": "section",
+    "bar_dev_compression": "eriksson",
     "camber_lt": "final",
     "check_shear_within_critical": true,
     "class_t": 12.0,
@@ -3782,6 +3783,7 @@
     "crack_spacing_negative": "eriksson",
     "cracked_prestress": "eriksson",
     "debond_dev_multiplier": 2.0,
+    "debond_point_test": "fraction",
     "defl_live_limit": 360.0,
     "defl_total_limit": 240.0,
     "deflection": {
@@ -3796,8 +3798,10 @@
     },
     "deflection_integration": "stations",
     "dev_area_model": true,
+    "drape_slope_tie": "fraction",
     "ecu": 0.003,
     "fr": 7.5,
+    "hogging_defl_icr": "eriksson",
     "hs_demand": "total",
     "hs_fc": "precast",
     "hs_method": "ACI",
@@ -3822,6 +3826,7 @@
      "time_erection_hr": 720.0,
      "time_release_hr": 8.0
     },
+    "lt_iteration": "eriksson",
     "mild_dev_multiplier": 1.0,
     "mixed_pull_fse": "proportional",
     "per_foot_width": "topping",
@@ -4107,12 +4112,14 @@
       "label": "0.9D + 1.0E (-E)"
      }
     ],
+    "topping_strands": "inplace",
     "torsion_cover": 1.0,
     "torsion_method": "ACI",
     "torsion_over_tnmax": "eriksson",
     "torsion_support_location": 0.0,
     "torsion_support_spacing": 0.0,
     "torsion_xxy": 0.0,
+    "torsion_xxy_ledges": null,
     "torsion_xxy_split": "eriksson",
     "total_defl_dead": "combination",
     "transfer_compression": 0.7,
@@ -4121,7 +4128,9 @@
     "transfer_tension": 6.0,
     "transfer_tension_end": 6.0,
     "vci_mcre": "eriksson",
-    "vci_vi": "eriksson"
+    "vci_vi": "eriksson",
+    "vp_sign": "magnitude",
+    "vs_cap": "eriksson"
    },
    "erection": {
     "include": false,
@@ -4150,7 +4159,9 @@
      "start": {
       "length_in": 6.0,
       "width_in": 11.5
-     }
+     },
+     "vs_as_loaded": true,
+     "vs_roof_always": true
     }
    },
    "length_ft": 35.0,

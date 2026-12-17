@@ -65,7 +65,9 @@ namespace PrecastSolver.Ebf
         {
             foreach (var kv in vals) S($"{p}.{kv.Key}", kv.Value);
             UpdateContainsMild();
-            var bad = OutsideConcrete().Where(m => m.StartsWith($"{kind} {i}:", StringComparison.Ordinal)).ToList();
+            // a bar or mesh wire in the composite topping is allowed (Eriksson analyses it from the in-place stage on,
+            // dt_solver README item 30); check() still reports it
+            var bad = OutsideConcrete().Where(m => m.StartsWith($"{kind} {i}:", StringComparison.Ordinal) && !m.Contains("above the precast")).ToList();
             if (bad.Count > 0) throw new EbfError(bad[0]);
         }
 

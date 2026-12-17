@@ -7671,6 +7671,24 @@
     "group": "Advanced",
     "advanced": true,
     "help": "Strength reduction factor for the reinforcement."
+   },
+   {
+    "key": "vs_roof_always",
+    "label": "Roof always in the service reaction",
+    "type": "bool",
+    "default": false,
+    "group": "Advanced",
+    "advanced": true,
+    "help": "Eriksson Beam: the reported service reaction Vs carries the roof load in every combination (reported only; .ebf imports turn it on)."
+   },
+   {
+    "key": "vs_as_loaded",
+    "label": "Service reaction as loaded",
+    "type": "bool",
+    "default": false,
+    "group": "Advanced",
+    "advanced": true,
+    "help": "Eriksson Beam: the reported service reaction Vs adds each load case of a combination as loaded, whatever the sign of its factor; only the reversed-seismic (-E) combinations subtract the seismic reaction (reported only; .ebf imports turn it on)."
    }
   ],
   "from_dict": [
@@ -7696,7 +7714,9 @@
      "ld_in": 21.0,
      "mu_e_max": 3.4,
      "phi_bearing": 0.65,
-     "phi_shear_friction": 0.75
+     "phi_shear_friction": 0.75,
+     "vs_roof_always": false,
+     "vs_as_loaded": false
     }
    },
    {
@@ -7721,7 +7741,9 @@
      "ld_in": 21.0,
      "mu_e_max": 3.4,
      "phi_bearing": 0.65,
-     "phi_shear_friction": 0.75
+     "phi_shear_friction": 0.75,
+     "vs_roof_always": false,
+     "vs_as_loaded": false
     }
    },
    {
@@ -7756,7 +7778,9 @@
      "ld_in": 21.0,
      "mu_e_max": 3.4,
      "phi_bearing": 0.65,
-     "phi_shear_friction": 0.75
+     "phi_shear_friction": 0.75,
+     "vs_roof_always": false,
+     "vs_as_loaded": false
     }
    },
    {

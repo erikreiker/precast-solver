@@ -795,7 +795,8 @@
          "choices": [
           "straight",
           "hook",
-          "headed"
+          "headed",
+          "mechanical"
          ],
          "group": "anchor",
          "key": "start_anchor",
@@ -807,7 +808,8 @@
          "choices": [
           "straight",
           "hook",
-          "headed"
+          "headed",
+          "mechanical"
          ],
          "group": "anchor",
          "key": "end_anchor",
@@ -2463,7 +2465,9 @@
         "start": {
          "length_in": 6.0,
          "width_in": 5.0
-        }
+        },
+        "vs_as_loaded": false,
+        "vs_roof_always": false
        },
        "label": "Include this check",
        "path": "extras.bearing",
@@ -2713,6 +2717,32 @@
         "truthy": true
        },
        "type": "number",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "default": false,
+       "help": "Eriksson Beam: the reported service reaction Vs carries the roof load in every combination (reported only; .ebf imports turn it on).",
+       "label": "Roof always in the service reaction",
+       "path": "extras.bearing.vs_roof_always",
+       "show_if": {
+        "path": "extras.bearing",
+        "truthy": true
+       },
+       "type": "bool",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "default": false,
+       "help": "Eriksson Beam: the reported service reaction Vs adds each load case of a combination as loaded, whatever the sign of its factor; only the reversed-seismic (-E) combinations subtract the seismic reaction (reported only; .ebf imports turn it on).",
+       "label": "Service reaction as loaded",
+       "path": "extras.bearing.vs_as_loaded",
+       "show_if": {
+        "path": "extras.bearing",
+        "truthy": true
+       },
+       "type": "bool",
        "unit": ""
       }
      ],
@@ -3235,6 +3265,25 @@
        "advanced": true,
        "choices": [
         [
+         "uncracked",
+         "Uncracked section there (a top crack is reported by a message)"
+        ],
+        [
+         "eriksson",
+         "Top-cracked section at the member's cracked fraction (Eriksson)"
+        ]
+       ],
+       "default": "uncracked",
+       "help": "With the bilinear Icr(x) and Eriksson's cracked analysis.",
+       "label": "Cracked deflection at hogging points (overhangs)",
+       "path": "criteria.hogging_defl_icr",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
          "tension_layer",
          "5/6 only for developed bars in the tension-face layer (ACI)"
         ],
@@ -3406,6 +3455,48 @@
        "advanced": true,
        "choices": [
         [
+         "tension",
+         "Tension development length, as every bar (conservative)"
+        ],
+        [
+         "aci",
+         "Compression development length ldc (ACI 25.4.9), hooks and heads not counted"
+        ],
+        [
+         "eriksson",
+         "ldc, a hooked start fully developed from 0.8 ldh (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "tension",
+       "help": "ACI 318-14 25.4.9.",
+       "label": "Development of bars in the flexural compression zone",
+       "path": "criteria.bar_dev_compression",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "none",
+         "An input error: a pretensioned strand is cast in the precast"
+        ],
+        [
+         "inplace",
+         "Counted in place only, not at release (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "none",
+       "help": "Bars in the topping always count, from the in-place stage on. Files opened from Eriksson use its rule.",
+       "label": "Strands in the composite topping",
+       "path": "criteria.topping_strands",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
          "aci",
          "Keep ACI's negative Mcre: Vci = 1.7\u03bb\u221af'c bw d (conservative)"
         ],
@@ -3456,6 +3547,82 @@
        "help": "Files opened from Eriksson use its rule.",
        "label": "Stirrup zones in Vs",
        "path": "criteria.stirrup_credit",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "right",
+         "Strand slope just right of the station (on the drape point within 1e-6 in)"
+        ],
+        [
+         "fraction",
+         "Segment holding the station's x/L, compared exactly (Eriksson)"
+        ]
+       ],
+       "default": "right",
+       "help": "ACI 318-14 22.5.8.3.2. Files opened from Eriksson use its rule.",
+       "label": "Vp at a station on a drape point",
+       "path": "criteria.drape_slope_tie",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "oppose",
+         "Only where it opposes the shear (conservative)"
+        ],
+        [
+         "magnitude",
+         "Its magnitude at every station (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "oppose",
+       "help": "ACI 318-14 22.5.8.3.2. Files opened from Eriksson use its rule.",
+       "label": "Vp of draped strands in Vcw",
+       "path": "criteria.vp_sign",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "cap",
+         "At most 8\u221af'c bw d (conservative)"
+        ],
+        [
+         "eriksson",
+         "Av fy d / s, no cap; the 8\u221af'c bw d limit on Vs required only (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "cap",
+       "help": "ACI 318-14 22.5.1.2 / 22.5.10.5.3. Files opened from Eriksson use its rule.",
+       "label": "Vs of the stirrups in \u03c6Vn",
+       "path": "criteria.vs_cap",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "distance",
+         "In the section from its debond point on (measured in inches)"
+        ],
+        [
+         "fraction",
+         "Tested on x/L in floating point, as Eriksson (can leave it out at an end)"
+        ]
+       ],
+       "default": "distance",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Debonded strand exactly at its debond point",
+       "path": "criteria.debond_point_test",
        "type": "choice",
        "unit": ""
       },
@@ -3641,6 +3808,25 @@
        "min": 0,
        "path": "criteria.debond_dev_multiplier",
        "type": "number",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "fixed_point",
+         "Iterated to lt = fse(lt)\u00b7db/3000"
+        ],
+        [
+         "eriksson",
+         "Two passes, the first with every strand fully effective (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "fixed_point",
+       "help": "ACI 318-14 25.4.8.1. Differs only where midspan lies inside a debonded strand's transfer length. Files opened from Eriksson use its rule.",
+       "label": "Transfer length from the midspan fse",
+       "path": "criteria.lt_iteration",
+       "type": "choice",
        "unit": ""
       },
       {
@@ -4909,7 +5095,8 @@
          "choices": [
           "straight",
           "hook",
-          "headed"
+          "headed",
+          "mechanical"
          ],
          "group": "anchor",
          "key": "start_anchor",
@@ -4921,7 +5108,8 @@
          "choices": [
           "straight",
           "hook",
-          "headed"
+          "headed",
+          "mechanical"
          ],
          "group": "anchor",
          "key": "end_anchor",
@@ -5895,7 +6083,9 @@
         "start": {
          "length_in": 6.0,
          "width_in": 48.0
-        }
+        },
+        "vs_as_loaded": false,
+        "vs_roof_always": false
        },
        "label": "Include this check",
        "path": "extras.bearing",
@@ -6145,6 +6335,32 @@
         "truthy": true
        },
        "type": "number",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "default": false,
+       "help": "Eriksson Beam: the reported service reaction Vs carries the roof load in every combination (reported only; .ebf imports turn it on).",
+       "label": "Roof always in the service reaction",
+       "path": "extras.bearing.vs_roof_always",
+       "show_if": {
+        "path": "extras.bearing",
+        "truthy": true
+       },
+       "type": "bool",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "default": false,
+       "help": "Eriksson Beam: the reported service reaction Vs adds each load case of a combination as loaded, whatever the sign of its factor; only the reversed-seismic (-E) combinations subtract the seismic reaction (reported only; .ebf imports turn it on).",
+       "label": "Service reaction as loaded",
+       "path": "extras.bearing.vs_as_loaded",
+       "show_if": {
+        "path": "extras.bearing",
+        "truthy": true
+       },
+       "type": "bool",
        "unit": ""
       }
      ],
@@ -6573,6 +6789,25 @@
        "advanced": true,
        "choices": [
         [
+         "uncracked",
+         "Uncracked section there (a top crack is reported by a message)"
+        ],
+        [
+         "eriksson",
+         "Top-cracked section at the member's cracked fraction (Eriksson)"
+        ]
+       ],
+       "default": "uncracked",
+       "help": "With the bilinear Icr(x) and Eriksson's cracked analysis.",
+       "label": "Cracked deflection at hogging points (overhangs)",
+       "path": "criteria.hogging_defl_icr",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
          "tension_layer",
          "5/6 only for developed bars in the tension-face layer (ACI)"
         ],
@@ -6744,6 +6979,48 @@
        "advanced": true,
        "choices": [
         [
+         "tension",
+         "Tension development length, as every bar (conservative)"
+        ],
+        [
+         "aci",
+         "Compression development length ldc (ACI 25.4.9), hooks and heads not counted"
+        ],
+        [
+         "eriksson",
+         "ldc, a hooked start fully developed from 0.8 ldh (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "tension",
+       "help": "ACI 318-14 25.4.9.",
+       "label": "Development of bars in the flexural compression zone",
+       "path": "criteria.bar_dev_compression",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "none",
+         "An input error: a pretensioned strand is cast in the precast"
+        ],
+        [
+         "inplace",
+         "Counted in place only, not at release (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "none",
+       "help": "Bars in the topping always count, from the in-place stage on. Files opened from Eriksson use its rule.",
+       "label": "Strands in the composite topping",
+       "path": "criteria.topping_strands",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
          "aci",
          "Keep ACI's negative Mcre: Vci = 1.7\u03bb\u221af'c bw d (conservative)"
         ],
@@ -6794,6 +7071,82 @@
        "help": "Files opened from Eriksson use its rule.",
        "label": "Stirrup zones in Vs",
        "path": "criteria.stirrup_credit",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "right",
+         "Strand slope just right of the station (on the drape point within 1e-6 in)"
+        ],
+        [
+         "fraction",
+         "Segment holding the station's x/L, compared exactly (Eriksson)"
+        ]
+       ],
+       "default": "right",
+       "help": "ACI 318-14 22.5.8.3.2. Files opened from Eriksson use its rule.",
+       "label": "Vp at a station on a drape point",
+       "path": "criteria.drape_slope_tie",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "oppose",
+         "Only where it opposes the shear (conservative)"
+        ],
+        [
+         "magnitude",
+         "Its magnitude at every station (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "oppose",
+       "help": "ACI 318-14 22.5.8.3.2. Files opened from Eriksson use its rule.",
+       "label": "Vp of draped strands in Vcw",
+       "path": "criteria.vp_sign",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "cap",
+         "At most 8\u221af'c bw d (conservative)"
+        ],
+        [
+         "eriksson",
+         "Av fy d / s, no cap; the 8\u221af'c bw d limit on Vs required only (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "cap",
+       "help": "ACI 318-14 22.5.1.2 / 22.5.10.5.3. Files opened from Eriksson use its rule.",
+       "label": "Vs of the stirrups in \u03c6Vn",
+       "path": "criteria.vs_cap",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "distance",
+         "In the section from its debond point on (measured in inches)"
+        ],
+        [
+         "fraction",
+         "Tested on x/L in floating point, as Eriksson (can leave it out at an end)"
+        ]
+       ],
+       "default": "distance",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Debonded strand exactly at its debond point",
+       "path": "criteria.debond_point_test",
        "type": "choice",
        "unit": ""
       },
@@ -6979,6 +7332,25 @@
        "min": 0,
        "path": "criteria.debond_dev_multiplier",
        "type": "number",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "fixed_point",
+         "Iterated to lt = fse(lt)\u00b7db/3000"
+        ],
+        [
+         "eriksson",
+         "Two passes, the first with every strand fully effective (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "fixed_point",
+       "help": "ACI 318-14 25.4.8.1. Differs only where midspan lies inside a debonded strand's transfer length. Files opened from Eriksson use its rule.",
+       "label": "Transfer length from the midspan fse",
+       "path": "criteria.lt_iteration",
+       "type": "choice",
        "unit": ""
       },
       {
@@ -8228,7 +8600,8 @@
          "choices": [
           "straight",
           "hook",
-          "headed"
+          "headed",
+          "mechanical"
          ],
          "group": "anchor",
          "key": "start_anchor",
@@ -8240,7 +8613,8 @@
          "choices": [
           "straight",
           "hook",
-          "headed"
+          "headed",
+          "mechanical"
          ],
          "group": "anchor",
          "key": "end_anchor",
@@ -9850,7 +10224,9 @@
         "start": {
          "length_in": 6.0,
          "width_in": 20.0
-        }
+        },
+        "vs_as_loaded": false,
+        "vs_roof_always": false
        },
        "label": "Include this check",
        "path": "extras.bearing",
@@ -10100,6 +10476,32 @@
         "truthy": true
        },
        "type": "number",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "default": false,
+       "help": "Eriksson Beam: the reported service reaction Vs carries the roof load in every combination (reported only; .ebf imports turn it on).",
+       "label": "Roof always in the service reaction",
+       "path": "extras.bearing.vs_roof_always",
+       "show_if": {
+        "path": "extras.bearing",
+        "truthy": true
+       },
+       "type": "bool",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "default": false,
+       "help": "Eriksson Beam: the reported service reaction Vs adds each load case of a combination as loaded, whatever the sign of its factor; only the reversed-seismic (-E) combinations subtract the seismic reaction (reported only; .ebf imports turn it on).",
+       "label": "Service reaction as loaded",
+       "path": "extras.bearing.vs_as_loaded",
+       "show_if": {
+        "path": "extras.bearing",
+        "truthy": true
+       },
+       "type": "bool",
        "unit": ""
       }
      ],
@@ -10528,6 +10930,25 @@
        "advanced": true,
        "choices": [
         [
+         "uncracked",
+         "Uncracked section there (a top crack is reported by a message)"
+        ],
+        [
+         "eriksson",
+         "Top-cracked section at the member's cracked fraction (Eriksson)"
+        ]
+       ],
+       "default": "uncracked",
+       "help": "With the bilinear Icr(x) and Eriksson's cracked analysis.",
+       "label": "Cracked deflection at hogging points (overhangs)",
+       "path": "criteria.hogging_defl_icr",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
          "tension_layer",
          "5/6 only for developed bars in the tension-face layer (ACI)"
         ],
@@ -10699,6 +11120,48 @@
        "advanced": true,
        "choices": [
         [
+         "tension",
+         "Tension development length, as every bar (conservative)"
+        ],
+        [
+         "aci",
+         "Compression development length ldc (ACI 25.4.9), hooks and heads not counted"
+        ],
+        [
+         "eriksson",
+         "ldc, a hooked start fully developed from 0.8 ldh (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "tension",
+       "help": "ACI 318-14 25.4.9.",
+       "label": "Development of bars in the flexural compression zone",
+       "path": "criteria.bar_dev_compression",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "none",
+         "An input error: a pretensioned strand is cast in the precast"
+        ],
+        [
+         "inplace",
+         "Counted in place only, not at release (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "none",
+       "help": "Bars in the topping always count, from the in-place stage on. Files opened from Eriksson use its rule.",
+       "label": "Strands in the composite topping",
+       "path": "criteria.topping_strands",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
          "aci",
          "Keep ACI's negative Mcre: Vci = 1.7\u03bb\u221af'c bw d (conservative)"
         ],
@@ -10749,6 +11212,82 @@
        "help": "Files opened from Eriksson use its rule.",
        "label": "Stirrup zones in Vs",
        "path": "criteria.stirrup_credit",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "right",
+         "Strand slope just right of the station (on the drape point within 1e-6 in)"
+        ],
+        [
+         "fraction",
+         "Segment holding the station's x/L, compared exactly (Eriksson)"
+        ]
+       ],
+       "default": "right",
+       "help": "ACI 318-14 22.5.8.3.2. Files opened from Eriksson use its rule.",
+       "label": "Vp at a station on a drape point",
+       "path": "criteria.drape_slope_tie",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "oppose",
+         "Only where it opposes the shear (conservative)"
+        ],
+        [
+         "magnitude",
+         "Its magnitude at every station (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "oppose",
+       "help": "ACI 318-14 22.5.8.3.2. Files opened from Eriksson use its rule.",
+       "label": "Vp of draped strands in Vcw",
+       "path": "criteria.vp_sign",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "cap",
+         "At most 8\u221af'c bw d (conservative)"
+        ],
+        [
+         "eriksson",
+         "Av fy d / s, no cap; the 8\u221af'c bw d limit on Vs required only (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "cap",
+       "help": "ACI 318-14 22.5.1.2 / 22.5.10.5.3. Files opened from Eriksson use its rule.",
+       "label": "Vs of the stirrups in \u03c6Vn",
+       "path": "criteria.vs_cap",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "distance",
+         "In the section from its debond point on (measured in inches)"
+        ],
+        [
+         "fraction",
+         "Tested on x/L in floating point, as Eriksson (can leave it out at an end)"
+        ]
+       ],
+       "default": "distance",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Debonded strand exactly at its debond point",
+       "path": "criteria.debond_point_test",
        "type": "choice",
        "unit": ""
       },
@@ -10934,6 +11473,25 @@
        "min": 0,
        "path": "criteria.debond_dev_multiplier",
        "type": "number",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "fixed_point",
+         "Iterated to lt = fse(lt)\u00b7db/3000"
+        ],
+        [
+         "eriksson",
+         "Two passes, the first with every strand fully effective (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "fixed_point",
+       "help": "ACI 318-14 25.4.8.1. Differs only where midspan lies inside a debonded strand's transfer length. Files opened from Eriksson use its rule.",
+       "label": "Transfer length from the midspan fse",
+       "path": "criteria.lt_iteration",
+       "type": "choice",
        "unit": ""
       },
       {
@@ -12194,7 +12752,8 @@
          "choices": [
           "straight",
           "hook",
-          "headed"
+          "headed",
+          "mechanical"
          ],
          "group": "anchor",
          "key": "start_anchor",
@@ -12206,7 +12765,8 @@
          "choices": [
           "straight",
           "hook",
-          "headed"
+          "headed",
+          "mechanical"
          ],
          "group": "anchor",
          "key": "end_anchor",
@@ -13814,7 +14374,9 @@
         "start": {
          "length_in": 6.0,
          "width_in": 20.0
-        }
+        },
+        "vs_as_loaded": false,
+        "vs_roof_always": false
        },
        "label": "Include this check",
        "path": "extras.bearing",
@@ -14064,6 +14626,32 @@
         "truthy": true
        },
        "type": "number",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "default": false,
+       "help": "Eriksson Beam: the reported service reaction Vs carries the roof load in every combination (reported only; .ebf imports turn it on).",
+       "label": "Roof always in the service reaction",
+       "path": "extras.bearing.vs_roof_always",
+       "show_if": {
+        "path": "extras.bearing",
+        "truthy": true
+       },
+       "type": "bool",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "default": false,
+       "help": "Eriksson Beam: the reported service reaction Vs adds each load case of a combination as loaded, whatever the sign of its factor; only the reversed-seismic (-E) combinations subtract the seismic reaction (reported only; .ebf imports turn it on).",
+       "label": "Service reaction as loaded",
+       "path": "extras.bearing.vs_as_loaded",
+       "show_if": {
+        "path": "extras.bearing",
+        "truthy": true
+       },
+       "type": "bool",
        "unit": ""
       }
      ],
@@ -14492,6 +15080,25 @@
        "advanced": true,
        "choices": [
         [
+         "uncracked",
+         "Uncracked section there (a top crack is reported by a message)"
+        ],
+        [
+         "eriksson",
+         "Top-cracked section at the member's cracked fraction (Eriksson)"
+        ]
+       ],
+       "default": "uncracked",
+       "help": "With the bilinear Icr(x) and Eriksson's cracked analysis.",
+       "label": "Cracked deflection at hogging points (overhangs)",
+       "path": "criteria.hogging_defl_icr",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
          "tension_layer",
          "5/6 only for developed bars in the tension-face layer (ACI)"
         ],
@@ -14663,6 +15270,48 @@
        "advanced": true,
        "choices": [
         [
+         "tension",
+         "Tension development length, as every bar (conservative)"
+        ],
+        [
+         "aci",
+         "Compression development length ldc (ACI 25.4.9), hooks and heads not counted"
+        ],
+        [
+         "eriksson",
+         "ldc, a hooked start fully developed from 0.8 ldh (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "tension",
+       "help": "ACI 318-14 25.4.9.",
+       "label": "Development of bars in the flexural compression zone",
+       "path": "criteria.bar_dev_compression",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "none",
+         "An input error: a pretensioned strand is cast in the precast"
+        ],
+        [
+         "inplace",
+         "Counted in place only, not at release (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "none",
+       "help": "Bars in the topping always count, from the in-place stage on. Files opened from Eriksson use its rule.",
+       "label": "Strands in the composite topping",
+       "path": "criteria.topping_strands",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
          "aci",
          "Keep ACI's negative Mcre: Vci = 1.7\u03bb\u221af'c bw d (conservative)"
         ],
@@ -14713,6 +15362,82 @@
        "help": "Files opened from Eriksson use its rule.",
        "label": "Stirrup zones in Vs",
        "path": "criteria.stirrup_credit",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "right",
+         "Strand slope just right of the station (on the drape point within 1e-6 in)"
+        ],
+        [
+         "fraction",
+         "Segment holding the station's x/L, compared exactly (Eriksson)"
+        ]
+       ],
+       "default": "right",
+       "help": "ACI 318-14 22.5.8.3.2. Files opened from Eriksson use its rule.",
+       "label": "Vp at a station on a drape point",
+       "path": "criteria.drape_slope_tie",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "oppose",
+         "Only where it opposes the shear (conservative)"
+        ],
+        [
+         "magnitude",
+         "Its magnitude at every station (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "oppose",
+       "help": "ACI 318-14 22.5.8.3.2. Files opened from Eriksson use its rule.",
+       "label": "Vp of draped strands in Vcw",
+       "path": "criteria.vp_sign",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "cap",
+         "At most 8\u221af'c bw d (conservative)"
+        ],
+        [
+         "eriksson",
+         "Av fy d / s, no cap; the 8\u221af'c bw d limit on Vs required only (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "cap",
+       "help": "ACI 318-14 22.5.1.2 / 22.5.10.5.3. Files opened from Eriksson use its rule.",
+       "label": "Vs of the stirrups in \u03c6Vn",
+       "path": "criteria.vs_cap",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "distance",
+         "In the section from its debond point on (measured in inches)"
+        ],
+        [
+         "fraction",
+         "Tested on x/L in floating point, as Eriksson (can leave it out at an end)"
+        ]
+       ],
+       "default": "distance",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Debonded strand exactly at its debond point",
+       "path": "criteria.debond_point_test",
        "type": "choice",
        "unit": ""
       },
@@ -14898,6 +15623,25 @@
        "min": 0,
        "path": "criteria.debond_dev_multiplier",
        "type": "number",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "fixed_point",
+         "Iterated to lt = fse(lt)\u00b7db/3000"
+        ],
+        [
+         "eriksson",
+         "Two passes, the first with every strand fully effective (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "fixed_point",
+       "help": "ACI 318-14 25.4.8.1. Differs only where midspan lies inside a debonded strand's transfer length. Files opened from Eriksson use its rule.",
+       "label": "Transfer length from the midspan fse",
+       "path": "criteria.lt_iteration",
+       "type": "choice",
        "unit": ""
       },
       {
@@ -16103,7 +16847,8 @@
          "choices": [
           "straight",
           "hook",
-          "headed"
+          "headed",
+          "mechanical"
          ],
          "group": "anchor",
          "key": "start_anchor",
@@ -16115,7 +16860,8 @@
          "choices": [
           "straight",
           "hook",
-          "headed"
+          "headed",
+          "mechanical"
          ],
          "group": "anchor",
          "key": "end_anchor",
@@ -17014,7 +17760,9 @@
         "start": {
          "length_in": 6.0,
          "width_in": 6.0
-        }
+        },
+        "vs_as_loaded": false,
+        "vs_roof_always": false
        },
        "label": "Include this check",
        "path": "extras.bearing",
@@ -17264,6 +18012,32 @@
         "truthy": true
        },
        "type": "number",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "default": false,
+       "help": "Eriksson Beam: the reported service reaction Vs carries the roof load in every combination (reported only; .ebf imports turn it on).",
+       "label": "Roof always in the service reaction",
+       "path": "extras.bearing.vs_roof_always",
+       "show_if": {
+        "path": "extras.bearing",
+        "truthy": true
+       },
+       "type": "bool",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "default": false,
+       "help": "Eriksson Beam: the reported service reaction Vs adds each load case of a combination as loaded, whatever the sign of its factor; only the reversed-seismic (-E) combinations subtract the seismic reaction (reported only; .ebf imports turn it on).",
+       "label": "Service reaction as loaded",
+       "path": "extras.bearing.vs_as_loaded",
+       "show_if": {
+        "path": "extras.bearing",
+        "truthy": true
+       },
+       "type": "bool",
        "unit": ""
       }
      ],
@@ -17692,6 +18466,25 @@
        "advanced": true,
        "choices": [
         [
+         "uncracked",
+         "Uncracked section there (a top crack is reported by a message)"
+        ],
+        [
+         "eriksson",
+         "Top-cracked section at the member's cracked fraction (Eriksson)"
+        ]
+       ],
+       "default": "uncracked",
+       "help": "With the bilinear Icr(x) and Eriksson's cracked analysis.",
+       "label": "Cracked deflection at hogging points (overhangs)",
+       "path": "criteria.hogging_defl_icr",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
          "tension_layer",
          "5/6 only for developed bars in the tension-face layer (ACI)"
         ],
@@ -17863,6 +18656,48 @@
        "advanced": true,
        "choices": [
         [
+         "tension",
+         "Tension development length, as every bar (conservative)"
+        ],
+        [
+         "aci",
+         "Compression development length ldc (ACI 25.4.9), hooks and heads not counted"
+        ],
+        [
+         "eriksson",
+         "ldc, a hooked start fully developed from 0.8 ldh (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "tension",
+       "help": "ACI 318-14 25.4.9.",
+       "label": "Development of bars in the flexural compression zone",
+       "path": "criteria.bar_dev_compression",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "none",
+         "An input error: a pretensioned strand is cast in the precast"
+        ],
+        [
+         "inplace",
+         "Counted in place only, not at release (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "none",
+       "help": "Bars in the topping always count, from the in-place stage on. Files opened from Eriksson use its rule.",
+       "label": "Strands in the composite topping",
+       "path": "criteria.topping_strands",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
          "aci",
          "Keep ACI's negative Mcre: Vci = 1.7\u03bb\u221af'c bw d (conservative)"
         ],
@@ -17913,6 +18748,82 @@
        "help": "Files opened from Eriksson use its rule.",
        "label": "Stirrup zones in Vs",
        "path": "criteria.stirrup_credit",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "right",
+         "Strand slope just right of the station (on the drape point within 1e-6 in)"
+        ],
+        [
+         "fraction",
+         "Segment holding the station's x/L, compared exactly (Eriksson)"
+        ]
+       ],
+       "default": "right",
+       "help": "ACI 318-14 22.5.8.3.2. Files opened from Eriksson use its rule.",
+       "label": "Vp at a station on a drape point",
+       "path": "criteria.drape_slope_tie",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "oppose",
+         "Only where it opposes the shear (conservative)"
+        ],
+        [
+         "magnitude",
+         "Its magnitude at every station (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "oppose",
+       "help": "ACI 318-14 22.5.8.3.2. Files opened from Eriksson use its rule.",
+       "label": "Vp of draped strands in Vcw",
+       "path": "criteria.vp_sign",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "cap",
+         "At most 8\u221af'c bw d (conservative)"
+        ],
+        [
+         "eriksson",
+         "Av fy d / s, no cap; the 8\u221af'c bw d limit on Vs required only (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "cap",
+       "help": "ACI 318-14 22.5.1.2 / 22.5.10.5.3. Files opened from Eriksson use its rule.",
+       "label": "Vs of the stirrups in \u03c6Vn",
+       "path": "criteria.vs_cap",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "distance",
+         "In the section from its debond point on (measured in inches)"
+        ],
+        [
+         "fraction",
+         "Tested on x/L in floating point, as Eriksson (can leave it out at an end)"
+        ]
+       ],
+       "default": "distance",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Debonded strand exactly at its debond point",
+       "path": "criteria.debond_point_test",
        "type": "choice",
        "unit": ""
       },
@@ -18098,6 +19009,25 @@
        "min": 0,
        "path": "criteria.debond_dev_multiplier",
        "type": "number",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "fixed_point",
+         "Iterated to lt = fse(lt)\u00b7db/3000"
+        ],
+        [
+         "eriksson",
+         "Two passes, the first with every strand fully effective (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "fixed_point",
+       "help": "ACI 318-14 25.4.8.1. Differs only where midspan lies inside a debonded strand's transfer length. Files opened from Eriksson use its rule.",
+       "label": "Transfer length from the midspan fse",
+       "path": "criteria.lt_iteration",
+       "type": "choice",
        "unit": ""
       },
       {
@@ -19185,7 +20115,8 @@
          "choices": [
           "straight",
           "hook",
-          "headed"
+          "headed",
+          "mechanical"
          ],
          "group": "anchor",
          "key": "start_anchor",
@@ -19197,7 +20128,8 @@
          "choices": [
           "straight",
           "hook",
-          "headed"
+          "headed",
+          "mechanical"
          ],
          "group": "anchor",
          "key": "end_anchor",
@@ -20798,7 +21730,9 @@
         "start": {
          "length_in": 6.0,
          "width_in": 8.0
-        }
+        },
+        "vs_as_loaded": false,
+        "vs_roof_always": false
        },
        "label": "Include this check",
        "path": "extras.bearing",
@@ -21048,6 +21982,32 @@
         "truthy": true
        },
        "type": "number",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "default": false,
+       "help": "Eriksson Beam: the reported service reaction Vs carries the roof load in every combination (reported only; .ebf imports turn it on).",
+       "label": "Roof always in the service reaction",
+       "path": "extras.bearing.vs_roof_always",
+       "show_if": {
+        "path": "extras.bearing",
+        "truthy": true
+       },
+       "type": "bool",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "default": false,
+       "help": "Eriksson Beam: the reported service reaction Vs adds each load case of a combination as loaded, whatever the sign of its factor; only the reversed-seismic (-E) combinations subtract the seismic reaction (reported only; .ebf imports turn it on).",
+       "label": "Service reaction as loaded",
+       "path": "extras.bearing.vs_as_loaded",
+       "show_if": {
+        "path": "extras.bearing",
+        "truthy": true
+       },
+       "type": "bool",
        "unit": ""
       }
      ],
@@ -21636,6 +22596,25 @@
        "advanced": true,
        "choices": [
         [
+         "uncracked",
+         "Uncracked section there (a top crack is reported by a message)"
+        ],
+        [
+         "eriksson",
+         "Top-cracked section at the member's cracked fraction (Eriksson)"
+        ]
+       ],
+       "default": "uncracked",
+       "help": "With the bilinear Icr(x) and Eriksson's cracked analysis.",
+       "label": "Cracked deflection at hogging points (overhangs)",
+       "path": "criteria.hogging_defl_icr",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
          "tension_layer",
          "5/6 only for developed bars in the tension-face layer (ACI)"
         ],
@@ -21807,6 +22786,48 @@
        "advanced": true,
        "choices": [
         [
+         "tension",
+         "Tension development length, as every bar (conservative)"
+        ],
+        [
+         "aci",
+         "Compression development length ldc (ACI 25.4.9), hooks and heads not counted"
+        ],
+        [
+         "eriksson",
+         "ldc, a hooked start fully developed from 0.8 ldh (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "tension",
+       "help": "ACI 318-14 25.4.9.",
+       "label": "Development of bars in the flexural compression zone",
+       "path": "criteria.bar_dev_compression",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "none",
+         "An input error: a pretensioned strand is cast in the precast"
+        ],
+        [
+         "inplace",
+         "Counted in place only, not at release (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "none",
+       "help": "Bars in the topping always count, from the in-place stage on. Files opened from Eriksson use its rule.",
+       "label": "Strands in the composite topping",
+       "path": "criteria.topping_strands",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
          "aci",
          "Keep ACI's negative Mcre: Vci = 1.7\u03bb\u221af'c bw d (conservative)"
         ],
@@ -21857,6 +22878,82 @@
        "help": "Files opened from Eriksson use its rule.",
        "label": "Stirrup zones in Vs",
        "path": "criteria.stirrup_credit",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "right",
+         "Strand slope just right of the station (on the drape point within 1e-6 in)"
+        ],
+        [
+         "fraction",
+         "Segment holding the station's x/L, compared exactly (Eriksson)"
+        ]
+       ],
+       "default": "right",
+       "help": "ACI 318-14 22.5.8.3.2. Files opened from Eriksson use its rule.",
+       "label": "Vp at a station on a drape point",
+       "path": "criteria.drape_slope_tie",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "oppose",
+         "Only where it opposes the shear (conservative)"
+        ],
+        [
+         "magnitude",
+         "Its magnitude at every station (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "oppose",
+       "help": "ACI 318-14 22.5.8.3.2. Files opened from Eriksson use its rule.",
+       "label": "Vp of draped strands in Vcw",
+       "path": "criteria.vp_sign",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "cap",
+         "At most 8\u221af'c bw d (conservative)"
+        ],
+        [
+         "eriksson",
+         "Av fy d / s, no cap; the 8\u221af'c bw d limit on Vs required only (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "cap",
+       "help": "ACI 318-14 22.5.1.2 / 22.5.10.5.3. Files opened from Eriksson use its rule.",
+       "label": "Vs of the stirrups in \u03c6Vn",
+       "path": "criteria.vs_cap",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "distance",
+         "In the section from its debond point on (measured in inches)"
+        ],
+        [
+         "fraction",
+         "Tested on x/L in floating point, as Eriksson (can leave it out at an end)"
+        ]
+       ],
+       "default": "distance",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Debonded strand exactly at its debond point",
+       "path": "criteria.debond_point_test",
        "type": "choice",
        "unit": ""
       },
@@ -22042,6 +23139,25 @@
        "min": 0,
        "path": "criteria.debond_dev_multiplier",
        "type": "number",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "fixed_point",
+         "Iterated to lt = fse(lt)\u00b7db/3000"
+        ],
+        [
+         "eriksson",
+         "Two passes, the first with every strand fully effective (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "fixed_point",
+       "help": "ACI 318-14 25.4.8.1. Differs only where midspan lies inside a debonded strand's transfer length. Files opened from Eriksson use its rule.",
+       "label": "Transfer length from the midspan fse",
+       "path": "criteria.lt_iteration",
+       "type": "choice",
        "unit": ""
       },
       {
@@ -23156,7 +24272,8 @@
          "choices": [
           "straight",
           "hook",
-          "headed"
+          "headed",
+          "mechanical"
          ],
          "group": "anchor",
          "key": "start_anchor",
@@ -23168,7 +24285,8 @@
          "choices": [
           "straight",
           "hook",
-          "headed"
+          "headed",
+          "mechanical"
          ],
          "group": "anchor",
          "key": "end_anchor",
@@ -24075,7 +25193,9 @@
         "start": {
          "length_in": 6.0,
          "width_in": 6.0
-        }
+        },
+        "vs_as_loaded": false,
+        "vs_roof_always": false
        },
        "label": "Include this check",
        "path": "extras.bearing",
@@ -24325,6 +25445,32 @@
         "truthy": true
        },
        "type": "number",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "default": false,
+       "help": "Eriksson Beam: the reported service reaction Vs carries the roof load in every combination (reported only; .ebf imports turn it on).",
+       "label": "Roof always in the service reaction",
+       "path": "extras.bearing.vs_roof_always",
+       "show_if": {
+        "path": "extras.bearing",
+        "truthy": true
+       },
+       "type": "bool",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "default": false,
+       "help": "Eriksson Beam: the reported service reaction Vs adds each load case of a combination as loaded, whatever the sign of its factor; only the reversed-seismic (-E) combinations subtract the seismic reaction (reported only; .ebf imports turn it on).",
+       "label": "Service reaction as loaded",
+       "path": "extras.bearing.vs_as_loaded",
+       "show_if": {
+        "path": "extras.bearing",
+        "truthy": true
+       },
+       "type": "bool",
        "unit": ""
       }
      ],
@@ -24909,6 +26055,25 @@
        "advanced": true,
        "choices": [
         [
+         "uncracked",
+         "Uncracked section there (a top crack is reported by a message)"
+        ],
+        [
+         "eriksson",
+         "Top-cracked section at the member's cracked fraction (Eriksson)"
+        ]
+       ],
+       "default": "uncracked",
+       "help": "With the bilinear Icr(x) and Eriksson's cracked analysis.",
+       "label": "Cracked deflection at hogging points (overhangs)",
+       "path": "criteria.hogging_defl_icr",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
          "tension_layer",
          "5/6 only for developed bars in the tension-face layer (ACI)"
         ],
@@ -25080,6 +26245,48 @@
        "advanced": true,
        "choices": [
         [
+         "tension",
+         "Tension development length, as every bar (conservative)"
+        ],
+        [
+         "aci",
+         "Compression development length ldc (ACI 25.4.9), hooks and heads not counted"
+        ],
+        [
+         "eriksson",
+         "ldc, a hooked start fully developed from 0.8 ldh (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "tension",
+       "help": "ACI 318-14 25.4.9.",
+       "label": "Development of bars in the flexural compression zone",
+       "path": "criteria.bar_dev_compression",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "none",
+         "An input error: a pretensioned strand is cast in the precast"
+        ],
+        [
+         "inplace",
+         "Counted in place only, not at release (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "none",
+       "help": "Bars in the topping always count, from the in-place stage on. Files opened from Eriksson use its rule.",
+       "label": "Strands in the composite topping",
+       "path": "criteria.topping_strands",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
          "aci",
          "Keep ACI's negative Mcre: Vci = 1.7\u03bb\u221af'c bw d (conservative)"
         ],
@@ -25130,6 +26337,82 @@
        "help": "Files opened from Eriksson use its rule.",
        "label": "Stirrup zones in Vs",
        "path": "criteria.stirrup_credit",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "right",
+         "Strand slope just right of the station (on the drape point within 1e-6 in)"
+        ],
+        [
+         "fraction",
+         "Segment holding the station's x/L, compared exactly (Eriksson)"
+        ]
+       ],
+       "default": "right",
+       "help": "ACI 318-14 22.5.8.3.2. Files opened from Eriksson use its rule.",
+       "label": "Vp at a station on a drape point",
+       "path": "criteria.drape_slope_tie",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "oppose",
+         "Only where it opposes the shear (conservative)"
+        ],
+        [
+         "magnitude",
+         "Its magnitude at every station (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "oppose",
+       "help": "ACI 318-14 22.5.8.3.2. Files opened from Eriksson use its rule.",
+       "label": "Vp of draped strands in Vcw",
+       "path": "criteria.vp_sign",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "cap",
+         "At most 8\u221af'c bw d (conservative)"
+        ],
+        [
+         "eriksson",
+         "Av fy d / s, no cap; the 8\u221af'c bw d limit on Vs required only (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "cap",
+       "help": "ACI 318-14 22.5.1.2 / 22.5.10.5.3. Files opened from Eriksson use its rule.",
+       "label": "Vs of the stirrups in \u03c6Vn",
+       "path": "criteria.vs_cap",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "distance",
+         "In the section from its debond point on (measured in inches)"
+        ],
+        [
+         "fraction",
+         "Tested on x/L in floating point, as Eriksson (can leave it out at an end)"
+        ]
+       ],
+       "default": "distance",
+       "help": "Files opened from Eriksson use its rule.",
+       "label": "Debonded strand exactly at its debond point",
+       "path": "criteria.debond_point_test",
        "type": "choice",
        "unit": ""
       },
@@ -25315,6 +26598,25 @@
        "min": 0,
        "path": "criteria.debond_dev_multiplier",
        "type": "number",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "fixed_point",
+         "Iterated to lt = fse(lt)\u00b7db/3000"
+        ],
+        [
+         "eriksson",
+         "Two passes, the first with every strand fully effective (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "fixed_point",
+       "help": "ACI 318-14 25.4.8.1. Differs only where midspan lies inside a debonded strand's transfer length. Files opened from Eriksson use its rule.",
+       "label": "Transfer length from the midspan fse",
+       "path": "criteria.lt_iteration",
+       "type": "choice",
        "unit": ""
       },
       {
@@ -25873,6 +27175,7 @@
    },
    "criteria": {
     "bar_cover": "fixed",
+    "bar_dev_compression": "tension",
     "camber_lt": "camber",
     "check_shear_within_critical": true,
     "class_t": 12.0,
@@ -25883,6 +27186,7 @@
     "crack_spacing_negative": "zero",
     "cracked_prestress": "consistent",
     "debond_dev_multiplier": 2.0,
+    "debond_point_test": "distance",
     "defl_live_limit": 360.0,
     "defl_total_limit": 240.0,
     "deflection": {
@@ -25897,8 +27201,10 @@
     },
     "deflection_integration": "exact",
     "dev_area_model": true,
+    "drape_slope_tie": "right",
     "ecu": 0.003,
     "fr": 7.5,
+    "hogging_defl_icr": "uncracked",
     "hs_demand": "total",
     "hs_fc": "precast",
     "hs_method": "ACI",
@@ -25923,6 +27229,7 @@
      "time_erection_hr": 720.0,
      "time_release_hr": 8.0
     },
+    "lt_iteration": "fixed_point",
     "mild_dev_multiplier": 1.0,
     "mixed_pull_fse": "absolute",
     "per_foot_width": "slab",
@@ -26106,12 +27413,14 @@
       "label": "0.9D + 1.0E"
      }
     ],
+    "topping_strands": "none",
     "torsion_cover": 1.0,
     "torsion_method": "ACI",
     "torsion_over_tnmax": "no_concrete",
     "torsion_support_location": 12.0,
     "torsion_support_spacing": 72.0,
     "torsion_xxy": null,
+    "torsion_xxy_ledges": null,
     "torsion_xxy_split": "max",
     "total_defl_dead": "full",
     "transfer_compression": 0.6,
@@ -26120,7 +27429,9 @@
     "transfer_tension": 3.0,
     "transfer_tension_end": 6.0,
     "vci_mcre": "aci",
-    "vci_vi": "aci"
+    "vci_vi": "aci",
+    "vp_sign": "oppose",
+    "vs_cap": "cap"
    },
    "erection": {
     "include": false,
@@ -26304,6 +27615,7 @@
    },
    "criteria": {
     "bar_cover": "fixed",
+    "bar_dev_compression": "tension",
     "camber_lt": "camber",
     "check_shear_within_critical": true,
     "class_t": 12.0,
@@ -26314,6 +27626,7 @@
     "crack_spacing_negative": "zero",
     "cracked_prestress": "consistent",
     "debond_dev_multiplier": 2.0,
+    "debond_point_test": "distance",
     "defl_live_limit": 360.0,
     "defl_total_limit": 240.0,
     "deflection": {
@@ -26328,8 +27641,10 @@
     },
     "deflection_integration": "exact",
     "dev_area_model": true,
+    "drape_slope_tie": "right",
     "ecu": 0.003,
     "fr": 7.5,
+    "hogging_defl_icr": "uncracked",
     "hs_demand": "total",
     "hs_fc": "precast",
     "hs_method": "ACI",
@@ -26354,6 +27669,7 @@
      "time_erection_hr": 720.0,
      "time_release_hr": 8.0
     },
+    "lt_iteration": "fixed_point",
     "mild_dev_multiplier": 1.0,
     "mixed_pull_fse": "absolute",
     "per_foot_width": "slab",
@@ -26537,12 +27853,14 @@
       "label": "0.9D + 1.0E"
      }
     ],
+    "topping_strands": "none",
     "torsion_cover": 1.0,
     "torsion_method": "ACI",
     "torsion_over_tnmax": "no_concrete",
     "torsion_support_location": 12.0,
     "torsion_support_spacing": 72.0,
     "torsion_xxy": null,
+    "torsion_xxy_ledges": null,
     "torsion_xxy_split": "max",
     "total_defl_dead": "full",
     "transfer_compression": 0.6,
@@ -26551,7 +27869,9 @@
     "transfer_tension": 3.0,
     "transfer_tension_end": 6.0,
     "vci_mcre": "aci",
-    "vci_vi": "aci"
+    "vci_vi": "aci",
+    "vp_sign": "oppose",
+    "vs_cap": "cap"
    },
    "erection": {
     "include": false,
@@ -26727,6 +28047,7 @@
    },
    "criteria": {
     "bar_cover": "fixed",
+    "bar_dev_compression": "tension",
     "camber_lt": "camber",
     "check_shear_within_critical": true,
     "class_t": 12.0,
@@ -26737,6 +28058,7 @@
     "crack_spacing_negative": "zero",
     "cracked_prestress": "consistent",
     "debond_dev_multiplier": 2.0,
+    "debond_point_test": "distance",
     "defl_live_limit": 360.0,
     "defl_total_limit": 240.0,
     "deflection": {
@@ -26751,8 +28073,10 @@
     },
     "deflection_integration": "exact",
     "dev_area_model": true,
+    "drape_slope_tie": "right",
     "ecu": 0.003,
     "fr": 7.5,
+    "hogging_defl_icr": "uncracked",
     "hs_demand": "total",
     "hs_fc": "precast",
     "hs_method": "ACI",
@@ -26777,6 +28101,7 @@
      "time_erection_hr": 720.0,
      "time_release_hr": 8.0
     },
+    "lt_iteration": "fixed_point",
     "mild_dev_multiplier": 1.0,
     "mixed_pull_fse": "absolute",
     "per_foot_width": "slab",
@@ -27016,12 +28341,14 @@
       "label": "0.9D + 1.0W (suction)"
      }
     ],
+    "topping_strands": "none",
     "torsion_cover": 1.0,
     "torsion_method": "PCI",
     "torsion_over_tnmax": "no_concrete",
     "torsion_support_location": 12.0,
     "torsion_support_spacing": 72.0,
     "torsion_xxy": null,
+    "torsion_xxy_ledges": null,
     "torsion_xxy_split": "max",
     "total_defl_dead": "full",
     "transfer_compression": 0.6,
@@ -27030,7 +28357,9 @@
     "transfer_tension": 3.0,
     "transfer_tension_end": 6.0,
     "vci_mcre": "aci",
-    "vci_vi": "aci"
+    "vci_vi": "aci",
+    "vp_sign": "oppose",
+    "vs_cap": "cap"
    },
    "erection": {
     "include": false,
@@ -27474,6 +28803,7 @@
    },
    "criteria": {
     "bar_cover": "fixed",
+    "bar_dev_compression": "tension",
     "camber_lt": "camber",
     "check_shear_within_critical": true,
     "class_t": 12.0,
@@ -27484,6 +28814,7 @@
     "crack_spacing_negative": "zero",
     "cracked_prestress": "consistent",
     "debond_dev_multiplier": 2.0,
+    "debond_point_test": "distance",
     "defl_live_limit": 360.0,
     "defl_total_limit": 240.0,
     "deflection": {
@@ -27498,8 +28829,10 @@
     },
     "deflection_integration": "exact",
     "dev_area_model": true,
+    "drape_slope_tie": "right",
     "ecu": 0.003,
     "fr": 7.5,
+    "hogging_defl_icr": "uncracked",
     "hs_demand": "total",
     "hs_fc": "precast",
     "hs_method": "ACI",
@@ -27524,6 +28857,7 @@
      "time_erection_hr": 720.0,
      "time_release_hr": 8.0
     },
+    "lt_iteration": "fixed_point",
     "mild_dev_multiplier": 1.0,
     "mixed_pull_fse": "absolute",
     "per_foot_width": "slab",
@@ -27763,12 +29097,14 @@
       "label": "0.9D + 1.0W (suction)"
      }
     ],
+    "topping_strands": "none",
     "torsion_cover": 1.0,
     "torsion_method": "PCI",
     "torsion_over_tnmax": "no_concrete",
     "torsion_support_location": 12.0,
     "torsion_support_spacing": 72.0,
     "torsion_xxy": null,
+    "torsion_xxy_ledges": null,
     "torsion_xxy_split": "max",
     "total_defl_dead": "full",
     "transfer_compression": 0.6,
@@ -27777,7 +29113,9 @@
     "transfer_tension": 3.0,
     "transfer_tension_end": 6.0,
     "vci_mcre": "aci",
-    "vci_vi": "aci"
+    "vci_vi": "aci",
+    "vp_sign": "oppose",
+    "vs_cap": "cap"
    },
    "erection": {
     "include": false,
@@ -28168,6 +29506,7 @@
    },
    "criteria": {
     "bar_cover": "fixed",
+    "bar_dev_compression": "tension",
     "camber_lt": "camber",
     "check_shear_within_critical": true,
     "class_t": 12.0,
@@ -28178,6 +29517,7 @@
     "crack_spacing_negative": "zero",
     "cracked_prestress": "consistent",
     "debond_dev_multiplier": 2.0,
+    "debond_point_test": "distance",
     "defl_live_limit": 360.0,
     "defl_total_limit": 240.0,
     "deflection": {
@@ -28192,8 +29532,10 @@
     },
     "deflection_integration": "exact",
     "dev_area_model": true,
+    "drape_slope_tie": "right",
     "ecu": 0.003,
     "fr": 7.5,
+    "hogging_defl_icr": "uncracked",
     "hs_demand": "total",
     "hs_fc": "precast",
     "hs_method": "ACI",
@@ -28218,6 +29560,7 @@
      "time_erection_hr": 720.0,
      "time_release_hr": 8.0
     },
+    "lt_iteration": "fixed_point",
     "mild_dev_multiplier": 1.0,
     "mixed_pull_fse": "absolute",
     "per_foot_width": "slab",
@@ -28365,12 +29708,14 @@
       "label": "1.2D + 1.6R + 1.0L"
      }
     ],
+    "topping_strands": "none",
     "torsion_cover": 1.0,
     "torsion_method": "ACI",
     "torsion_over_tnmax": "no_concrete",
     "torsion_support_location": 12.0,
     "torsion_support_spacing": 72.0,
     "torsion_xxy": null,
+    "torsion_xxy_ledges": null,
     "torsion_xxy_split": "max",
     "total_defl_dead": "full",
     "transfer_compression": 0.6,
@@ -28379,7 +29724,9 @@
     "transfer_tension": 3.0,
     "transfer_tension_end": 6.0,
     "vci_mcre": "aci",
-    "vci_vi": "aci"
+    "vci_vi": "aci",
+    "vp_sign": "oppose",
+    "vs_cap": "cap"
    },
    "erection": {
     "include": false,
@@ -28569,6 +29916,7 @@
    },
    "criteria": {
     "bar_cover": "fixed",
+    "bar_dev_compression": "tension",
     "camber_lt": "camber",
     "check_shear_within_critical": true,
     "class_t": 12.0,
@@ -28579,6 +29927,7 @@
     "crack_spacing_negative": "zero",
     "cracked_prestress": "consistent",
     "debond_dev_multiplier": 2.0,
+    "debond_point_test": "distance",
     "defl_live_limit": 360.0,
     "defl_total_limit": 240.0,
     "deflection": {
@@ -28593,8 +29942,10 @@
     },
     "deflection_integration": "exact",
     "dev_area_model": true,
+    "drape_slope_tie": "right",
     "ecu": 0.003,
     "fr": 7.5,
+    "hogging_defl_icr": "uncracked",
     "hs_demand": "total",
     "hs_fc": "precast",
     "hs_method": "ACI",
@@ -28619,6 +29970,7 @@
      "time_erection_hr": 720.0,
      "time_release_hr": 8.0
     },
+    "lt_iteration": "fixed_point",
     "mild_dev_multiplier": 1.0,
     "mixed_pull_fse": "absolute",
     "per_foot_width": "slab",
@@ -28802,12 +30154,14 @@
       "label": "0.9D + 1.0E"
      }
     ],
+    "topping_strands": "none",
     "torsion_cover": 1.0,
     "torsion_method": "ACI",
     "torsion_over_tnmax": "no_concrete",
     "torsion_support_location": 12.0,
     "torsion_support_spacing": 72.0,
     "torsion_xxy": null,
+    "torsion_xxy_ledges": null,
     "torsion_xxy_split": "max",
     "total_defl_dead": "full",
     "transfer_compression": 0.6,
@@ -28816,7 +30170,9 @@
     "transfer_tension": 3.0,
     "transfer_tension_end": 6.0,
     "vci_mcre": "aci",
-    "vci_vi": "aci"
+    "vci_vi": "aci",
+    "vp_sign": "oppose",
+    "vs_cap": "cap"
    },
    "erection": {
     "include": false,
@@ -29039,6 +30395,7 @@
    },
    "criteria": {
     "bar_cover": "fixed",
+    "bar_dev_compression": "tension",
     "camber_lt": "camber",
     "check_shear_within_critical": true,
     "class_t": 12.0,
@@ -29049,6 +30406,7 @@
     "crack_spacing_negative": "zero",
     "cracked_prestress": "consistent",
     "debond_dev_multiplier": 2.0,
+    "debond_point_test": "distance",
     "defl_live_limit": 360.0,
     "defl_total_limit": 240.0,
     "deflection": {
@@ -29063,8 +30421,10 @@
     },
     "deflection_integration": "exact",
     "dev_area_model": true,
+    "drape_slope_tie": "right",
     "ecu": 0.003,
     "fr": 7.5,
+    "hogging_defl_icr": "uncracked",
     "hs_demand": "total",
     "hs_fc": "precast",
     "hs_method": "ACI",
@@ -29089,6 +30449,7 @@
      "time_erection_hr": 720.0,
      "time_release_hr": 8.0
     },
+    "lt_iteration": "fixed_point",
     "mild_dev_multiplier": 1.0,
     "mixed_pull_fse": "absolute",
     "per_foot_width": "slab",
@@ -29272,12 +30633,14 @@
       "label": "0.9D + 1.0E"
      }
     ],
+    "topping_strands": "none",
     "torsion_cover": 1.0,
     "torsion_method": "ACI",
     "torsion_over_tnmax": "no_concrete",
     "torsion_support_location": 12.0,
     "torsion_support_spacing": 72.0,
     "torsion_xxy": null,
+    "torsion_xxy_ledges": null,
     "torsion_xxy_split": "max",
     "total_defl_dead": "full",
     "transfer_compression": 0.6,
@@ -29286,7 +30649,9 @@
     "transfer_tension": 3.0,
     "transfer_tension_end": 6.0,
     "vci_mcre": "aci",
-    "vci_vi": "aci"
+    "vci_vi": "aci",
+    "vp_sign": "oppose",
+    "vs_cap": "cap"
    },
    "erection": {
     "include": false,

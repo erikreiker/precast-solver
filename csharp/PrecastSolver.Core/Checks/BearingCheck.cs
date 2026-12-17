@@ -9,8 +9,11 @@
 //   Vu      factored reaction of the combination                      sum(factor x unfactored reaction)
 //   VuSus   its dead ("sustained") part                               sum over the dead cases (+ roof when roof
 //                                                                     is not treated as live)
-//   Vs      unfactored service reaction: the dead cases always, other cases when their factor is non-zero
-//           (reported only)
+//   Vs      unfactored service reaction: the dead cases always, other cases when their factor is non-zero,
+//           with the factor's sign (-E subtracts the seismic reaction); Eriksson (.ebf imports):
+//           vs_roof_always - the roof reaction in every combination, whatever its factor; vs_as_loaded - every
+//           other case with a non-zero factor as loaded, whatever the factor's sign, the seismic reaction
+//           reversed in the -E twins only (reported only)
 //   (dapped ends with Eriksson's "modify concrete extents": the dap concrete is removed from the self
 //    weight and the crack planes are taken on the nib above the dap: h = depth - dap height, b measured at
 //    dap height + 1 % of h)
@@ -100,6 +103,9 @@ namespace PrecastSolver.Checks
             public double MuEMax { get; set; } = 3.4;
             public double PhiBearing { get; set; } = 0.65;
             public double PhiShearFriction { get; set; } = 0.75;
+            public bool VsRoofAlways { get; set; } = false;    // Eriksson (.ebf imports): the roof reaction is in Vs of every combination
+            public bool VsAsLoaded { get; set; } = false;      // Eriksson (.ebf imports): Vs takes the cases as loaded, not with the factor's
+                                                               // sign; only the -E twins reverse the seismic reaction
 
             public Options Clone()
             {
@@ -144,6 +150,15 @@ namespace PrecastSolver.Checks
                       "group", "Advanced", "advanced", true, "help", "Strength reduction factor for bearing."),
             PyDict.Of("key", "phi_shear_friction", "label", "phi (shear friction)", "unit", "-", "type", "number", "default", 0.75,
                       "group", "Advanced", "advanced", true, "help", "Strength reduction factor for the reinforcement."),
+            PyDict.Of("key", "vs_roof_always", "label", "Roof always in the service reaction", "type", "bool", "default", false,
+                      "group", "Advanced", "advanced", true,
+                      "help", "Eriksson Beam: the reported service reaction Vs carries the roof load in every combination "
+                              + "(reported only; .ebf imports turn it on)."),
+            PyDict.Of("key", "vs_as_loaded", "label", "Service reaction as loaded", "type", "bool", "default", false,
+                      "group", "Advanced", "advanced", true,
+                      "help", "Eriksson Beam: the reported service reaction Vs adds each load case of a combination as loaded, "
+                              + "whatever the sign of its factor; only the reversed-seismic (-E) combinations subtract the "
+                              + "seismic reaction (reported only; .ebf imports turn it on)."),
         };
 
         public static PyDict ToDict(Options o)
@@ -153,7 +168,8 @@ namespace PrecastSolver.Checks
                              "bearing_points", o.BearingPoints, "friction_coeff", o.FrictionCoeff, "nu_vu", o.NuVu,
                              "a1_a2", o.A1A2, "concrete_type", o.ConcreteType, "fy_ksi", o.Fy / 1000.0,
                              "override_cr", o.OverrideCr, "cr", o.Cr, "ld_in", o.Ld, "mu_e_max", o.MuEMax,
-                             "phi_bearing", o.PhiBearing, "phi_shear_friction", o.PhiShearFriction);
+                             "phi_bearing", o.PhiBearing, "phi_shear_friction", o.PhiShearFriction,
+                             "vs_roof_always", o.VsRoofAlways, "vs_as_loaded", o.VsAsLoaded);
         }
 
         public static Options FromDict(object? input)
@@ -180,6 +196,8 @@ namespace PrecastSolver.Checks
                 Ld = Py.ToDouble(CheckUtil.Get(d, "ld_in", 21.0)), MuEMax = Py.ToDouble(CheckUtil.Get(d, "mu_e_max", 3.4)),
                 PhiBearing = Py.ToDouble(CheckUtil.Get(d, "phi_bearing", 0.65)),
                 PhiShearFriction = Py.ToDouble(CheckUtil.Get(d, "phi_shear_friction", 0.75)),
+                VsRoofAlways = Py.Truthy(CheckUtil.Get(d, "vs_roof_always", false)),
+                VsAsLoaded = Py.Truthy(CheckUtil.Get(d, "vs_as_loaded", false)),
             };
         }
 
@@ -208,7 +226,7 @@ namespace PrecastSolver.Checks
                 A1A2 = CheckUtil.FloatOr(CheckUtil.Get(br, "A1A2Ratio", 1.0), 1.0), OverrideCr = Py.Truthy(CheckUtil.Get(br, "OverrideCr", false)),
                 Cr = CheckUtil.FloatOr(CheckUtil.Get(br, "UserDefinedCrValue", 0.0), 0.0),
                 ConcreteType = EbfConcrete.TryGetValue(Py.ToInt(CheckUtil.Get(pre, "ConcreteType", 2)), out var ctn) ? ctn : "normalweight",
-                Fy = Py.ToDouble(CheckUtil.Get(steel, "Yield", 60000.0)),
+                Fy = Py.ToDouble(CheckUtil.Get(steel, "Yield", 60000.0)), VsRoofAlways = true, VsAsLoaded = true,
             };
         }
 
@@ -323,6 +341,23 @@ namespace PrecastSolver.Checks
             return a.D("As") > b.D("As");
         }
 
+        /// <summary>One load case's part of the service reaction Vs of a combination. The dead cases always; the others when
+        /// the combination's factor is non-zero, with the factor's sign (a "-E" combination takes the seismic reaction
+        /// off). Eriksson (.ebf imports, README "Bearing design"): the roof reaction in every combination
+        /// (vs_roof_always), and the cases as loaded whatever the sign of their factor - a user combination with a
+        /// negative wind, live, roof or seismic factor still adds that reaction - the seismic reaction reversed in the
+        /// -E twins only (vs_as_loaded; r4 holdouts "T-Spandrel HO4 / HO7").</summary>
+        static double VsTerm(Options opts, string kase, double factor, double reaction, bool dead, string label)
+        {
+            if (dead || (kase == "R" && opts.VsRoofAlways))
+                return reaction;
+            if (factor == 0)
+                return 0.0;
+            if (opts.VsAsLoaded)
+                return kase == "E" && label.EndsWith(Model.SeismicTwinSuffix, StringComparison.Ordinal) ? -reaction : reaction;
+            return factor > 0 ? reaction : -reaction;
+        }
+
         /// <summary>Bearing design at both supports for every included strength combination. Returns
         /// {"start": {"rows": [...], "governing": row}, "end": {...}, "b": .., "h": ..}.</summary>
         public static PyDict Run(DoubleTeeSolver solver, PyDict res, Options opts)
@@ -350,8 +385,7 @@ namespace PrecastSolver.Checks
                     Vu /= n;
                     foreach (var k in dead) VuSus += f[k] * CheckUtil.Item(R[k], i);
                     VuSus /= n;
-                    // service reaction: the dead cases always, the others when the combination includes them
-                    foreach (var k in cases) if (f[k] != 0 || dead.Contains(k)) Vs += CheckUtil.Item(R[k], i);
+                    foreach (var k in cases) Vs += VsTerm(opts, k, f[k], CheckUtil.Item(R[k], i), dead.Contains(k), cb.Label);
                     Vs /= n;
                     rows.Add(Design(opts, pad, Vu, VuSus, Vs, fc, bs, hs, cb.Label));
                 }

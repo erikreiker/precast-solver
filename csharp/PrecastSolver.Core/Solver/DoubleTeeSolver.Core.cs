@@ -54,6 +54,8 @@ namespace PrecastSolver
         public double H { get; private set; }
         /// <summary>Top of the topping (= H when untopped).</summary>
         public double Hc { get; private set; }
+        /// <summary>self.top_strand: per strand, it lies in the composite topping (in place only; README 24).</summary>
+        public List<bool> TopStrand { get; private set; } = new List<bool>();
         public double VsRatio { get; private set; }
         public double PerFoot { get; private set; }
         public double WSw { get; private set; }
@@ -82,6 +84,8 @@ namespace PrecastSolver
         internal List<(MildBar, double)> LastBarStress = new List<(MildBar, double)>();
         /// <summary>self._last_Icr</summary>
         internal double LastIcr;
+        /// <summary>self._last_crack_face: the cracked face of the last cracked_point ("bottom" / "top"; null uncracked).</summary>
+        internal string? LastCrackFace;
         /// <summary>self._last_dfps = max(dfps): the (delta fps, x) pair with the largest delta fps.</summary>
         internal (double, double) LastDfps;
         /// <summary>self._last_cracked_fraction (null = never set)</summary>
@@ -184,7 +188,7 @@ namespace PrecastSolver
                 if (!cb.Include)
                     continue;
                 out_.Add(cb);
-                if (Pattern && DGet(cb.Factors, "L") != 0)
+                if (Pattern && DGet(cb.Factors, "L") != 0 && SpanPatternDiffers())
                 {
                     foreach (var (case_, tag) in new[] { ("Lspan", "live on span"), ("Lovh", "live on overhangs") })
                         out_.Add(new LoadCombination($"{cb.Label} ({tag})", RenameFactor(cb.Factors, "L", case_)));
@@ -200,6 +204,27 @@ namespace PrecastSolver
                 }
             }
             return out_;
+        }
+
+        bool? _spanPattern;
+
+        /// <summary>The span / overhang live-load patterns are run only where both keep some live load: live load L
+        /// on the span and on an overhang. Otherwise one of them is the full live load and the other none, and
+        /// Eriksson does not repeat the combination (as the torsion patterns, README item 29): "T-Spandrel R4-06"
+        /// (bearings 18 / 6 in, every live point load on the span) has 3 strength combinations and 3 bearing
+        /// results, not 7.</summary>
+        bool SpanPatternDiffers()
+        {
+            if (_spanPattern == null)
+            {
+                bool Loaded(string case_)
+                {
+                    var ld = CaseLoading(case_);
+                    return ld.Segments.Count > 0 || ld.Points.Count > 0 || ld.Moments.Count > 0;
+                }
+                _spanPattern = Loaded("Lspan") && Loaded("Lovh");
+            }
+            return _spanPattern.Value;
         }
 
         /// <summary>f = dict(factors); f[to] = f.pop(from): the renamed key goes to the end (Python dict order).</summary>
@@ -255,6 +280,18 @@ namespace PrecastSolver
             NcGross = Geom.Section().Props();
             _secCache.Clear();
             Draped = dt.Strands.Any(s => s.Profile != null && s.Profile.Count > 0);
+            H = Geom.Ymax;   // top of the precast (y = 0 at its bottom)
+            var hs = new List<double> { H };
+            foreach (var p in TopPolys) foreach (var q in p) hs.Add(q.Item2);
+            Hc = Py.Max(hs);
+            // strands in the composite topping (criteria.topping_strands = "inplace", .ebf imports; README 24): in
+            // the composite section and the in-place stage only, not in the precast's
+            TopStrand = dt.Strands.Select(s =>
+            {
+                double ys = s.Y;
+                foreach (var q in s.Profile ?? new List<(double, double)>()) ys = PMax(ys, q.Item2);
+                return InTopping(ys);
+            }).ToList();
             (Nc, Comp) = Transformed(Enumerable.Range(0, dt.Strands.Count).ToList(), dt.Length / 2);
             if (HasTopping)
             {
@@ -265,10 +302,6 @@ namespace PrecastSolver
             }
             else
                 CompGross = NcGross;
-            H = Geom.Ymax;   // top of the precast (y = 0 at its bottom)
-            var hs = new List<double> { H };
-            foreach (var p in TopPolys) foreach (var q in p) hs.Add(q.Item2);
-            Hc = Py.Max(hs);
             // V/S for shrinkage: solid outline (voids ignored, as Eriksson) over the outer perimeter
             double solidArea = Py.Sum(Geom.Solids.Select(p => Section.PolygonTerms(p).A));
             VsRatio = Py.Div(solidArea, Geom.Perimeter());
@@ -313,6 +346,10 @@ namespace PrecastSolver
             {
                 foreach (var p in TopPolys)
                     nct.AddPolygon(p, NTop);
+                // steel in the topping (above the precast): in the composite section only, displacing topping
+                // concrete, (E / Ec - n_top) A (Eriksson's CompositeTransformed; README 24, 30)
+                foreach (var (y, a, E, xs) in ToppingSteel(key, x))
+                    nct.AddPoint(y, a, E / Ec - NTop, xs);
                 cp = props(nct);
             }
             else
@@ -321,7 +358,25 @@ namespace PrecastSolver
             return (nc, cp);
         }
 
-        /// <summary>Transformed precast section at x: the strands in `key` and the bonded bars at (n - 1) A.</summary>
+        /// <summary>Height y lies above the precast, in a composite topping (or its haunch).</summary>
+        public bool InTopping(double y) => HasTopping && y > H + 1e-9;
+
+        /// <summary>(y, area, E, x) of the strands in `key` and the bonded bars at x that lie in the topping.</summary>
+        internal List<(double Y, double A, double E, double X)> ToppingSteel(IList<int> key, double x)
+        {
+            var dt = Dt;
+            var out_ = new List<(double, double, double, double)>();
+            foreach (var i in key)
+                if (TopStrand[i])
+                    out_.Add((dt.Strands[i].YAt(x), dt.Strands[i].Area, Eps, dt.Strands[i].X));
+            foreach (var i in BarsAt(x))
+                if (InTopping(dt.Bars[i].Y))
+                    out_.Add((dt.Bars[i].Y, dt.Bars[i].Area, BarSteel(dt.Bars[i]).Es, dt.Bars[i].X));
+            return out_;
+        }
+
+        /// <summary>Transformed precast section at x: the strands in `key` and the bonded bars at (n - 1) A (steel in the
+        /// topping is not part of the precast: _transformed adds it to the composite section).</summary>
         internal Section NcSection(IList<int> key, double x)
         {
             var dt = Dt;
@@ -329,14 +384,31 @@ namespace PrecastSolver
             foreach (var i in key)
             {
                 var s = dt.Strands[i];
-                nct.AddPoint(s.YAt(x), s.Area, Eps / Ec - 1.0, s.X);
+                if (!TopStrand[i])
+                    nct.AddPoint(s.YAt(x), s.Area, Eps / Ec - 1.0, s.X);
             }
             foreach (var i in BarsAt(x))   // bonded mild steel is transformed too (Eriksson's reinforcement transformation)
             {
                 var b = dt.Bars[i];
-                nct.AddPoint(b.Y, b.Area, BarSteel(b).Es / Ec - 1.0, b.X);
+                if (!InTopping(b.Y))
+                    nct.AddPoint(b.Y, b.Area, BarSteel(b).Es / Ec - 1.0, b.X);
             }
             return nct;
+        }
+
+        /// <summary>The strand is in the section at x: at or past its debond point at both ends (a strand exactly at
+        /// its debond point counts, README item 17). criteria.debond_point_test = "fraction" (Eriksson Beam,
+        /// .ebf imports): the test on x/L in floating point, x/L >= ds/L and x/L &lt;= 1 - de/L - at an end debond
+        /// point whose fraction (L - de)/L rounds above 1 - de/L the strand is out of the section ("T-L Beam
+        /// R4-03": 60 in debonding of a 58 ft member, x/L = 636/696).</summary>
+        public bool PastDebond(Strand s, double x)
+        {
+            if (C.DebondPointTest == "fraction")
+            {
+                double xf = x / L;
+                return xf >= s.DebondStart / L && xf <= 1.0 - s.DebondEnd / L;
+            }
+            return PMin(x - s.DebondStart, L - x - s.DebondEnd) > -1e-9;
         }
 
         internal List<int> BondedKey(double x)
@@ -344,8 +416,7 @@ namespace PrecastSolver
             var key = new List<int>();
             for (int i = 0; i < Dt.Strands.Count; i++)
             {
-                var s = Dt.Strands[i];
-                if (PMin(x - s.DebondStart, L - x - s.DebondEnd) > -1e-9)
+                if (PastDebond(Dt.Strands[i], x))
                     key.Add(i);
             }
             if (key.Count == 0)
@@ -580,7 +651,15 @@ namespace PrecastSolver
                 var (s0, s1) = shp.StemX();
                 W = shp.FlangeWidth; Hs = shp.Height; bw = shp.StemWidth;
                 var sides = new List<(double a, double t)> { (s0, shp.FlangeLeftThickness), (W - s1, shp.FlangeRightThickness) };
-                ledges = sides.Where(at => at.a > 1e-9 && at.t > 1e-9).ToList();
+                var own = C.TorsionXxyLedges;
+                if (own != null && own.Count > 0)
+                {
+                    // Eriksson's ledges on the file's flange (.ebf imports, README 31): signed, a stem standing out
+                    // beyond the flange leaves a ledge of negative width on that side, still a ledge with a thickness
+                    sides = own.Select(p => (p.Item1, p.Item2)).ToList();
+                    W = bw + Py.Sum(sides.Select(at => at.a));
+                }
+                ledges = sides.Where(at => Math.Abs(at.a) > 1e-9 && at.t > 1e-9).ToList();
                 // a protrusion without thickness is no ledge: not in the bottom flange of split (2) either
                 W -= Py.Sum(sides.Where(at => at.a > 1e-9 && at.t <= 1e-9).Select(at => at.a));
             }
@@ -595,8 +674,9 @@ namespace PrecastSolver
                 return (xxy, cores);
             if (ledges.Count > 0)
             {
-                // (1) the full-height stem (above) and each ledge's protrusion
-                double split_stem = xxy + Py.Sum(ledges.Select(at => Rect(at.a, at.t)));
+                // (1) the full-height stem (above) and each ledge's protrusion; a negative one (torsion_xxy_ledges)
+                // by Eriksson's min(a, t)^2 max(a, t) = a^2 t
+                double split_stem = xxy + Py.Sum(ledges.Select(at => at.a > 0 ? Rect(at.a, at.t) : at.a * at.a * at.t));
                 // (2) the bottom flange over the full width up to the (thinner) ledge's top and the stem above it;
                 // with unequal ledges the rest of the taller one is a rectangle of its own - left out by Eriksson
                 double t0 = Py.Min(ledges.Select(at => at.t));
@@ -618,9 +698,24 @@ namespace PrecastSolver
 
         // ------------------------------------------------------------ strands along the member
 
+        /// <summary>self._lt_peak: set only inside prestress_state's transfer-length passes with criteria.lt_iteration =
+        /// "eriksson".</summary>
+        internal bool _ltPeak = false;
+
         /// <summary>Fraction of the strand's effective prestress at x (transfer length lt, doubled if debonded).</summary>
         public double BondFraction(Strand s, double x, double lt)
         {
+            if (_ltPeak && (s.DebondStart > 0 || s.DebondEnd > 0))
+            {
+                // Eriksson's transfer-length passes (README item 34): a debonded strand present at x counts at its
+                // peak fraction, the one at the centre of its bonded length (its midspan fraction when its
+                // debonding is equal at both ends)
+                if (!Present(s, x))
+                    return 0.0;
+                double tp = lt * C.DebondDevMultiplier;
+                double dp = 0.5 * (L - s.DebondStart - s.DebondEnd);
+                return tp <= 0 || dp >= tp ? 1.0 : dp / tp;
+            }
             double out_ = 1.0;
             for (int k = 0; k < 2; k++)
             {
@@ -662,12 +757,14 @@ namespace PrecastSolver
         public (double P, double Ycg) StrandForce(double x, double fs, double lt) => StrandForce(x, Each(fs), Each(lt));
 
         /// <summary>Vertical component of the prestress of draped strands at x (lb), positive when it acts
-        /// upward (strands rising toward the ends: it opposes the shear from gravity load).</summary>
-        public double VerticalPrestress(double x, IList<double> fs, IList<double> lt, int side = +1)
+        /// upward (strands rising toward the ends: it opposes the shear from gravity load). xr: the station's
+        /// own fraction x/L, for criteria.drape_slope_tie = "fraction" (Eriksson's segment choice, README 35).</summary>
+        public double VerticalPrestress(double x, IList<double> fs, IList<double> lt, int side = +1, double? xr = null)
         {
             double Vp = 0.0;
             if (!Draped)
                 return 0.0;
+            bool byFraction = xr != null && C.DrapeSlopeTie == "fraction";
             int n = Math.Min(Dt.Strands.Count, Math.Min(fs.Count, lt.Count));
             for (int i = 0; i < n; i++)
             {
@@ -677,7 +774,8 @@ namespace PrecastSolver
                 {
                     // force along the strand pulls toward both ends; the net upward push on the concrete
                     // left of x is -P dy/dx
-                    Vp += -s.Area * fs[i] * f * s.SlopeAt(x, side);
+                    double slope = byFraction ? s.SlopeAtFraction(xr!.Value, L) : s.SlopeAt(x, side);
+                    Vp += -s.Area * fs[i] * f * slope;
                 }
             }
             return Vp;
@@ -754,9 +852,18 @@ namespace PrecastSolver
             return lam >= 1.0 - 1e-12 ? 1.0 : 0.75;
         }
 
-        public double BarLd(MildBar b, double fc, string anchor = "straight", bool initial = false)
+        /// <summary>Development length (in): ACI 25.4.2.3 with (cb + Ktr)/db = 2.5, psi_t = 1.3 for bars with
+        /// more than 12 in of concrete cast below them, psi_s = 0.8 for No. 6 and smaller -- as Eriksson;
+        /// hooked (25.4.3) and headed (25.4.4) ends develop over ldh / ldt (a mechanical end needs no length:
+        /// bar_developed). A bar in the composite topping is developed in the topping's concrete: its f'c (and
+        /// lambda), psi_t from the topping concrete cast below it (README 30). at: the bar end (b.start or b.end,
+        /// in) the length is measured from - with criteria.bar_cover = "section" its cb comes from the bars
+        /// present there (_bar_cover; None: the start).</summary>
+        public double BarLd(MildBar b, double fc, string anchor = "straight", bool initial = false, double? at = null)
         {
-            double lam = DevLambda(initial);
+            bool top = InTopping(b.Y);
+            double lam;
+            (fc, lam) = DevConcrete(b, fc, initial);
             double fy = BarSteel(b).Fy;
             double sq = PMin(Math.Sqrt(fc), 100.0);          // ACI 25.4.1.4
             double db = b.Diameter;
@@ -764,18 +871,24 @@ namespace PrecastSolver
                 return PMax(PMax(fy / (50.0 * lam * sq) * db, 8 * db), 6.0);
             if (anchor == "headed")
                 return PMax(PMax(0.016 * fy / sq * db, 8 * db), 6.0);
-            double psi_t = b.Y - Geom.Ymin > 12.0 ? 1.3 : 1.0;
+            double psi_t;
+            if (top)
+                psi_t = Shapes.DepthBelow(TopPolys, new List<List<(double, double)>>(), b.X, b.Y) > 12.0 ? 1.3 : 1.0;
+            else
+                psi_t = b.Y - Geom.Ymin > 12.0 ? 1.3 : 1.0;
             double psi_s = db <= 0.75 + 1e-6 ? 0.8 : 1.0;
             double K = 2.5;
-            var cover = BarCoverOf(b);
+            var cover = BarCoverOf(b, at);
             if (cover != null)
             {
                 // criteria.bar_cover = "section" (Eriksson, README 20): this bar's own cb (distance to the nearest
-                // precast surface) with (cb + Ktr)/db kept within 1.0 .. 2.5, psi_t = 1.3 only with more than
-                // 12 in of concrete directly below it
-                var (cb, below) = cover.Value;
+                // precast surface, at most half the clear spacing to its neighbours at this bar end), psi_t = 1.3
+                // only with more than 12 in of concrete directly below it, and the shorter of ACI 25.4.2.3
+                // ((cb + Ktr)/db up to 2.5) and ACI Table 25.4.2.2 (K 1.5 where the clear spacing is at least 2 db
+                // and the clear cover at least db, else 1.0)
+                var (cb, below, kTable) = cover.Value;
                 psi_t = below > 12.0 ? 1.3 : 1.0;
-                K = PMin(2.5, PMax(1.0, cb / db));
+                K = PMin(2.5, PMax(kTable, cb / db));
             }
             double ld = 0.075 * fy * psi_t * psi_s / (lam * sq * K) * db * C.MildDevMultiplier;
             // mesh wires with known cross-wire spacing s develop over two cross wires: ld = max(ACI, 2 s, 8 in)
@@ -786,20 +899,65 @@ namespace PrecastSolver
             return PMax(ld, 12.0);
         }
 
-        readonly Dictionary<(double, double), (double, double)?> _barCoverCache = new Dictionary<(double, double), (double, double)?>();
+        readonly Dictionary<(double, double, double, string, double, double, double), (double, double, double)?> _barCoverCache =
+            new Dictionary<(double, double, double, string, double, double, double), (double, double, double)?>();
 
-        /// <summary>(cb, concrete height below the bar) of a bar inside the precast section, when
-        /// criteria.bar_cover = "section"; None otherwise (or for a bar outside the precast).</summary>
-        internal (double Cb, double Below)? BarCoverOf(MildBar b)
+        /// <summary>self._neighbour_bars: the member's bars, those in the topping too, for a precast_solver's bar cover
+        /// (getattr default None).</summary>
+        internal List<MildBar>? NeighbourBars;
+
+        /// <summary>(cb, concrete height below the bar, K of ACI Table 25.4.2.2) of a bar inside the concrete for its
+        /// development from the bar end at `at` (in; None: its start), when criteria.bar_cover = "section"; None
+        /// otherwise (or for a bar outside the concrete). Eriksson (README item 20): cb is the distance from the
+        /// bar centre to the nearest concrete surface or half the clear distance to the nearest other bar or mesh
+        /// wire present at that bar end (o.start &lt;= at &lt;= o.end, a bar ending or starting just there included),
+        /// whichever is less (strands do not count) - a bar's two ends can differ; the table's K-equivalent is 1.5
+        /// where that clear spacing is at least 2 db and the clear cover at least db, else 1.0. A bar in the
+        /// composite topping: its surface distance and the concrete below it within the topping (and haunch)
+        /// alone - its interface with the precast is a surface (Eriksson: probes "PR DT bars topping6 y33 / y37",
+        /// README 30). A mesh wire is developed on its cover alone (no neighbour; it still counts as a neighbour of
+        /// the bars; README 39).</summary>
+        internal (double Cb, double Below, double KTable)? BarCoverOf(MildBar b, double? at = null)
         {
             if (C.BarCover != "section")
                 return null;
-            var key = (b.X, b.Y);
+            double at_ = at ?? b.Start;
+            var key = (b.X, b.Y, b.Diameter, b.Kind, b.Start, b.End, at_);
             if (!_barCoverCache.TryGetValue(key, out var v))
             {
                 var g = Geom;
-                if (Shapes.InConcrete(g.Solids, g.Voids, b.X, b.Y))
-                    v = (Shapes.SurfaceDistance(g.Solids, g.Voids, b.X, b.Y), Shapes.DepthBelow(g.Solids, g.Voids, b.X, b.Y));
+                List<List<(double, double)>>? polys, voids;
+                if (InTopping(b.Y) && Shapes.InConcrete(TopPolys, new List<List<(double, double)>>(), b.X, b.Y))
+                {
+                    polys = TopPolys; voids = new List<List<(double, double)>>();
+                }
+                else if (Shapes.InConcrete(g.Solids, g.Voids, b.X, b.Y))
+                {
+                    polys = g.Solids; voids = g.Voids;
+                }
+                else
+                {
+                    polys = null; voids = null;
+                }
+                if (polys != null)
+                {
+                    double surface = Shapes.SurfaceDistance(polys, voids!, b.X, b.Y);
+                    double clear = double.PositiveInfinity;
+                    // the neighbours: the member's bars, those in the topping too even before it is cast
+                    // (precast_solver's _neighbour_bars; README 20); none for a mesh wire (README 39)
+                    var others = b.Kind != "mesh"
+                        ? (NeighbourBars != null && NeighbourBars.Count > 0 ? NeighbourBars : Dt.Bars)
+                        : new List<MildBar>();
+                    foreach (var o in others)
+                    {
+                        double dist = Py.Hypot(o.X - b.X, o.Y - b.Y);
+                        if (dist > 1e-6 && o.Start - 1e-6 <= at_ && at_ <= o.End + 1e-6)
+                            clear = PMin(clear, dist - b.Diameter / 2 - o.Diameter / 2);
+                    }
+                    double db = b.Diameter;
+                    double kTable = clear >= 2 * db - 1e-9 && surface - db / 2 >= db - 1e-9 ? 1.5 : 1.0;
+                    v = (PMin(surface, clear / 2), Shapes.DepthBelow(polys, voids!, b.X, b.Y), kTable);
+                }
                 else
                     v = null;
                 _barCoverCache[key] = v;
@@ -807,19 +965,82 @@ namespace PrecastSolver
             return v;
         }
 
-        /// <summary>Fraction of the bar's yield force that can develop at x (linear over ld from each bar end).</summary>
-        public double BarDeveloped(MildBar b, double x, double fc, bool initial = false)
+        /// <summary>(f'c, lambda) a bar develops in: the given f'c with dev_lambda, or - a bar in the composite topping
+        /// (README 30) - the topping concrete's f'c and lambda (0.75 for any lightweight topping).</summary>
+        internal (double Fc, double Lam) DevConcrete(MildBar b, double fc, bool initial = false)
         {
+            if (InTopping(b.Y))
+            {
+                var tc = Dt.Topping.Concrete;
+                return (tc.Fc, tc.LightweightLambda >= 1.0 - 1e-12 ? 1.0 : 0.75);
+            }
+            return (fc, DevLambda(initial));
+        }
+
+        /// <summary>Compression development length (in) of a deformed bar or wire, ACI 318-14 25.4.9.2:
+        /// max(0.02 fy / (lam sqrt(f'c)), 0.0003 fy) db x mild_dev_multiplier, at least 8 in (25.4.9.1), with
+        /// psi_r = 1.0 and lam = 0.75 for any lightweight concrete (as 25.4.2.4). Eriksson's AsCompression of
+        /// partly developed top bars is exactly this (README item 37). A bar in the composite topping develops
+        /// in the topping's concrete, the multiplier included (holdout "HO LB SLW mult1.3 bars": 0.37 % high in
+        /// phiMn without it; README 30).</summary>
+        public double BarLdc(MildBar b, double fc)
+        {
+            double lam;
+            (fc, lam) = DevConcrete(b, fc);
+            double fy = BarSteel(b).Fy;
+            double sq = PMin(Math.Sqrt(fc), 100.0);          // ACI 25.4.1.4
+            double ld = PMax(0.02 * fy / (lam * sq), 0.0003 * fy) * b.Diameter * C.MildDevMultiplier;
+            return PMax(ld, 8.0);
+        }
+
+        /// <summary>Fraction of the bar's yield force that can develop at x (linear over ld from each bar end, each
+        /// end's ld with that end's neighbours).
+        /// compression: the bar lies in the flexural compression zone - with criteria.bar_dev_compression
+        /// "aci" / "eriksson" it develops over ldc (ACI 25.4.9; hooks and heads do not help, 25.4.1.2), except
+        /// that "eriksson" counts a bar with a hooked start fully developed from max(0.8 x 0.02 fy/(lam sqrt(f'c))
+        /// db x mild_dev_multiplier, 8 db, 6 in) past that start (Eriksson Beam; its end hook is not counted;
+        /// README item 37). "tension" (default): the tension development length, as a bar in tension.
+        /// A mechanically anchored end ("mechanical": a device developing fy, ACI 25.4.5.1) develops the bar
+        /// fully from the bar end, in tension and compression, at release and in service (Eriksson's
+        /// MechanicallyAnchored the same; README item 37).</summary>
+        public double BarDeveloped(MildBar b, double x, double fc, bool initial = false, bool compression = false)
+        {
+            string mode = compression ? C.BarDevCompression : "tension";
             double out_ = 1.0;
             for (int k = 0; k < 2; k++)
             {
                 double d = k == 0 ? x - b.Start : b.End - x;
                 string anchor = k == 0 ? b.StartAnchor : b.EndAnchor;
+                bool start = k == 0;
                 if (d < -1e-9)
                     return 0.0;
-                out_ = PMin(out_, d / BarLd(b, fc, anchor, initial));
+                if (anchor == "mechanical")
+                    continue;
+                if (mode == "tension")
+                {
+                    // each end's ld with that end's neighbours (README 20)
+                    out_ = PMin(out_, d / BarLd(b, fc, anchor, initial, start ? b.Start : b.End));
+                }
+                else if (!(mode == "eriksson" && start && anchor == "hook"
+                           && d >= HookFullCompression(b, fc) - 1e-9))
+                    out_ = PMin(out_, d / BarLdc(b, fc));
             }
             return PMax(0.0, PMin(1.0, out_));
+        }
+
+        /// <summary>Eriksson Beam: the length past a hooked bar start from which the bar counts fully developed in
+        /// compression - max(0.8 x 0.02 fy/(lam sqrt(f'c)) db x mild_dev_multiplier, 8 db, 6 in): ACI 318-14
+        /// 25.4.3.1's ldh with a 0.8 factor (Table 25.4.3.2's psi_r) and its minimums (8 db governs only where
+        /// fy &lt; 500 lam sqrt(f'c), not probed; probed: #3 / #5 / #8, f'c 3000 / 6000, sand-lightweight,
+        /// multiplier 1.5; README item 37). A bar in the composite topping: the topping's concrete (README 30;
+        /// not probed with a hook).</summary>
+        double HookFullCompression(MildBar b, double fc)
+        {
+            double lam;
+            (fc, lam) = DevConcrete(b, fc);
+            double fy = BarSteel(b).Fy;
+            double sq = PMin(Math.Sqrt(fc), 100.0);
+            return PMax(PMax(0.8 * 0.02 * fy / (lam * sq) * b.Diameter * C.MildDevMultiplier, 8.0 * b.Diameter), 6.0);
         }
 
         List<(double Lo, double Hi, bool HiOpen, double Rate)>? _stSpans;

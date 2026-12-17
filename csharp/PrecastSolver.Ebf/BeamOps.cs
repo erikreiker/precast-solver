@@ -1,4 +1,4 @@
-﻿// beam.py: the operation registry (OPS, filled by the @op decorator in definition order) and schema().
+// beam.py: the operation registry (OPS, filled by the @op decorator in definition order) and schema().
 // Each entry carries what Python reads from the method's signature (parameter names, annotation type names,
 // defaults) and from the decorator (description, parameter help), and an invoker that calls the C# method.
 using System;
@@ -111,7 +111,7 @@ namespace PrecastSolver.Ebf
                + "from the right edge; center_stem=true makes an inverted tee); a constant-width topping that matched the "
                + "old flange width follows it; flange mesh of a tee stays the same distance below the top and stem mesh "
                + "moves with its stem; the stored end sections are synced. Returns check() warnings about steel now "
-               + "outside the concrete.",
+               + "outside the concrete or above the precast (in the topping).",
                new[] { R("dims", D_) },
                (b, a) => b.SetSection(a[0]).Cast<object?>().ToList(),
                ("dims", "dimension name -> value, e.g. {'stem_height_in': 26, 'flange_width_in': 120}"));

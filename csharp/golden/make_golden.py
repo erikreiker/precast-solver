@@ -2,7 +2,7 @@
 
     python csharp\\golden\\make_golden.py
 
-For each input (131 verification .ebf cases, 6 templates, samples\\*.json, each product's template) writes
+For each input (166 verification .ebf cases, 6 templates, samples\\*.json, each product's template) writes
 csharp\\golden\\out\\<name>.json:
     {"input": <file name>, "open": open_file(...), "validate": ..., "preview": ..., "analyze": ...,
      "loadtable": ... (samples only)}

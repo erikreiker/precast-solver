@@ -65,22 +65,27 @@ namespace PrecastSolver
                 return (0.0, PyDict.Of("fps", 0.0, "c", 0.0, "phi", C.PhiFlexure, "dp", 0.0, "Mn", 0.0));
             double phi_t = C.PhiFlexure;
             // bonded bars and mesh wires: elastic-plastic, force limited by development (area x fraction)
-            var bars = new List<(MildBar b, double d, double k)>();
+            // (bar, depth, developed fraction in tension, in compression: criteria.bar_dev_compression, README 37;
+            // topping bars too, in the topping's concrete: probes "T-Inverted T topping bars haunch" and "PR IT stem
+            // bars y33 compression", README 30)
+            var bars = new List<(MildBar b, double d, double k, double kc)>();
             foreach (var bi in BarsAt(x))
             {
                 var b = dt.Bars[bi];
                 if (b.UseForFlexure)
-                    bars.Add((b, Htot - b.Y, BarDeveloped(b, x, fc_pre)));
+                    bars.Add((b, Htot - b.Y, BarDeveloped(b, x, fc_pre), BarDeveloped(b, x, fc_pre, compression: true)));
             }
 
             bool displaced = C.CompZoneSteel == "eriksson";
 
-            // (F, F d) of the bars in equilibrium, Eriksson's displaced-concrete reduction included.
+            // (F, F d) of the bars in equilibrium, Eriksson's displaced-concrete reduction included (over
+            // the developed area, as the bar's own stress: README 37).
             (double, double) BarForces(double c)
             {
                 double F = 0.0, Fm = 0.0;
-                foreach (var (b, d, k) in bars)
+                foreach (var (b, d, kt, kc) in bars)
                 {
+                    double k = d < c ? kc : kt;
                     var st = BarSteel(b);
                     double f = PMax(-st.Fy, PMin(st.Fy, st.Es * C.Ecu * (d - c) / c));
                     if (displaced && d < c)
@@ -166,7 +171,7 @@ namespace PrecastSolver
             double Mn = Tme_ + Fm_ - (Te_ + F_) * yc;
             // depth of the tension reinforcement force (strands + bars in tension), used for shear d
             var tb = new List<(double f, double d)>();
-            foreach (var (b, d, k) in bars)
+            foreach (var (b, d, k, _) in bars)
                 if (d > cN)
                     tb.Add((b.Area * k * PMin(BarSteel(b).Fy, BarSteel(b).Es * C.Ecu * (d - cN) / cN), d));
             double Ft = Py.Sum(tb.Select(t => t.f));
@@ -181,7 +186,7 @@ namespace PrecastSolver
             double d_t = T_ + Ft != 0 ? (Tm_ + Py.Sum(tb.Select(t => t.f * t.d))) / (T_ + Ft) : dp_;
             // tension-controlled check on the extreme tension steel
             var dExt = strands.Select(t => t.dp).ToList();
-            foreach (var (b, d, k) in bars)
+            foreach (var (b, d, k, _) in bars)
                 if (k > 0 && d > cN) dExt.Add(d);
             double dt_ext = Py.Max(dExt);
             double eps_t = C.Ecu * (dt_ext - cN) / cN;
@@ -191,7 +196,7 @@ namespace PrecastSolver
             double aps = Py.Sum(strands.Select(t => t.s.Area));
             double ap_dev = DevelopedArea(strands, fse_dev, lt);
             double As_t = Py.Sum(bars.Where(t => t.d > cN).Select(t => t.b.Area * t.k));
-            double As_c = Py.Sum(bars.Where(t => t.d <= cN).Select(t => t.b.Area * t.k));
+            double As_c = Py.Sum(bars.Where(t => t.d <= cN).Select(t => t.b.Area * t.kc));
             return (phi_ * Mn, PyDict.Of("Mn", Mn, "fps", Py.Div(T_, aps), "fps_max", fpsMax_, "c", cN, "a", aBlk, "phi", phi_,
                                          "dp", dp_, "T", T_,
                                          "Ap_dev", ap_dev, "fps_dev", ap_dev > 0 ? T_ / ap_dev : 0.0,
@@ -282,12 +287,13 @@ namespace PrecastSolver
                     strands.Add((i, s, s.YAt(x) - y0, PMin(x - s.DebondStart, L - x - s.DebondEnd)));
             }
             strands = strands.Where(t => t.d_end > 0 && fse_x[t.i] > 0).ToList();
-            var bars = new List<(MildBar b, double d, double k)>();
+            // (bar, depth from the bottom, developed fraction in tension, in compression: README 37)
+            var bars = new List<(MildBar b, double d, double k, double kc)>();
             foreach (var bi in BarsAt(x))
             {
                 var b = dt.Bars[bi];
                 if (b.UseForFlexure)
-                    bars.Add((b, b.Y - y0, BarDeveloped(b, x, fc)));
+                    bars.Add((b, b.Y - y0, BarDeveloped(b, x, fc), BarDeveloped(b, x, fc, compression: true)));
             }
             if (strands.Count == 0 && bars.Count == 0)
                 return (0.0, PyDict.Of("Mn", 0.0, "c", 0.0, "phi", C.PhiFlexure, "dp", 0.0));
@@ -312,8 +318,9 @@ namespace PrecastSolver
                     Tme += s.Area * fe * d;
                 }
                 double F = 0.0, Fm = 0.0;
-                foreach (var (b, d, k) in bars)
+                foreach (var (b, d, kt, kc) in bars)
                 {
+                    double k = d < c ? kc : kt;
                     var st = BarSteel(b);
                     double fb = PMax(-st.Fy, PMin(st.Fy, st.Es * C.Ecu * (d - c) / c));
                     if (displaced && d < c)
@@ -341,7 +348,7 @@ namespace PrecastSolver
             var (T_, Tm_, phi, F_, Fm_, _, yc, Te_, Tme_) = State(cN);
             double Mn = Tme_ + Fm_ - (Te_ + F_) * yc;
             var tb = new List<(double f, double d)>();
-            foreach (var (b, d, k) in bars)
+            foreach (var (b, d, k, _) in bars)
                 if (d > cN)
                     tb.Add((b.Area * k * PMin(BarSteel(b).Fy, BarSteel(b).Es * C.Ecu * (d - cN) / cN), d));
             double Ft = Py.Sum(tb.Select(t => t.f));
@@ -355,7 +362,8 @@ namespace PrecastSolver
             double ap_dev = DevelopedArea(strands, fse_dev, lt);
             return (-phi * Mn, PyDict.Of("Mn", -Mn, "c", cN, "phi", phi, "dp", T_ != 0 ? Tm_ / T_ : 0.0, "d_tension", d_t, "T", T_,
                                          "fps", aps != 0 ? T_ / aps : 0.0, "Ap_dev", ap_dev, "fps_dev", ap_dev > 0 ? T_ / ap_dev : 0.0,
-                                         "As", Py.Sum(bars.Where(t => t.d > cN).Select(t => t.b.Area * t.k))));
+                                         "As", Py.Sum(bars.Where(t => t.d > cN).Select(t => t.b.Area * t.k)),
+                                         "As_comp", Py.Sum(bars.Where(t => t.d <= cN).Select(t => t.b.Area * t.kc))));
         }
 
         /// <summary>(developed stress, phi, fps, phi weight per unit area, developed fraction of the area) of one

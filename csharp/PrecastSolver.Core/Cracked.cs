@@ -194,21 +194,29 @@ namespace PrecastSolver
     /// section (concrete above the axis, steel at Es/Ec, less the concrete it displaces above the axis)
     /// and the concrete stress follows from N - sum f0 A and M + sum f0 A y. The axis is found as
     /// Eriksson does, by bisection on c over [0, h] until the stress at the trial axis is below `tol`
-    /// (1 psi); the section and the stresses are those at the last trial axis.</summary>
+    /// (1 psi); the section and the stresses are those at the last trial axis.
+    ///
+    /// top=True (analyse; Eriksson's analysis at a hogging point): the mirror image - cracked where the
+    /// top is in tension, the concrete below the axis in compression, the steel displacing it there, c
+    /// (Eriksson's CompositeCracked Height there) the axis's height above the bottom plus the topping
+    /// depth of a topped member, the axis within the precast (README item 17).</summary>
     public sealed class TransformedCrackedSection
     {
         public List<(IList<List<(double, double)>> Solids, IList<List<(double, double)>> Voids, double W)> Regions { get; }
         public double Ybot { get; }
         public double Ytop { get; }
+        /// <summary>The tension face of the last analyse: "bottom", "top" or null.</summary>
+        public string? Face { get; private set; }
 
         public TransformedCrackedSection(List<(IList<List<(double, double)>> Solids, IList<List<(double, double)>> Voids, double W)> regions,
                                          double ybot, double ytop)
         {
             Regions = regions; Ybot = ybot; Ytop = ytop;
+            Face = null;
         }
 
-        /// <summary>Weighted A, Q, I (about y = 0) of the concrete above yna.</summary>
-        (double A, double Q, double I) Concrete(double yna)
+        /// <summary>Weighted A, Q, I (about y = 0) of the concrete above yna (below it with below=True).</summary>
+        (double A, double Q, double I) Concrete(double yna, bool below = false)
         {
             double A = 0.0, Q = 0.0, I = 0.0;
             foreach (var (solids, voids, w) in Regions)
@@ -217,7 +225,11 @@ namespace PrecastSolver
                 {
                     foreach (var p in polys)
                     {
-                        var c = yna > Py.Min(p.Select(q => q.Item2)) ? Shapes.Clip(p, yna, keepAbove: true) : p;
+                        List<(double, double)> c;
+                        if (below)
+                            c = yna < Py.Max(p.Select(q => q.Item2)) ? Shapes.Clip(p, yna, keepAbove: false) : p;
+                        else
+                            c = yna > Py.Min(p.Select(q => q.Item2)) ? Shapes.Clip(p, yna, keepAbove: true) : p;
                         if (c.Count >= 3)
                         {
                             var (a, q, i) = Section.PolygonTerms(c);
@@ -229,15 +241,17 @@ namespace PrecastSolver
             return (A, Q, I);
         }
 
-        /// <summary>(A, cy, I, sigma(y)) of the cracked transformed section with its neutral axis at yna.</summary>
+        /// <summary>(A, cy, I, sigma(y)) of the cracked transformed section with its neutral axis at yna (the
+        /// concrete above it in compression; below it with below=True).</summary>
         public (double A, double Cy, double I, Func<double, double> Sig) State(double yna, IList<(double Y, double A, double Ns, double F0, double Wd)> steel,
-                                                                                double N, double M)
+                                                                                double N, double M, bool below = false)
         {
-            var (A, Q, I) = Concrete(yna);
+            var (A, Q, I) = Concrete(yna, below);
             double Fs = 0.0, Ms = 0.0;
             foreach (var (y, a, ns, f0, wd) in steel)
             {
-                double w = a * (ns - (y >= yna ? wd : 0.0));
+                bool comp = below ? y <= yna : y >= yna;
+                double w = a * (ns - (comp ? wd : 0.0));
                 A = A + w; Q = Q + w * y; I = I + w * y * y;
                 Fs = Fs + f0 * a; Ms = Ms + f0 * a * y;
             }
@@ -249,17 +263,55 @@ namespace PrecastSolver
             return (A, cy, Ic, y => Nn / A_ - Mc * (y - cy) / Ic);
         }
 
-        /// <summary>Returns (cracked, depth c, A, cy, I, sigma(y)); not cracked when the whole section is in
-        /// compression (props of the uncracked transformed section, c above the height).</summary>
+        /// <summary>Returns (cracked, depth c, A, cy, I, sigma(y)); not cracked when the tension face is in
+        /// compression in the uncracked transformed section (props of that section, c above the height).
+        /// The tension face is the bottom; with top=True (a hogging point) the top: the mirror image,
+        /// the axis then by bisection on c over [top_offset, h] at the height c - top_offset above the
+        /// bottom (Eriksson's Height c; top_offset = the topping depth T of a topped member: the axis anywhere
+        /// in the precast, never in the topping), uncracked where an axis at the precast's top still has no
+        /// tension there (README item 17).
+        /// self.face: the cracked face ("bottom" / "top"), None when uncracked.</summary>
         public (bool Cracked, double C, double A, double Cy, double I, Func<double, double> Sig) Analyse(
-            IList<(double Y, double A, double Ns, double F0, double Wd)> steel, double N, double M, double tol = 1.0, int levels = 60)
+            IList<(double Y, double A, double Ns, double F0, double Wd)> steel, double N, double M, double tol = 1.0, int levels = 60,
+            bool top = false, double topOffset = 0.0)
         {
             double h = Ytop - Ybot;
             var (A, cy, I, sig) = State(Ybot - 1e-6, steel, N, M);
+            Face = null;
+            double c = 0.0;
+            if (top)
+            {
+                if (sig(Ytop) <= 0)
+                    return (false, h + 1e-6, A, cy, I, sig);
+                // the axis stays in the precast (c over [T, h]: yna from its bottom to its top); with no tension at
+                // an axis at the precast's top (the hogging tension in the topping alone) Eriksson's bisection runs
+                // to that end and the point is uncracked
+                double yh = Ytop - topOffset;
+                if (topOffset > 0 && State(yh, steel, N, M, below: true).Sig(yh) <= 0)
+                    return (false, h + 1e-6, A, cy, I, sig);
+                Face = "top";
+                double tlo = topOffset, thi = h;
+                for (int it = 0; it < levels; it++)
+                {
+                    c = 0.5 * (tlo + thi);
+                    double yna = Ybot + c - topOffset;
+                    (A, cy, I, sig) = State(yna, steel, N, M, below: true);
+                    if (I <= 1e-9 * Math.Pow(h, 4))
+                    {
+                        tlo = c;    // a trial axis at the bottom, below the steel (no section yet): higher
+                        continue;
+                    }
+                    double f = sig(yna);
+                    if (Math.Abs(f) < tol) break;
+                    if (f > 0) thi = c;    // tension at the trial axis: the axis is lower
+                    else tlo = c;
+                }
+                return (true, c, A, cy, I, sig);
+            }
             if (sig(Ybot) <= 0)
                 return (false, h + 1e-6, A, cy, I, sig);
+            Face = "bottom";
             double lo = 0.0, hi = h;
-            double c = 0.0;
             for (int it = 0; it < levels; it++)
             {
                 c = 0.5 * (lo + hi);
