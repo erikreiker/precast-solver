@@ -49,7 +49,7 @@ Input format: `json_input.py` docstring, `samples\*.json` (ft, in, psi, plf/psf)
 | Type (`section.type`) | Shape class | Eriksson equivalent | Notes |
 |---|---|---|---|
 | double tee / single tee | `DoubleTeeShape` | TBeamSection | any stem count, tapered stems |
-| inverted tee, l beam | `LedgerShape` | InvertedTSection | ledges, topping on a haunch |
+| inverted tee, l beam | `LedgerShape` | InvertedTSection | ledges, topping on a haunch; Eriksson's StemHeight is above the thinner ledge (item 31) |
 | spandrel | `SpandrelShape` | SpandrelSection | release and stripping checked in the flat casting position |
 | hollow core | `HollowCoreShape` | HollowCoreSection | elliptical or rectangular cores; Eriksson reports forces per foot of width |
 | stadium riser | `RiserShape` | StadiumRiserSection | unsymmetric (biaxial) bending, inclined neutral axis at ultimate |
@@ -304,7 +304,8 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    alone); before the Bwd cap the L-beam Zia-Hsu Aℓ was 6.5 % off next to a 54 in overhang; all now exact
    ("T-Spandrel setback pads", "T-L Beam overhang"). At the free tip of an overhang (x = 0 or L, Vu = 0)
    Eriksson reports d = h (this rule with no tension steel), dt_solver 0.8h: the Vc, Vcw and φVn reported
-   there are 17.5–20 % lower than Eriksson's (conservative); Vu = 0 there, so no utilisation uses them.
+   there are 17.5–20 % lower than Eriksson's (conservative); Vu = 0 there, so no utilisation uses them. Eriksson
+   does the same at a supported end whose round-off moment is below about −1e-4 lb-in (item 31).
    `"conservative"` keeps d = max(tension depth, 0.8h) and cracks the top fibre.
 6. (Resolved for .ebf imports, item 20) Bar development: ACI 25.4.2.3 with (cb + Ktr)/db = 2.5, ψt = 1.3,
    ψs = 0.8 reproduces Eriksson for stem and ledger bars; for flange bars Eriksson's length was about 4 % longer
@@ -940,6 +941,34 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    control" 23.7 % → 0.0003 %); every suite case unchanged (bars there have their least cover at the bottom).
    The strands keep their cover to the bottom face (matched on every Class C case). `criteria.crack_control_cover
    = "nearest"` (.ebf imports; not conservative: a smaller cc allows a larger spacing); default "tension_face".
+31. (Resolved for .ebf imports) Inverted tees and L beams with unequal ledges. Eriksson measures `StemHeight` from
+   the top of the THINNER ledge: H = StemHeight + min(left, right ledge thickness), the deeper ledge standing up
+   beside the stem from the bottom. An L beam's right ledge has no width but keeps its thickness in the file
+   (11.5 in in every sample) and counts: a 16 in ledge gives H = 28.5 + 11.5 = 40 in, a 10 in ledge 38.5 in.
+   The importer took H = StemHeight + the deeper ledge: 6 in too tall on the corpus case "HX IT ledges10-16 nodnc
+   live25" (ledges 10 / 16 in, stem 24 in: 40 in, transformed A 1200.8 in², I 168,695 in⁴, against Eriksson's
+   34 in, gross A 1024 in², Cy 14.9375 in, Izz 99,537 in⁴, Cx 20.75 in) and every check followed (42 rows beyond
+   0.1 %: Icr 197 %, total deflection 189 %, ft 38 %, Mcr 29 %, φMn 21 %), and 4.5 in too tall on the L beam
+   with a 16 in ledge. Probed (Eriksson's NonCompositeGross area, height, Cy, Cx, Izz and Iyy, now exact on all):
+   the ledges swapped (16 / 10: H 34 in, Cx 19.25 in - the thinner ledge, not the left one, sets H), the L beam
+   with a 16 in ledge (40 in, A 1088 in²) and with a 10 in ledge (38.5 in, A 1004 in²); with the section right
+   every row of both L beams and of the inverted tee with its top strands inside the precast is within 0.1 %.
+   `LedgerShape.stem_height` stays the height above the deeper ledge (JSON / GUI input unchanged); the importer
+   passes StemHeight + thinner − deeper ledge, and refuses a ledge deeper than Eriksson's member. ebf_api's
+   `section_height_in` follows Eriksson. Verification cases "T-Inverted T ledges 10-16 nodnc live25" (the corpus
+   case with its two top strands at 32 in instead of 38 and the ledge strands' upper row at 8 in instead of
+   9.5) and "T-L Beam ledge16 dnc15". Two summary rows of the inverted tee stay KNOWN: Eriksson's moment at the
+   supported ends is round-off, here −1.4e-4 lb-in under 1.2D + 1.6L and −1.1e-4 under 0.9D + 1.0W (about
+   −3.9e-10 in × Vu; positive on the equal-ledge base), and below about −1e-4 lb-in (−1.07e-4 was, −9.95e-5
+   was not) Eriksson takes the point as hogging, with item 5's d = h = 34 in instead of 0.8h = 27.2 in; its
+   summary vuh and Vs req'd then come from the next point, 0.000174 L in (dt_solver, Mu = 0 at the support,
+   keeps 0.8h: vuh 556.2 against 521.5 psi, Vs req'd 292.9 against 279.5 kip, conservative; the point rows
+   leave the support out and match). The corpus case itself keeps two other causes: its top strands, 2 in below
+   the top of the 40 in base, sit at 38 in in the topping of the 34 in member, which Eriksson analyses in place
+   but not at release and dt_solver leaves out (item 24: final prestress force 10.5 %, losses 10.3 %, in-place
+   stresses, Icr, Δfps, Vc and deflections off); and its ledge strands at 9.5 in, 0.2 in clear below the 10 in
+   ledge's top, which Eriksson's crack-control cc takes (item 30's nearest-surface cover applied to strands:
+   spacing 11.4 % off on the corpus case with the top strands at 32 in; within 0.1 % with that rule).
 
 Other Eriksson options reproduced: user analysis points (`Settings.AnalysisPoints` → `extra_points_in`, rows
 flagged `user_point`; values at the points match Eriksson), pattern live load on ledges
@@ -957,8 +986,9 @@ Input checks and defaults:
   φMn, the shear section limit, provided stirrups and Av,min, service class/Δfps, compression and deflections.
 - JSON defaults use ACI 318-14 release limits and ASCE 7-16 combinations including snow. Eriksson files keep
   their own limits; a warning is printed when they exceed ACI.
-- `.ebf` import refuses dapped ends only; it warns about horizontal point moments, lateral loads, mesh used for
-  Av, stirrups in "Av required" mode, shoring, varying topping and ledge design, and about what it reads
+- `.ebf` import refuses dapped ends only (and a ledge deeper than the member, item 31); it warns about
+  horizontal point moments, lateral loads, mesh used for Av, stirrups in "Av required" mode, shoring, varying
+  topping and ledge design, and about what it reads
   Eriksson's way: strands left out (item 24), group ID texts that do not number the strands in order (item 24),
   a stored topping width that Eriksson recalculates and a haunch it ignores or resizes (item 25). Inputs
   dt_solver does not read (found by comparing every field of the girder, L beam and spandrel files with what

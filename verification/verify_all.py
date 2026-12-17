@@ -488,6 +488,13 @@ KNOWN.update({("DT 50ft dapped modified", k): "modify concrete extents: dap sect
 KNOWN.update({("T-Stadium Riser", k): "README 17: unsymmetric section, no cracked analysis"
               for k in ("delta fps (all Class C points)", "Icr (cracked points)",
                         "cracking moment Mcr (sagging points)")})
+# README 31: Eriksson's round-off moment at the supported ends of this case (Mz = -1.4e-4 lb-in under 1.2D + 1.6L,
+# -1.1e-4 under 0.9D + 1.0W) is below its hogging cut-off (about -1e-4 lb-in), so d = h = 34 in there (README 5's
+# free-end rule) instead of 0.8h = 27.2 in; its summary vuh / Vs req'd then come from the next point (dt_solver,
+# Mu = 0 at the support: 0.8h, vuh 556.2 against 521.5 psi, Vs req'd 292.9 against 279.5 kip; every point row in
+# tolerance). Round-off, not reproducible
+KNOWN.update({("T-Inverted T ledges 10-16 nodnc live25", k): "README 31: Eriksson's round-off end moment taken as "
+              "hogging (d = h at x = 0, L)" for k in ("vuh (psi)", "Vs req'd (kip)")})
 # same cause in the shortening (dap section cut, self weight and V/S at the daps): up to 4 % on the flexure term
 KNOWN.update({("DT 50ft dapped modified", "shortening: " + k + s): "modify concrete extents: dap section cut "
               "not modelled in the member analysis" for s in ("", " (Eriksson P)") for k in (
