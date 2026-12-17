@@ -2183,8 +2183,12 @@ class DoubleTeeSolver:
         hog = [(r["f_top"], r["xr"]) for rows in res.combos.values() for r in rows if r["M"] < 0 and r["f_top"] > fr]
         if hog:
             f, xr = max(hog)
+            # with criteria.hogging_defl_icr = "eriksson" the cracked deflection takes Eriksson's top-cracked
+            # section there, at the member's cracked fraction (README 17)
+            what = ("crack control (the cracked deflection takes the top-cracked section at the member's "
+                    "cracked fraction)" if self._hogging_icr_on() else "crack control or cracked deflection")
             res.messages.append(f"Top of the member cracks in the hogging zone (f_top {f:.0f} psi > fr {fr:.0f} psi "
-                                f"at x/L = {xr:.3f}): not checked for crack control or cracked deflection")
+                                f"at x/L = {xr:.3f}): not checked for {what}")
         # cracked under the sustained loads alone: the sustained (dead / long-term) deflection uses the
         # uncracked section here (ACI 24.2.3.9 calls for the cracked one)
         sus = [(r["f_bot_sustained"], r["xr"]) for rows in res.combos.values() for r in rows
@@ -2742,6 +2746,9 @@ class DoubleTeeSolver:
         uncracked transformed precast I (as _eriksson_cracked); the uncracked transformed precast I
         where the precast stays uncracked, has no prestress or no sagging moment."""
         nc = self.section_at(st["x"])[0]
+        if Mnc < 0 and self._hogging_icr_on():
+            # hogging (criteria.hogging_defl_icr = "eriksson"): the precast's top-cracked section under Mnc
+            return self._hogging_cracked_I(st, Mnc, precast_only=True) or nc.I
         if st["P"] <= 0 or Mnc <= 0 or getattr(nc, "u", None) is not None:
             return nc.I
         if not hasattr(self, "_eri_nc_section"):
@@ -2751,6 +2758,43 @@ class DoubleTeeSolver:
         steel, _ = self._eriksson_steel(st, precast_only=True)
         cracked, _c, _A, _cy, I, _sig = self._eri_nc_section.analyse(steel, 0.0, Mnc)
         return max(I, ERIKSSON_ICR_FLOOR * nc.I) if cracked else nc.I
+
+    def _hogging_icr_on(self):
+        """Eriksson's top-cracked section at hogging points in the cracked deflection (README 17): with
+        criteria.hogging_defl_icr = "eriksson" (.ebf imports), its cracked analysis (cracked_prestress =
+        "eriksson") and the bilinear Icr(x) (live_defl_cracked = "bilinear")."""
+        c = self.c
+        return (getattr(c, "hogging_defl_icr", "uncracked") == "eriksson"
+                and getattr(c, "cracked_prestress", "") == "eriksson"
+                and getattr(c, "live_defl_cracked", "") == "bilinear")
+
+    def _hogging_cracked_I(self, st, M, precast_only=False):
+        """Eriksson Beam's cracked section at a hogging point (README item 17; its CompositeCracked Izz
+        where the combination's total moment M is negative, its NonCompositeCracked of a topped member under
+        a negative non-composite moment with precast_only): the mirror image of _eriksson_cracked -
+        one linear strain profile, the precast's concrete in compression below the neutral axis (the
+        topping, on the tension side, has no part in it and no fictitious force), every bonded strand at
+        its decompression prestress and every bonded bar at its shrinkage / creep prestrain (the precast's
+        bars only with precast_only), the steel displacing the concrete below the axis; the axis by
+        bisection on its height c above the bottom over [0, h] (h the precast's height) until the concrete
+        stress there is below 1 psi; cracked when the uncracked section has tension at the top. Its I is
+        not below ERIKSSON_ICR_FLOOR x the uncracked transformed composite I (the precast's with
+        precast_only). Eriksson reports the section's Height as c plus the topping depth on a topped
+        member. None where the section stays uncracked, M >= 0, there is no prestress or the section is
+        unsymmetric (no cracked analysis, as in sagging)."""
+        nc, cp = self.section_at(st["x"])
+        if st["P"] <= 0 or M >= 0 or getattr(nc, "u", None) is not None:
+            return None
+        if not hasattr(self, "_eri_hog_section"):
+            from .cracked import TransformedCrackedSection
+            g = self.geom
+            self._eri_hog_section = TransformedCrackedSection([(g.solids, g.voids, 1.0)], g.ymin, self.H,
+                                                              hogging=True)
+        steel, _ = self._eriksson_steel(st, precast_only=precast_only)
+        cracked, _c, _A, _cy, I, _sig = self._eri_hog_section.analyse(steel, 0.0, M)
+        if not cracked:
+            return None
+        return max(I, ERIKSSON_ICR_FLOOR * (nc.I if precast_only else cp.I))
 
     def _in_place_station(self, i):
         """Station i is one of the in-place stage's own (self.inplace_xr; every station when None)."""
@@ -2848,8 +2892,10 @@ class DoubleTeeSolver:
         (_nc_cracked_I), on an untopped one the combination's cracked section (its NonCompositeCracked
         is its CompositeCracked there) -, for stage 3 the combination's cracked section (icr_c, per
         point: its CompositeCracked under the total moment; None where uncracked) against the
-        composite I. Returns ([f1, f2, f3] - None for a stage without load -, deflections at
-        self._defl_x)."""
+        composite I. With criteria.hogging_defl_icr = "eriksson" (.ebf imports) the hogging points take
+        Eriksson's top-cracked sections at the same f_k: icr_c there is the combination's (_live_deflection),
+        the precast's under a negative Mnc in _nc_cracked_I (_hogging_cracked_I). Returns ([f1, f2, f3] -
+        None for a stage without load -, deflections at self._defl_x)."""
         fr = self._defl_fr()
         fd = self.combo_factor(combo, "Dc")
         fsus = {k: self.combo_factor(combo, k) for k in self.sustained}
@@ -2940,6 +2986,8 @@ class DoubleTeeSolver:
         mps, mas, icrs = [], [], []
         dfps = []
         frac = 0.0
+        # Eriksson's top-cracked section where the combination's total moment is negative (README 17)
+        hog_icr = mode == "bilinear" and self._hogging_icr_on()
         for i, st in enumerate(ps):
             x = st["x"]
             Mnc = fd * sum(beam.VM(loads[k], x)[1] for k in ("SW", "Dt", "Dnc"))
@@ -2954,11 +3002,16 @@ class DoubleTeeSolver:
                 fb = self._last_fb
                 u = getattr(self.section_at(x)[0], "u", None)
                 cracked = fb > fr and st["P"] > 0 and u is None
+                icr_x = self._last_Icr
+                if hog_icr and Mnc + Mdc + Ml < 0:
+                    # hogging point: the top-cracked section (uncracked: no tension at the top) in place of
+                    # the bottom-cracked one, at the member's cracked fraction (README 17)
+                    icr_x = self._hogging_cracked_I(st, Mnc + Mdc + Ml) or cp.I
                 ke.append(Mp / (self.Ec * cp.I))
-                kc.append(Mp / (self.Ec * self._last_Icr) if self._last_Icr > 0 else ke[-1])
+                kc.append(Mp / (self.Ec * icr_x) if icr_x > 0 else ke[-1])
                 mps.append(Mp)
                 mas.append(Mnc + Mdc + Ml)
-                icrs.append(self._last_Icr if 0 < self._last_Icr < cp.I - 1e-9 else None)
+                icrs.append(icr_x if 0 < icr_x < cp.I - 1e-9 else None)
                 tiny = 1e-6 * max(1.0, abs(Mnc) + abs(Mdc))
                 fi = None       # this point's fraction (max over the in-place stage's stations, README 17)
                 if u is not None and not self.has_topping:

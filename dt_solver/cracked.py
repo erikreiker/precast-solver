@@ -140,20 +140,28 @@ class TransformedCrackedSection:
     section (concrete above the axis, steel at Es/Ec, less the concrete it displaces above the axis)
     and the concrete stress follows from N - sum f0 A and M + sum f0 A y. The axis is found as
     Eriksson does, by bisection on c over [0, h] until the stress at the trial axis is below `tol`
-    (1 psi); the section and the stresses are those at the last trial axis."""
+    (1 psi); the section and the stresses are those at the last trial axis.
 
-    def __init__(self, regions, ybot, ytop):
+    hogging: the mirror image for a negative moment (Eriksson's top-cracked section, README item 17):
+    the concrete in compression below the axis, c its depth above the bottom, the steel displacing the
+    concrete below the axis; cracked when the uncracked section has tension at the top."""
+
+    def __init__(self, regions, ybot, ytop, hogging=False):
         self.regions, self.ybot, self.ytop = regions, ybot, ytop
+        self.hogging = hogging
 
     def _concrete(self, yna):
-        """Weighted A, Q, I (about y = 0) of the concrete above yna."""
+        """Weighted A, Q, I (about y = 0) of the concrete above yna (below it when hogging)."""
         from .section import polygon_terms
         from .shapes import _clip
         A = Q = I = 0.0
         for solids, voids, w in self.regions:
             for polys, sgn in ((solids, w), (voids, -w)):
                 for p in polys:
-                    c = _clip(p, yna, keep_above=True) if yna > min(q[1] for q in p) else p
+                    if self.hogging:
+                        c = _clip(p, yna, keep_above=False) if yna < max(q[1] for q in p) else p
+                    else:
+                        c = _clip(p, yna, keep_above=True) if yna > min(q[1] for q in p) else p
                     if len(c) >= 3:
                         a, q, i = polygon_terms(c)
                         A, Q, I = A + sgn * a, Q + sgn * q, I + sgn * i
@@ -164,7 +172,8 @@ class TransformedCrackedSection:
         A, Q, I = self._concrete(yna)
         Fs = Ms = 0.0
         for y, a, ns, f0, wd in steel:
-            w = a * (ns - (wd if y >= yna else 0.0))
+            inside = y <= yna if self.hogging else y >= yna
+            w = a * (ns - (wd if inside else 0.0))
             A, Q, I = A + w, Q + w * y, I + w * y * y
             Fs, Ms = Fs + f0 * a, Ms + f0 * a * y
         cy = Q / A
@@ -177,13 +186,18 @@ class TransformedCrackedSection:
         """Returns (cracked, depth c, A, cy, I, sigma(y)); not cracked when the whole section is in
         compression (props of the uncracked transformed section, c above the height)."""
         h = self.ytop - self.ybot
-        A, cy, I, sig = self.state(self.ybot - 1e-6, steel, N, M)
-        if sig(self.ybot) <= 0:
+        if self.hogging:
+            A, cy, I, sig = self.state(self.ytop + 1e-6, steel, N, M)
+            uncracked = sig(self.ytop) <= 0
+        else:
+            A, cy, I, sig = self.state(self.ybot - 1e-6, steel, N, M)
+            uncracked = sig(self.ybot) <= 0
+        if uncracked:
             return False, h + 1e-6, A, cy, I, sig
         lo, hi = 0.0, h
         for _ in range(levels):
             c = 0.5 * (lo + hi)
-            yna = self.ytop - c
+            yna = self.ybot + c if self.hogging else self.ytop - c
             A, cy, I, sig = self.state(yna, steel, N, M)
             f = sig(yna)
             if abs(f) < tol:

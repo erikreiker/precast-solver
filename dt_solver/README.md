@@ -76,7 +76,7 @@ fibre analysis, the shear bw·d (web polygons) and torsion.
 | Horizontal shear | Check row (ties required with Av in²/ft, fail beyond φVnh,max); vuh = Vu/(bv·d) (total or composite-load demand), ACI 16.4 limits 80 / 260λ / 500 psi (λ on all three for .ebf imports, item 14) with Av,min and shear friction (μ = 1.0 rough / 0.6 smooth, optional μe), φVnh,max; PCI method Fh = min(0.85 f'c A_topping, Aps fps) over lvh |
 | Crack control | Δfps from the staged no-tension analysis; Class C with Δfps > 20 ksi → bonded-reinforcement spacing limit (ACI 24.3.2, 2/3 for strands only); Eriksson's bars, cc and negative values for .ebf imports (items 8, 30) |
 | Loads | Line and point loads by case with eccentricity, applied point moments, cantilevers, pattern live load (span / overhangs, and one-side eccentric live load for ledge torsion) |
-| Deflection | Release / erection / long-term camber with PCI multipliers, live and total along the whole member (cantilever tips longer than the depth: 2 × overhang / n; bearing stubs: span / n; downward only). Cracked members (Class T/C): PCI bilinear — cracked fraction f = max (Ma − Mcr)/Ml, Δ = (1 − f)·Δ(Ml/EcI) + f·Δ(Ml/EcIcr); `criteria.live_defl_cracked` "pci" (default) = one Icr, the cracked transformed section at the point of maximum moment, over the whole member; "bilinear" (.ebf imports, Eriksson) = Icr(x) at every point; "fibre" = staged no-tension curvatures. Messages flag a top cracked in a hogging zone and a bottom cracked under sustained load alone (dead-load deflection stays uncracked). `criteria.live_defl_cases` "all" (default) = every transient load in the live check, "L" (.ebf imports) = floor live load only; `total_defl_dead` "full" (default) / "combination" (.ebf imports); `deflection_integration` "exact" (default) / "stations" (.ebf imports: the analysis points, trapezoid rule); `camber_lt` "camber" (default) / "final" (.ebf imports: the in-place camber with the in-place transfer length) - Known differences, items 18 and 22 |
+| Deflection | Release / erection / long-term camber with PCI multipliers, live and total along the whole member (cantilever tips longer than the depth: 2 × overhang / n; bearing stubs: span / n; downward only). Cracked members (Class T/C): PCI bilinear — cracked fraction f = max (Ma − Mcr)/Ml, Δ = (1 − f)·Δ(Ml/EcI) + f·Δ(Ml/EcIcr); `criteria.live_defl_cracked` "pci" (default) = one Icr, the cracked transformed section at the point of maximum moment, over the whole member; "bilinear" (.ebf imports, Eriksson) = Icr(x) at every point; "fibre" = staged no-tension curvatures. Messages flag a top cracked in a hogging zone (`criteria.hogging_defl_icr` "uncracked" (default) = the uncracked section there; "eriksson" (.ebf imports) = Eriksson's top-cracked section at the member's cracked fraction, item 17) and a bottom cracked under sustained load alone (dead-load deflection stays uncracked). `criteria.live_defl_cases` "all" (default) = every transient load in the live check, "L" (.ebf imports) = floor live load only; `total_defl_dead` "full" (default) / "combination" (.ebf imports); `deflection_integration` "exact" (default) / "stations" (.ebf imports: the analysis points, trapezoid rule); `camber_lt` "camber" (default) / "final" (.ebf imports: the in-place camber with the in-place transfer length) - Known differences, items 18 and 22 |
 | Analysis points | `extra_points_in` (in from the left end) added to every stage's stations, rows flagged `user_point` |
 | Load combinations | Read from the .ebf with their include flags; wind combinations are also run with suction, seismic ones with the seismic load reversed (Known differences, item 22) |
 | Load tables | Allowable uniform live load vs span with the controlling check |
@@ -262,7 +262,8 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    maximum moment - over the whole member (more conservative: DT 55 ft −0.711 in vs −0.570, DT 60 ft −3.25 vs
    −2.84, inverted tee −0.398 vs −0.336). The old no-tension curvature method stays available as `"fibre"`
    (conservative for lightly cracked tees, 21 % low on the 2 ft hollow core). Not covered by any mode (messages
-   only): a top cracked in a hogging zone, and - for JSON / GUI models - a bottom cracked under sustained load
+   only): a top cracked in a hogging zone (.ebf imports take Eriksson's top-cracked section there at the
+   member's cracked fraction, `hogging_defl_icr`, item 17), and - for JSON / GUI models - a bottom cracked under sustained load
    alone (the dead / long-term deflection then uses the uncracked section; .ebf imports take Eriksson's
    stage-wise cracked dead-load deflection, item 17).
 3. (Resolved for .ebf imports) Mixed strand pulls (spandrel with 0.11 "dummy" strands). Found from the
@@ -478,6 +479,10 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    the dead-load deflection takes Eriksson's stage-wise cracked fractions (all item 17). A JSON / GUI design
    with any of these set to the Eriksson value gets a result message naming them. `service_class_fibre`
    ("any" on import, "bottom" default; items 28 and 33) is Eriksson's but conservative and not flagged.
+   `hogging_defl_icr` ("eriksson" on import, "uncracked" default; item 17: with `cracked_prestress =
+   "eriksson"` and `live_defl_cracked = "bilinear"`, Eriksson's top-cracked section at hogging points at the
+   member's sagging cracked fraction) is Eriksson's; it only adds flexibility to the default's uncracked
+   section there (an overhang tip moves down more), so it is not flagged; the hogging message says which.
    `losses.early_relaxation` ("eriksson" / "magura") and `losses.handling_losses` ("release" / "construction") are also set on import
    only (item 1); they lower the losses before the in-place stage (more prestress at release and handling: the
    conservative side for the stress checks there), so they are not flagged; nor are `phi_dev_transition`
@@ -585,8 +590,46 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    - Unsymmetric sections (item 18) get no cracked analysis: "T-Stadium Riser" (Δfps up to 1.3 ksi in
      Eriksson, Class U) reports none.
    - Hogging: beyond a bearing set back from the end and over a cantilever's support Eriksson also reports a
-     negative Δfps from a top-cracked section; dt_solver reports none there (not compared; crack control is
-     checked on the sagging face only, item 15).
+     negative Δfps from a top-cracked section (the next point); dt_solver reports none there (not compared;
+     crack control is checked on the sagging face only, item 15).
+   - (Resolved, option) The cracked deflection at hogging points (an overhang beyond a set-back bearing, a
+     cantilever's support). dt_solver took the uncracked section wherever the combination's moment is
+     negative; the round-3 holdout ho_it50_cant31 (50 ft inverted tee, untopped, Dnc × 3.1, start bearing
+     96 in in: an 8 ft overhang cracked from the top) had its overhang tip 20.9 % off in live deflection
+     (0.2656 in vs 0.2198, 1.0D + 0.75L + 0.75R) and 15.6 % in total (1.1331 vs 0.9798 in, 1.0D + 0.6W).
+     Where M < 0 Eriksson's `CompositeCracked` is the mirror image of the analysis above: the precast's
+     concrete below the neutral axis in compression - no topping concrete and no topping force R, also on a
+     topped member -, every bonded strand and bar at its sagging prestrain and displacing the concrete below
+     the axis, N = 0 and M the combination's moment, c the height of the axis above the bottom from the same
+     bisection over the precast depth, Izz floored at 5 % of the composite I. The point is cracked where the
+     uncracked section's top fibre is in tension; a point with M > 0 stays uncracked even with top tension
+     (on a topped member Eriksson reports Height = c + the topping depth). Its `NonCompositeCracked` under a
+     negative non-composite moment (topped members) is the same analysis of the precast alone, with the
+     precast's steel, under Mnc (floor 5 % of the precast I). The deflection then takes these sections as in
+     sagging - item 2's live Icr(x) and the dead stages' Icr,k above - at the member's cracked fractions
+     f_k, which come from the sagging bottom fibre (a hogging point has no fraction of its own: a span that
+     stays uncracked leaves a top-cracked overhang uncracked). Read through the API: A, ȳ, Izz at every M < 0
+     point of ho_it50_cant31 to 1e-15, of the corpus's "T-Spandrel setback 40 ledge pull 0.05", "CK DT
+     cantilever tip wind", "CK LB 36ft setback 30", "DT bars start400", "DT bars31.5" and "T-L Beam H4 36ft
+     pattern" to 1e-7, "D4 50ft overhang bars pattern" to 3.5e-4 (a bisection stop); NonCompositeCracked of a
+     topped variant to 8e-15 in every combination. Confirmed on Eriksson probes varying one input of
+     ho_it50_cant31 - the start bearing 60 / 144 in in, a 12 kip live point load 6 in from the tip, the
+     template's topping kept - and on an untopped 60 ft L beam (dead × 1.7, 8 ft overhang) and a spandrel (point
+     loads 4.5 × D non-composite, 5 ft overhang): live and total deflection at every point of every combination
+     within 0.01 % (were 2.2-427 % / 1.6-80 % off near the tip; the spandrel 0.14 / 0.09 %), and on holdouts
+     built after the rule: a topped 50 ft inverted tee with a 10 ft overhang, Dnc × 3.4 and live × 1.5 (121 % /
+     114 % → 0.001 %; its Dnc and topping-weight stages alone, Eriksson's `AllCases[Dnc / Dt]`, 16 % / 79 % →
+     0.0006 %) and "T-L Beam 60ft fc7000 dnc15" with Dnc × 1.4 and a 6 ft overhang (3.3 % / 1.26 % → 0.0009 %);
+     overhangs that stay uncracked (an L beam, a spandrel overhanging at both ends, an inverted tee with both
+     ends overhanging) are unchanged. ho_it50_cant31: 0.0007 % / 0.0011 % along the member. dt_solver:
+     `criteria.hogging_defl_icr = "eriksson"` (.ebf imports; with `cracked_prestress = "eriksson"` and
+     `live_defl_cracked = "bilinear"`): `TransformedCrackedSection(hogging=True)` and `_hogging_cracked_I` in
+     `_live_deflection`'s Icr(x) (which the cracked dead stages reuse) and `_nc_cracked_I`; "uncracked" (default)
+     keeps the uncracked section there with a message. Verification cases "T-Inverted T untopped overhang96
+     dnc31" (ho_it50_cant31) and "T-L Beam 60ft dnc15 overhang72 dnc14" (the holdout; make_api_cases.py).
+     "DT bars topping" (a topped 60 ft tee whose cantilever bars lie in the topping, which the .ebf import
+     drops, Eriksson keeps) moved 0.008 % the wrong way (live 0.108 → 0.117 %, total 0.094 → 0.102 %): with
+     the topping bars kept the hogging section matches and both are within 0.08 %.
    - (Resolved) The total deflection of a member its dead load cracks ("T-Inverted T 60ft fc7000" was 13.5 %
      low). Eriksson cracks each loading stage k after the prestress and self weight - 1 Dnc, 2 the topping
      weight, 3 the sustained composite loads (Dc; R where sustained), 4 the transient loads - and per

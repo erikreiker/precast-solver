@@ -768,6 +768,18 @@ CASES = {
     # 30 ft spandrel, its point loads 4.5 x D non-composite and 0.5 x D composite, no live load (Dnc stage f
     # 0.2983; the composite stage moves the cracked section: was 4.8 % low)
     "T-Spandrel untopped Dnc cracked": ("T-Spandrel.ebf", split_point_loads(4.5, 0.5, 0.0)),
+    # cracked deflection at hogging points (README 17): Eriksson takes its top-cracked section there - the
+    # mirror image of its cracked analysis, the precast's concrete below the neutral axis, no topping - with the
+    # member's cracked fraction of each stage. 50 ft inverted tee, untopped, Dnc x 3.1, start bearing 96 in in
+    # (an 8 ft overhang, cracked from the top; Dnc stage f 0.3177): overhang tip 15.6 % / 20.9 % off in total /
+    # live deflection with the uncracked section there (the round-3 holdout ho_it50_cant31)
+    "T-Inverted T untopped overhang96 dnc31": ("T-Inverted T.ebf", combine(
+        untopped, scale_dead(3.1, 1.0), bearings(96.0, 6.0))),
+    # ... topped: the 60 ft L beam with Dnc 1500 plf x 1.4 and a 6 ft overhang (Dnc stage f 0.1058): the Dnc and
+    # topping-weight stages take the precast's top-cracked section under the non-composite moment (Eriksson's
+    # NonCompositeCracked), stages 3 and 4 the combination's; total / live deflection 1.26 % / 3.3 % off before
+    "T-L Beam 60ft dnc15 overhang72 dnc14": ("T-L Beam 60ft fc7000 dnc15.ebf", combine(
+        scale_dead(1.4, 1.0), bearings(72.0, 6.0))),
     # crack-control spacing (ACI Table 24.3.2) as Eriksson takes it (README 30). Inverted tee, 60 ft, Class C
     # (delta fps up to 93 ksi): the corner strands (bottom row and ledge row, the ledge row at mid-ledge height)
     # 1 in from the ledge end faces - cc = their 0.7 in side cover (nearest surface), not the 1.7 in of the
