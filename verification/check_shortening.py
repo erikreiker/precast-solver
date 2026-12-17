@@ -6,10 +6,10 @@ written by extract_shortening.py).
 compare(ebf_path, ref_path) -> [(label, ours, eriksson, ok, note)]
 
 Two sets of rows:
-  - dt_solver end to end. Its construction-stage prestress differs from Eriksson's by the early-relaxation
-    time function (README known difference 1, ~0.1-0.3 % of P), which carries into the shortening; the
-    tolerance covers that (0.5 % axial; flexure 2 % or 0.003 in, flexure being a small difference of two
-    rotations).
+  - dt_solver end to end. Its construction-stage prestress matches Eriksson's (README item 1, Eriksson's
+    early relaxation); what is left (<= 0.03 % axial, <= 0.1 % or 0.0002 in on the small flexure terms, a
+    difference of two rotations) is the integration of P(x) between the analysis points. Tolerance 0.2 %
+    axial / total, flexure 0.5 % or 0.0005 in.
   - "(Eriksson P)": the same formulas evaluated on Eriksson's own construction-stage prestress and section
     properties (saved in the reference), which isolates the shortening method: these match to 1e-6 on
     symmetric sections and 2e-4 on the spandrel (tolerance 5e-4).
@@ -24,11 +24,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 QUANT = [  # ours key, Eriksson key, label, relative tol, absolute tol (in)
-    ("axial", "Axial", "axial (centroid) shortening (in)", 0.005, 0.0005),
-    ("flexure_top", "TopCurvature", "flexure at top (in)", 0.02, 0.003),
-    ("flexure_bottom", "BottomCurvature", "flexure at bottom (in)", 0.02, 0.003),
-    ("total_top", "TopTotal", "total at top (in)", 0.01, 0.003),
-    ("total_bottom", "BottomTotal", "total at bottom (in)", 0.01, 0.003),
+    ("axial", "Axial", "axial (centroid) shortening (in)", 0.002, 0.0002),
+    ("flexure_top", "TopCurvature", "flexure at top (in)", 0.005, 0.0005),
+    ("flexure_bottom", "BottomCurvature", "flexure at bottom (in)", 0.005, 0.0005),
+    ("total_top", "TopTotal", "total at top (in)", 0.002, 0.0005),
+    ("total_bottom", "BottomTotal", "total at bottom (in)", 0.002, 0.0005),
 ]
 
 
@@ -79,7 +79,7 @@ def compare(ebf_path, ref_path):
     rows = []
     for ok_key, ek, label, rel, ab in QUANT:
         a, e = float(out[ok_key]), float(theirs[ek])
-        rows.append((label, a, e, abs(a - e) <= max(ab, rel * abs(e)), "construction prestress (README known difference 1)"
+        rows.append((label, a, e, abs(a - e) <= max(ab, rel * abs(e)), "integration of P(x) between the analysis points"
                      if abs(a - e) > 1e-4 * max(abs(e), 0.01) else ""))
     if ref.get("construction"):
         from dt_solver.checks import shortening as sh
