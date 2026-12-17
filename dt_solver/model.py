@@ -309,7 +309,8 @@ class Criteria:
     comp_zone_steel: str = "none"
     # strand stress-strain curve in flexure: "pci" = PCI Design Handbook power formula (Eps x eps to
     # 0.0086, then 270 - 0.04/(eps - 0.007) ksi); "eriksson" = Eriksson Beam's StrandCurve_PCI: Eps x eps
-    # up to 0.9 fpu, then the power branch shifted to meet it there (.ebf imports)
+    # up to 0.9 fpu, then the power branch shifted to meet it there, and no stress at a net compressive
+    # strain (a low-pull strand in the compression zone carries no compression; .ebf imports)
     strand_curve: str = "pci"
     # phi where the strands are not fully developed (ACI 21.2.3) and the section is in the transition
     # zone (21.2.2): "min" = the lesser of the two; "interpolate" = Eriksson Beam: 0.65 up to the

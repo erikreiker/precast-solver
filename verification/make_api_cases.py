@@ -600,6 +600,17 @@ CASES = {
     # ledge 6656, bottom flange 16 x 14 + wall above 8 x 76 = 3136 + 4864 = 8000 (Eriksson's Xxy; README 32)
     "T-Spandrel ZiaHsu xxy": ("T-Spandrel.ebf", analysis_option(TorsionMethod="ZiaHsu",
                                                                 XXYCalculationMethod="Calculated")),
+    # a strand at a net compressive strain carries no stress on Eriksson's strand curve, but still displaces
+    # concrete over its developed area (README 19). Sagging, fully developed: the stem rows (12 / 50 / 88 in)
+    # at pull 0.11, so the top row, inside the compression zone at midspan, is at a net compressive strain
+    "T-Spandrel stem rows pull 0.11": ("T-Spandrel.ebf", strand_group(1, pull=0.11)),
+    # hogging just past a bearing set back 40 in (34 ft, the stem strands in rows 2 to 10 in above the
+    # bottom): the 0.05-pull ledge strand 2 in above the bottom, in the hogging compression zone and in its
+    # development length, is at a net compressive strain - the hogging phiMn and its tension depth
+    "T-Spandrel setback 40 ledge pull 0.05": ("T-Spandrel.ebf", combine(
+        length(408), bearings(40.0, 6.0, 8.0, 8.0),
+        strand_group(0, bottom=2.0, rows=2, spacing=2.0), strand_group(1, bottom=6.0, rows=3, spacing=2.0),
+        strand_group(2, pull=0.05), analysis_points(20.0, 34.0, 42.0, 44.0, 134.0))),
 }
 
 

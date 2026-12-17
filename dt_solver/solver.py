@@ -30,8 +30,13 @@ def strand_stress(eps, fpu, Eps, curve="pci"):
     exactly its curve).
     "eriksson": Eriksson Beam's StrandCurve_PCI (README 19): Eps x eps up to fpy = 0.9 fpu, then
     fpu - 0.04/(eps - eps0) ksi with eps0 = fpy/Eps - 0.04/(fpu - fpy), i.e. the power branch shifted to
-    meet the straight line at fpy (probed with Eps 25,000 - 30,000 ksi and fse 145 - 182 ksi: exact)."""
+    meet the straight line at fpy (probed with Eps 25,000 - 30,000 ksi and fse 145 - 182 ksi: exact).
+    It gives no stress at a net compressive strain: a strand whose prestrain the flexural compression
+    zone overcomes (a low-pull strand near the compression face) carries no compression, where the
+    "pci" curve gives it Eps x eps (README 19)."""
     if curve == "eriksson":
+        if eps <= 0.0:
+            return 0.0
         fpy = 0.9 * fpu
         if Eps * eps <= fpy:
             return Eps * eps
@@ -1170,10 +1175,20 @@ class DoubleTeeSolver:
                 Tphi += w * ph
                 Wphi += w
                 fe = f
-                if displaced and dp < c and fps > 0:
+                # developed fraction of the strand's area (f / fps = f_dev/fpu with the area model); with the
+                # area model also f_dev/fpu for a strand at no stress (net compressive strain on Eriksson's
+                # strand curve, README 19)
+                if fps > 0:
+                    frac = f / fps
+                elif fps == 0 and fps_ref:
+                    frac = min(1.0, f_dev / fps_ref)
+                else:
+                    frac = 0.0
+                if displaced and dp < c and frac > 0:
                     # Eriksson: a strand inside the compression zone loses the stress of the concrete at
-                    # its level (as displaced concrete), over its developed area
-                    fe = f - f / fps * self._displaced_stress(Htot - dp, self.c.ecu * (c - dp) / c)
+                    # its level (as displaced concrete), over its developed area -- a strand at no stress
+                    # too
+                    fe = f - frac * self._displaced_stress(Htot - dp, self.c.ecu * (c - dp) / c)
                 Te += s.area * fe
                 Tme += s.area * fe * dp
                 fps_max = max(fps_max, fps)
@@ -1275,14 +1290,14 @@ class DoubleTeeSolver:
             T = Tm = Tphi = Wphi = Te = Tme = 0.0
             for i, s, d, d_end in strands:
                 eps = fse_x[i] / sp.Eps + self.c.ecu * (d - c) / c
-                f, ph, fps, wv = self._strand_developed(s, fse_x[i], fse_dev[i], lt[i], d_end, eps)
+                f, ph, fps, wv, frac = self._strand_developed(s, fse_x[i], fse_dev[i], lt[i], d_end, eps)
                 T += s.area * f
                 Tm += s.area * f * d
                 Tphi += s.area * wv * ph
                 Wphi += s.area * wv
                 fe = f   # README 19: concrete stress at a strand inside the compression zone (Eriksson)
-                if displaced and d < c and fps > 0:
-                    fe = f - f / fps * self._displaced_stress(y0 + d, self.c.ecu * (c - d) / c, hogging=True)
+                if displaced and d < c and frac > 0:
+                    fe = f - frac * self._displaced_stress(y0 + d, self.c.ecu * (c - d) / c, hogging=True)
                 Te += s.area * fe
                 Tme += s.area * fe * d
             F = Fm = 0.0
@@ -1318,9 +1333,12 @@ class DoubleTeeSolver:
                            "As": sum(b.area * k for b, d, k in bars if d > c)}
 
     def _strand_developed(self, s, fl, fd, lt_i, d_end, eps):
-        """(developed stress, phi, fps, phi weight per unit area) of one strand at strain eps (ACI 25.4.8.3,
-        21.2.3). The phi weight is the developed stress (force weighting) or, with phi_dev_weight = "area"
-        and the area model, the development stress f_dev (weighting by the developed area A f_dev/fpu)."""
+        """(developed stress, phi, fps, phi weight per unit area, developed fraction of the area) of one
+        strand at strain eps (ACI 25.4.8.3, 21.2.3). The phi weight is the developed stress (force
+        weighting) or, with phi_dev_weight = "area" and the area model, the development stress f_dev
+        (weighting by the developed area A f_dev/fpu). The developed fraction (f / fps; with the area model
+        f_dev/fpu also for a strand at no stress, Eriksson's curve under a net compressive strain) is the
+        share of the strand's area that displaces concrete in the compression zone (comp_zone_steel)."""
         sp = self.dt.strand_steel
         fps = min(strand_stress(eps, sp.fpu, sp.Eps, self._curve), sp.fpu)
         debonded = s.debond_start > 0 or s.debond_end > 0
@@ -1335,16 +1353,21 @@ class DoubleTeeSolver:
         else:
             f = fref
         w = None
+        frac = 0.0
         if self.c.dev_area_model:   # Eriksson: area A f_dev/fpu at the strain-compatible stress
             t = (f - fl) / (fref - fl) if fref > fl else 1.0
             if getattr(self.c, "phi_dev_weight", "force") == "area":
                 w = f
+            if fps == 0:
+                frac = min(1.0, f / fref)
             f = min(fps * min(1.0, f / fref), fps)
         else:
             f = min(f, fps)
             t = (f - fl) / (fps - fl) if fps > fl else 1.0
+        if fps > 0:
+            frac = f / fps
         phi_t = self.c.phi_flexure
-        return f, 0.75 + (phi_t - 0.75) * min(1.0, max(0.0, t)), fps, (f if w is None else w)
+        return f, 0.75 + (phi_t - 0.75) * min(1.0, max(0.0, t)), fps, (f if w is None else w), frac
 
     def _flexure_biaxial(self, x, fse_x, lt, fse_dev):
         """Nominal strength of a laterally unrestrained unsymmetric section under vertical load:
@@ -1384,10 +1407,10 @@ class DoubleTeeSolver:
                     sy = s.y_at(x)
                     d = smax - (nx * s.x + ny * sy)
                     eps = fse_x[i] / dt.strand_steel.Eps + self.c.ecu * (d - c) / c
-                    f, ph, fps, wv = self._strand_developed(s, fse_x[i], fse_dev[i], lt[i], d_end, eps)
+                    f, ph, fps, wv, frac = self._strand_developed(s, fse_x[i], fse_dev[i], lt[i], d_end, eps)
                     Tu += s.area * f                      # strand force as reported (fps)
-                    if displaced and d < c and fps > 0:   # README 19: equilibrium force of the strand
-                        f -= f / fps * self._displaced_stress(sy, self.c.ecu * (c - d) / c)
+                    if displaced and d < c and frac > 0:  # README 19: equilibrium force of the strand
+                        f -= frac * self._displaced_stress(sy, self.c.ecu * (c - d) / c)
                     T += s.area * f
                     Tx += s.area * f * s.x
                     Ty += s.area * f * sy

@@ -307,6 +307,9 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    there are 17.5–20 % lower than Eriksson's (conservative); Vu = 0 there, so no utilisation uses them. Eriksson
    does the same at a supported end whose round-off moment is below about −1e-4 lb-in (item 31).
    `"conservative"` keeps d = max(tension depth, 0.8h) and cracks the top fibre.
+   The tension depth just past a set-back bearing, where a low-pull ledge strand sits in the hogging
+   compression zone at a net compressive strain, takes item 19's strand curve (no stress there): it was
+   0.06–1.2 in deep on the set-back spandrels of the r2 probes (Vc / φVn 1.43 %, vuh 0.30 %; now exact).
 6. (Resolved for .ebf imports, item 20) Bar development: ACI 25.4.2.3 with (cb + Ktr)/db = 2.5, ψt = 1.3,
    ψs = 0.8 reproduces Eriksson for stem and ledger bars; for flange bars Eriksson's length was about 4 % longer
    (development zone only): it takes each bar's own cover and the concrete below it.
@@ -435,7 +438,8 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    "tension_layer" default; item 8), `losses.relaxation_constants` ("eriksson" on import, "pci" default; item 1:
    not conservative for stress-relieved strand, flagged then), `comp_zone_steel` ("eriksson" on import, "none"
    default; item 19), `strand_curve` ("eriksson" on import, "pci" default; item 19: its plastic branch starts
-   at ε0 = 0.00690 instead of 0.007 with Eps 29 000 ksi, so it gives a slightly higher strand stress),
+   at ε0 = 0.00690 instead of 0.007 with Eps 29 000 ksi, so it gives a slightly higher strand stress; a
+   strand at a net compressive strain carries no compression, which lowers φMn and d where one occurs),
    `phi_dev_weight` ("area" on import, "force" default; item 19: can raise φ where strands are not fully
    developed), `bar_cover` ("section" on import, "fixed" default; item 20), `camber_lt` ("final" on import,
    "camber" default; item 22: a shorter lt, slightly more camber), `live_defl_cases` ("L" on import, "all"
@@ -692,6 +696,27 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
      digits at Eriksson's c, fully developed strands) on one-row and two-row probes with Eps = 25 000 / 27 000 /
      28 500 / 29 000 / 30 000 ksi, pulls 0.70 / 0.78 and f'c 5000 / 8000; the PCI formula with 28 500 ksi is up
      to 0.5 % off on the same probes (its linear branch ends at 0.0086 whatever Eps).
+     The curve gives no stress at a net compressive strain (ε1 + εc ≤ 0: a low-pull strand whose prestrain
+     the compression zone overcomes), where the PCI formula gives Eps·ε, a compression; the strand still
+     displaces concrete over its developed area (next rule) and Eriksson's `Ap` counts that area. Found on
+     the r2 set-back spandrels ("PR SP strands bottom / top", "HC SP topped setback"): their 0.11-pull ledge
+     strand (fse ≈ 25 ksi), 2 in above the bottom, lies in the hogging compression zone past a bearing set
+     back 36–40 in (ε = −0.0005 to −0.0010). At Eriksson's own c (x = 34 / 38 / 39 / 40.8 in) dt_solver's
+     Ap·Fps and prestress depth then equal Eriksson's to 1e-8 and 5 decimals, and the force balance closes to
+     0.1 lb (at x = 40.8 in the strand at Eps·ε over its whole area left 3.5 kip, over its developed area
+     1.0 kip; at no stress but displacing no concrete 0.3 kip, or over its whole area 0.5 kip). Hogging φMn
+     was 0.40 % off (tension depth 7.058 in, Eriksson 6.999),
+     and through the hogging shear d of item 5 Vc / Vcw / φVn 1.43 % (untopped, d = the tension depth,
+     83.16 vs 81.98 in) and vuh / Av / φVnh 0.30 % (topped, d = h + depth, 0.38 in deep); all now ≤ 0.0025 %.
+     Confirmed on new Eriksson probes of "PR SP strands bottom": ledge pull 0.20 (ε = +0.00009 at that strand:
+     its 2.6 ksi kept, balance exact), 0.05 (ε = −0.0011: φMn 0.74 % → 0.0005 %) and every strand at 0.70
+     (nothing at a compressive strain: 0.0005 % with or without the rule, so the development zone was not the
+     cause); a topped variant at 0.05 (vuh / Av / φVnh 0.52 % → ≤ 0.0006 %, φMn 0.10 % → 0.0002 %); and in
+     sagging, fully developed, the spandrel's stem rows at pull 0.11, whose top row lies in the compression
+     zone at a compressive strain (φMn 0.67 %, fps 3.2 %, Vc / Vcw / φVn 5.8 %, Vci 3.5 % → ≤ 0.009 %). On
+     the 227-case corpus every changed row improved (21 rows; the set-back spandrels' φMn 0.03–0.07 % →
+     ≤ 0.0025 %, "T-Spandrel setback pads" 0.068 % → 0.0007 %). Suite cases "T-Spandrel stem rows pull 0.11"
+     and "T-Spandrel setback 40 ledge pull 0.05" (FAIL without the rule) pin it.
    - Steel inside the compression zone (`comp_zone_steel = "eriksson"`; JSON default "none"): in equilibrium
      Eriksson takes, off every bar and strand above the neutral axis, the stress of the concrete at its level
      on a Popovics curve f = f'c·n·r/(n − 1 + r^n), r = ε/0.003, n = Ec/(Ec − f'c/0.003), over the developed
