@@ -1683,7 +1683,10 @@ class DoubleTeeSolver:
                         Ao = 0.85 * Aoh
                         fyt = fyl = dt.mild.fy
                         bw_t = x1 + 2 * c.torsion_cover
-                        d_t = max(d - t_top, 1e-6)
+                        # not deeper than the precast, as the Zia-Hsu branch below: Eriksson's torsion Bwd is
+                        # bw (d - t) up to bw h, which the hogging d of a topped member (h + tension depth,
+                        # item 5) passes; it sets the 22.7.7.1 section check and phi Tn,max (TuMax)
+                        d_t = min(max(d - t_top, 1e-6), h)
                         # theta = 37.5 deg for prestressed members with Aps fse >= 0.4 (Aps fpu + As fy)
                         # (ACI 22.7.6.1.2), else 45 deg
                         # bonded strands at x only, and the flexural-tension bars (lower half; ACI's As)

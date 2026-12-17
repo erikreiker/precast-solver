@@ -289,9 +289,12 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    topped ones give 45.6–47.2 in) and an untopped 60 ft cantilever tee (25.6 in where the topped one gives
    47.8 in). bw·d is the web area within d of the compression face — the bottom in hogging (Eriksson's BwD
    338.1 in² on the untopped cantilever tee, whose stems narrow to the bottom, against 359.7 measured from the
-   top). Its Vci keeps the bottom-fibre Mcre with signed dead-load stresses. The Zia-Hsu Ct, Tn,max and Vn,max
-   take bw·min(d − t, h) (Eriksson's torsion Bwd: 960 = 24 × 40 in² on an L beam where d − t = 44.6 in), which
-   only the topped hogging d reaches. `criteria.shear_d_hogging = "eriksson"` (set by the .ebf import; JSON /
+   top). Its Vci keeps the bottom-fibre Mcre with signed dead-load stresses. The torsion design takes
+   bw·min(d − t, h) (Eriksson's torsion Bwd: 960 = 24 × 40 in² on an L beam where d − t = 44.6 in), which
+   only the topped hogging d reaches: in the Zia-Hsu Ct, Tn,max and Vn,max, and in ACI's 22.7.7.1 section
+   check and φTn,max (Eriksson's GeometryLimit and TuMax; holdout "HC LB ACI overhang", a topped L beam with
+   ACI torsion over a 54 in overhang: TuMax 3.63 % → 5e-7 and the section ratio 1.07 % → 9e-6 off, where
+   d − t was taken uncapped). `criteria.shear_d_hogging = "eriksson"` (set by the .ebf import; JSON /
    GUI default "conservative", item 12) reproduces all of it: at every overhang point with shear of
    "T-Inverted T bearing", "T-L Beam bearing", "T-Inverted T setback 20 7", "T-L Beam overhang", "DT 60ft
    cantilever" (+ pattern) and "DT 56ft bearing offset roof" d, Vci, Vcw, Vc and φVn match to ≤ 0.002 % (with
