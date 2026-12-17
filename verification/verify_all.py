@@ -67,7 +67,9 @@ def match(ref_combos, ours_by_label, mkey, idx, kf, tkey=None):
     return out
 
 
-def run_case(ebf, ref):
+def run_case(ebf, ref, ref_dir=None):
+    """ref_dir: where the case's sibling references (<case>.cracked.json) are; default verification\\reference
+    (verify_corpus.py passes the corpus folder)."""
     dt = load_ebf(ebf)
     xs = sorted({p["x"] for st in ("InPlace", "Transfer") for p in ref["stages"][st]["ServiceResults"][0]["points"]})
     s = DoubleTeeSolver(dt, locations=xs)
@@ -265,7 +267,8 @@ def run_case(ebf, ref):
     # Eriksson's cracked analysis runs at every point: delta fps wherever it reports one > 0, and the I
     # of its cracked section there (SectionProperties.CompositeCracked.Izz, saved point by point in
     # reference\<case>.cracked.json by extract_cracked.py)
-    crp = os.path.join(ROOT, "verification", "reference", os.path.splitext(os.path.basename(ebf))[0] + ".cracked.json")
+    crp = os.path.join(ref_dir or os.path.join(ROOT, "verification", "reference"),
+                       os.path.splitext(os.path.basename(ebf))[0] + ".cracked.json")
     crk = json.load(open(crp, encoding="utf-8"))["combos"] if os.path.exists(crp) else None
     da, ic = [], []
     for ci, combo in enumerate(ref["stages"]["InPlace"]["ServiceResults"]):
@@ -492,15 +495,15 @@ KNOWN.update({("DT 50ft dapped modified", "shortening: " + k + s): "modify concr
                   "total at top (in)", "total at bottom (in)")})
 
 
-def extra_checks(name, ebf):
+def extra_checks(name, ebf, ref_dir=None):
     """[(check name, rows)] for every check module with a reference for this case. Each
     verification\\check_<check>.py exposes compare(ebf_path, ref_path) -> [(label, ours, eriksson,
-    ok, note)]."""
+    ok, note)]. ref_dir: as run_case."""
     import importlib
     from dt_solver import checks
     out = []
     for cname, _ in checks.modules():
-        ref = os.path.join(ROOT, "verification", "reference", f"{name}.{cname}.json")
+        ref = os.path.join(ref_dir or os.path.join(ROOT, "verification", "reference"), f"{name}.{cname}.json")
         if not os.path.exists(ref) or not os.path.exists(os.path.join(ROOT, "verification", f"check_{cname}.py")):
             continue
         sys.path.insert(0, os.path.join(ROOT, "verification"))
@@ -513,6 +516,30 @@ def status(case, label, ok):
     if ok:
         return "ok"
     return "KNOWN" if (case, label) in KNOWN or (BASE.get(case), label) in KNOWN else "FAIL"
+
+
+def summary_ok(ref, label, o, e, dec):
+    """(ok, difference text) of one summary row: TOL (TOL_UNCRACKED for Class U deflections), or equality
+    for the service class."""
+    if dec is None:
+        return o == e, ("same" if o == e else "DIFFERENT")
+    diff = o - e
+    d = f"{diff:+.{dec}f}" + (f" ({diff / e * 100:+.1f}%)" if abs(e) > 1e-9 and abs(diff) > 10 ** -dec else "")
+    uncracked = ref["summary"].get("service_class") == "U" and label in TOL_UNCRACKED
+    rel, ab = (TOL_UNCRACKED if uncracked else TOL).get(label, (0.01, 0.0))
+    return abs(diff) <= max(ab, rel * abs(e)), d
+
+
+def point_status(case, label, v):
+    """Status of one point-by-point row (worst value v): POINT_TOL, then KNOWN / KNOWN_ENVELOPE."""
+    st = status(case, label, v <= POINT_TOL.get(label, 0.01))
+    if st == "FAIL" and v <= KNOWN_ENVELOPE.get(label, -1.0):
+        st = "KNOWN"
+    return st
+
+
+def extra_status(case, cname, label, ok):
+    return "ok" if ok else ("KNOWN" if (case, f"{cname}: {label}") in KNOWN else "FAIL")
 
 
 def main(names=None):
@@ -531,24 +558,14 @@ def main(names=None):
         dt, rows, pts = run_case(ebf, ref)
         lines += [f"## {name}", "", "| Quantity | dt_solver | Eriksson | Diff | Status |", "|---|---:|---:|---:|---|"]
         for label, o, e, dec in rows:
-            if dec is None:
-                d = "same" if o == e else "DIFFERENT"
-                ok = o == e
-            else:
-                diff = o - e
-                d = f"{diff:+.{dec}f}" + (f" ({diff / e * 100:+.1f}%)" if abs(e) > 1e-9 and abs(diff) > 10 ** -dec else "")
-                uncracked = ref["summary"].get("service_class") == "U" and label in TOL_UNCRACKED
-                rel, ab = (TOL_UNCRACKED if uncracked else TOL).get(label, (0.01, 0.0))
-                ok = abs(diff) <= max(ab, rel * abs(e))
+            ok, d = summary_ok(ref, label, o, e, dec)
             st = status(name, label, ok)
             if st == "FAIL":
                 fails.append(f"{name}: {label}")
             lines.append(f"| {label} | {fmt(o, dec)} | {fmt(e, dec)} | {d} | {st} |")
         lines += ["", "| Point-by-point (worst over all analysis points) | Difference | Status |", "|---|---:|---|"]
         for k, v in pts.items():
-            st = status(name, k, v <= POINT_TOL.get(k, 0.01))
-            if st == "FAIL" and v <= KNOWN_ENVELOPE.get(k, -1.0):
-                st = "KNOWN"
+            st = point_status(name, k, v)
             if st == "FAIL":
                 fails.append(f"{name}: {k}")
             lines.append(f"| {k} | {f'{v:.0f}' if 'points differing' in k else f'{v * 100:.2f}%'} | {st} |")
@@ -558,7 +575,7 @@ def main(names=None):
         for cname, rows_x in extra_checks(name, ebf):
             lines += [f"| {cname} | dt_solver | Eriksson | Diff | Status |", "|---|---:|---:|---:|---|"]
             for label, o, e, ok, note in rows_x:
-                st = "ok" if ok else ("KNOWN" if (name, f"{cname}: {label}") in KNOWN else "FAIL")
+                st = extra_status(name, cname, label, ok)
                 if st == "FAIL":
                     fails.append(f"{name}: {cname}: {label}")
                 d = f"{o - e:+.4g}" if isinstance(o, (int, float)) and isinstance(e, (int, float)) else ("same" if o == e else "DIFFERENT")
