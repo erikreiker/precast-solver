@@ -302,12 +302,15 @@ class Criteria:
     deflection_integration: str = "exact"
     # loads in the live-load deflection check: "all" = every transient load of the service combination
     # (L, Lr, S, R when not sustained, W, E; conservative); "L" = the floor live load L only (ACI 318-14
-    # Table 24.2.2 floors; Eriksson Beam, .ebf imports). The total deflection takes every load either way.
+    # Table 24.2.2 floors; Eriksson Beam, .ebf imports; a cracked member's L deflection then takes the
+    # cracked fraction and Icr of the combination's whole transient load). The total deflection takes every
+    # load either way.
     live_defl_cases: str = "all"
     # dead load in each combination's total deflection: "full" = the full sustained load in every combination
     # (ACI 318-14 24.2); "combination" = scaled by the combination's own factors (0.6D: 0.6 x the long-term
-    # dead-load deflections, camber unscaled; a sustained roof load only where the combination has R;
-    # Eriksson Beam, .ebf imports)
+    # dead-load deflections, camber unscaled; a sustained roof load only where the combination has R; the
+    # same factors on the sustained moment in Ma of the cracked live / total deflection; Eriksson Beam, .ebf
+    # imports)
     total_defl_dead: str = "full"
     torsion_xxy: Optional[float] = None       # user-defined sum(x^2 y), in^4 (None: from the section)
     torsion_support_location: float = 12.0    # slender spandrel: bottom tieback height above the bottom, in

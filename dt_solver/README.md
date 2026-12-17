@@ -617,7 +617,10 @@ Eriksson behaviours reproduced deliberately: roof loads are case R, transient wh
 is on, otherwise sustained; shear is also checked inside the critical section; the summary tension is the
 largest tension at any fibre; the summary shear is the largest positive Vu; the in-place camber multiplier is
 applied to the camber from fpj − ES − RE at the final transfer length (manual losses: half the final loss;
-item 22); deflections are integrated from the curvature at the analysis stations (item 22); a double-tee strand group fills
+item 22); deflections are integrated from the curvature at the analysis stations (item 22; it matches
+Eriksson's numbers only with Eriksson's own stations, which verify_all passes - the CLI and GUI use dt_solver's);
+the floor live load's deflection of a cracked member is taken with the cracked fraction of the whole
+combination (item 22); a double-tee strand group fills
 the first and last stems only; hollow-core results are reported per foot in Eriksson (dt_solver keeps whole-slab
 values; `per_foot` converts).
 
