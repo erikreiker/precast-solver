@@ -203,15 +203,12 @@ def run_case(ebf, ref):
             (abs(cf.get(labels[ci], 0.0) - max(p.get("Service.Deflections.Total.subResults[4].percentCracked", 0.0)
                                                for p in combo["points"]))
              for ci, combo in enumerate(ref["stages"]["InPlace"]["ServiceResults"])), default=0.0)
-        # live and total deflection at every point of every combination with the full dead load and no
-        # wind (live: the floor live load L, total: the combination's own dead-load factors plus every
+        # live and total deflection at every point of every combination (live: the floor live load L in
+        # the combination's cracked state, total: the combination's own dead-load factors plus every
         # transient load; README 22)
         px = {round(x / s.L, 9): j for j, x in enumerate(d["profile_x"])}
         lv, tv = [], []
         for ci, combo in enumerate(ref["stages"]["InPlace"]["ServiceResults"]):
-            cb = next(c for c in s.combos("service") if c.label == labels[ci])
-            if s.combo_factor(cb, "W") or abs(s.combo_factor(cb, "SW") - 1.0) > 1e-9:
-                continue
             lp = d["live_profile_in"][labels[ci]]
             tp = (d.get("transient_profile_in") or d["live_profile_in"])[labels[ci]]
             dp = (d.get("dead_profile_by_combo_in") or {}).get(labels[ci], d["dead_profile_in"])
@@ -348,11 +345,11 @@ POINT_TOL = {"in-place stresses": 0.01, "phiMn along member": 0.001,
              # (hollow core construction tension; transfer compression 0.005 %), release As 1e-7
              "transfer stresses": 0.001, "transfer..construction stresses": 0.001, "release As required": 0.001,
              "release As provided": 0.01, "horizontal shear vuh": 0.001,
-             # Av required: the shear d of the transfer zone comes from the flexural strain compatibility
-             # (README 9); 0.38 % where the Table 16.4.4.2 ties amplify it
-             "horizontal shear Av required": 0.01, "horizontal shear phiVnh max": 0.001,
-             # At/s: same shear d through Vc in Tc (0.15 %, "T-L Beam bearing")
-             "torsion At/s required": 0.01, "torsion Al required": 0.001, "torsion Tc / Tmin": 0.001,
+             # Av required and At/s: the shear d of the transfer zone comes from the flexural strain
+             # compatibility with Eriksson's strand curve (README 9, 19); seen <= 0.005 % / 0.027 %, were
+             # 0.38 % / 0.15 % ("T-Inverted T bearing" / "T-L Beam bearing") with the PCI curve
+             "horizontal shear Av required": 0.001, "horizontal shear phiVnh max": 0.001,
+             "torsion At/s required": 0.001, "torsion Al required": 0.001, "torsion Tc / Tmin": 0.001,
              "torsion Tu": 0.001, "torsion TuMax (slender)": 0.001, "torsion TuMax (ACI, Eriksson Ao)": 0.001,
              # count of points where crack control is required in one program and not the other
              "crack control required (points differing)": 0.0,

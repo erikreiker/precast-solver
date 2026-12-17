@@ -1500,7 +1500,11 @@ class DoubleTeeSolver:
                     if abs(Vci - Vci_aci) > 1e-9 * max(abs(Vci_aci), 1.0):
                         # Eriksson's Mcre rule changed Vci here (reported in the strength messages; the Vc
                         # increase before any torsion reduction)
+                        # the value it replaced: ACI's bottom-fibre Mcre, or under a negative dead-load
+                        # moment with criteria.shear_d_hogging = "eriksson" that option's Mcre (2 |Md| lower)
                         row.update({"Mcre_aci": Mcre_aci, "Vci_aci": Vci_aci,
+                                    "Mcre_base": ("shear_d_hogging" if c.shear_d_hogging == "eriksson"
+                                                  and row["Md"] < 0 else "aci"),
                                     "Vc_increase_eriksson_mcre": min(Vci, Vcw) - min(Vci_aci, Vcw)})
                 Vc = min(Vci, Vcw)
                 # torsion (PCI Design Handbook, Zia-Hsu): shear and torsion capacities interact when
@@ -1521,16 +1525,15 @@ class DoubleTeeSolver:
                     x1 = cores[0][0] if cores else 1.0
                     Dw = x1 + c.torsion_cover
                     loc, s_t = c.torsion_support_location, c.torsion_support_spacing
-                    # end region: within h of a bearing centreline, inclusive (bearing location + half its
-                    # length; Eriksson, probed on 24 / 30 / 40 ft spandrels, bearings set back 0 to 15 in
-                    # and analysis points placed on the boundary). Distances are taken from the absolute
-                    # centreline positions in this float order, which reproduces 7 of 8 boundary points:
-                    # x = 93.00000000000001 with the centreline at 3 is past it, 97.99999999999999 with it
-                    # at 8 inside; only 262.8 against a far centreline at 352.8 (computes to exactly h)
-                    # Eriksson puts just outside (README item 10)
+                    # end region: closer than h to a bearing centreline (bearing location + half its
+                    # length; Eriksson, probed on 24 to 40 ft spandrels, bearings set back 0 to 40 in). A
+                    # point exactly h away falls either side by float noise; this form - start distance
+                    # x - (location + Lb/2), end distance from the point's fraction (1 - x/L) L - location
+                    # - Lb/2, both strict - reproduces 16 of the 18 boundary points probed (README item 10)
                     lb2 = dt.bearing_length / 2
-                    xa_c, xb_c = dt.bearing_start + lb2, (self.L - dt.bearing_end) - lb2
-                    if x - xa_c <= h or xb_c - x <= h:
+                    lb_e = getattr(dt, "bearing_length_end", None)
+                    d_end = (1 - row["xr"]) * self.L - dt.bearing_end - (lb2 if lb_e is None else lb_e / 2)
+                    if x - (dt.bearing_start + lb2) < h or d_end < h:
                         L_t = h if loc + s_t > 2 * h / 3 + 1e-9 else h - loc
                         k_t, region = 2.4, "end"
                     else:
@@ -1843,6 +1846,8 @@ class DoubleTeeSolver:
                                    ("camber_lt = final", getattr(c, "camber_lt", "") == "final"),
                                    ("crack_control_bars = any", getattr(c, "crack_control_bars", "") == "any"),
                                    ("comp_zone_steel = eriksson", getattr(c, "comp_zone_steel", "") == "eriksson"),
+                                   ("strand_curve = eriksson", getattr(c, "strand_curve", "") == "eriksson"),
+                                   ("phi_dev_weight = area", getattr(c, "phi_dev_weight", "") == "area"),
                                    ("bar_cover = section", getattr(c, "bar_cover", "") == "section"),
                                    ("live_defl_cases = L", getattr(c, "live_defl_cases", "") == "L"),
                                    ("total_defl_dead = combination", getattr(c, "total_defl_dead", "") == "combination"))
@@ -1981,16 +1986,29 @@ class DoubleTeeSolver:
             res.messages.append(f"Vs required exceeds 8 sqrt(f'c) bw d at x/L = {max(over)[1]:.3f}: enlarge the section (ACI 22.5.1.2)")
         # Eriksson's Mcre in Vci (criteria.vci_mcre = "eriksson") where the dead load alone cracks the
         # bottom fibre: report where it raised Vci above ACI's (negative-Mcre) value
-        eri = [r for rr in res.strength.values() for r in rr if "Vci_aci" in r]
-        if eri:
+        # (or, under a negative dead-load moment with criteria.shear_d_hogging = "eriksson", above that
+        # option's Mcre: the baseline each message names is the value the rule replaced)
+        eri_all = [r for rr in res.strength.values() for r in rr if "Vci_aci" in r]
+        for base in ("aci", "shear_d_hogging"):
+            eri = [r for r in eri_all if r.get("Mcre_base", "aci") == base]
+            if not eri:
+                continue
             xs_ = [r["xr"] for r in eri]
             dvi = max(r["Vci"] - r["Vci_aci"] for r in eri)
             dvc = max(r["Vc_increase_eriksson_mcre"] for r in eri)
-            res.messages.append(
-                f"Vci uses Eriksson's rule Mcre = |Mcr - Md| where the dead load alone cracks the bottom fibre "
-                f"(ACI Mcre < 0) at x/L {min(xs_):.3f}-{max(xs_):.3f}: not conservative, Vci up to "
-                f"{dvi / 1000:.1f} kip and Vc up to {dvc / 1000:.1f} kip above ACI "
-                f"(criteria.vci_mcre = 'aci' keeps the negative Mcre)")
+            if base == "aci":
+                res.messages.append(
+                    f"Vci uses Eriksson's rule Mcre = |Mcr - Md| where the dead load alone cracks the bottom fibre "
+                    f"(ACI Mcre < 0) at x/L {min(xs_):.3f}-{max(xs_):.3f}: not conservative, Vci up to "
+                    f"{dvi / 1000:.1f} kip and Vc up to {dvc / 1000:.1f} kip above ACI "
+                    f"(criteria.vci_mcre = 'aci' keeps the negative Mcre)")
+            else:
+                res.messages.append(
+                    f"Vci uses Eriksson's rule Mcre = |Mcr - Md| under a negative dead-load moment at x/L "
+                    f"{min(xs_):.3f}-{max(xs_):.3f}, where the Mcre of criteria.shear_d_hogging = 'eriksson' "
+                    f"(bottom fibre, 2 |Md| lower) is negative: not conservative, Vci up to {dvi / 1000:.1f} kip "
+                    f"and Vc up to {dvc / 1000:.1f} kip above that Mcre's (criteria.vci_mcre = 'aci' keeps the "
+                    f"negative Mcre; criteria.shear_d_hogging = 'conservative' cracks the top fibre instead)")
         if self.has_topping:
             self._hs_summary(res)
 
@@ -2131,11 +2149,12 @@ class DoubleTeeSolver:
                     else:
                         other = other or bool(loads[k].segments or loads[k].points or loads[k].moments)
             self._last_cracked_fraction = 0.0
-            trans_p[combo.label] = self._live_deflection(beam, ld, ps, loads)
+            trans_p[combo.label] = self._live_deflection(beam, ld, ps, loads, combo=combo)
             dfps[combo.label] = self._last_dfps
             cfrac[combo.label] = self._last_cracked_fraction
-            live_p[combo.label] = (self._live_deflection(beam, ld_l, ps, loads) if only_l and other
-                                   else trans_p[combo.label])
+            # the floor live load's share, in the cracked state of the combination's whole transient load
+            live_p[combo.label] = (self._live_deflection(beam, ld, ps, loads, part=ld_l, combo=combo)
+                                   if only_l and other else trans_p[combo.label])
             live[combo.label] = live_p[combo.label][0]
         # erection: PCI multipliers on release camber, self weight and non-composite dead load placed before erection
         erect = {"camber": dm.erection_camber * base_ps_release, "sw": dm.erection_sw * (base_sw + base_dnc)}
@@ -2306,8 +2325,16 @@ class DoubleTeeSolver:
         sig0 = tcs.state(tcs.ybot - 1e-6, steel, N, M - Mc_total)[3]
         return (sig(0.0) - sig(1.0) - sig0(0.0) + sig0(1.0)) / Ec, n * sig(ycg), True
 
-    def _live_deflection(self, beam, ld, ps, loads):
+    def _live_deflection(self, beam, ld, ps, loads, part=None, combo=None):
         """Live-load deflection of the combination's live load ld.
+
+        part: a share of ld (live_defl_cases = "L": the floor live load L of a combination that also
+        has roof, wind or seismic load): its deflection is returned, in the cracked state of the whole
+        transient load ld - the same cracked fraction f and Icr(x) (Eriksson Beam: its LiveLoad of such
+        a combination takes the combination's percentCracked). combo: the service combination; with
+        criteria.total_defl_dead = "combination" (.ebf imports) the sustained moment in Ma takes the
+        combination's own factors (0.6D: 0.6 x the dead loads; a sustained roof load only where the
+        combination has R), as its total deflection does; otherwise every sustained load at full value.
 
         "pci" (criteria.live_defl_cracked, default): as "bilinear" below but with one Icr, the cracked
         section's at the point of maximum total moment, over the whole member (PCI Design Handbook).
@@ -2327,15 +2354,22 @@ class DoubleTeeSolver:
         fr = self.c.fr * self.dt.concrete.lightweight_lambda * math.sqrt(self.dt.concrete.fc)
         mode = getattr(self.c, "live_defl_cracked", "pci")
         bilinear = mode != "fibre"
+        if part is not None and not bilinear:
+            # no-tension curvatures: the share is analysed on its own
+            return self._live_deflection(beam, part, ps, loads, combo=combo)
+        by_combo = combo is not None and getattr(self.c, "total_defl_dead", "full") == "combination"
+        fd = self.combo_factor(combo, "Dc") if by_combo else 1.0
+        fsus = {k: (self.combo_factor(combo, k) if by_combo else 1.0) for k in self.sustained}
         xs, ks, ke, kc = [], [], [], []
-        mls, mas, icrs = [], [], []
+        mps, mas, icrs = [], [], []
         dfps = []
         frac = 0.0
         for i, st in enumerate(ps):
             x = st["x"]
-            Mnc = sum(beam.VM(loads[k], x)[1] for k in ("SW", "Dt", "Dnc"))
-            Mdc = sum(beam.VM(loads[k], x)[1] for k in self.sustained)
+            Mnc = fd * sum(beam.VM(loads[k], x)[1] for k in ("SW", "Dt", "Dnc"))
+            Mdc = sum(fsus[k] * beam.VM(loads[k], x)[1] for k in self.sustained)
             Ml = beam.VM(ld, x)[1]
+            Mp = beam.VM(part, x)[1] if part is not None else Ml
             cp = self.section_at(x)[1]
             xs.append(x)
             if bilinear:
@@ -2343,9 +2377,9 @@ class DoubleTeeSolver:
                 _, d_fps, _ = self.cracked_point(i, st, Mnc, Mdc, Mdc + Ml, fr=0.0)
                 fb = self._last_fb
                 cracked = fb > fr and st["P"] > 0 and getattr(self.section_at(x)[0], "u", None) is None
-                ke.append(Ml / (self.Ec * cp.I))
-                kc.append(Ml / (self.Ec * self._last_Icr) if self._last_Icr > 0 else ke[-1])
-                mls.append(Ml)
+                ke.append(Mp / (self.Ec * cp.I))
+                kc.append(Mp / (self.Ec * self._last_Icr) if self._last_Icr > 0 else ke[-1])
+                mps.append(Mp)
                 mas.append(Mnc + Mdc + Ml)
                 icrs.append(self._last_Icr if 0 < self._last_Icr < cp.I - 1e-9 else None)
                 if Ml > 1e-6 * max(1.0, abs(Mnc) + abs(Mdc)):
@@ -2370,7 +2404,7 @@ class DoubleTeeSolver:
                 j = max(range(len(mas)), key=lambda k: mas[k])
                 icr = icrs[j] or min((v for v in icrs if v), default=None)
                 if icr:
-                    kc = [m / (self.Ec * icr) for m in mls]
+                    kc = [m / (self.Ec * icr) for m in mps]
             ks = [(1 - frac) * a + frac * b for a, b in zip(ke, kc)]
         if getattr(self.c, "deflection_integration", "exact") == "stations":
             return beam.deflection_stations(xs, ks, getattr(self, "_defl_x", [mid]))

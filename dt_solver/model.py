@@ -342,6 +342,9 @@ class DoubleTee:
     bearing_start: float = 0.0         # support location from member start, in
     bearing_end: float = 0.0           # from member end, in
     bearing_length: float = 6.0
+    # bearing pad length at the member end when it differs from the start's (None: bearing_length); used by
+    # the slender spandrel end region (README item 10)
+    bearing_length_end: Optional[float] = None
     line_loads: List[LineLoad] = field(default_factory=list)
     point_loads: List[PointLoad] = field(default_factory=list)
     point_moments: List[PointMoment] = field(default_factory=list)

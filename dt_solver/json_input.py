@@ -353,6 +353,7 @@ def from_dict(d):
         name=d.get("name", "double tee"), length=L, shape=shape, concrete=concrete, strands=strands,
         strand_steel=steel, topping=topping,
         bearing_start=b.get("start_in", 0.0), bearing_end=b.get("end_in", 0.0), bearing_length=b.get("length_in", 6.0),
+        bearing_length_end=b.get("length_end_in"),
         line_loads=line_loads, point_loads=point_loads, point_moments=point_moments,
         pattern_live=d.get("pattern_live", False), source=d.get("source", "json"),
         stripping=handling("stripping", (True, 24.0, 1.4)),
@@ -427,7 +428,8 @@ def to_dict(dt):
                               "debond_start_in": s.debond_start, "debond_end_in": s.debond_end,
                               **_drape_fields(s, dt.length)}
                              for s in dt.strands]},
-        "bearing": {"start_in": dt.bearing_start, "end_in": dt.bearing_end, "length_in": dt.bearing_length},
+        "bearing": {"start_in": dt.bearing_start, "end_in": dt.bearing_end, "length_in": dt.bearing_length,
+                    **({"length_end_in": dt.bearing_length_end} if dt.bearing_length_end is not None else {})},
         "roof_as_live": dt.roof_as_live, "unsymmetric_bending": dt.unsymmetric_bending,
         "stirrups": {"av_in2_per_ft": dt.stirrup_av_per_in * 12.0,
                      "zones": [{"start_in": z.start, "length_in": z.length, "spacing_in": z.spacing, "av_in2": z.av,

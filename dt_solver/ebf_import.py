@@ -522,6 +522,8 @@ def load_ebf(path):
         topping=topping,
         bearing_start=_loc(sb["Location"], L), bearing_end=L - _loc(eb["Location"], L),
         bearing_length=sb.get("Length", 6.0),
+        bearing_length_end=(eb.get("Length") if eb.get("Length") is not None
+                            and abs(eb.get("Length") - sb.get("Length", 6.0)) > 1e-9 else None),
         line_loads=line_loads, point_loads=point_loads, point_moments=point_moments,
         pattern_live=bool(sm.get("PatternLiveLoads", False)),
         self_weight_multiplier=sm.get("SelfWeightMultiplier", 1.0),

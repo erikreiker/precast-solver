@@ -307,18 +307,26 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    `TensionReinforcementDepth` substituted, Av required, At/s, Vc, Vci, Vcw and φVn match to ≤ 0.006 % on those
    cases. Eriksson's top-strand stress, back-solved at its own c from its `PrestressDepth` and from its mean
    `Fps` (they agree), follows the shifted power branch of item 19's strand curve (x = 8.75, 12, 18 in:
-   266,823 / 265,033 / 259,752 psi to ±2 psi). INTEGRATE-TODO numbers with item 19.
+   266,823 / 265,033 / 259,752 psi to ±2 psi). With that curve (`strand_curve = "eriksson"`, .ebf imports)
+   the shear d matches: on every girder, L beam and spandrel Av required is within 0.005 %, At/s within
+   0.027 % ("T-L Beam point loads"), Vc, Vci and Vcw within 0.0013 %, φVn within 0.0006 % (Av required was
+   0.38 % off on "T-Inverted T bearing", At/s 0.15 % on "T-L Beam bearing").
    Remaining: the overhang beyond a bearing set back from the end (hogging d, item 5 — "T-Inverted T bearing"),
    and the Zia-Hsu Aℓ in a hogging zone next to a set-back bearing (an L-beam holdout with a 54 in overhang:
    Aℓ 6.5 % off where Mu < 0 while At/s, Tu and Vc match; no verification case covers it).
 10. Slender spandrel torsion (PCI 8th ed., Eriksson "SlenderSpandrel"): fitted to Eriksson on 6 tieback
-   layouts — Asv/s = Tu/(φ fy Dw k L), Aℓ = Asv/s · L, Dw = web − cover; end region (within h of the bearing
-   centreline, i.e. the bearing location + half the bearing length, boundary included: probed on 24 / 30 / 40
-   ft spandrels, with the bearings set back 0–15 in and analysis points placed on the boundary — x − (start
-   location + Lb/2) ≤ h, (end location − Lb/2) − x ≤ h in that float order reproduces 7 of 8 boundary points;
-   the 8th, 262.8 in against an end centreline at 352.8 in, computes to exactly h and Eriksson puts it just
-   outside) k = 2.4,
+   layouts — Asv/s = Tu/(φ fy Dw k L), Aℓ = Asv/s · L, Dw = web − cover; end region (closer than h to a
+   bearing centreline, i.e. the bearing location + half that bearing's pad length) k = 2.4,
    L = h − bottom tieback height (h when the top tieback is above 2h/3); beyond it k = 2.76, L = h.
+   A point exactly h from a centreline is not decided by a rule in Eriksson but by float noise in how it
+   computes the distance: 18 such points were probed (24 to 40 ft spandrels, bearings set back 0 to 40 in,
+   unequal pads, analysis points placed on the boundary), and points at the same exact distance fall either
+   side. dt_solver uses the form that reproduces most of them, start x − (location + Lb/2) < h and end
+   (1 − x/L)·L − location − Lb,end/2 < h, both strict and in that float order: 16 of 18 ("<=" in the
+   same order: 11; absolute centrelines: 8). The two it misses (108.0 and 261.0 in on a spandrel with the
+   bearings 15 and 6 in from the ends) Eriksson puts inside. Off the exact boundary the region is the same
+   for every form; the end pad length is read from the .ebf (`bearing.length_end_in` in JSON, default the
+   start's).
    Maximum torque (Eriksson TuMax, exact on 7 probes incl. f'c 8000): φ·1.13·λ√f'c·Dw·Lc², Lc = h − bottom
    tieback when the top tieback is at or below 2h/3 (Eriksson's CheckLine22), else h; it is the slender
    spandrel's φTn and drives the shear + torsion section check row.
@@ -329,7 +337,8 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    JSON / GUI models default to the ACI / conservative choice: `shear_d_hogging` ("eriksson" on import,
    "conservative" default; a message is written when a governing hogging shear row uses d > h),
    `vci_mcre` ("eriksson" on import, "aci" default; item 16; a message gives the x/L range and the Vci / Vc
-   increase wherever it changes Vci),
+   increase wherever it changes Vci, over ACI's Mcre or, under a negative dead-load moment with
+   `shear_d_hogging = "eriksson"`, over that option's Mcre),
    `cracked_prestress` ("eriksson" on import: Eriksson's cracked analysis, item 17; "consistent" default: the
    staged analysis of item 8), `mixed_pull_fse` and
    `losses.relaxation_pull` ("proportional" / "average" on import, "absolute" / "strand" default; item 3),
@@ -371,7 +380,8 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    value less 2·|Md| (exact on the 60 ft cantilever tee; with `shear_d_hogging = "eriksson"`). Positive Mcre is
    unchanged. `criteria.vci_mcre = "eriksson"` (set by the .ebf import; JSON / GUI default "aci", item 12)
    applies it and writes a result message (x/L range, Vci and Vc increase) wherever it changes Vci - it is not
-   conservative. Probed in Eriksson (worst Vci over the in-span points of every combination where the rule
+   conservative. The message names the value the rule replaced: ACI's Mcre, or under a negative dead-load
+   moment with `shear_d_hogging = "eriksson"` that option's (bottom-fibre) Mcre. Probed in Eriksson (worst Vci over the in-span points of every combination where the rule
    applies; the ACI rule's error in parentheses): "T-Inverted T 60ft fc7000" 144 points, 72 of them on the
    precast-alone branch (x/L 0.30–0.70), within 0.0001 % (9.5 %); the same girder with dead load × 1.3 (378
    points, precast-alone x/L 0.22–0.78) 0.0001 % (32.8 %), with a 60 kip midspan live point load 0.0003 %
@@ -529,7 +539,7 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    checks Tu against Eriksson's `Mx` ("torsion Tu", references that carry it) and pairs Eriksson's strength
    combinations with dt_solver's by moment and torque (pattern live load gives two combinations with one
    moment diagram and opposite torques).
-22. (Resolved) Long-term (PCI multiplier) deflections of members uncracked in service. Found from Eriksson's
+22. (Resolved for .ebf imports) Long-term (PCI multiplier) deflections. Found from Eriksson's
    per-point deflection components (`Service.Deflections.AllCases[i]`: PS, SW, Dnc, Dt, Dc and the transient
    cases with `deflectionMultiplier`, `deltaY`, `thetaZ`; `DeadLoad`, `LiveLoad`, `Total`) and confirmed on six
    probe members not used for fitting (inverted tees of 30, 36 and 44 ft with other strands, f'ci, f'c and
@@ -557,13 +567,21 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
      humid50 fci3500" 0.002 / 0.054 / 0.150 %).
    - (c) Its live-load deflection (the live check) is that of the floor live load L alone (patterns included);
      roof, wind (pressure and suction) and seismic loads of the combination count in the total only (the probe's
-     1.0D + 1.0R: live 0, total with the roof). `criteria.live_defl_cases = "L"` (.ebf imports); default
-     `"all"` (every transient load in the live check, conservative; ACI 318-14 Table 24.2.2 names L for floors,
-     Lr, S or R for roofs).
+     1.0D + 1.0R: live 0, total with the roof). In a cracked member that L deflection is taken in the cracked
+     state of the combination's whole transient load - the same cracked fraction f (`percentCracked`, item 2)
+     and Icr(x): on "T-L Beam 60ft fc7000" the live deflection of 1.0D + 0.75L + 0.45W + 0.75R is exact that
+     way (f 0.490284 as Eriksson's) and 16 % low with the f of L alone. `criteria.live_defl_cases = "L"`
+     (.ebf imports); default `"all"` (every transient load in the live check, conservative; ACI 318-14 Table
+     24.2.2 names L for floors, Lr, S or R for roofs).
    - (d) Each combination's total takes its own factors on the long-term dead-load deflections (0.6D: 0.6 ×
      SW, Dnc, Dt and Dc, the camber unscaled; a sustained roof load only in combinations with R, times that
-     factor). `criteria.total_defl_dead = "combination"` (.ebf imports); default `"full"` (the full sustained
-     load in every combination). Never governs the most downward total of the verification cases.
+     factor). The cracking check of the live and total deflection (Ma in the cracked fraction f and the
+     cracked analysis behind Icr(x)) takes the same factors: a holdout double tee with a sustained roof load,
+     Class U but near cracking ("ho_dt44_harp_roofsust_x18"), had its 1.0D + 1.0L live deflection 146 % high
+     with the roof load in every combination's Ma (f 0.175, Eriksson 0) and is exact (0.0003 %, total 0) with
+     the combination's own. `criteria.total_defl_dead = "combination"` (.ebf imports); default `"full"` (the
+     full sustained load in every combination, in the total and in Ma). Never governs the most downward total
+     of the verification cases.
    - (e) .ebf loads, found on the same probe: a roof load is case R with the combinations' R factor (transient
      when "treat roof loads as live" is on - it was merged into L, which put 1.0D + 1.0L's Mu, Vu and vuh 8 % high
      and the live deflection 61 %); wind suction acts with the sign it is entered with (downward positive, like
@@ -572,9 +590,9 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    Result: live and total deflection of every Class U case within 0.03 % (were up to 12.7 % on the harped
    double tee, 0.6–8.4 % on L beams, 1.0 % on the 36 ft inverted tee, 0.03–0.26 % on spandrels);
    `verify_all.py` holds Class U deflections to 0.1 %. On the Class T / C inverted tees the remaining
-   total-deflection gap equals the cracked live-load gap of item 2 to 1e-5 in (dead-load profile within
-   0.002 %); on cracked double tees the total moved by up to +0.3 % as the old camber error no longer offsets
-   item 2's live gap.
+   total-deflection gap was the cracked live-load gap of item 2 to 1e-5 in (dead-load profile within
+   0.002 %), closed by item 17's cracked analysis; the live and total deflection of every Class T / C member
+   whose dead load does not crack it now match too (item 17 lists the one that does).
 
 Other Eriksson options reproduced: user analysis points (`Settings.AnalysisPoints` → `extra_points_in`, rows
 flagged `user_point`; values at the points match Eriksson), pattern live load on ledges
