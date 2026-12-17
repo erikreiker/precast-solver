@@ -96,7 +96,7 @@ class StageResult:
 
 
 class DoubleTeeSolver:
-    def __init__(self, dt, locations=None):
+    def __init__(self, dt, locations=None, inplace_locations=None):
         from .validate import validate
         validate(dt)
         if dt.extras:   # check modules that adjust the member first (must be idempotent)
@@ -122,6 +122,11 @@ class DoubleTeeSolver:
                 user.append(r)
         self.xr = sorted(set(xr))
         self.user_xr = set(user)
+        # the in-place stage's own stations when they are a subset of the stations (verify_all passes the union of
+        # Eriksson's transfer and in-place analysis points and its in-place points here): the in-place cracked
+        # fractions take their max over the member at these alone (README 17); None: every station
+        self.inplace_xr = (None if inplace_locations is None
+                           else {round(q, 9) for q in inplace_locations} | {round(q, 9) for q in user})
         # superimposed loads treated as permanent (losses, sustained stress, long-term deflection)
         self.sustained = ("Dc",) + (() if dt.roof_as_live else ("R",))
         self.dead_cases = DEAD_CASES + (() if dt.roof_as_live else ("R",))
@@ -2738,7 +2743,11 @@ class DoubleTeeSolver:
         cracked, _c, _A, _cy, I, _sig = self._eri_nc_section.analyse(steel, 0.0, Mnc)
         return max(I, ERIKSSON_ICR_FLOOR * nc.I) if cracked else nc.I
 
-    def _stage_crack_ratio(self, st, start, end, fr, gate=None, m_sw=None):
+    def _in_place_station(self, i):
+        """Station i is one of the in-place stage's own (self.inplace_xr; every station when None)."""
+        return self.inplace_xr is None or round(self.xr[i], 9) in self.inplace_xr
+
+    def _stage_crack_ratio(self, st, start, end, fr, gate=None, live=False):
         """Eriksson Beam's cracked fraction of one loading stage at st["x"] before its max over the
         member and the 0..1 clamp (percentCracked, README 17):
 
@@ -2754,12 +2763,12 @@ class DoubleTeeSolver:
         (lateral_ps_tension, README 18) is added at every vertex (se at the worst bottom corner). With
         the start at the bottom this is (Ma - Mcr) / M_stage.
 
-        m_sw (the live-load stage only: the self-weight moment with the combination's dead-load
-        factor): where the prestress and self weight alone - the stage-0 state, with the lateral term
-        above where the stage's end cracks the bottom - already exceed fr at one of those vertices (the
+        live (the live-load stage): where the prestress and the whole non-composite dead load - self weight,
+        topping weight and Dnc with the combination's dead-load factor, start[0]; the lateral term added
+        where the stage's end cracks the bottom - already exceed fr at one of those vertices (the
         prestress tensioning the bottom: strands above the centroid), Eriksson measures the live stage
-        from zero stress instead, (se - fr) / se (found black-box on top-strand spandrels, README 17;
-        the dead-load stages keep (se - fr) / (se - ss)).
+        from zero stress instead, (se - fr) / se (found black-box on top-strand spandrels and members with
+        Dnc / a topping, README 17; the dead-load stages keep (se - fr) / (se - ss)).
         start, end: (non-composite, composite) moments. gate: the (non-composite, composite) moments of
         the combination's whole service load - dead and transient - whose bottom stress (without the
         term) above fr adds the term (README 17, 18: a dead-load stage of a combination its transient
@@ -2794,8 +2803,8 @@ class DoubleTeeSolver:
             ss = max(sv(vy, start) + lat(vx) for vx, vy in verts)
         else:
             ss = max(sv(vy, start) for vx, vy in verts)
-        if m_sw is not None and se > fr:
-            s0 = max(sv(vy, (m_sw, 0.0)) + (lat(vx) if lat is not None else 0.0) for vx, vy in verts)
+        if live and se > fr:
+            s0 = max(sv(vy, (start[0], 0.0)) + (lat(vx) if lat is not None else 0.0) for vx, vy in verts)
             if s0 > fr:
                 return (se - fr) / se
         if se <= ss:
@@ -2845,6 +2854,8 @@ class DoubleTeeSolver:
             # the combination's whole service state: its transient moment on the composite section
             gate = (Mnc, m[3] + (beam.VM(ld, x)[1] if ld is not None else 0.0))
             tiny = 1e-6 * max(1.0, abs(Mnc) + abs(m[3]))
+            if not self._in_place_station(i):
+                continue        # max over the in-place stage's own stations
             for k in (1, 2, 3):
                 if m[k] <= tiny:
                     continue
@@ -2895,7 +2906,8 @@ class DoubleTeeSolver:
         vertical axis of an inverted tee, L beam or spandrel, lateral_ps_tension -, Ml the live moment;
         Eriksson's stage rule, _stage_crack_ratio: on an inverted tee / L beam whose dead-load state is
         hogging the stage starts from the ledge top, and from zero stress, (se - fr) / se, at points the
-        prestress and self weight alone crack (strands above the centroid, README 17); on an
+        prestress and the non-composite dead load alone crack (strands above the centroid, a member its Dnc
+        cracks, README 17); on an
         unsymmetric section the first vertex at fr under biaxial bending (approximate on cracked
         stadium risers, README 18);
         f = 1 where the sustained load alone cracks a point without transient moment), and
@@ -2939,25 +2951,23 @@ class DoubleTeeSolver:
                 mas.append(Mnc + Mdc + Ml)
                 icrs.append(self._last_Icr if 0 < self._last_Icr < cp.I - 1e-9 else None)
                 tiny = 1e-6 * max(1.0, abs(Mnc) + abs(Mdc))
+                fi = None       # this point's fraction (max over the in-place stage's stations, README 17)
                 if u is not None and not self.has_topping:
                     # unsymmetric section: Ma - Mcr from its biaxial stresses, as its service stresses
                     # (first vertex at fr; README 18, approximate on cracked risers)
                     excess = Mnc + Mdc + Ml - self._biaxial_mcr(x, st, fr)
                     if Ml > tiny:
-                        frac = max(frac, excess / Ml)
+                        fi = excess / Ml
                 elif Ml > tiny:
                     if mode == "bilinear":
                         # Eriksson's cracked fraction of its live-load stage (_stage_crack_ratio): from
                         # the start of the stage - the bottom, or an inverted tee's ledge top where the
                         # dead-load state is hogging -, with the lateral prestress bending at points
                         # cracked by the service stress alone (README 17, 18); from zero stress where the
-                        # prestress and self weight alone exceed fr (strands above the centroid)
-                        r = self._stage_crack_ratio(st, (Mnc, Mdc), (Mnc, Mdc + Ml), fr,
-                                                    m_sw=fd * beam.VM(loads["SW"], x)[1])
-                        if r is not None:
-                            frac = max(frac, r)
+                        # prestress and the non-composite dead load alone exceed fr (strands above the centroid)
+                        fi = self._stage_crack_ratio(st, (Mnc, Mdc), (Mnc, Mdc + Ml), fr, live=True)
                     else:
-                        frac = max(frac, (fb - fr) * cp.Sb / Ml)
+                        fi = (fb - fr) * cp.Sb / Ml
                     excess = 0.0
                 else:
                     f_lat = self.lateral_ps_tension(x, st) if mode == "bilinear" and fb > fr else 0.0
@@ -2965,7 +2975,9 @@ class DoubleTeeSolver:
                 if abs(Ml) <= tiny and excess > 0:
                     # cracked by the sustained load alone where there is no transient moment: (Ma - Mcr) /
                     # Ml -> +infinity, f = 1 (Eriksson's percentCracked of a 1.0D combination; README 18)
-                    frac = 1.0
+                    fi = 1.0
+                if fi is not None and self._in_place_station(i):
+                    frac = max(frac, fi)
                 dfps.append((d_fps, x) if cracked else (0.0, x))
                 continue
             k_d = Mdc / (self.Ec * cp.I)

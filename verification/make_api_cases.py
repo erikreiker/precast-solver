@@ -368,6 +368,26 @@ def scale_dead(k_nc, k_c):
     return scale_dead_live(k_nc, k_c, 1.0)
 
 
+def dead_non_composite(p):
+    """Every superimposed dead load non-composite (distributed and concentrated): Dnc + Dc, Dc = 0."""
+    sm = p.StructuralModel
+    for d in sm.DistributedLoads:
+        for end in ("StartLoad", "EndLoad"):
+            ld = getattr(d, end)
+            ld.DeadNonComposite, ld.DeadComposite = ld.DeadNonComposite + ld.DeadComposite, 0.0
+    for c in sm.ConcentratedLoads:
+        c.DeadNonComposite, c.DeadComposite = c.DeadNonComposite + c.DeadComposite, 0.0
+
+
+def remove_strand_groups(*idx):
+    """Remove the strand groups at these indices (Reinforcement.StrandGroups)."""
+    def f(p):
+        gs = p.Reinforcement.StrandGroups
+        for i in sorted(idx, reverse=True):
+            gs.RemoveAt(i)
+    return f
+
+
 def point_load(x_frac, dead=0.0, live=0.0, dead_nc=0.0):
     """One concentrated load at x_frac of the length (composite dead, live, non-composite dead; lb)."""
     def f(p):
@@ -579,11 +599,22 @@ CASES = {
     "T-Spandrel 40ft dead x3.08 live x-0.5": ("T-Spandrel.ebf", combine(length(480), scale_dead_live(3.08, 3.08, -0.5))),
     # the stem strands at the top (80 to 88 in, above the centroid: the prestress tensions the bottom), loads
     # x 1.2: Eriksson's least cracked I (5 % of the uncracked I) and its live-load stage measured from zero
-    # stress where the prestress and self weight alone crack (0.75L), from the stage start near the ends
-    # where they do not (D + L: f = 1); README 17
+    # stress where the prestress and the non-composite dead load alone crack (0.75L), from the stage start near
+    # the ends where they do not (D + L: f = 1); README 17
     "T-Spandrel 40ft strands top": ("T-Spandrel.ebf", combine(
         length(480), strand_group(0, bottom=80.0), strand_group(1, rows=3, bottom=84.0, spacing=2.0),
         scale_loads(1.2), analysis_points(*SPANDREL_40))),
+    # the same with its ledge dead load non-composite: the zero-stress start's gate counts the Dnc (f_4 0.682295
+    # for D + L; 43 % off in live deflection with the self weight alone in the gate)
+    "T-Spandrel 40ft strands top dnc": ("T-Spandrel.ebf", combine(
+        length(480), strand_group(0, bottom=80.0), strand_group(1, rows=3, bottom=84.0, spacing=2.0),
+        scale_loads(1.2), dead_non_composite, analysis_points(*SPANDREL_40))),
+    # topped inverted tee, 16 strands in the stem's top 10 in, no Dnc / Dc, live x0.5: the gate counts the topping
+    # weight (f_4 0.910836 / 0.871412), and the in-place f is a max over Eriksson's in-place points alone (its
+    # transfer-only points near 0.12 L would give 0.913309)
+    "T-Inverted T strands top": ("T-Inverted T.ebf", combine(
+        strand_group(0, left=10.0, right=10.0, bottom=30.0, spacing=4.0), strand_group(2, bottom=36.0),
+        remove_strand_groups(1), scale_dead_live(0.0, 0.0, 0.5), analysis_points(*GIRDER_50))),
     # user-defined analysis points (Eriksson Settings.AnalysisPoints)
     "T-Inverted T user points": ("T-Inverted T.ebf", analysis_points(37.3, 123.7, 301.1, 555.55)),
     "DT 50ft user points": ("DT 50ft 750.ebf", analysis_points(17.0, 88.8, 250.25)),

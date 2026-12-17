@@ -80,7 +80,9 @@ def run_case(ebf, ref, ref_dir=None):
     (verify_corpus.py passes the corpus folder)."""
     dt = load_ebf(ebf)
     xs = sorted({p["x"] for st in ("InPlace", "Transfer") for p in ref["stages"][st]["ServiceResults"][0]["points"]})
-    s = DoubleTeeSolver(dt, locations=xs)
+    # Eriksson's in-place points: the in-place cracked fractions are maxima over these alone (README 17)
+    xip = [p["x"] for p in ref["stages"]["InPlace"]["ServiceResults"][0]["points"]]
+    s = DoubleTeeSolver(dt, locations=xs, inplace_locations=xip)
     res = s.run()
     idx = {round(x, 9): i for i, x in enumerate(s.xr)}
     ip = res["inplace"]
