@@ -21,7 +21,10 @@ SUMMARY = [  # label, ours(summary), eriksson(summary key), scale, decimals
     ("Mu/phiMn", lambda s: s["flexure_util"], "flexure_util", 3),
     ("fps (ksi)", lambda s: s["fps_at_util"] / 1000, "fps_ksi", 1),
     ("Vu (kip)", lambda s: s["Vu_max_pos"] * s["_kf"] / 1000, "vu_k", 1),
-    ("Vs req'd (kip)", lambda s: s["Vs_req_max"] * s["_kf"] / 1000, "vs_req_k", 1),
+    # Eriksson's summary Vs req'd is the Vs at the point needing the largest Av/s for strength, Vs / (fy d)
+    # (README, "Eriksson behaviours reproduced deliberately"): a hogging point next to a bearing can have the
+    # largest Vs but, with its deeper d (item 5), less Av/s
+    ("Vs req'd (kip)", lambda s: s["Vs_req_at_av_max"] * s["_kf"] / 1000, "vs_req_k", 1),
     ("vuh (psi)", lambda s: s["vuh_max"], "vuh_psi", 1),
     ("ft any fibre (psi)", lambda s: s["ft_any_psi"], "ft_psi", 0),
     ("fc total (psi)", lambda s: s["fc_total_psi"], "fc_total_psi", 0),
@@ -379,14 +382,9 @@ KNOWN_ENVELOPE = {
     "delta fps (all Class C points)": 0.005, "Icr (cracked points)": 0.01,
 }
 # documented differences (README "Known differences"): reported as KNOWN, not FAIL
-KNOWN = {
-    ("DT 60ft cantilever", "phiVn along member"): "hogging zone at the interior support: Eriksson's shear d = h + "
-                                                  "tension-steel depth (47.9 in on a 32 in tee); dt_solver d = max(d, 0.8h)",
-    ("DT 60ft cantilever", "vuh (psi)"): "same shear d in the hogging zone",
-    ("DT 60ft cantilever", "horizontal shear vuh"): "same shear d in the hogging zone",
-    ("DT 60ft cantilever", "horizontal shear Av required"): "same shear d in the hogging zone",
-    ("DT 60ft cantilever", "horizontal shear phiVnh max"): "same shear d in the hogging zone (crack length = d)",
-}
+# (the hogging-zone shear d of the 60 ft cantilever tee is matched by the import's shear_d_hogging option,
+# README item 5: its rows are no longer KNOWN)
+KNOWN = {}
 
 
 # variants built from a base case (extra reinforcement) share its documented differences

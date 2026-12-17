@@ -185,6 +185,12 @@ class Geometry:
         y0 = self.ymax - depth_from_top
         return sum(band(p, y0, self.ymax + 1e-9)[0] for p in self.shear)
 
+    def shear_area_below(self, depth_from_bottom):
+        """bw*d of a hogging zone (compression face at the bottom): shear (web) area between the bottom of the
+        precast and depth_from_bottom above it."""
+        y1 = self.ymin + depth_from_bottom
+        return sum(band(p, self.ymin - 1e-9, y1)[0] for p in self.shear)
+
     def perimeter(self):
         loops = self.perimeter_ref if self.perimeter_ref is not None else self.solids
         return sum(sec.perimeter(p) for p in loops)

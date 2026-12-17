@@ -369,6 +369,33 @@ def girder_point_loads(p):
         print("   point load at", x)
 
 
+def bearings(start_loc, end_loc, start_len=None, end_len=None):
+    """Bearing locations (pad centres, in from each end) and pad lengths."""
+    def f(p):
+        br = p.StructuralModel.Bearing
+        br.StartBearing.Location.Location = float(start_loc)
+        br.EndBearing.Location.Location = float(end_loc)
+        if start_len is not None:
+            br.StartBearing.Length = float(start_len)
+        if end_len is not None:
+            br.EndBearing.Length = float(end_len)
+        print("   bearings", start_loc, end_loc, "pads", br.StartBearing.Length, br.EndBearing.Length)
+    return f
+
+
+def ecc_points(*specs):
+    """(x, dead composite, live, eccentricity) point loads."""
+    def f(p):
+        from Eriksson.Core.Project.Beam import ConcentratedLoad
+        for x, dl, ll, e in specs:
+            c = ConcentratedLoad()
+            c.Location, c.DeadComposite, c.Live = float(x), float(dl), float(ll)
+            c.Eccentricity = float(e)
+            p.StructuralModel.ConcentratedLoads.Add(c)
+            print("   point load", x, dl, ll, "ecc", c.Eccentricity)
+    return f
+
+
 # discrete locations (in from the left end) for the girder / spandrel variants: transfer zone, near h/2
 # and d from the support, the debond ends (96 in) and their transfer, point loads and odd in-span spots
 GIRDER_36 = (9.0, 17.5, 30.0, 41.0, 66.0, 96.0, 127.0, 150.5, 216.0, 301.0)
@@ -392,6 +419,21 @@ CASES = {
     "T-Spandrel 40ft": ("T-Spandrel.ebf", combine(length(480), analysis_points(*SPANDREL_40))),
     "T-Spandrel fc8000 heavy": ("T-Spandrel.ebf", combine(concrete(8000, 5000), scale_loads(1.5), analysis_points(*SPANDREL_30))),
     "T-Spandrel humid50": ("T-Spandrel.ebf", combine(humidity(50), analysis_points(*SPANDREL_30))),
+    # set-back bearings with unequal pads (README items 5 and 10). Slender spandrel, 30 ft: start bearing 42 in
+    # in (8 in pad; the template's 30 in point load is on the overhang and the span starts with a short hogging
+    # stub, untopped hogging d = 0.8h), end bearing 9 in in with a 4 in pad. The end region reaches h = 90 in
+    # from each pad's inner edge (46 and 349 in): 136 and 259 in with the end pad's own length, 257 with the
+    # start's -- the points at 257.5 / 258.5 tell them apart
+    "T-Spandrel setback pads": ("T-Spandrel.ebf", combine(
+        bearings(42.0, 9.0, 8.0, 4.0),
+        analysis_points(43.0, 44.0, 45.0, 135.5, 136.5, 257.5, 258.5, 259.5))),
+    # L beam, 50 ft: start bearing 10 in in (6 in pad), end bearing 30 in in (10 in pad); the overhang carries an
+    # eccentric point load, so the span next to each bearing is a topped hogging zone with torsion design
+    # (shear d = h + tension depth, Zia-Hsu Bwd capped at bw h; summary Vs req'd at the largest Av/s)
+    "T-L Beam overhang": ("T-L Beam.ebf", combine(
+        bearings(10.0, 30.0, 6.0, 10.0),
+        ecc_points((585.0, 3000.0, 4000.0, 18.0)),
+        analysis_points(11.0, 12.0, 560.0, 565.0, 568.0, 575.0, 585.0))),
     # user-defined analysis points (Eriksson Settings.AnalysisPoints)
     "T-Inverted T user points": ("T-Inverted T.ebf", analysis_points(37.3, 123.7, 301.1, 555.55)),
     "DT 50ft user points": ("DT 50ft 750.ebf", analysis_points(17.0, 88.8, 250.25)),

@@ -1416,15 +1416,20 @@ class DoubleTeeSolver:
                 hog = row["Mu"] < -1e-6 and "neg_d_tension" in res.capacity[i]
                 if hog:   # tension steel near the top, compression face at the bottom of the precast
                     dp = res.capacity[i]["neg_d_tension"]
-                    if c.shear_d_hogging == "eriksson":
-                        # Eriksson's hogging-zone shear d: h + the tension-steel depth from the compression
-                        # face (46.4 in on a 40 in inverted tee) -- larger than h, so not conservative
+                    if c.shear_d_hogging == "eriksson" and self.has_topping:
+                        # Eriksson's hogging-zone shear d of a topped member: h + the tension-steel depth from
+                        # the compression face (46.4 in on a 40 in inverted tee) -- larger than h, so not
+                        # conservative. It takes the depth below the top of the precast as the depth from the
+                        # compression face less that of the precast top, which in hogging lies h the other
+                        # way. An untopped member keeps max(depth, 0.8h) (README item 5)
                         dp = h + dp
                 else:
                     dp_force = res.capacity[i].get("flex_d_tension", res.capacity[i].get("flex_dp", 0.0))
                     dp = dp_force - t_top if dp_force else 0.0
                 d = max(dp, 0.8 * h)
-                bwd = self.geom.shear_area_above(d)
+                # bw d: the web area within d of the compression face (the bottom in hogging; Eriksson's BwD
+                # on a hogging double-tee stem, which narrows to the bottom)
+                bwd = self.geom.shear_area_below(d) if hog else self.geom.shear_area_above(d)
                 bw = bwd / d
                 P, ycgP = st["P"], st["ycg"]
                 e = nc.yb - ycgP if P else 0.0
@@ -1525,14 +1530,14 @@ class DoubleTeeSolver:
                     x1 = cores[0][0] if cores else 1.0
                     Dw = x1 + c.torsion_cover
                     loc, s_t = c.torsion_support_location, c.torsion_support_spacing
-                    # end region: closer than h to a bearing centreline (bearing location + half its
-                    # length; Eriksson, probed on 24 to 40 ft spandrels, bearings set back 0 to 40 in). A
-                    # point exactly h away falls either side by float noise; this form - start distance
-                    # x - (location + Lb/2), end distance from the point's fraction (1 - x/L) L - location
-                    # - Lb/2, both strict - reproduces 16 of the 18 boundary points probed (README item 10)
+                    # end region: closer than h to the inner edge of a bearing pad (bearing location, the
+                    # pad centre, + half that bearing's own pad length; Eriksson, probed on 24 to 40 ft
+                    # spandrels, bearings set back 0 to 40 in, unequal pads). A point exactly h away falls
+                    # either side by float noise; this form - start distance x - (location + Lb/2), end
+                    # distance from the point's fraction (1 - x/L) L - location - Lb,end/2, both strict -
+                    # reproduces 16 of the 18 boundary points probed (README item 10)
                     lb2 = dt.bearing_length / 2
-                    lb_e = getattr(dt, "bearing_length_end", None)
-                    d_end = (1 - row["xr"]) * self.L - dt.bearing_end - (lb2 if lb_e is None else lb_e / 2)
+                    d_end = (1 - row["xr"]) * self.L - dt.bearing_end - dt.bearing_length_at_end / 2
                     if x - (dt.bearing_start + lb2) < h or d_end < h:
                         L_t = h if loc + s_t > 2 * h / 3 + 1e-9 else h - loc
                         k_t, region = 2.4, "end"
@@ -1607,7 +1612,9 @@ class DoubleTeeSolver:
                     # less than 50 bw/fy (1 + 12 fpc/f'c); Tn,max / Vn,max reported times phi
                     xw = x1 + 2 * c.torsion_cover
                     bw_t = xw
-                    d_t = max(d - t_top, 1e-6)
+                    # not deeper than the precast: Eriksson's torsion Bwd is bw (d - t) up to bw h, which
+                    # the hogging d of a topped member (h + tension depth, item 5) passes
+                    d_t = min(max(d - t_top, 1e-6), h)
                     Ct = bw_t * d_t / xxy
                     fpc_t = P / cp.A
                     Kt = gamma * (12 - 10 * fpc_t / fc)
@@ -1615,10 +1622,12 @@ class DoubleTeeSolver:
                     Tn_max_phi = (c.phi_shear * Kt * lam * sqfc * xxy / 3
                                   / math.sqrt(1 + (Kt * Vu / (30 * Ct * Tu)) ** 2))
                     if Tu > Tn_max_phi:
-                        # section too small for the torque: Eriksson drops the concrete contribution
-                        # (Tc = Vc = 0) and designs the ties for the whole of Tu/phi
-                        Tc, Vci, Vcw, Vc = 0.0, 0.0, 0.0, 0.0
                         row["torsion_section_inadequate"] = True
+                    if Tu > Tn_max_phi and c.torsion_over_tnmax != "eriksson":
+                        # section too small for the torque: no concrete contribution (Tc = Vc = 0), the
+                        # ties take the whole of Tu/phi. Eriksson keeps the reduced Tc and Vc below
+                        # (criteria.torsion_over_tnmax = "eriksson", .ebf imports; README item 9)
+                        Tc, Vci, Vcw, Vc = 0.0, 0.0, 0.0, 0.0
                     else:
                         Tc = Tc_p / math.sqrt(1 + (Tc_p * Vu / (Vc * Tu)) ** 2)
                         k_red = 1 / math.sqrt(1 + (Vc * Tu / (Tc_p * Vu)) ** 2)
@@ -1914,6 +1923,14 @@ class DoubleTeeSolver:
         vs = near_max([t for t in vs_all if t[0] >= vs_top - 1e-9 * max(abs(vs_top), 1.0)], key=lambda t: t[1])
         res.summary.update({"Vs_req_max": vs[0], "Vs_req_at_xr": self.xr[vs[3]], "shear_util_at_vs_max": vs[1],
                             "phiVn_at_vs_max": res.strength[vs[2]][vs[3]]["phiVn"]})
+        # Vs required where the stirrups needed for strength are largest, Av/s = Vs / (fy d) (Eriksson's summary
+        # Vs req'd: a hogging point with its deeper d can carry the largest Vs and still need less Av/s)
+        av_all = [(r.get("Av_req_per_in", 0.0), r["shear_util"], l, j) for l, rr in res.strength.items()
+                  for j, r in enumerate(rr)]
+        av_top = max(t[0] for t in av_all)
+        av = near_max([t for t in av_all if t[0] >= av_top - 1e-9 * max(abs(av_top), 1e-12)], key=lambda t: t[1])
+        res.summary.update({"Vs_req_at_av_max": res.strength[av[2]][av[3]]["Vs_req"],
+                            "Vs_req_av_max_at_xr": self.xr[av[3]]})
         mid = min(range(len(self.xr)), key=lambda j: abs(self.xr[j] - 0.5))
         res.summary.update({
             "flexure_util": u, "flexure_combo": label, "flexure_at_xr": self.xr[i],
@@ -2052,10 +2069,11 @@ class DoubleTeeSolver:
         dt = self.dt
         if self.c.check_shear_within_critical:
             return True
-        # only the zone within the critical distance of each support is skipped (overhangs are checked)
-        dcrit = dt.bearing_length / 2 + self.H / 2
+        # only the zone within the critical distance of each support is skipped (overhangs are checked); h/2
+        # from the face of each support, with that bearing's own pad length
         sa, sb = dt.bearing_start, self.L - dt.bearing_end
-        return abs(x - sa) >= dcrit - 1e-6 and abs(x - sb) >= dcrit - 1e-6
+        return (abs(x - sa) >= dt.bearing_length / 2 + self.H / 2 - 1e-6
+                and abs(x - sb) >= dt.bearing_length_at_end / 2 + self.H / 2 - 1e-6)
 
     def cracking_moment(self, i, res):
         """Total moment at first cracking of the bottom fibre (composite), lb-in."""
