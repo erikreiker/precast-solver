@@ -19,6 +19,9 @@ from .statics import Loading, SimpleBeam
 DEAD_CASES = ("SW", "Dt", "Dnc", "Dc")
 LIVE_CASES = ("L", "Lr", "S", "R", "W", "Ws", "E")
 L_CASES = ("L", "Lspan", "Lovh", "Lneg", "Lpos")   # the floor live load L and its patterns
+# Eriksson Beam's least cracked I (CompositeCracked / NonCompositeCracked Izz): this share of the uncracked
+# transformed I (criteria.cracked_prestress = "eriksson"; README item 17)
+ERIKSSON_ICR_FLOOR = 0.05
 
 
 # ---------------------------------------------------------------- strand stress-strain (PCI)
@@ -2522,7 +2525,10 @@ class DoubleTeeSolver:
           ym its mid-depth, sigma1(y) the stress on the transformed precast under the effective
           prestress and Mnc, k = d sigma1 / dy, R = n_top A_top sigma1(ym), I_own = A_top T^2 / 12;
         - the neutral axis by bisection on its depth until the concrete stress there is below 1 psi
-          (TransformedCrackedSection); delta fps = n x the concrete stress at the strand centroid.
+          (TransformedCrackedSection); delta fps = n x the concrete stress at the strand centroid;
+        - the cracked I (Icr, Eriksson's CompositeCracked Izz) not below ERIKSSON_ICR_FLOOR = 5 % of the
+          uncracked transformed composite I (binding on lightly or top-prestressed members whose
+          compression zone and strands give almost no I; delta fps and the curvature are the profile's).
         The point is cracked when the uncracked transformed section has tension at the bottom.
         Returns (curvature of Mc_total, delta fps, cracked)."""
         Ec = self.Ec
@@ -2541,6 +2547,7 @@ class DoubleTeeSolver:
             R = self.n_top * A_top * sig1
             N, M = R, M - (R * ym + self.n_top * k * A_top * T * T / 12.0)
         cracked, c, A, cy, I, sig = self._eriksson_section().analyse(steel, N, M)
+        I = max(I, ERIKSSON_ICR_FLOOR * cp.I)
         self._last_cracked_props = (A, cy, I, c)
         if not cracked:
             return Mc_total / (Ec * cp.I), 0.0, False
@@ -2602,8 +2609,9 @@ class DoubleTeeSolver:
     def _nc_cracked_I(self, st, Mnc):
         """Eriksson's NonCompositeCracked Izz at st["x"] (README 17): its cracked analysis
         (_eriksson_cracked) of the precast alone - the same strand and precast-bar prestrains, no
-        topping force - under the non-composite moment Mnc; the uncracked transformed precast I where
-        the precast stays uncracked, has no prestress or no sagging moment."""
+        topping force - under the non-composite moment Mnc, not below ERIKSSON_ICR_FLOOR = 5 % of the
+        uncracked transformed precast I (as _eriksson_cracked); the uncracked transformed precast I
+        where the precast stays uncracked, has no prestress or no sagging moment."""
         nc = self.section_at(st["x"])[0]
         if st["P"] <= 0 or Mnc <= 0 or getattr(nc, "u", None) is not None:
             return nc.I
@@ -2613,9 +2621,9 @@ class DoubleTeeSolver:
             self._eri_nc_section = TransformedCrackedSection([(g.solids, g.voids, 1.0)], g.ymin, self.H)
         steel, _ = self._eriksson_steel(st, precast_only=True)
         cracked, _c, _A, _cy, I, _sig = self._eri_nc_section.analyse(steel, 0.0, Mnc)
-        return I if cracked and I > 0 else nc.I
+        return max(I, ERIKSSON_ICR_FLOOR * nc.I) if cracked else nc.I
 
-    def _stage_crack_ratio(self, st, start, end, fr):
+    def _stage_crack_ratio(self, st, start, end, fr, m_sw=None):
         """Eriksson Beam's cracked fraction of one loading stage at st["x"] before its max over the
         member and the 0..1 clamp (percentCracked, README 17):
 
@@ -2630,6 +2638,13 @@ class DoubleTeeSolver:
         On a section whose bottom fibre the stage's end stress cracks, the prestress's lateral bending
         (lateral_ps_tension, README 18) is added at every vertex (se at the worst bottom corner). With
         the start at the bottom this is (Ma - Mcr) / M_stage.
+
+        m_sw (the live-load stage only: the self-weight moment with the combination's dead-load
+        factor): where the prestress and self weight alone - the stage-0 state, with the lateral term
+        above where the stage's end cracks the bottom - already exceed fr at one of those vertices (the
+        prestress tensioning the bottom: strands above the centroid), Eriksson measures the live stage
+        from zero stress instead, (se - fr) / se (found black-box on top-strand spandrels, README 17;
+        the dead-load stages keep (se - fr) / (se - ss)).
         start, end: (non-composite, composite) moments. None where the stage does not raise the stress
         (se <= ss) or there is no prestress."""
         P = st["P"]
@@ -2654,6 +2669,10 @@ class DoubleTeeSolver:
             ss = max(sv(vy, start) + lat(vx) for vx, vy in verts)
         else:
             ss = max(sv(vy, start) for vx, vy in verts)
+        if m_sw is not None and se > fr:
+            s0 = max(sv(vy, (m_sw, 0.0)) + (lat(vx) if lat is not None else 0.0) for vx, vy in verts)
+            if s0 > fr:
+                return (se - fr) / se
         if se <= ss:
             return None
         return (se - fr) / (se - ss)
@@ -2741,8 +2760,10 @@ class DoubleTeeSolver:
         prestress's lateral bending at the worst bottom corner added where its force is off the
         vertical axis of an inverted tee, L beam or spandrel, lateral_ps_tension -, Ml the live moment;
         Eriksson's stage rule, _stage_crack_ratio: on an inverted tee / L beam whose dead-load state is
-        hogging the stage starts from the ledge top; on an unsymmetric section the first vertex at fr
-        under biaxial bending (approximate on cracked stadium risers, README 18);
+        hogging the stage starts from the ledge top, and from zero stress, (se - fr) / se, at points the
+        prestress and self weight alone crack (strands above the centroid, README 17); on an
+        unsymmetric section the first vertex at fr under biaxial bending (approximate on cracked
+        stadium risers, README 18);
         f = 1 where the sustained load alone cracks a point without transient moment), and
             delta = (1 - f) * delta(Ml / Ec I) + f * delta(Ml / Ec Icr(x)),
         both integrated along the member; I = uncracked transformed composite I, Icr(x) = transformed I
@@ -2795,8 +2816,10 @@ class DoubleTeeSolver:
                         # Eriksson's cracked fraction of its live-load stage (_stage_crack_ratio): from
                         # the start of the stage - the bottom, or an inverted tee's ledge top where the
                         # dead-load state is hogging -, with the lateral prestress bending at points
-                        # cracked by the service stress alone (README 17, 18)
-                        r = self._stage_crack_ratio(st, (Mnc, Mdc), (Mnc, Mdc + Ml), fr)
+                        # cracked by the service stress alone (README 17, 18); from zero stress where the
+                        # prestress and self weight alone exceed fr (strands above the centroid)
+                        r = self._stage_crack_ratio(st, (Mnc, Mdc), (Mnc, Mdc + Ml), fr,
+                                                    m_sw=fd * beam.VM(loads["SW"], x)[1])
                         if r is not None:
                             frac = max(frac, r)
                     else:
