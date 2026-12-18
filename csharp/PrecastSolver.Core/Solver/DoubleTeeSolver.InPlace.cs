@@ -955,6 +955,10 @@ namespace PrecastSolver
                     ("hogging_defl_icr = eriksson", HoggingIcrOn()),
                     ("camber_lt = final", c.CamberLt == "final"),
                     ("lt_iteration = eriksson", c.LtIteration == "eriksson"),
+                    ("debond_dev_ends = end", c.DebondDevEnds == "end"
+                     && Dt.Strands.Any(s => (s.DebondStart > 0) != (s.DebondEnd > 0))),
+                    // a multiplier above 1 on lt: less prestress near the ends at release
+                    ("strand_dev_scope = lt_ld", c.StrandDevScope == "lt_ld" && c.StrandDevMultiplier != 1.0),
                     ("crack_control_bars = any", c.CrackControlBars == "any"),
                     ("comp_zone_steel = eriksson", c.CompZoneSteel == "eriksson"),
                     ("strand_curve = eriksson", c.StrandCurve == "eriksson"),

@@ -630,8 +630,18 @@ namespace PrecastSolver.Products
                 Boolean("criteria.check_shear_within_critical", "Also check shear between the support and h/2", "", "default", true,
                         "advanced", adv),
                 Num("criteria.strand_dev_multiplier", "Strand development multiplier", "", "", "min", 0L, "default", 1.0, "advanced", adv),
+                Choice("criteria.strand_dev_scope", "Strand development multiplier applies to",
+                       L(P("ld", "The development length ld"),
+                         P("lt_ld", "The transfer length lt and ld (Eriksson)")),
+                       "With \"lt and ld\" a multiplier above 1 lengthens the transfer of prestress from a bonded end (less "
+                       + "prestress near the ends). Files opened from Eriksson use its rule.", "default", "ld", "advanced", true),
                 Num("criteria.debond_dev_multiplier", "Debonded strand development multiplier", "", "", "min", 0L, "default", 2.0,
                     "advanced", adv),
+                Choice("criteria.debond_dev_ends", "Development of a strand debonded at one end",
+                       L(P("strand", "Multiplied lengths from both ends (conservative)"),
+                         P("end", "Multiplied only from a debonded end (Eriksson, not conservative)")),
+                       "ACI 318-14 25.4.8.1(b). Differs only near the bonded end of a strand debonded at the other end only. "
+                       + "Files opened from Eriksson use its rule.", "default", "strand", "advanced", true),
                 Choice("criteria.lt_iteration", "Transfer length from the midspan fse",
                        L(P("fixed_point", "Iterated to lt = fse(lt)·db/3000"),
                          P("eriksson", "Two passes, the first with every strand fully effective (Eriksson, not conservative)")),

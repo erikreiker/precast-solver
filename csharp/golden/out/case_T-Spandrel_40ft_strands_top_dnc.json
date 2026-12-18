@@ -5696,6 +5696,7 @@
     "crack_control_cover": "nearest",
     "crack_spacing_negative": "eriksson",
     "cracked_prestress": "eriksson",
+    "debond_dev_ends": "end",
     "debond_dev_multiplier": 2.0,
     "debond_point_test": "fraction",
     "defl_live_limit": 360.0,
@@ -5901,6 +5902,7 @@
     "stirrup_credit": "eriksson",
     "strand_curve": "eriksson",
     "strand_dev_multiplier": 1.0,
+    "strand_dev_scope": "lt_ld",
     "strength_combos": [
      {
       "factors": {

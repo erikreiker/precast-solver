@@ -4737,7 +4737,7 @@
  "input": "Spandrel 30ft.json",
  "loadtable": {
   "error": "ValueError: load table: the design has point loads; a span sweep would misplace them. Remove them first.",
-  "trace": "Traceback (most recent call last):\n  File \"C:\\Users\\erikr\\AppData\\Local\\Temp\\claude\\s\\700748667887\\scratchpad\\wf\\csharp-sync4\\wt\\csharp\\golden\\make_golden.py\", line 30, in call\n    return server.clean(fn(*a))\n                        ~~^^^^\n  File \"C:\\Users\\erikr\\AppData\\Local\\Temp\\claude\\s\\700748667887\\scratchpad\\wf\\csharp-sync4\\wt\\dt_solver\\gui\\server.py\", line 244, in loadtable\n    return load_table(dt, spans, body.get(\"sdl_plf\"), allow_class_t=not body.get(\"class_u\", False))\n  File \"C:\\Users\\erikr\\AppData\\Local\\Temp\\claude\\s\\700748667887\\scratchpad\\wf\\csharp-sync4\\wt\\dt_solver\\loadtable.py\", line 112, in load_table\n    check_loads_scalable(dt)\n    ~~~~~~~~~~~~~~~~~~~~^^^^\nValueError: load table: the design has point loads; a span sweep would misplace them. Remove them first.\n"
+  "trace": "Traceback (most recent call last):\n  File \"C:\\Users\\erikr\\AppData\\Local\\Temp\\claude\\s\\700748667887\\scratchpad\\wf\\r5-one-end-debonding\\wt\\csharp\\golden\\make_golden.py\", line 30, in call\n    return server.clean(fn(*a))\n                        ~~^^^^\n  File \"C:\\Users\\erikr\\AppData\\Local\\Temp\\claude\\s\\700748667887\\scratchpad\\wf\\r5-one-end-debonding\\wt\\dt_solver\\gui\\server.py\", line 244, in loadtable\n    return load_table(dt, spans, body.get(\"sdl_plf\"), allow_class_t=not body.get(\"class_u\", False))\n  File \"C:\\Users\\erikr\\AppData\\Local\\Temp\\claude\\s\\700748667887\\scratchpad\\wf\\r5-one-end-debonding\\wt\\dt_solver\\loadtable.py\", line 112, in load_table\n    check_loads_scalable(dt)\n    ~~~~~~~~~~~~~~~~~~~~^^^^\nValueError: load table: the design has point loads; a span sweep would misplace them. Remove them first.\n"
  },
  "open": {
   "model": {
@@ -4766,6 +4766,7 @@
     "crack_control_cover": "tension_face",
     "crack_spacing_negative": "zero",
     "cracked_prestress": "consistent",
+    "debond_dev_ends": "strand",
     "debond_dev_multiplier": 2.0,
     "debond_point_test": "distance",
     "defl_live_limit": 360.0,
@@ -4917,6 +4918,7 @@
     "stirrup_credit": "spacing",
     "strand_curve": "pci",
     "strand_dev_multiplier": 1.0,
+    "strand_dev_scope": "ld",
     "strength_combos": [
      {
       "factors": {

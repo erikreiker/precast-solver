@@ -281,6 +281,13 @@ namespace PrecastSolver
             for (int i = 0; i < nn; i++) sre += Dt.Strands[i].Area * re_i[i];
             out_["RE"] = Py.Div(sre, Aps);
             out_["TL"] = common + out_.D("RE");
+            if (ProportionalPulls())
+            {
+                // the fraction every strand loses (prestress_state's fse_of): TL of the transferred-area mean jacking
+                // stress at x - Eriksson's reported loss ratio, which differs from TL / fpj where a strand of
+                // another pull is absent or part-way through its transfer length (README item 41)
+                out_["ratio"] = Py.Div(out_.D("TL"), MeanPull(x) * Dt.StrandSteel.Fpu);
+            }
             return out_;
         }
 

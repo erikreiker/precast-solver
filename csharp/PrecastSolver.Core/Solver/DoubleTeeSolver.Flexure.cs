@@ -50,16 +50,16 @@ namespace PrecastSolver
                 return (Cc, Cc != 0 ? Htot - Cq / Cc : 0.0);
             }
 
-            var strands = new List<(int i, Strand s, double dp, double d_end)>();
+            var strands = new List<(int i, Strand s, double dp, (double, double) ends)>();
             for (int i = 0; i < dt.Strands.Count; i++)
             {
                 var s = dt.Strands[i];
                 if (!Present(s, x))
                     continue;
-                double d_end = PMin(x - s.DebondStart, L - x - s.DebondEnd);
-                if (d_end <= 0 || fse_x[i] <= 0)
+                var ends = DevEnds(s, x);
+                if (PMin(ends.Item1, ends.Item2) <= 0 || fse_x[i] <= 0)
                     continue;
-                strands.Add((i, s, Htot - s.YAt(x), d_end));
+                strands.Add((i, s, Htot - s.YAt(x), ends));
             }
             if (strands.Count == 0)
                 return (0.0, PyDict.Of("fps", 0.0, "c", 0.0, "phi", C.PhiFlexure, "dp", 0.0, "Mn", 0.0));
@@ -109,13 +109,13 @@ namespace PrecastSolver
                 double T = 0.0, Tm = 0.0, Tphi = 0.0, Wphi = 0.0, Te = 0.0, Tme = 0.0;
                 double fps_max = 0.0;
                 LastStrandF = new List<double>();
-                foreach (var (i, s, dp, d_end) in strands)
+                foreach (var (i, s, dp, ends) in strands)
                 {
                     double eps = fse_x[i] / sp.Eps + C.Ecu * (dp - c) / c;
                     // developed stress, phi (ACI 21.2.3: 0.75 up to fse, rising to the tension-controlled value
                     // as the strand stress develops), its weight (phi_dev_weight) and the developed fraction of
                     // the area (also for a strand at no stress on Eriksson's strand curve, README 19)
-                    var (f, ph, fps, wv, frac) = StrandDeveloped(s, fse_x[i], fse_dev[i], lt[i], d_end, eps);
+                    var (f, ph, fps, wv, frac) = StrandDeveloped(s, fse_x[i], fse_dev[i], lt[i], ends, eps);
                     LastStrandF.Add(f);
                     T += s.Area * f;
                     Tm += s.Area * f * dp;
@@ -230,39 +230,59 @@ namespace PrecastSolver
             return PMin(phi_dev, pc + (C.PhiFlexure - pc) * t);
         }
 
-        /// <summary>Developed strand area at a section, strands: (index, strand, d, d_end). With the area model
+        /// <summary>Developed strand area at a section, strands: (index, strand, d, ends = _dev_ends). With the area model
         /// (criteria.dev_area_model) sum A min(1, f_dev/fpu), f_dev the ACI 25.4.8.3 ramp to fpu that the flexure
         /// analyses use (_dev_stress: fse_dev d/lt up to the transfer length, then rising to fpu at ld; debonded strands: both
         /// lengths x debond_dev_multiplier), over every bonded strand whatever its strain; else the strands' whole
         /// area. Eriksson's Strength.Flexure.Ap in sagging and in hogging alike (README 19): its Fps is the strand
         /// force over this area.</summary>
-        internal double DevelopedArea(IList<(int i, Strand s, double d, double d_end)> strands, IList<double> fse_dev, IList<double> lt)
+        internal double DevelopedArea(IList<(int i, Strand s, double d, (double, double) ends)> strands, IList<double> fse_dev, IList<double> lt)
         {
             if (!C.DevAreaModel)
                 return Py.Sum(strands.Select(t => t.s.Area));
             double fpu = Dt.StrandSteel.Fpu;
             double a = 0.0;
-            foreach (var (i, s, _, d_end) in strands)
-                a += s.Area * PMin(1.0, DevStress(s, fse_dev[i], lt[i], d_end, fpu) / fpu);
+            foreach (var (i, s, _, ends) in strands)
+                a += s.Area * PMin(1.0, DevStress(s, fse_dev[i], lt[i], ends, fpu) / fpu);
             return a;
         }
 
-        /// <summary>Strand stress f_dev available from development d_end from the strand's bonded end (ACI
-        /// 25.4.8.3): fd d_end / lt up to the transfer length lt, then rising linearly to fref at the
-        /// development length ld = (fd / 3000 + (fref - fd) / 1000) db x strand_dev_multiplier, fref beyond (a
-        /// debonded strand: lt x debond_dev_multiplier and ld x debond_dev_multiplier instead, ACI 25.4.8.1(b)). fref = fpu with the area
-        /// model (Eriksson), else the strand's strain-compatible fps. The one development ramp of the flexure
-        /// analyses (_strand_developed) and of the developed area (_developed_area).</summary>
-        internal double DevStress(Strand s, double fd, double lt_i, double d_end, double fref)
+        /// <summary>Distances (in) from x to where the strand's bond begins toward the member's start and toward its
+        /// end (x - ds, L - x - de): the development lengths _dev_stress measures from.</summary>
+        internal (double, double) DevEnds(Strand s, double x) => (x - s.DebondStart, L - x - s.DebondEnd);
+
+        /// <summary>Strand stress f_dev available from development (ACI 25.4.8.3) at a section whose distances from
+        /// where the strand's bond begins toward the two ends are ends = (from the start side, from the end side)
+        /// (_dev_ends): fd d / lt up to the transfer length lt, then rising linearly to fref at the development
+        /// length ld = (fd / 3000 + (fref - fd) / 1000) db x strand_dev_multiplier, fref beyond (lt x the
+        /// multiplier too with strand_dev_scope = "lt_ld"; a debonded strand: lt x debond_dev_multiplier and ld x
+        /// debond_dev_multiplier instead, ACI 25.4.8.1(b)). fref = fpu
+        /// with the area model (Eriksson), else the strand's strain-compatible fps. The one development ramp of
+        /// the flexure analyses (_strand_developed) and of the developed area (_developed_area).
+        /// criteria.debond_dev_ends: "strand" (default) = a strand debonded at either end takes the doubled
+        /// lengths, from its nearer bonded end; "end" (Eriksson Beam, .ebf imports; README item 41) = only an end
+        /// where the strand is debonded doubles them - from a bonded member end it develops as a fully bonded
+        /// strand - and the strand's stress is the lesser of its two ends' ramps.</summary>
+        internal double DevStress(Strand s, double fd, double lt_i, (double, double) ends, double fref)
         {
-            bool debonded = s.DebondStart > 0 || s.DebondEnd > 0;
-            double mult = debonded ? C.DebondDevMultiplier : C.StrandDevMultiplier;
-            double lt_s = lt_i * (debonded ? C.DebondDevMultiplier : 1.0);
+            if (C.DebondDevEnds == "end")
+                return PMin(DevRamp(s, fd, lt_i, ends.Item1, s.DebondStart > 0, fref),
+                            DevRamp(s, fd, lt_i, ends.Item2, s.DebondEnd > 0, fref));
+            return DevRamp(s, fd, lt_i, PMin(ends.Item1, ends.Item2), s.DebondStart > 0 || s.DebondEnd > 0, fref);
+        }
+
+        /// <summary>The ACI 25.4.8.3 ramp at d from where the bond begins (_dev_stress); doubled: lt and ld x
+        /// debond_dev_multiplier (ACI 25.4.8.1(b)), else ld x strand_dev_multiplier (and lt too with
+        /// strand_dev_scope = "lt_ld": _lt_bonded_multiplier).</summary>
+        internal double DevRamp(Strand s, double fd, double lt_i, double d, bool doubled, double fref)
+        {
+            double mult = doubled ? C.DebondDevMultiplier : C.StrandDevMultiplier;
+            double lt_s = lt_i * (doubled ? C.DebondDevMultiplier : LtBondedMultiplier());
             double ld = mult * (fd / 3000.0 + PMax(fref - fd, 0.0) / 1000.0) * s.Diameter;
-            if (d_end < lt_s)
-                return fd * d_end / lt_s;
-            if (d_end < ld)
-                return fd + (fref - fd) * (d_end - lt_s) / PMax(ld - lt_s, 1e-9);
+            if (d < lt_s)
+                return fd * d / lt_s;
+            if (d < ld)
+                return fd + (fref - fd) * (d - lt_s) / PMax(ld - lt_s, 1e-9);
             return fref;
         }
 
@@ -279,14 +299,14 @@ namespace PrecastSolver
             double fc = dt.Concrete.Fc;
             double b1 = Solver.Beta1(fc);
             double y0 = Geom.Ymin;
-            var strands = new List<(int i, Strand s, double d, double d_end)>();
+            var strands = new List<(int i, Strand s, double d, (double, double) ends)>();
             for (int i = 0; i < dt.Strands.Count; i++)
             {
                 var s = dt.Strands[i];
                 if (Present(s, x))
-                    strands.Add((i, s, s.YAt(x) - y0, PMin(x - s.DebondStart, L - x - s.DebondEnd)));
+                    strands.Add((i, s, s.YAt(x) - y0, DevEnds(s, x)));
             }
-            strands = strands.Where(t => t.d_end > 0 && fse_x[t.i] > 0).ToList();
+            strands = strands.Where(t => PMin(t.ends.Item1, t.ends.Item2) > 0 && fse_x[t.i] > 0).ToList();
             // (bar, depth from the bottom, developed fraction in tension, in compression: README 37)
             var bars = new List<(MildBar b, double d, double k, double kc)>();
             foreach (var bi in BarsAt(x))
@@ -303,10 +323,10 @@ namespace PrecastSolver
             (double T, double Tm, double phi, double F, double Fm, double Cc, double yc, double Te, double Tme) State(double c)
             {
                 double T = 0.0, Tm = 0.0, Tphi = 0.0, Wphi = 0.0, Te = 0.0, Tme = 0.0;
-                foreach (var (i, s, d, d_end) in strands)
+                foreach (var (i, s, d, ends) in strands)
                 {
                     double eps = fse_x[i] / sp.Eps + C.Ecu * (d - c) / c;
-                    var (f, ph, fps, wv, frac) = StrandDeveloped(s, fse_x[i], fse_dev[i], lt[i], d_end, eps);
+                    var (f, ph, fps, wv, frac) = StrandDeveloped(s, fse_x[i], fse_dev[i], lt[i], ends, eps);
                     T += s.Area * f;
                     Tm += s.Area * f * d;
                     Tphi += s.Area * wv * ph;
@@ -367,17 +387,17 @@ namespace PrecastSolver
         }
 
         /// <summary>(developed stress, phi, fps, phi weight per unit area, developed fraction of the area) of one
-        /// strand at strain eps (ACI 25.4.8.3, 21.2.3). The phi weight is the developed stress (force
+        /// strand at strain eps (ACI 25.4.8.3, 21.2.3; ends = _dev_ends). The phi weight is the developed stress (force
         /// weighting) or, with phi_dev_weight = "area" and the area model, the development stress f_dev
         /// (weighting by the developed area A f_dev/fpu). The developed fraction (f / fps; with the area model
         /// f_dev/fpu also for a strand at no stress, Eriksson's curve under a net compressive strain) is the
         /// share of the strand's area that displaces concrete in the compression zone (comp_zone_steel).</summary>
-        internal (double, double, double, double, double) StrandDeveloped(Strand s, double fl, double fd, double lt_i, double d_end, double eps)
+        internal (double, double, double, double, double) StrandDeveloped(Strand s, double fl, double fd, double lt_i, (double, double) ends, double eps)
         {
             var sp = Dt.StrandSteel;
             double fps = PMin(Solver.StrandStress(eps, sp.Fpu, sp.Eps, Curve), sp.Fpu);
             double fref = C.DevAreaModel ? sp.Fpu : fps;
-            double f = DevStress(s, fd, lt_i, d_end, fref);
+            double f = DevStress(s, fd, lt_i, ends, fref);
             double t;
             double? w = null;
             double frac = 0.0;
@@ -412,15 +432,15 @@ namespace PrecastSolver
             var geom = Geom;
             double fc = dt.Concrete.Fc;
             double b1 = Solver.Beta1(fc);
-            var strands = new List<(int i, Strand s, double d_end)>();
+            var strands = new List<(int i, Strand s, (double, double) ends)>();
             for (int i = 0; i < dt.Strands.Count; i++)
             {
                 var s = dt.Strands[i];
                 if (!Present(s, x))
                     continue;
-                double d_end = PMin(x - s.DebondStart, L - x - s.DebondEnd);
-                if (d_end > 0 && fse_x[i] > 0)
-                    strands.Add((i, s, d_end));
+                var ends = DevEnds(s, x);
+                if (PMin(ends.Item1, ends.Item2) > 0 && fse_x[i] > 0)
+                    strands.Add((i, s, ends));
             }
             if (strands.Count == 0)
                 return (0.0, PyDict.Of("fps", 0.0, "c", 0.0, "phi", C.PhiFlexure, "dp", 0.0, "Mn", 0.0));
@@ -446,12 +466,12 @@ namespace PrecastSolver
                     }
                     double T = 0.0, Tx = 0.0, Ty = 0.0, Tphi = 0.0, Wphi = 0.0, Tu = 0.0;
                     double fps_max = 0.0;
-                    foreach (var (i, s, d_end) in strands)
+                    foreach (var (i, s, ends) in strands)
                     {
                         double sy = s.YAt(x);
                         double d = smax - (nx * s.X + ny * sy);
                         double eps = fse_x[i] / dt.StrandSteel.Eps + C.Ecu * (d - c) / c;
-                        var (f, ph, fps, wv, frac) = StrandDeveloped(s, fse_x[i], fse_dev[i], lt[i], d_end, eps);
+                        var (f, ph, fps, wv, frac) = StrandDeveloped(s, fse_x[i], fse_dev[i], lt[i], ends, eps);
                         Tu += s.Area * f;                      // strand force as reported (fps)
                         if (displaced && d < c && frac > 0)   // README 19: equilibrium force of the strand
                             f -= frac * DisplacedStress(sy, C.Ecu * (c - d) / c);
@@ -511,7 +531,7 @@ namespace PrecastSolver
                                 Py.Sum(strands.Select(t => dt.Strands[t.i].Area)));
             double dp = Py.Max(s_all) - (nxm * xTs + nym * yTB);
             double aps = Py.Sum(strands.Select(t => dt.Strands[t.i].Area));
-            double ap_dev = DevelopedArea(strands.Select(t => (t.i, t.s, 0.0, t.d_end)).ToList(), fse_dev, lt);
+            double ap_dev = DevelopedArea(strands.Select(t => (t.i, t.s, 0.0, t.ends)).ToList(), fse_dev, lt);
             return (phiB * Mn, PyDict.Of("Mn", Mn, "fps", Py.Div(TuB, aps), "fps_max", fpsMaxB, "c", cB, "a", Solver.Beta1(fc) * cB,
                                          "phi", phiB, "dp", dp, "T", TuB,
                                          "Ap_dev", ap_dev, "fps_dev", ap_dev > 0 ? TuB / ap_dev : 0.0,

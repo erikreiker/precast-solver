@@ -640,8 +640,20 @@ namespace PrecastSolver
         public string ToppingStrands { get; set; } = "none";
         public double TorsionSupportLocation { get; set; } = 12.0;   // slender spandrel: bottom tieback height above the bottom, in
         public double TorsionSupportSpacing { get; set; } = 72.0;    // slender spandrel: bottom to top tieback, in
-        public double StrandDevMultiplier { get; set; } = 1.0;
-        public double DebondDevMultiplier { get; set; } = 2.0;
+        public double StrandDevMultiplier { get; set; } = 1.0;   // on the ACI 25.4.8.1 development length ld of strands (strand_dev_scope)
+        public double DebondDevMultiplier { get; set; } = 2.0;   // on lt and ld from a debonded end (ACI 25.4.8.1(b))
+        // flexural development (ACI 25.4.8.3) of a strand debonded at one end only: "strand" = lt and ld x
+        // debond_dev_multiplier (ACI 25.4.8.1(b)) from whichever of its bond points is nearer, its bonded member end
+        // too (conservative; the default); "end" = Eriksson Beam: multiplied only from an end where the strand is
+        // debonded - from its bonded member end it develops as a fully bonded strand - and its stress is the lesser
+        // of the two ends' ramps (more steel developed near the bonded end: not conservative; README item 41; .ebf
+        // imports). A strand debonded at both ends, by any lengths, is the same either way
+        public string DebondDevEnds { get; set; } = "strand";
+        // what strand_dev_multiplier scales: "ld" = the development length only (the default); "lt_ld" = Eriksson
+        // Beam: the transfer length too, wherever a strand is bonded from a member end - the transfer of its prestress
+        // (force, stresses, shear) and the start of its development ramp (a debonded end: lt and ld x
+        // debond_dev_multiplier alone, not compounded; README item 41; .ebf imports). Same when the multiplier is 1
+        public string StrandDevScope { get; set; } = "ld";
         public double MildDevMultiplier { get; set; } = 1.0;    // on the ACI 25.4.2.3 development length of bars
         // horizontal shear at the topping interface (ACI 16.4 / PCI Design Handbook 5.3.5)
         public string HsDemand { get; set; } = "total";         // total: Vu of all loads; composite: Vu of the loads on the composite section
@@ -698,7 +710,7 @@ namespace PrecastSolver
             "slender_flexure_region", "drape_slope_tie", "vp_sign", "debond_point_test", "vs_cap",
             "torsion_xxy", "torsion_xxy_split", "torsion_xxy_ledges", "topping_strands", "torsion_support_location",
             "torsion_support_spacing", "strand_dev_multiplier",
-            "debond_dev_multiplier", "mild_dev_multiplier", "hs_demand", "hs_method", "hs_mue", "hs_fc",
+            "debond_dev_multiplier", "debond_dev_ends", "strand_dev_scope", "mild_dev_multiplier", "hs_demand", "hs_method", "hs_mue", "hs_fc",
         };
 
         /// <summary>hasattr(crit, name) for a dataclass field (scalar or not).</summary>
@@ -771,6 +783,8 @@ namespace PrecastSolver
                 case "torsion_support_spacing": return TorsionSupportSpacing;
                 case "strand_dev_multiplier": return StrandDevMultiplier;
                 case "debond_dev_multiplier": return DebondDevMultiplier;
+                case "debond_dev_ends": return DebondDevEnds;
+                case "strand_dev_scope": return StrandDevScope;
                 case "mild_dev_multiplier": return MildDevMultiplier;
                 case "hs_demand": return HsDemand;
                 case "hs_method": return HsMethod;
@@ -847,6 +861,8 @@ namespace PrecastSolver
                 case "torsion_support_spacing": TorsionSupportSpacing = D(); break;
                 case "strand_dev_multiplier": StrandDevMultiplier = D(); break;
                 case "debond_dev_multiplier": DebondDevMultiplier = D(); break;
+                case "debond_dev_ends": DebondDevEnds = S(); break;
+                case "strand_dev_scope": StrandDevScope = S(); break;
                 case "mild_dev_multiplier": MildDevMultiplier = D(); break;
                 case "hs_demand": HsDemand = S(); break;
                 case "hs_method": HsMethod = S(); break;

@@ -339,6 +339,8 @@ namespace PrecastSolver
             ("live_defl_cracked", new[] { "pci", "bilinear", "fibre" }),
             ("camber_lt", new[] { "camber", "final" }),
             ("lt_iteration", new[] { "fixed_point", "eriksson" }),
+            ("debond_dev_ends", new[] { "strand", "end" }),
+            ("strand_dev_scope", new[] { "ld", "lt_ld" }),
             ("cracked_prestress", new[] { "consistent", "eriksson" }),
             ("hogging_defl_icr", new[] { "uncracked", "eriksson" }),
             ("crack_control_bars", new[] { "tension_layer", "any" }),

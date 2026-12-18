@@ -1081,6 +1081,11 @@ namespace PrecastSolver
                 TorsionSupportLocation = Num(ao, "TorsionSupportLocation", 12.0),
                 TorsionSupportSpacing = Num(ao, "TorsionSupportSpacing", 72.0),
                 DebondDevMultiplier = Num(ao, "StrandDebondingMultiplier", 2.0),
+                // Eriksson's development of a strand debonded at one end only: the multiplier only from the debonded
+                // end, the lesser of the two ends' ramps (README item 41; JSON / GUI default "strand")
+                DebondDevEnds = "end",
+                // Eriksson's strand development multiplier scales the transfer length too (README item 41)
+                StrandDevScope = "lt_ld",
                 MildDevMultiplier = NumOr(ao, "MildDevelopmentMultiplier", 1.0, 1.0),
                 HsDemand = GetEq(ao, "HorizontalShearDemand", 0, 1) ? "composite" : "total",
                 HsMethod = GetEq(ao, "HorizontalShearMethod", 0, 1) ? "PCI" : "ACI",

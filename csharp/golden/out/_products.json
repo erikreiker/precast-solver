@@ -3802,12 +3802,50 @@
       },
       {
        "advanced": true,
+       "choices": [
+        [
+         "ld",
+         "The development length ld"
+        ],
+        [
+         "lt_ld",
+         "The transfer length lt and ld (Eriksson)"
+        ]
+       ],
+       "default": "ld",
+       "help": "With \"lt and ld\" a multiplier above 1 lengthens the transfer of prestress from a bonded end (less prestress near the ends). Files opened from Eriksson use its rule.",
+       "label": "Strand development multiplier applies to",
+       "path": "criteria.strand_dev_scope",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
        "default": 2.0,
        "help": "",
        "label": "Debonded strand development multiplier",
        "min": 0,
        "path": "criteria.debond_dev_multiplier",
        "type": "number",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "strand",
+         "Multiplied lengths from both ends (conservative)"
+        ],
+        [
+         "end",
+         "Multiplied only from a debonded end (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "strand",
+       "help": "ACI 318-14 25.4.8.1(b). Differs only near the bonded end of a strand debonded at the other end only. Files opened from Eriksson use its rule.",
+       "label": "Development of a strand debonded at one end",
+       "path": "criteria.debond_dev_ends",
+       "type": "choice",
        "unit": ""
       },
       {
@@ -7326,12 +7364,50 @@
       },
       {
        "advanced": true,
+       "choices": [
+        [
+         "ld",
+         "The development length ld"
+        ],
+        [
+         "lt_ld",
+         "The transfer length lt and ld (Eriksson)"
+        ]
+       ],
+       "default": "ld",
+       "help": "With \"lt and ld\" a multiplier above 1 lengthens the transfer of prestress from a bonded end (less prestress near the ends). Files opened from Eriksson use its rule.",
+       "label": "Strand development multiplier applies to",
+       "path": "criteria.strand_dev_scope",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
        "default": 2.0,
        "help": "",
        "label": "Debonded strand development multiplier",
        "min": 0,
        "path": "criteria.debond_dev_multiplier",
        "type": "number",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "strand",
+         "Multiplied lengths from both ends (conservative)"
+        ],
+        [
+         "end",
+         "Multiplied only from a debonded end (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "strand",
+       "help": "ACI 318-14 25.4.8.1(b). Differs only near the bonded end of a strand debonded at the other end only. Files opened from Eriksson use its rule.",
+       "label": "Development of a strand debonded at one end",
+       "path": "criteria.debond_dev_ends",
+       "type": "choice",
        "unit": ""
       },
       {
@@ -11467,12 +11543,50 @@
       },
       {
        "advanced": true,
+       "choices": [
+        [
+         "ld",
+         "The development length ld"
+        ],
+        [
+         "lt_ld",
+         "The transfer length lt and ld (Eriksson)"
+        ]
+       ],
+       "default": "ld",
+       "help": "With \"lt and ld\" a multiplier above 1 lengthens the transfer of prestress from a bonded end (less prestress near the ends). Files opened from Eriksson use its rule.",
+       "label": "Strand development multiplier applies to",
+       "path": "criteria.strand_dev_scope",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
        "default": 2.0,
        "help": "",
        "label": "Debonded strand development multiplier",
        "min": 0,
        "path": "criteria.debond_dev_multiplier",
        "type": "number",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "strand",
+         "Multiplied lengths from both ends (conservative)"
+        ],
+        [
+         "end",
+         "Multiplied only from a debonded end (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "strand",
+       "help": "ACI 318-14 25.4.8.1(b). Differs only near the bonded end of a strand debonded at the other end only. Files opened from Eriksson use its rule.",
+       "label": "Development of a strand debonded at one end",
+       "path": "criteria.debond_dev_ends",
+       "type": "choice",
        "unit": ""
       },
       {
@@ -15617,12 +15731,50 @@
       },
       {
        "advanced": true,
+       "choices": [
+        [
+         "ld",
+         "The development length ld"
+        ],
+        [
+         "lt_ld",
+         "The transfer length lt and ld (Eriksson)"
+        ]
+       ],
+       "default": "ld",
+       "help": "With \"lt and ld\" a multiplier above 1 lengthens the transfer of prestress from a bonded end (less prestress near the ends). Files opened from Eriksson use its rule.",
+       "label": "Strand development multiplier applies to",
+       "path": "criteria.strand_dev_scope",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
        "default": 2.0,
        "help": "",
        "label": "Debonded strand development multiplier",
        "min": 0,
        "path": "criteria.debond_dev_multiplier",
        "type": "number",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "strand",
+         "Multiplied lengths from both ends (conservative)"
+        ],
+        [
+         "end",
+         "Multiplied only from a debonded end (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "strand",
+       "help": "ACI 318-14 25.4.8.1(b). Differs only near the bonded end of a strand debonded at the other end only. Files opened from Eriksson use its rule.",
+       "label": "Development of a strand debonded at one end",
+       "path": "criteria.debond_dev_ends",
+       "type": "choice",
        "unit": ""
       },
       {
@@ -19003,12 +19155,50 @@
       },
       {
        "advanced": true,
+       "choices": [
+        [
+         "ld",
+         "The development length ld"
+        ],
+        [
+         "lt_ld",
+         "The transfer length lt and ld (Eriksson)"
+        ]
+       ],
+       "default": "ld",
+       "help": "With \"lt and ld\" a multiplier above 1 lengthens the transfer of prestress from a bonded end (less prestress near the ends). Files opened from Eriksson use its rule.",
+       "label": "Strand development multiplier applies to",
+       "path": "criteria.strand_dev_scope",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
        "default": 2.0,
        "help": "",
        "label": "Debonded strand development multiplier",
        "min": 0,
        "path": "criteria.debond_dev_multiplier",
        "type": "number",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "strand",
+         "Multiplied lengths from both ends (conservative)"
+        ],
+        [
+         "end",
+         "Multiplied only from a debonded end (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "strand",
+       "help": "ACI 318-14 25.4.8.1(b). Differs only near the bonded end of a strand debonded at the other end only. Files opened from Eriksson use its rule.",
+       "label": "Development of a strand debonded at one end",
+       "path": "criteria.debond_dev_ends",
+       "type": "choice",
        "unit": ""
       },
       {
@@ -23133,12 +23323,50 @@
       },
       {
        "advanced": true,
+       "choices": [
+        [
+         "ld",
+         "The development length ld"
+        ],
+        [
+         "lt_ld",
+         "The transfer length lt and ld (Eriksson)"
+        ]
+       ],
+       "default": "ld",
+       "help": "With \"lt and ld\" a multiplier above 1 lengthens the transfer of prestress from a bonded end (less prestress near the ends). Files opened from Eriksson use its rule.",
+       "label": "Strand development multiplier applies to",
+       "path": "criteria.strand_dev_scope",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
        "default": 2.0,
        "help": "",
        "label": "Debonded strand development multiplier",
        "min": 0,
        "path": "criteria.debond_dev_multiplier",
        "type": "number",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "strand",
+         "Multiplied lengths from both ends (conservative)"
+        ],
+        [
+         "end",
+         "Multiplied only from a debonded end (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "strand",
+       "help": "ACI 318-14 25.4.8.1(b). Differs only near the bonded end of a strand debonded at the other end only. Files opened from Eriksson use its rule.",
+       "label": "Development of a strand debonded at one end",
+       "path": "criteria.debond_dev_ends",
+       "type": "choice",
        "unit": ""
       },
       {
@@ -26592,12 +26820,50 @@
       },
       {
        "advanced": true,
+       "choices": [
+        [
+         "ld",
+         "The development length ld"
+        ],
+        [
+         "lt_ld",
+         "The transfer length lt and ld (Eriksson)"
+        ]
+       ],
+       "default": "ld",
+       "help": "With \"lt and ld\" a multiplier above 1 lengthens the transfer of prestress from a bonded end (less prestress near the ends). Files opened from Eriksson use its rule.",
+       "label": "Strand development multiplier applies to",
+       "path": "criteria.strand_dev_scope",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
        "default": 2.0,
        "help": "",
        "label": "Debonded strand development multiplier",
        "min": 0,
        "path": "criteria.debond_dev_multiplier",
        "type": "number",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
+         "strand",
+         "Multiplied lengths from both ends (conservative)"
+        ],
+        [
+         "end",
+         "Multiplied only from a debonded end (Eriksson, not conservative)"
+        ]
+       ],
+       "default": "strand",
+       "help": "ACI 318-14 25.4.8.1(b). Differs only near the bonded end of a strand debonded at the other end only. Files opened from Eriksson use its rule.",
+       "label": "Development of a strand debonded at one end",
+       "path": "criteria.debond_dev_ends",
+       "type": "choice",
        "unit": ""
       },
       {
@@ -27185,6 +27451,7 @@
     "crack_control_cover": "tension_face",
     "crack_spacing_negative": "zero",
     "cracked_prestress": "consistent",
+    "debond_dev_ends": "strand",
     "debond_dev_multiplier": 2.0,
     "debond_point_test": "distance",
     "defl_live_limit": 360.0,
@@ -27336,6 +27603,7 @@
     "stirrup_credit": "spacing",
     "strand_curve": "pci",
     "strand_dev_multiplier": 1.0,
+    "strand_dev_scope": "ld",
     "strength_combos": [
      {
       "factors": {
@@ -27625,6 +27893,7 @@
     "crack_control_cover": "tension_face",
     "crack_spacing_negative": "zero",
     "cracked_prestress": "consistent",
+    "debond_dev_ends": "strand",
     "debond_dev_multiplier": 2.0,
     "debond_point_test": "distance",
     "defl_live_limit": 360.0,
@@ -27776,6 +28045,7 @@
     "stirrup_credit": "spacing",
     "strand_curve": "pci",
     "strand_dev_multiplier": 1.0,
+    "strand_dev_scope": "ld",
     "strength_combos": [
      {
       "factors": {
@@ -28057,6 +28327,7 @@
     "crack_control_cover": "tension_face",
     "crack_spacing_negative": "zero",
     "cracked_prestress": "consistent",
+    "debond_dev_ends": "strand",
     "debond_dev_multiplier": 2.0,
     "debond_point_test": "distance",
     "defl_live_limit": 360.0,
@@ -28235,6 +28506,7 @@
     "stirrup_credit": "spacing",
     "strand_curve": "pci",
     "strand_dev_multiplier": 1.0,
+    "strand_dev_scope": "ld",
     "strength_combos": [
      {
       "factors": {
@@ -28813,6 +29085,7 @@
     "crack_control_cover": "tension_face",
     "crack_spacing_negative": "zero",
     "cracked_prestress": "consistent",
+    "debond_dev_ends": "strand",
     "debond_dev_multiplier": 2.0,
     "debond_point_test": "distance",
     "defl_live_limit": 360.0,
@@ -28991,6 +29264,7 @@
     "stirrup_credit": "spacing",
     "strand_curve": "pci",
     "strand_dev_multiplier": 1.0,
+    "strand_dev_scope": "ld",
     "strength_combos": [
      {
       "factors": {
@@ -29516,6 +29790,7 @@
     "crack_control_cover": "tension_face",
     "crack_spacing_negative": "zero",
     "cracked_prestress": "consistent",
+    "debond_dev_ends": "strand",
     "debond_dev_multiplier": 2.0,
     "debond_point_test": "distance",
     "defl_live_limit": 360.0,
@@ -29645,6 +29920,7 @@
     "stirrup_credit": "spacing",
     "strand_curve": "pci",
     "strand_dev_multiplier": 1.0,
+    "strand_dev_scope": "ld",
     "strength_combos": [
      {
       "factors": {
@@ -29926,6 +30202,7 @@
     "crack_control_cover": "tension_face",
     "crack_spacing_negative": "zero",
     "cracked_prestress": "consistent",
+    "debond_dev_ends": "strand",
     "debond_dev_multiplier": 2.0,
     "debond_point_test": "distance",
     "defl_live_limit": 360.0,
@@ -30077,6 +30354,7 @@
     "stirrup_credit": "spacing",
     "strand_curve": "pci",
     "strand_dev_multiplier": 1.0,
+    "strand_dev_scope": "ld",
     "strength_combos": [
      {
       "factors": {
@@ -30405,6 +30683,7 @@
     "crack_control_cover": "tension_face",
     "crack_spacing_negative": "zero",
     "cracked_prestress": "consistent",
+    "debond_dev_ends": "strand",
     "debond_dev_multiplier": 2.0,
     "debond_point_test": "distance",
     "defl_live_limit": 360.0,
@@ -30556,6 +30835,7 @@
     "stirrup_credit": "spacing",
     "strand_curve": "pci",
     "strand_dev_multiplier": 1.0,
+    "strand_dev_scope": "ld",
     "strength_combos": [
      {
       "factors": {

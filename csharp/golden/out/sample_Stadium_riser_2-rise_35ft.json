@@ -3533,6 +3533,7 @@
     "crack_control_cover": "tension_face",
     "crack_spacing_negative": "zero",
     "cracked_prestress": "consistent",
+    "debond_dev_ends": "strand",
     "debond_dev_multiplier": 2.0,
     "debond_point_test": "distance",
     "defl_live_limit": 360.0,
@@ -3684,6 +3685,7 @@
     "stirrup_credit": "spacing",
     "strand_curve": "pci",
     "strand_dev_multiplier": 1.0,
+    "strand_dev_scope": "ld",
     "strength_combos": [
      {
       "factors": {

@@ -9,7 +9,7 @@ to build and check verification cases.
 Branch `csharp-port` builds on `feature-parity`. It adds `csharp/`, a C# port of the solver, checks, products, GUI API and `ebf_api`, plus a Revit add-in that shows the same GUI pages in WebView2. Read `csharp/README.md` and `csharp/PORTING.md`.
 
 **Status.** Done and pushed:
-- 1045/1045 tests pass on net8.0 and on net48. That includes the golden replay of the Python API over 188 designs.
+- 1055/1055 tests pass on net8.0 and on net48. That includes the golden replay of the Python API over 190 designs.
 - The add-in builds for Revit 2025 (net8.0-windows) and Revit 2021–2024 (net48) with 0 warnings.
 
 **On the work computer:**
@@ -58,6 +58,9 @@ the `ebf_api` changes (member width with a stem standing out, steel above the pr
 stem location that centres an L beam's stem refused). The strength combinations' Mu / Vu / Tu sums use
 `PySumFloats` (`DoubleTeeSolver.InPlace.cs`), CPython 3.12+'s compensated float `sum()`, so that ties at the
 two ends of a symmetric member break as in the Python (`Py.Sum` stays the plain sum).
+It also carries d1ba7a0 (one-end debonding, README item 41): `debond_dev_ends` and `strand_dev_scope`
+(`DevEnds` / `DevStress` / `DevRamp` and `LtBondedMultiplier`), the mixed-pull loss `"ratio"` key and the
+cracked analysis's `PastDebond` at an end debond point.
 `TemplatesRebuildIdentically` compares `ebf_api/templates/*.json` byte for byte, so it fails in a checkout
 that turned them into CRLF (`core.autocrlf=true`); the repository files are LF.
 

@@ -834,6 +834,18 @@
   "verdict": "required"
  },
  {
+  "name": "case_T-Spandrel_HS1_32ft_sdm_1.6_ddm_1.25_one-end",
+  "input": "T-Spandrel HS1 32ft sdm 1.6 ddm 1.25 one-end.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Spandrel_N2_28ft_mixed_pull_one-end_debond",
+  "input": "T-Spandrel N2 28ft mixed pull one-end debond.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
   "name": "case_T-Spandrel_ZiaHsu_xxy",
   "input": "T-Spandrel ZiaHsu xxy.ebf",
   "ok": true,

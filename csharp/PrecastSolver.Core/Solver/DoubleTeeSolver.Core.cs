@@ -702,7 +702,13 @@ namespace PrecastSolver
         /// "eriksson".</summary>
         internal bool _ltPeak = false;
 
-        /// <summary>Fraction of the strand's effective prestress at x (transfer length lt, doubled if debonded).</summary>
+        /// <summary>Multiplier on the transfer length from a member end where the strand is bonded: the strand
+        /// development multiplier with criteria.strand_dev_scope = "lt_ld" (Eriksson Beam, README item 41), else 1.</summary>
+        internal double LtBondedMultiplier() => C.StrandDevScope == "lt_ld" ? C.StrandDevMultiplier : 1.0;
+
+        /// <summary>Fraction of the strand's effective prestress at x: transfer length lt from a bonded end (x the strand
+        /// development multiplier with strand_dev_scope = "lt_ld"), lt x debond_dev_multiplier from a debonded
+        /// one.</summary>
         public double BondFraction(Strand s, double x, double lt)
         {
             if (_ltPeak && (s.DebondStart > 0 || s.DebondEnd > 0))
@@ -717,11 +723,12 @@ namespace PrecastSolver
                 return tp <= 0 || dp >= tp ? 1.0 : dp / tp;
             }
             double out_ = 1.0;
+            double bonded = LtBondedMultiplier();
             for (int k = 0; k < 2; k++)
             {
                 double start = k == 0 ? x : L - x;
                 double deb = k == 0 ? s.DebondStart : s.DebondEnd;
-                double t = lt * (deb > 0 ? C.DebondDevMultiplier : 1.0);
+                double t = lt * (deb > 0 ? C.DebondDevMultiplier : bonded);
                 double d = start - deb;
                 if (d <= 0)
                     return 0.0;

@@ -422,8 +422,9 @@ namespace PrecastSolver
                 double fse = fse_i[j], lt_s = lts[j];
                 double f = BondFraction(s, x, lt_s);
                 // a strand at its debond point (f = 0) is in the section as steel without prestress, as in
-                // the uncracked section (_bonded_key; README item 17)
-                if (f > 0 || PMin(x - s.DebondStart, L - x - s.DebondEnd) > -1e-9)
+                // the uncracked section (_bonded_key, past_debond: with debond_point_test = "fraction" not at an end
+                // debond point whose x/L rounds past 1 - de/L; README items 17, 41)
+                if (f > 0 || PastDebond(s, x))
                     steel.Add((s.YAt(x), s.Area, n, f * (fse + n * sl), 1.0));
             }
             double long_term = Lo.D("SH", 0.0) + Lo.D("CR", 0.0);

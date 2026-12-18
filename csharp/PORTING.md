@@ -9,7 +9,7 @@ The C# must give the **same answers** as the Python: the same numbers, the same 
 - Keep every branch, every Eriksson-matching option and every comment that explains *why*.
 - If the Python looks wrong, port it as it is and add a `// PY-NOTE:` comment.
 
-Acceptance test: `PrecastSolver.Tests` replays `csharp/golden/out/*.json`. That is every GUI API call over 188 designs, recorded from the Python by `csharp/golden/make_golden.py`. The C# must reproduce it within the tolerance in `GoldenCompare`.
+Acceptance test: `PrecastSolver.Tests` replays `csharp/golden/out/*.json`. That is every GUI API call over 190 designs, recorded from the Python by `csharp/golden/make_golden.py`. The C# must reproduce it within the tolerance in `GoldenCompare`.
 
 ## Layout
 

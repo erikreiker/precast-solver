@@ -250,6 +250,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "strand",
+     "strand_dev_scope": "ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -1063,6 +1065,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "strand",
+     "strand_dev_scope": "ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -1904,6 +1908,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "strand",
+     "strand_dev_scope": "ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -2872,6 +2878,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "strand",
+     "strand_dev_scope": "ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -3937,6 +3945,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "strand",
+     "strand_dev_scope": "ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -5051,6 +5061,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "strand",
+     "strand_dev_scope": "ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -5950,6 +5962,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "strand",
+     "strand_dev_scope": "ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -6697,6 +6711,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "strand",
+     "strand_dev_scope": "ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -7390,6 +7406,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "strand",
+     "strand_dev_scope": "ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -8118,6 +8136,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -9342,6 +9362,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -10358,6 +10380,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -11343,6 +11367,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -12310,6 +12336,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -13273,6 +13301,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -14254,6 +14284,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -15240,6 +15272,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -16225,6 +16259,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -17261,6 +17297,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -18296,6 +18334,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -19330,6 +19370,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -20364,6 +20406,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -21357,6 +21401,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -22344,6 +22390,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -23330,6 +23378,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -24315,6 +24365,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -25300,6 +25352,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -26430,6 +26484,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -27462,6 +27518,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -28453,6 +28511,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -29438,6 +29498,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -30504,6 +30566,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -31495,6 +31559,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -32457,6 +32523,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -33455,6 +33523,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -34441,6 +34511,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -35444,6 +35516,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -36494,6 +36568,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -37560,6 +37636,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -38626,6 +38704,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -39686,6 +39766,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -40691,6 +40773,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -41675,6 +41759,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -42660,6 +42746,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -43653,6 +43741,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -44744,6 +44834,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -45844,6 +45936,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -46872,6 +46966,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -47883,6 +47979,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -48895,6 +48993,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -49907,6 +50007,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -50989,6 +51091,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -52087,6 +52191,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -53185,6 +53291,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -54283,6 +54391,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -55292,6 +55402,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -56293,6 +56405,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -57278,6 +57392,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -58317,6 +58433,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -59314,6 +59432,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -60206,6 +60326,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -61042,6 +61164,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -61935,6 +62059,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -63053,6 +63179,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -64288,6 +64416,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -65509,6 +65639,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -66731,6 +66863,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -67953,6 +68087,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -69185,6 +69321,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -70441,6 +70579,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -71716,6 +71856,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -72988,6 +73130,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -74342,6 +74486,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -75826,6 +75972,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -77107,6 +77255,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -78311,6 +78461,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -79506,6 +79658,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -80750,6 +80904,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -81974,6 +82130,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -83237,6 +83395,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -84471,6 +84631,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "PCI",
@@ -85666,6 +85828,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "composite",
      "hs_method": "ACI",
@@ -86861,6 +87025,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -88056,6 +88222,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -89281,6 +89449,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -90504,6 +90674,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -91729,6 +91901,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -92980,6 +93154,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -94229,6 +94405,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -95498,6 +95676,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -96716,6 +96896,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -97940,6 +98122,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -99135,6 +99319,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -100182,6 +100368,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -101419,6 +101607,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -102665,6 +102855,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -103911,6 +104103,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -105123,6 +105317,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -106353,6 +106549,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -107550,6 +107748,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -108747,6 +108947,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -109885,6 +110087,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -111023,6 +111227,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -112175,6 +112381,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -113325,6 +113533,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -114534,6 +114744,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -115599,6 +115811,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -116729,6 +116943,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -117882,6 +118098,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -119086,6 +119304,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -120180,6 +120400,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -121342,6 +121564,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -122500,6 +122724,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -123656,6 +123882,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -124812,6 +125040,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -125962,6 +126192,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -127070,6 +127302,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -128202,6 +128436,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -129385,6 +129621,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -130542,6 +130780,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -131669,6 +131909,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -132833,6 +133075,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -133960,6 +134204,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -135137,6 +135383,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -136269,6 +136517,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -137428,6 +137678,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -138592,6 +138844,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -139755,6 +140009,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -140937,6 +141193,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -142109,6 +142367,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -143246,6 +143506,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -144369,6 +144631,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -145537,6 +145801,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -146697,6 +146963,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -147832,6 +148100,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -148947,6 +149217,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -150029,6 +150301,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -151030,6 +151304,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -151992,6 +152268,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -152939,6 +153217,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -153889,6 +154169,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -154839,6 +155121,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -155763,6 +156047,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -156687,6 +156973,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -157615,6 +157903,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -158565,6 +158855,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -159515,6 +159807,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -160465,6 +160759,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -161131,6 +161427,1922 @@
    "roundtrip": true
   },
   {
+   "name": "T-Spandrel HS1 32ft sdm 1.6 ddm 1.25 one-end.ebf",
+   "kind": "ebf",
+   "path": "verification/cases/T-Spandrel HS1 32ft sdm 1.6 ddm 1.25 one-end.ebf",
+   "warnings": [
+    "torsion from eccentric loads is checked; ledge (hanger / punching) design is not modelled"
+   ],
+   "model": {
+    "name": "T-Spandrel HS1 32ft sdm 1.6 ddm 1.25 one-end",
+    "length_ft": 32.0,
+    "section": {
+     "stem_height": 76.0,
+     "stem_thickness": 8.0,
+     "flange_width": 8.0,
+     "flange_thickness": 14.0,
+     "flange_side": "right",
+     "cast_flat": true,
+     "type": "spandrel"
+    },
+    "concrete": {
+     "fc_psi": 6000.0,
+     "fci_psi": 3500.0,
+     "unit_weight_pcf": 150.0,
+     "Ec_psi": 4695980.0,
+     "Eci_psi": 3586620.0,
+     "lambda": 1.0
+    },
+    "strands": {
+     "fpu_psi": 270000.0,
+     "Eps_psi": 29000000.0,
+     "pull": 0.7,
+     "low_relaxation": true,
+     "list": [
+      {
+       "x_in": 2.0,
+       "y_in": 2.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 100.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 2.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 100.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 2.0,
+       "y_in": 4.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 50.0,
+       "debond_end_in": 130.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 4.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 50.0,
+       "debond_end_in": 130.0
+      },
+      {
+       "x_in": 2.0,
+       "y_in": 12.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 12.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 2.0,
+       "y_in": 50.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 50.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 2.0,
+       "y_in": 88.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 88.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 14.0,
+       "y_in": 2.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.11,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 14.0,
+       "y_in": 12.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.11,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      }
+     ]
+    },
+    "bearing": {
+     "start_in": 0.0,
+     "end_in": 0.0,
+     "length_in": 6.0
+    },
+    "roof_as_live": true,
+    "unsymmetric_bending": false,
+    "stirrups": {
+     "av_in2_per_ft": 0.0,
+     "zones": []
+    },
+    "mild": {
+     "fy_psi": 60000.0,
+     "Es_psi": 29000000.0,
+     "mesh_fy_psi": 60000.0,
+     "bars": [],
+     "groups": [],
+     "mesh": [],
+     "wires": []
+    },
+    "loads": {
+     "lines": [],
+     "points": [
+      {
+       "x_ft": 2.6666666666666665,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      },
+      {
+       "x_ft": 8.0,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      },
+      {
+       "x_ft": 13.333333333333334,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      },
+      {
+       "x_ft": 18.666666666666668,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      },
+      {
+       "x_ft": 24.0,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      },
+      {
+       "x_ft": 29.333333333333332,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      }
+     ],
+     "moments": []
+    },
+    "pattern_live": false,
+    "source": "ebf",
+    "stripping": {
+     "include": true,
+     "left_in": 72.0,
+     "right_in": 72.0,
+     "multiplier": 1.4
+    },
+    "transportation": {
+     "include": false,
+     "left_in": 24.0,
+     "right_in": 24.0,
+     "multiplier": 1.5
+    },
+    "erection": {
+     "include": false,
+     "left_in": 24.0,
+     "right_in": 24.0,
+     "multiplier": 1.2
+    },
+    "criteria": {
+     "phi_flexure": 0.9,
+     "phi_shear": 0.75,
+     "phi_compression": 0.65,
+     "ecu": 0.003,
+     "transfer_compression": 0.7,
+     "transfer_compression_end": 0.7,
+     "transfer_tension": 6.0,
+     "transfer_tension_end": 6.0,
+     "transfer_supports": "lifts",
+     "service_comp_total": 0.6,
+     "service_comp_sustained": 0.45,
+     "class_u": 7.5,
+     "class_t": 12.0,
+     "fr": 7.5,
+     "defl_total_limit": 240.0,
+     "defl_live_limit": 360.0,
+     "check_shear_within_critical": true,
+     "torsion_cover": 1.0,
+     "torsion_method": "Slender",
+     "dev_area_model": true,
+     "mixed_pull_fse": "proportional",
+     "shear_d_hogging": "eriksson",
+     "torsion_over_tnmax": "eriksson",
+     "vci_mcre": "eriksson",
+     "vci_vi": "eriksson",
+     "live_defl_cracked": "bilinear",
+     "camber_lt": "final",
+     "lt_iteration": "eriksson",
+     "cracked_prestress": "eriksson",
+     "hogging_defl_icr": "eriksson",
+     "crack_control_bars": "any",
+     "crack_control_cover": "nearest",
+     "crack_spacing_negative": "eriksson",
+     "comp_zone_steel": "eriksson",
+     "strand_curve": "eriksson",
+     "phi_dev_transition": "interpolate",
+     "phi_dev_weight": "area",
+     "bar_cover": "section",
+     "bar_dev_compression": "eriksson",
+     "deflection_integration": "stations",
+     "live_defl_cases": "L",
+     "total_defl_dead": "combination",
+     "lambda_rules": "eriksson",
+     "per_foot_width": "topping",
+     "stirrup_credit": "eriksson",
+     "service_class_fibre": "any",
+     "slender_flexure_region": "eriksson",
+     "drape_slope_tie": "fraction",
+     "vp_sign": "magnitude",
+     "debond_point_test": "fraction",
+     "vs_cap": "eriksson",
+     "torsion_xxy": 0.0,
+     "torsion_xxy_split": "eriksson",
+     "torsion_xxy_ledges": null,
+     "topping_strands": "inplace",
+     "torsion_support_location": 12.0,
+     "torsion_support_spacing": 72.0,
+     "strand_dev_multiplier": 1.6,
+     "debond_dev_multiplier": 1.25,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
+     "mild_dev_multiplier": 1.0,
+     "hs_demand": "total",
+     "hs_method": "ACI",
+     "hs_mue": false,
+     "hs_fc": "precast",
+     "losses": {
+      "method": "PCI",
+      "humidity": 70.0,
+      "time_release_hr": 8.0,
+      "time_erection_hr": 720.0,
+      "manual_initial": 0.15,
+      "manual_final": 0.08,
+      "Kes": 1.0,
+      "Kcir": 0.9,
+      "Kcr": 2.0,
+      "Ksh": 1.0,
+      "Kcr_initial": null,
+      "relaxation_pull": "average",
+      "early_relaxation": "eriksson",
+      "relaxation_constants": "eriksson",
+      "handling_losses": "release"
+     },
+     "deflection": {
+      "erection_camber": 1.8,
+      "erection_sw": 1.85,
+      "inplace_camber": 2.45,
+      "inplace_camber_topped": 2.2,
+      "inplace_sw": 2.7,
+      "inplace_sw_topped": 2.4,
+      "inplace_topping": 2.3,
+      "inplace_dl": 3.0
+     },
+     "service_combos": [
+      {
+       "label": "1.0D",
+       "factors": {
+        "D": 1.0
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 1.0L",
+       "factors": {
+        "D": 1.0,
+        "L": 1.0
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 1.0R",
+       "factors": {
+        "D": 1.0,
+        "Lr": 1.0,
+        "R": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.75R",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 0.6W",
+       "factors": {
+        "D": 1.0,
+        "W": 0.6
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.7E",
+       "factors": {
+        "D": 1.0,
+        "E": 0.7
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.45W + 0.75R",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "W": 0.44999999999999996
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.525E + 0.75R",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "E": 0.5249999999999999
+       },
+       "include": false
+      },
+      {
+       "label": "0.6D + 0.6W",
+       "factors": {
+        "D": 0.6,
+        "W": 0.6
+       },
+       "include": false
+      },
+      {
+       "label": "0.6D + 0.7E",
+       "factors": {
+        "D": 0.6,
+        "E": 0.7
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.6W (suction)",
+       "factors": {
+        "D": 1.0,
+        "Ws": 0.6
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.45W + 0.75R (suction)",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "Ws": 0.44999999999999996
+       },
+       "include": false
+      },
+      {
+       "label": "0.6D + 0.6W (suction)",
+       "factors": {
+        "D": 0.6,
+        "Ws": 0.6
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.7E (-E)",
+       "factors": {
+        "D": 1.0,
+        "E": -0.7
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.525E + 0.75R (-E)",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "E": -0.5249999999999999
+       },
+       "include": false
+      },
+      {
+       "label": "0.6D + 0.7E (-E)",
+       "factors": {
+        "D": 0.6,
+        "E": -0.7
+       },
+       "include": false
+      }
+     ],
+     "strength_combos": [
+      {
+       "label": "1.4D",
+       "factors": {
+        "D": 1.4
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 1.6L + 0.5R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.6,
+        "Lr": 0.5,
+        "R": 0.5
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 1.0L + 1.6R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 1.6,
+        "R": 1.6
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 0.5W + 1.6R",
+       "factors": {
+        "D": 1.2,
+        "Lr": 1.6,
+        "R": 1.6,
+        "W": 0.5
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0W + 0.5R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.5,
+        "R": 0.5,
+        "W": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0E + 0.2R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.2,
+        "R": 0.2,
+        "E": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "0.9D + 1.0W",
+       "factors": {
+        "D": 0.9,
+        "W": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "0.9D + 1.0E",
+       "factors": {
+        "D": 0.9,
+        "E": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 0.5W + 1.6R (suction)",
+       "factors": {
+        "D": 1.2,
+        "Lr": 1.6,
+        "R": 1.6,
+        "Ws": 0.5
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0W + 0.5R (suction)",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.5,
+        "R": 0.5,
+        "Ws": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "0.9D + 1.0W (suction)",
+       "factors": {
+        "D": 0.9,
+        "Ws": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0E + 0.2R (-E)",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.2,
+        "R": 0.2,
+        "E": -1.0
+       },
+       "include": false
+      },
+      {
+       "label": "0.9D + 1.0E (-E)",
+       "factors": {
+        "D": 0.9,
+        "E": -1.0
+       },
+       "include": false
+      }
+     ]
+    },
+    "analysis_points": [
+     {
+      "x_ft": 0.416667
+     },
+     {
+      "x_ft": 1.666667
+     },
+     {
+      "x_ft": 3.333333
+     },
+     {
+      "x_ft": 4.25
+     },
+     {
+      "x_ft": 6.666667
+     },
+     {
+      "x_ft": 8.416667
+     },
+     {
+      "x_ft": 10.833333
+     },
+     {
+      "x_ft": 13.333333
+     },
+     {
+      "x_ft": 21.166667
+     },
+     {
+      "x_ft": 24.166667
+     },
+     {
+      "x_ft": 27.5
+     },
+     {
+      "x_ft": 30.833333
+     }
+    ],
+    "extras": {
+     "bearing": {
+      "start": {
+       "length_in": 6.0,
+       "width_in": 15.5
+      },
+      "end": {
+       "length_in": 6.0,
+       "width_in": 15.5
+      },
+      "bearing_points": 1,
+      "friction_coeff": 1.4,
+      "nu_vu": 0.2,
+      "a1_a2": 1.0,
+      "concrete_type": "normalweight",
+      "fy_ksi": 60.0,
+      "override_cr": false,
+      "cr": 0.0,
+      "ld_in": 21.0,
+      "mu_e_max": 3.4,
+      "phi_bearing": 0.65,
+      "phi_shear_friction": 0.75,
+      "vs_roof_always": true,
+      "vs_as_loaded": true
+     }
+    }
+   },
+   "geom": {
+    "describe": "Spandrel: wall 8 in x 90 in, ledge 8 x 14 in (right)",
+    "height": 90.0,
+    "kind": "spandrel",
+    "xmin": 0.0,
+    "xmax": 16.0,
+    "ymin": 0.0,
+    "ymax": 90.0,
+    "H": 90.0,
+    "area": 832.0,
+    "perimeter": 212.0,
+    "n_solid_pts": [
+     6
+    ],
+    "n_voids": 0,
+    "n_shear": 1,
+    "band": [
+     359.99999999999994,
+     14579.999999999998
+    ],
+    "shear_area_above": 432.0,
+    "halfplane": [
+     351.1578947368421,
+     4.038369304556356,
+     68.04657326770163
+    ],
+    "props": {
+     "A": 832.0,
+     "yb": 39.88461538461539,
+     "I": 627786.2564102563,
+     "H": 90.0,
+     "Sb": 15740.060430729663,
+     "St": 12526.817088769503,
+     "yt": 50.11538461538461
+    },
+    "props_unsym": {
+     "A": 832.0,
+     "yb": 39.88461538461539,
+     "I": 546195.0828706557,
+     "H": 90.0,
+     "Sb": 10125.365720515687,
+     "St": 9383.22377894119,
+     "yt": 50.11538461538461,
+     "u": {
+      "A": 832.0,
+      "xc": 5.076923076923077,
+      "yc": 39.88461538461539,
+      "Izz": 627786.2564102563,
+      "Iyy": 10640.410256410258,
+      "Izy": -29464.615384615405,
+      "D": 5811739761.777776,
+      "sigma": [
+       48.79698814661252,
+       6.828752429956154,
+       -6.0049240021490995,
+       14.979193856179084,
+       -54.68933534667799,
+       -33.70521748834981
+      ],
+      "curv": 2.2920799715260314e-07
+     }
+    },
+    "topping_polys": [],
+    "props_transformed": {
+     "A": 842.3716915489413,
+     "yb": 39.72802579054291,
+     "I": 639907.9317720067,
+     "H": 90.0,
+     "Sb": 16107.216984447641,
+     "St": 12728.919877024207,
+     "yt": 50.27197420945709
+    },
+    "props_transformed_unsym": {
+     "A": 842.3716915489413,
+     "yb": 39.72802579054291,
+     "I": 557357.0171244376,
+     "H": 90.0,
+     "Sb": 10365.648712516499,
+     "St": 9556.068448624737,
+     "yt": 50.27197420945709,
+     "u": {
+      "A": 842.3716915489413,
+      "xc": 5.084184287938542,
+      "yc": 39.72802579054291,
+      "Izz": 639907.9317720067,
+      "Iyy": 10822.59666729136,
+      "Izy": -29890.052755835583,
+      "D": 6032050196.022392,
+      "sigma": [
+       47.65677836839761,
+       6.630219453483232,
+       -5.946277663495614,
+       14.567001793961577,
+       -53.70541112678075,
+       -33.192131669323565
+      ],
+      "curv": 2.2461447670978625e-07
+     }
+    },
+    "strand_y_at": [
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "statics": {
+    "total": [
+     15302.4,
+     2690088.96
+    ],
+    "reactions": [
+     8328.21,
+     6974.19
+    ],
+    "vm": [
+     [
+      8328.209999976,
+      1.2000000000000001e-17,
+      -0.0,
+      -0.0
+     ],
+     [
+      8328.209999976,
+      1.2000000000000001e-17,
+      -0.0,
+      -0.0
+     ],
+     [
+      5765.009999960999,
+      686520.0,
+      5765.010000038999,
+      686519.9999999999
+     ],
+     [
+      2037.0099999559989,
+      850178.9866666665,
+      4437.010000044,
+      850178.9866666666
+     ],
+     [
+      -1098.9900000540001,
+      871608.96,
+      -1098.9899999460013,
+      883608.96
+     ],
+     [
+      -5130.990000024001,
+      464838.91199999955,
+      -5130.989999976002,
+      464838.91199999955
+     ],
+     [
+      -9.094947017729282e-13,
+      0.0,
+      -6974.189999975999,
+      4.656612873077393e-10
+     ]
+    ],
+    "defl_mid": -0.03294602863872936,
+    "defl_pts": [
+     0.0,
+     -0.03294602863872936,
+     -1.3877787807814457e-17
+    ]
+   },
+   "fibre": {
+    "n_fibres": 360,
+    "Htot": 90.0,
+    "M200000": {
+     "kappa": 6.655630521545733e-08,
+     "eps0": -3.3459168592687367e-06,
+     "fs": [
+      150072.82010199106,
+      150072.82010199106,
+      150068.95983628856,
+      150068.95983628856,
+      150053.51877347857,
+      150053.51877347857,
+      149980.17372513114,
+      149980.17372513114,
+      149906.8286767837,
+      149906.8286767837,
+      150072.82010199106,
+      150053.51877347857
+     ],
+     "bars": [],
+     "props": [
+      842.3716915489413,
+      39.72802579054291,
+      639903.5984386734
+     ]
+    },
+    "M3000000": {
+     "kappa": -0.000297740018797813,
+     "eps0": 0.026073960186229046,
+     "fs": [
+      146312.3174286236,
+      146312.3174286236,
+      163581.23851889677,
+      163581.23851889677,
+      232656.92287998938,
+      232656.92287998938,
+      560766.4235951793,
+      560766.4235951793,
+      888875.9243103692,
+      888875.9243103692,
+      146312.3174286236,
+      232656.92287998938
+     ],
+     "bars": [],
+     "props": [
+      59.87469154894188,
+      6.80094170918169,
+      18992.706515844275
+     ]
+    }
+   },
+   "validate": [
+    "torsion from eccentric loads is checked; ledge (hanger / punching) design is not modelled",
+    "release limits away from the member ends (0.7 f'ci, 6 sqrt(f'ci)) exceed ACI 318-14 Table 24.5.3 (0.60 f'ci, 3 sqrt(f'ci))"
+   ],
+   "roundtrip": true
+  },
+  {
+   "name": "T-Spandrel N2 28ft mixed pull one-end debond.ebf",
+   "kind": "ebf",
+   "path": "verification/cases/T-Spandrel N2 28ft mixed pull one-end debond.ebf",
+   "warnings": [
+    "torsion from eccentric loads is checked; ledge (hanger / punching) design is not modelled"
+   ],
+   "model": {
+    "name": "T-Spandrel N2 28ft mixed pull one-end debond",
+    "length_ft": 28.0,
+    "section": {
+     "stem_height": 76.0,
+     "stem_thickness": 8.0,
+     "flange_width": 8.0,
+     "flange_thickness": 14.0,
+     "flange_side": "right",
+     "cast_flat": true,
+     "type": "spandrel"
+    },
+    "concrete": {
+     "fc_psi": 6000.0,
+     "fci_psi": 3500.0,
+     "unit_weight_pcf": 150.0,
+     "Ec_psi": 4695980.0,
+     "Eci_psi": 3586620.0,
+     "lambda": 1.0
+    },
+    "strands": {
+     "fpu_psi": 270000.0,
+     "Eps_psi": 29000000.0,
+     "pull": 0.7,
+     "low_relaxation": true,
+     "list": [
+      {
+       "x_in": 2.0,
+       "y_in": 2.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 150.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 2.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 150.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 2.0,
+       "y_in": 4.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 60.0,
+       "debond_end_in": 120.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 4.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 60.0,
+       "debond_end_in": 120.0
+      },
+      {
+       "x_in": 2.0,
+       "y_in": 12.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 12.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 2.0,
+       "y_in": 50.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 50.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 2.0,
+       "y_in": 88.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 88.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 14.0,
+       "y_in": 2.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.11,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 14.0,
+       "y_in": 12.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.11,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      }
+     ]
+    },
+    "bearing": {
+     "start_in": 0.0,
+     "end_in": 0.0,
+     "length_in": 6.0
+    },
+    "roof_as_live": true,
+    "unsymmetric_bending": false,
+    "stirrups": {
+     "av_in2_per_ft": 0.0,
+     "zones": []
+    },
+    "mild": {
+     "fy_psi": 60000.0,
+     "Es_psi": 29000000.0,
+     "mesh_fy_psi": 60000.0,
+     "bars": [],
+     "groups": [],
+     "mesh": [],
+     "wires": []
+    },
+    "loads": {
+     "lines": [],
+     "points": [
+      {
+       "x_ft": 2.3333333333333335,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      },
+      {
+       "x_ft": 7.0,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      },
+      {
+       "x_ft": 11.666666666666666,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      },
+      {
+       "x_ft": 16.333333333333332,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      },
+      {
+       "x_ft": 21.0,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      },
+      {
+       "x_ft": 25.666666666666668,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      }
+     ],
+     "moments": []
+    },
+    "pattern_live": false,
+    "source": "ebf",
+    "stripping": {
+     "include": true,
+     "left_in": 72.0,
+     "right_in": 72.0,
+     "multiplier": 1.4
+    },
+    "transportation": {
+     "include": false,
+     "left_in": 24.0,
+     "right_in": 24.0,
+     "multiplier": 1.5
+    },
+    "erection": {
+     "include": false,
+     "left_in": 24.0,
+     "right_in": 24.0,
+     "multiplier": 1.2
+    },
+    "criteria": {
+     "phi_flexure": 0.9,
+     "phi_shear": 0.75,
+     "phi_compression": 0.65,
+     "ecu": 0.003,
+     "transfer_compression": 0.7,
+     "transfer_compression_end": 0.7,
+     "transfer_tension": 6.0,
+     "transfer_tension_end": 6.0,
+     "transfer_supports": "lifts",
+     "service_comp_total": 0.6,
+     "service_comp_sustained": 0.45,
+     "class_u": 7.5,
+     "class_t": 12.0,
+     "fr": 7.5,
+     "defl_total_limit": 240.0,
+     "defl_live_limit": 360.0,
+     "check_shear_within_critical": true,
+     "torsion_cover": 1.0,
+     "torsion_method": "Slender",
+     "dev_area_model": true,
+     "mixed_pull_fse": "proportional",
+     "shear_d_hogging": "eriksson",
+     "torsion_over_tnmax": "eriksson",
+     "vci_mcre": "eriksson",
+     "vci_vi": "eriksson",
+     "live_defl_cracked": "bilinear",
+     "camber_lt": "final",
+     "lt_iteration": "eriksson",
+     "cracked_prestress": "eriksson",
+     "hogging_defl_icr": "eriksson",
+     "crack_control_bars": "any",
+     "crack_control_cover": "nearest",
+     "crack_spacing_negative": "eriksson",
+     "comp_zone_steel": "eriksson",
+     "strand_curve": "eriksson",
+     "phi_dev_transition": "interpolate",
+     "phi_dev_weight": "area",
+     "bar_cover": "section",
+     "bar_dev_compression": "eriksson",
+     "deflection_integration": "stations",
+     "live_defl_cases": "L",
+     "total_defl_dead": "combination",
+     "lambda_rules": "eriksson",
+     "per_foot_width": "topping",
+     "stirrup_credit": "eriksson",
+     "service_class_fibre": "any",
+     "slender_flexure_region": "eriksson",
+     "drape_slope_tie": "fraction",
+     "vp_sign": "magnitude",
+     "debond_point_test": "fraction",
+     "vs_cap": "eriksson",
+     "torsion_xxy": 0.0,
+     "torsion_xxy_split": "eriksson",
+     "torsion_xxy_ledges": null,
+     "topping_strands": "inplace",
+     "torsion_support_location": 12.0,
+     "torsion_support_spacing": 72.0,
+     "strand_dev_multiplier": 1.0,
+     "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
+     "mild_dev_multiplier": 1.0,
+     "hs_demand": "total",
+     "hs_method": "ACI",
+     "hs_mue": false,
+     "hs_fc": "precast",
+     "losses": {
+      "method": "PCI",
+      "humidity": 70.0,
+      "time_release_hr": 8.0,
+      "time_erection_hr": 720.0,
+      "manual_initial": 0.15,
+      "manual_final": 0.08,
+      "Kes": 1.0,
+      "Kcir": 0.9,
+      "Kcr": 2.0,
+      "Ksh": 1.0,
+      "Kcr_initial": null,
+      "relaxation_pull": "average",
+      "early_relaxation": "eriksson",
+      "relaxation_constants": "eriksson",
+      "handling_losses": "release"
+     },
+     "deflection": {
+      "erection_camber": 1.8,
+      "erection_sw": 1.85,
+      "inplace_camber": 2.45,
+      "inplace_camber_topped": 2.2,
+      "inplace_sw": 2.7,
+      "inplace_sw_topped": 2.4,
+      "inplace_topping": 2.3,
+      "inplace_dl": 3.0
+     },
+     "service_combos": [
+      {
+       "label": "1.0D",
+       "factors": {
+        "D": 1.0
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 1.0L",
+       "factors": {
+        "D": 1.0,
+        "L": 1.0
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 1.0R",
+       "factors": {
+        "D": 1.0,
+        "Lr": 1.0,
+        "R": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.75R",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 0.6W",
+       "factors": {
+        "D": 1.0,
+        "W": 0.6
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.7E",
+       "factors": {
+        "D": 1.0,
+        "E": 0.7
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.45W + 0.75R",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "W": 0.44999999999999996
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.525E + 0.75R",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "E": 0.5249999999999999
+       },
+       "include": false
+      },
+      {
+       "label": "0.6D + 0.6W",
+       "factors": {
+        "D": 0.6,
+        "W": 0.6
+       },
+       "include": false
+      },
+      {
+       "label": "0.6D + 0.7E",
+       "factors": {
+        "D": 0.6,
+        "E": 0.7
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.6W (suction)",
+       "factors": {
+        "D": 1.0,
+        "Ws": 0.6
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.45W + 0.75R (suction)",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "Ws": 0.44999999999999996
+       },
+       "include": false
+      },
+      {
+       "label": "0.6D + 0.6W (suction)",
+       "factors": {
+        "D": 0.6,
+        "Ws": 0.6
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.7E (-E)",
+       "factors": {
+        "D": 1.0,
+        "E": -0.7
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.525E + 0.75R (-E)",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "E": -0.5249999999999999
+       },
+       "include": false
+      },
+      {
+       "label": "0.6D + 0.7E (-E)",
+       "factors": {
+        "D": 0.6,
+        "E": -0.7
+       },
+       "include": false
+      }
+     ],
+     "strength_combos": [
+      {
+       "label": "1.4D",
+       "factors": {
+        "D": 1.4
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 1.6L + 0.5R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.6,
+        "Lr": 0.5,
+        "R": 0.5
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 1.0L + 1.6R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 1.6,
+        "R": 1.6
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 0.5W + 1.6R",
+       "factors": {
+        "D": 1.2,
+        "Lr": 1.6,
+        "R": 1.6,
+        "W": 0.5
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0W + 0.5R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.5,
+        "R": 0.5,
+        "W": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0E + 0.2R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.2,
+        "R": 0.2,
+        "E": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "0.9D + 1.0W",
+       "factors": {
+        "D": 0.9,
+        "W": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "0.9D + 1.0E",
+       "factors": {
+        "D": 0.9,
+        "E": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 0.5W + 1.6R (suction)",
+       "factors": {
+        "D": 1.2,
+        "Lr": 1.6,
+        "R": 1.6,
+        "Ws": 0.5
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0W + 0.5R (suction)",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.5,
+        "R": 0.5,
+        "Ws": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "0.9D + 1.0W (suction)",
+       "factors": {
+        "D": 0.9,
+        "Ws": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0E + 0.2R (-E)",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.2,
+        "R": 0.2,
+        "E": -1.0
+       },
+       "include": false
+      },
+      {
+       "label": "0.9D + 1.0E (-E)",
+       "factors": {
+        "D": 0.9,
+        "E": -1.0
+       },
+       "include": false
+      }
+     ]
+    },
+    "analysis_points": [
+     {
+      "x_ft": 0.5
+     },
+     {
+      "x_ft": 1.25
+     },
+     {
+      "x_ft": 2.5
+     },
+     {
+      "x_ft": 5.083333
+     },
+     {
+      "x_ft": 8.333333
+     },
+     {
+      "x_ft": 12.583333
+     },
+     {
+      "x_ft": 18.083333
+     },
+     {
+      "x_ft": 25.0
+     }
+    ],
+    "extras": {
+     "bearing": {
+      "start": {
+       "length_in": 6.0,
+       "width_in": 15.5
+      },
+      "end": {
+       "length_in": 6.0,
+       "width_in": 15.5
+      },
+      "bearing_points": 1,
+      "friction_coeff": 1.4,
+      "nu_vu": 0.2,
+      "a1_a2": 1.0,
+      "concrete_type": "normalweight",
+      "fy_ksi": 60.0,
+      "override_cr": false,
+      "cr": 0.0,
+      "ld_in": 21.0,
+      "mu_e_max": 3.4,
+      "phi_bearing": 0.65,
+      "phi_shear_friction": 0.75,
+      "vs_roof_always": true,
+      "vs_as_loaded": true
+     }
+    }
+   },
+   "geom": {
+    "describe": "Spandrel: wall 8 in x 90 in, ledge 8 x 14 in (right)",
+    "height": 90.0,
+    "kind": "spandrel",
+    "xmin": 0.0,
+    "xmax": 16.0,
+    "ymin": 0.0,
+    "ymax": 90.0,
+    "H": 90.0,
+    "area": 832.0,
+    "perimeter": 212.0,
+    "n_solid_pts": [
+     6
+    ],
+    "n_voids": 0,
+    "n_shear": 1,
+    "band": [
+     359.99999999999994,
+     14579.999999999998
+    ],
+    "shear_area_above": 432.0,
+    "halfplane": [
+     351.1578947368421,
+     4.038369304556356,
+     68.04657326770163
+    ],
+    "props": {
+     "A": 832.0,
+     "yb": 39.88461538461539,
+     "I": 627786.2564102563,
+     "H": 90.0,
+     "Sb": 15740.060430729663,
+     "St": 12526.817088769503,
+     "yt": 50.11538461538461
+    },
+    "props_unsym": {
+     "A": 832.0,
+     "yb": 39.88461538461539,
+     "I": 546195.0828706557,
+     "H": 90.0,
+     "Sb": 10125.365720515687,
+     "St": 9383.22377894119,
+     "yt": 50.11538461538461,
+     "u": {
+      "A": 832.0,
+      "xc": 5.076923076923077,
+      "yc": 39.88461538461539,
+      "Izz": 627786.2564102563,
+      "Iyy": 10640.410256410258,
+      "Izy": -29464.615384615405,
+      "D": 5811739761.777776,
+      "sigma": [
+       48.79698814661252,
+       6.828752429956154,
+       -6.0049240021490995,
+       14.979193856179084,
+       -54.68933534667799,
+       -33.70521748834981
+      ],
+      "curv": 2.2920799715260314e-07
+     }
+    },
+    "topping_polys": [],
+    "props_transformed": {
+     "A": 842.3716915489413,
+     "yb": 39.72802579054291,
+     "I": 639907.9317720067,
+     "H": 90.0,
+     "Sb": 16107.216984447641,
+     "St": 12728.919877024207,
+     "yt": 50.27197420945709
+    },
+    "props_transformed_unsym": {
+     "A": 842.3716915489413,
+     "yb": 39.72802579054291,
+     "I": 557357.0171244376,
+     "H": 90.0,
+     "Sb": 10365.648712516499,
+     "St": 9556.068448624737,
+     "yt": 50.27197420945709,
+     "u": {
+      "A": 842.3716915489413,
+      "xc": 5.084184287938542,
+      "yc": 39.72802579054291,
+      "Izz": 639907.9317720067,
+      "Iyy": 10822.59666729136,
+      "Izy": -29890.052755835583,
+      "D": 6032050196.022392,
+      "sigma": [
+       47.65677836839761,
+       6.630219453483232,
+       -5.946277663495614,
+       14.567001793961577,
+       -53.70541112678075,
+       -33.192131669323565
+      ],
+      "curv": 2.2461447670978625e-07
+     }
+    },
+    "strand_y_at": [
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "statics": {
+    "total": [
+     13689.599999999999,
+     2093199.36
+    ],
+    "reactions": [
+     7495.554285714284,
+     6194.045714285715
+    ],
+    "vm": [
+     [
+      7495.554285690284,
+      1.2000000000000001e-17,
+      -0.0,
+      -0.0
+     ],
+     [
+      7495.554285690284,
+      1.2000000000000001e-17,
+      -0.0,
+      -0.0
+     ],
+     [
+      5252.754285675283,
+      543119.9999999998,
+      5252.754285753284,
+      543119.9999999999
+     ],
+     [
+      1690.754285670283,
+      674255.7866666664,
+      4090.754285758284,
+      674255.7866666664
+     ],
+     [
+      -1053.245714339716,
+      682719.3599999996,
+      -1053.245714231717,
+      694719.3599999995
+     ],
+     [
+      -4581.245714309717,
+      362049.7919999992,
+      -4581.245714261718,
+      362049.7919999992
+     ],
+     [
+      0.0,
+      0.0,
+      -6194.045714261715,
+      0.0
+     ]
+    ],
+    "defl_mid": -0.019816999912040827,
+    "defl_pts": [
+     0.0,
+     -0.019816999912040827,
+     0.0
+    ]
+   },
+   "fibre": {
+    "n_fibres": 360,
+    "Htot": 90.0,
+    "M200000": {
+     "kappa": 6.655630521545733e-08,
+     "eps0": -3.3459168592687367e-06,
+     "fs": [
+      150072.82010199106,
+      150072.82010199106,
+      150068.95983628856,
+      150068.95983628856,
+      150053.51877347857,
+      150053.51877347857,
+      149980.17372513114,
+      149980.17372513114,
+      149906.8286767837,
+      149906.8286767837,
+      150072.82010199106,
+      150053.51877347857
+     ],
+     "bars": [],
+     "props": [
+      842.3716915489413,
+      39.72802579054291,
+      639903.5984386734
+     ]
+    },
+    "M3000000": {
+     "kappa": -0.000297740018797813,
+     "eps0": 0.026073960186229046,
+     "fs": [
+      146312.3174286236,
+      146312.3174286236,
+      163581.23851889677,
+      163581.23851889677,
+      232656.92287998938,
+      232656.92287998938,
+      560766.4235951793,
+      560766.4235951793,
+      888875.9243103692,
+      888875.9243103692,
+      146312.3174286236,
+      232656.92287998938
+     ],
+     "bars": [],
+     "props": [
+      59.87469154894188,
+      6.80094170918169,
+      18992.706515844275
+     ]
+    }
+   },
+   "validate": [
+    "torsion from eccentric loads is checked; ledge (hanger / punching) design is not modelled",
+    "release limits away from the member ends (0.7 f'ci, 6 sqrt(f'ci)) exceed ACI 318-14 Table 24.5.3 (0.60 f'ci, 3 sqrt(f'ci))"
+   ],
+   "roundtrip": true
+  },
+  {
    "name": "T-Spandrel ZiaHsu xxy.ebf",
    "kind": "ebf",
    "path": "verification/cases/T-Spandrel ZiaHsu xxy.ebf",
@@ -161415,6 +163627,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -162339,6 +164553,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -163263,6 +165479,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -164236,6 +166454,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -165184,6 +167404,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -166109,6 +168331,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -167083,6 +169307,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -168042,6 +170268,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -168989,6 +171217,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -169931,6 +172161,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -170881,6 +173113,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -171805,6 +174039,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -172729,6 +174965,8 @@
      "torsion_support_spacing": 36.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -173653,6 +175891,8 @@
      "torsion_support_spacing": 48.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -174577,6 +176817,8 @@
      "torsion_support_spacing": 48.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -175501,6 +177743,8 @@
      "torsion_support_spacing": 60.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -176425,6 +178669,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -177370,6 +179616,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -178321,6 +180569,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -179251,6 +181501,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -180175,6 +182427,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -181099,6 +183353,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -182023,6 +184279,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -182847,6 +185105,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -183922,6 +186182,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -185131,6 +187393,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -186326,6 +188590,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -187306,6 +189572,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -188286,6 +190554,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -189406,6 +191676,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -190549,6 +192821,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -191550,6 +193824,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -192377,6 +194653,8 @@
      "torsion_support_spacing": 0.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -193349,6 +195627,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "strand",
+     "strand_dev_scope": "ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -193700,6 +195980,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "strand",
+     "strand_dev_scope": "ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -194115,6 +196397,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "strand",
+     "strand_dev_scope": "ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -194534,6 +196818,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "strand",
+     "strand_dev_scope": "ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
@@ -195058,6 +197344,8 @@
      "torsion_support_spacing": 72.0,
      "strand_dev_multiplier": 1.0,
      "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "strand",
+     "strand_dev_scope": "ld",
      "mild_dev_multiplier": 1.0,
      "hs_demand": "total",
      "hs_method": "ACI",
