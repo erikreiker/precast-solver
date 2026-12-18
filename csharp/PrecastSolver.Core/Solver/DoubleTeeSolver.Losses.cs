@@ -650,6 +650,13 @@ namespace PrecastSolver
                 var lo = ((PyDict)st["losses"]!).Copy();
                 lo["LR"] = -g;
                 lo["TL"] = lo.D("TL") - g;
+                var tli0 = (List<double>)lo["TL_i"]!;
+                var tli = new List<double>();
+                for (int j = 0; j < Math.Min(tli0.Count, gi.Count); j++) tli.Add(tli0[j] - gi[j]);
+                lo["TL_i"] = tli;
+                // the reported loss ratio (mixed pulls) with the regain, as Eriksson's TL
+                if (lo.ContainsKey("ratio"))
+                    lo["ratio"] = Py.Div(lo.D("TL"), MeanPull(x) * Dt.StrandSteel.Fpu);
                 double sf = 0;
                 int m = Math.Min(Dt.Strands.Count, fse_i.Count);
                 for (int j = 0; j < m; j++) sf += Dt.Strands[j].Area * fse_i[j];

@@ -1634,7 +1634,10 @@ class DoubleTeeSolver:
             P, ycg = self.strand_force(x, fse_i, st["lt"])
             # the loss reported: LR = -n f_cl, a negative loss in TL (shared by pull as TL is)
             g = self.Eps / self.Ec * self._live_stress(x, M)
-            lo = dict(st["losses"], LR=-g, TL=st["losses"]["TL"] - g)
+            lo = dict(st["losses"], LR=-g, TL=st["losses"]["TL"] - g,
+                      TL_i=[a - b for a, b in zip(st["losses"]["TL_i"], gi)])
+            if "ratio" in lo:   # the reported loss ratio (mixed pulls) with the regain, as Eriksson's TL
+                lo["ratio"] = lo["TL"] / (self._mean_pull(x) * self.dt.strand_steel.fpu)
             out.append(dict(st, fse_i=fse_i, fse=sum(s.area * f for s, f in zip(self.dt.strands, fse_i)) / A,
                             P=P, ycg=ycg, losses=lo))
         return out
