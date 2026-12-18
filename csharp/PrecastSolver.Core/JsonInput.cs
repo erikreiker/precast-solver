@@ -365,6 +365,7 @@ namespace PrecastSolver
             ("torsion_xxy_split", new[] { "max", "eriksson" }),
             ("debond_point_test", new[] { "distance", "fraction" }),
             ("vs_cap", new[] { "cap", "eriksson" }),
+            ("shear_fy_limit", new[] { "aci", "eriksson" }),
             ("hs_demand", new[] { "total", "composite" }),
             ("hs_method", new[] { "ACI", "PCI" }),
             ("hs_fc", new[] { "precast", "weakest" }),
@@ -664,7 +665,9 @@ namespace PrecastSolver
             member.UnsymmetricBending = Bg(d, "unsymmetric_bending", shape.Kind == "stadium riser");
             var stir = Sub(d, "stirrups");
             member.StirrupAvPerIn = Dg(stir, "av_in2_per_ft", 0.0) / 12.0;
-            // "stirrups": {"zones": [{"start_in", "length_in", "spacing_in", "av_in2" (all legs of one set), "symmetric"}]}
+            // "stirrups": {"fy_psi" (the transverse steel: stirrups, torsion ties, horizontal-shear ties; default
+            // 60000), "zones": [{"start_in", "length_in", "spacing_in", "av_in2" (all legs of one set), "symmetric"}]}
+            member.Mild = new MildSteel(fy: Dg(stir, "fy_psi", 60000.0), Es: Dg(mild, "Es_psi", 29.0e6));
             member.StirrupZones = Lst(stir, "zones").Select(zo =>
             {
                 var z = AsDict(zo);
@@ -766,7 +769,7 @@ namespace PrecastSolver
                                      "low_relaxation", dt.StrandSteel.LowRelaxation, "list", strandList),
                 "bearing", bearD,
                 "roof_as_live", dt.RoofAsLive, "unsymmetric_bending", dt.UnsymmetricBending,
-                "stirrups", PyDict.Of("av_in2_per_ft", dt.StirrupAvPerIn * 12.0,
+                "stirrups", PyDict.Of("fy_psi", dt.Mild.Fy, "av_in2_per_ft", dt.StirrupAvPerIn * 12.0,
                                       "zones", dt.StirrupZones.Select(z => (object?)PyDict.Of("start_in", z.Start, "length_in", z.Length,
                                           "spacing_in", z.Spacing, "av_in2", z.Av, "symmetric", z.Symmetric)).ToList()),
                 "mild", PyDict.Of("fy_psi", dt.RebarSteel.Fy, "Es_psi", dt.RebarSteel.Es, "mesh_fy_psi", dt.MeshSteel.Fy,

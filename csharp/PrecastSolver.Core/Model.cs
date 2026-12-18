@@ -600,8 +600,12 @@ namespace PrecastSolver
         // larger fraction of its own concrete's limit (conservative; .ebf imports; README 28, 33)
         public string ServiceClassFibre { get; set; } = "bottom";
         // slender spandrels (torsion_method "Slender"): "none" = the transition-region design wherever the end
-        // regions end; "eriksson" = Eriksson Beam's flexure region, 3h or more from the inner edges of both bearing
-        // pads, with no torsion reinforcement designed there (At/s = Al = 0; not conservative; .ebf imports)
+        // regions end (an end region reaches h from the inner edge of a bearing pad and over the whole overhang
+        // beyond it); "eriksson" = Eriksson Beam's regions: the distance from each pad as |x/L - xb/L| L - Lb/2
+        // (bearing location xb from the left end; its float form decides points exactly h or 3h away), so an
+        // overhang more than h past its pad's outer edge is out of the end region, and the flexure region, 3h or
+        // more from both pads, with no torsion reinforcement designed there (At/s = Al = 0; not conservative;
+        // .ebf imports; README item 10)
         public string SlenderFlexureRegion { get; set; } = "none";
         // draped strands' slope in Vp (ACI 22.5.8.3.2) at a station on a drape point: "right" = the segment just
         // right of the station (a station within 1e-6 in of a drape point is taken on it: the flat segment at the
@@ -624,6 +628,12 @@ namespace PrecastSolver
         // folded into the capacity; conservative); "eriksson" = Eriksson Beam: Av fy d / s with no cap (the
         // section limit is only checked on Vs required; not conservative; .ebf imports; README item 38)
         public string VsCap { get; set; } = "cap";
+        // yield strengths in shear and torsion design - fyt of the stirrups / closed ties / horizontal-shear ties
+        // (DoubleTee.mild) and fy of the torsion longitudinal steel Al (DoubleTee.rebar_steel): "aci" = each at most
+        // 60000 psi (ACI 318-14 Table 20.2.2.4(a), shear and torsion; conservative for welded deformed wire stirrups,
+        // allowed 80000 psi in shear); "eriksson" = Eriksson Beam: the grades as entered, e.g. 75 ksi (not
+        // conservative above 60 ksi; .ebf imports; README item 43)
+        public string ShearFyLimit { get; set; } = "aci";
         public double? TorsionXxy { get; set; }                  // user-defined sum(x^2 y), in^4 (None: from the section)
         // calculated sum(x^2 y) of a ledger beam with unequal ledges (the larger of the two rectangle partitions
         // is taken either way, README item 32): "max" = the bottom-flange partition has every rectangle - the
@@ -712,7 +722,7 @@ namespace PrecastSolver
             "crack_control_cover", "crack_spacing_negative", "comp_zone_steel",
             "strand_curve", "phi_dev_transition", "phi_dev_weight", "bar_cover", "bar_dev_compression", "deflection_integration",
             "live_defl_cases", "total_defl_dead", "lambda_rules", "per_foot_width", "stirrup_credit", "service_class_fibre",
-            "slender_flexure_region", "drape_slope_tie", "vp_sign", "debond_point_test", "vs_cap",
+            "slender_flexure_region", "drape_slope_tie", "vp_sign", "debond_point_test", "vs_cap", "shear_fy_limit",
             "torsion_xxy", "torsion_xxy_split", "torsion_xxy_ledges", "topping_strands", "torsion_support_location",
             "torsion_support_spacing", "strand_dev_multiplier",
             "debond_dev_multiplier", "debond_dev_ends", "strand_dev_scope", "mild_dev_multiplier", "hs_demand", "hs_method", "hs_mue", "hs_fc",
@@ -778,6 +788,7 @@ namespace PrecastSolver
                 case "vp_sign": return VpSign;
                 case "debond_point_test": return DebondPointTest;
                 case "vs_cap": return VsCap;
+                case "shear_fy_limit": return ShearFyLimit;
                 case "torsion_xxy": return TorsionXxy;
                 case "torsion_xxy_split": return TorsionXxySplit;
                 case "torsion_xxy_ledges":
@@ -858,6 +869,7 @@ namespace PrecastSolver
                 case "vp_sign": VpSign = S(); break;
                 case "debond_point_test": DebondPointTest = S(); break;
                 case "vs_cap": VsCap = S(); break;
+                case "shear_fy_limit": ShearFyLimit = S(); break;
                 case "torsion_xxy": TorsionXxy = v == null ? (double?)null : D(); break;
                 case "torsion_xxy_split": TorsionXxySplit = S(); break;
                 case "torsion_xxy_ledges": TorsionXxyLedges = LedgesFrom(v); break;

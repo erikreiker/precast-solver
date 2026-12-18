@@ -460,6 +460,17 @@ class DoubleTeeSolver:
             ld.add_point(pl.x, pl.P.get(key, 0.0) * pl.ecc)
         return ld
 
+    def shear_steel_fy(self):
+        """(fyt, fyl) for shear and torsion design (README item 43): fyt of the transverse steel (stirrups,
+        closed ties, horizontal-shear ties: dt.mild) and fyl of the longitudinal torsion steel (the bars' grade,
+        dt.rebar_steel). With criteria.shear_fy_limit = "aci" (default) each is at most 60000 psi, ACI 318-14
+        Table 20.2.2.4(a) for shear and torsion (the 80000 psi of welded deformed wire stirrups in shear is not
+        taken: conservative); "eriksson" = Eriksson Beam uses the grades as entered (.ebf imports)."""
+        fyt, fyl = self.dt.mild.fy, self.dt.rebar_steel.fy
+        if getattr(self.c, "shear_fy_limit", "aci") != "eriksson":
+            fyt, fyl = min(fyt, 60000.0), min(fyl, 60000.0)
+        return fyt, fyl
+
     def torsion_section(self):
         """Zia-Hsu sum(x^2 y) and the tie core of the shear (web) rectangles, inside the tie cover.
 
@@ -1975,6 +1986,25 @@ class DoubleTeeSolver:
         h = self.H
         t_top = self.Hc - self.H if self.has_topping else 0.0
         bv = self.interface_width()
+        # steel grades (README item 43): fyt in Vs, Av and the torsion ties (At/s, the minimum closed ties), fyl in
+        # the torsion longitudinal steel Al (ACI 22.7.6.1 / 22.7.5.1; Zia-Hsu's 400 x/fy and 50 bw/fy; the slender
+        # spandrel's Al = Asv/s L fyt/fyl), as Eriksson's FyTransverse / FyLongitudinal
+        fyt, fyl = self.shear_steel_fy()
+        pre_cache = {}
+
+        def pre_ok(i, st):
+            """ACI's prestressed member at station i (22.7.6.1.2 theta = 37.5 deg, 9.6.3.3 Av,min (c)): Aps fse
+            >= 0.4 (Aps fpu + As fy), with the strands bonded at x and the flexural-tension bars (lower half;
+            ACI's As) present at x, whole area however little developed, at the bars' own fy (Eriksson: #9 bars
+            from 2 in counted at 2.05 in, not at 1.95 in; 37.5 deg with fy 40, 45 with 60 and 75; README 43)."""
+            if i not in pre_cache:
+                x_ = st["x"]
+                lts_ = self._each(st["lt"])
+                aps_ = sum(s_.area for s_, l_ in zip(dt.strands, lts_) if self.bond_fraction(s_, x_, l_) > 0)
+                As_ = sum(b.area for b in dt.bars if b.kind == "rebar" and b.y < self.H / 2
+                          and b.start - 1e-9 <= x_ <= b.end + 1e-9)
+                pre_cache[i] = aps_ * st["fse"] >= 0.4 * (aps_ * dt.strand_steel.fpu + As_ * dt.rebar_steel.fy)
+            return pre_cache[i]
         xxy, cores = self.torsion_section()
         if c.torsion_xxy is not None:      # Eriksson XXYCalculationMethod = UserDefined
             xxy = c.torsion_xxy
@@ -2120,21 +2150,32 @@ class DoubleTeeSolver:
                     # PCI 8th ed. slender spandrel (Lucier et al.): no closed ties, the torque is carried by
                     # out-of-plane bending of the web. Fitted to Eriksson's SlenderSpandrel results:
                     # inner-face vertical steel Asv/s = Tu / (phi fy Dw k L) and longitudinal Al = Asv/s L,
-                    # Dw = web width - cover; end region (x <= h from an end): k = 2.4, L = h - support
-                    # location (h when the top tieback sits above 2h/3); beyond: k = 2.76, L = h.
+                    # Dw = web width - cover; end region (closer than h to a bearing pad): k = 2.4, L = h -
+                    # support location (h when the top tieback sits above 2h/3); beyond: k = 2.76, L = h (a
+                    # point changing region with L = h in both changes At/s and Al by 2.76 / 2.4 = 1.15).
                     Tmin = Tc_p = 0.0
                     x1 = cores[0][0] if cores else 1.0
                     Dw = x1 + c.torsion_cover
                     loc, s_t = c.torsion_support_location, c.torsion_support_spacing
                     # end region: closer than h to the inner edge of a bearing pad (bearing location, the
                     # pad centre, + half that bearing's own pad length; Eriksson, probed on 24 to 40 ft
-                    # spandrels, bearings set back 0 to 40 in, unequal pads). A point exactly h away falls
-                    # either side by float noise; this form - start distance x - (location + Lb/2), end
-                    # distance from the point's fraction (1 - x/L) L - location - Lb,end/2, both strict -
-                    # reproduces 16 of the 18 boundary points probed (README item 10)
+                    # spandrels, bearings set back 0 to 40 in, unequal pads)
                     lb2 = dt.bearing_length / 2
-                    d_end = (1 - row["xr"]) * self.L - dt.bearing_end - dt.bearing_length_at_end / 2
-                    d_start = x - (dt.bearing_start + lb2)
+                    eri = getattr(c, "slender_flexure_region", "none") == "eriksson"
+                    if eri:
+                        # Eriksson (.ebf imports, README item 10): each bearing's location from the left end
+                        # (L - its distance from the right end) as a fraction xb/L, the distance
+                        # |x/L - xb/L| L - Lb/2 from the pad's edge on the point's side, compared strictly
+                        # with h. In this float form it decides every point exactly h (and 3h) from a pad
+                        # edge; the magnitude puts an overhang more than h past its pad's outer edge
+                        # outside the end region (not conservative)
+                        rb_s, rb_e = dt.bearing_start / self.L, (self.L - dt.bearing_end) / self.L
+                        d_start = abs(row["xr"] - rb_s) * self.L - lb2
+                        d_end = abs(rb_e - row["xr"]) * self.L - dt.bearing_length_at_end / 2
+                    else:
+                        # default: signed distances past the pads' inner edges (an overhang is end region)
+                        d_start = x - (dt.bearing_start + lb2)
+                        d_end = (1 - row["xr"]) * self.L - dt.bearing_end - dt.bearing_length_at_end / 2
                     if d_start < h or d_end < h:
                         L_t = h if loc + s_t > 2 * h / 3 + 1e-9 else h - loc
                         k_t, region = 2.4, "end"
@@ -2142,16 +2183,14 @@ class DoubleTeeSolver:
                         L_t, k_t, region = h, 2.76, "transition"
                     # criteria.slender_flexure_region = "eriksson" (.ebf imports): Eriksson's flexure region, 3h
                     # or more from the inner edges of both bearing pads, designs no torsion steel
-                    # (TorsionDesignRequired False, Ati = Al = 0; README item 10). A point exactly 3h away falls
-                    # either side by float noise: the start as fractions, x/L >= (location + Lb/2 + 3h)/L, and
-                    # the end distance d_end above against 3h exactly reproduce all 12 such points of the r3
-                    # holdout probes (H5, H6, H14 to H18; 6 of them predicted before Eriksson was run)
-                    flex = (getattr(c, "slender_flexure_region", "none") == "eriksson"
-                            and row["xr"] >= (dt.bearing_start + lb2 + 3 * h) / self.L and d_end >= 3 * h)
+                    # (TorsionDesignRequired False, Ati = Al = 0; README item 10), with the same distances
+                    flex = eri and d_start >= 3 * h and d_end >= 3 * h
                     if flex:
                         region = "flexure"
-                    at_s = 0.0 if flex else Tu / (c.phi_shear * dt.mild.fy * Dw * k_t * L_t)
-                    al = at_s * L_t
+                    at_s = 0.0 if flex else Tu / (c.phi_shear * fyt * Dw * k_t * L_t)
+                    # the longitudinal steel balances the ties' force: Al fyl = Asv/s L fyt (Eriksson, probed with
+                    # rebar fy 40 / 60 / 75 and transverse fy 40 / 60 / 75; README item 43)
+                    al = at_s * L_t * fyt / fyl
                     # maximum torque (Eriksson TuMax, exact on 7 probes): phi 1.13 lam sqrt(f'c) Dw Lc^2,
                     # Lc = h - bottom tieback height when the top tieback is at or below 2h/3 (CheckLine22),
                     # else h
@@ -2173,7 +2212,6 @@ class DoubleTeeSolver:
                         x1, y1 = cores[0]
                         Aoh, ph = x1 * y1, 2 * (x1 + y1)
                         Ao = 0.85 * Aoh
-                        fyt = fyl = dt.mild.fy
                         bw_t = x1 + 2 * c.torsion_cover
                         # not deeper than the precast, as the Zia-Hsu branch below: Eriksson's torsion Bwd is
                         # bw (d - t) up to bw h, which the hogging d of a topped member (h + tension depth,
@@ -2181,12 +2219,7 @@ class DoubleTeeSolver:
                         d_t = min(max(d - t_top, 1e-6), h)
                         # theta = 37.5 deg for prestressed members with Aps fse >= 0.4 (Aps fpu + As fy)
                         # (ACI 22.7.6.1.2), else 45 deg
-                        # bonded strands at x only, and the flexural-tension bars (lower half; ACI's As)
-                        lts_ = self._each(st["lt"])
-                        aps_ = sum(s_.area for s_, l_ in zip(dt.strands, lts_) if self.bond_fraction(s_, x, l_) > 0)
-                        As_ = sum(b.area for b in dt.bars if b.kind == "rebar" and b.y < self.H / 2)
-                        cot = (1 / math.tan(math.radians(37.5))
-                               if aps_ * st["fse"] >= 0.4 * (aps_ * dt.strand_steel.fpu + As_ * dt.rebar_steel.fy) else 1.0)
+                        cot = 1 / math.tan(math.radians(37.5)) if pre_ok(i, st) else 1.0
                         # cross-section limit (22.7.7.1, solid section) as a ratio, Eriksson's GeometryLimit
                         lhs = math.hypot(Vu / (bw_t * d_t), Tu * ph / (1.7 * Aoh ** 2))
                         rhs = c.phi_shear * (Vc / (bw_t * d_t) + 8 * sqfc)
@@ -2209,19 +2242,23 @@ class DoubleTeeSolver:
                     x1, y1 = cores[0]
                     Vci = Vcw = Vc = 0.0
                     alpha_t = min(1.5, 0.66 + 0.33 * y1 / x1)
-                    at_s = Tu / c.phi_shear / (alpha_t * x1 * y1 * dt.mild.fy)
+                    at_s = Tu / c.phi_shear / (alpha_t * x1 * y1 * fyt)
                     xw = x1 + 2 * c.torsion_cover
                     fpc_t = P / cp.A
-                    two_at = max(2 * at_s, 50 * xw / dt.mild.fy * (1 + 12 * fpc_t / fc))
-                    al = max(2 * at_s * (x1 + y1), (400 * xw / dt.mild.fy - two_at) * (x1 + y1))
+                    # fyl in Al, fyt in the ties, as the branch below (README item 43)
+                    two_at = max(2 * at_s, 50 * xw / fyl * (1 + 12 * fpc_t / fc))
+                    al = max(2 * at_s * (x1 + y1), (400 * xw / fyl - two_at) * (x1 + y1))
                     row.update({"Tn_max_phi": 0.0, "Vn_max_phi": 0.0,
-                                "torsion_min_ft": 50 * xw / dt.mild.fy * gamma ** 2 * 12})
+                                "torsion_min_ft": 50 * xw / fyt * gamma ** 2 * 12})
                 elif Tu > Tmin and Tc_p > 0 and Vu > 0 and Vc > 0 and cores:
                     x1, y1 = cores[0]
                     # PCI Design Handbook (Zia-Hsu) longitudinal steel, maximum torque and shear (as Eriksson):
                     # Ct = bw d / sum(x^2 y) with d of the precast alone, Kt = gamma (12 - 10 fpc/f'c);
                     # Al = max(2 At (x1+y1)/s, [400 x/fy Tu/(Tu + Vu/(3 Ct)) - 2At/s] (x1+y1)) with 2At/s not
-                    # less than 50 bw/fy (1 + 12 fpc/f'c); Tn,max / Vn,max reported times phi
+                    # less than 50 bw/fy (1 + 12 fpc/f'c); Tn,max / Vn,max reported times phi. Steel grades
+                    # (README item 43, as Eriksson): At/s and the minimum ties 50 bw/fy gamma^2 with fyt; the fy
+                    # of Al's 400 x/fy and of its 50 bw/fy floor is fyl; 2 At (x1+y1)/s is taken as written,
+                    # without fyt/fyl
                     xw = x1 + 2 * c.torsion_cover
                     bw_t = xw
                     # not deeper than the precast: Eriksson's torsion Bwd is bw (d - t) up to bw h, which
@@ -2230,7 +2267,6 @@ class DoubleTeeSolver:
                     Ct = bw_t * d_t / xxy
                     fpc_t = P / cp.A
                     Kt = gamma * (12 - 10 * fpc_t / fc)
-                    fyl = dt.mild.fy
                     Tn_max_phi = (c.phi_shear * Kt * lam * sqfc * xxy / 3
                                   / math.sqrt(1 + (Kt * Vu / (30 * Ct * Tu)) ** 2))
                     if Tu > Tn_max_phi:
@@ -2245,14 +2281,14 @@ class DoubleTeeSolver:
                         k_red = 1 / math.sqrt(1 + (Vc * Tu / (Tc_p * Vu)) ** 2)
                         Vci, Vcw, Vc = Vci * k_red, Vcw * k_red, Vc * k_red
                     alpha_t = min(1.5, 0.66 + 0.33 * y1 / x1)
-                    at_s = max(0.0, Tu / c.phi_shear - Tc) / (alpha_t * x1 * y1 * dt.mild.fy)
+                    at_s = max(0.0, Tu / c.phi_shear - Tc) / (alpha_t * x1 * y1 * fyt)
                     two_at = max(2 * at_s, 50 * bw_t / fyl * (1 + 12 * fpc_t / fc))
                     al = max(2 * at_s * (x1 + y1),
                              (400 * xw / fyl * Tu / (Tu + Vu / (3 * Ct)) - two_at) * (x1 + y1))
                     zh = {"Tn_max_phi": Tn_max_phi,
                           "Vn_max_phi": c.phi_shear * 10 * lam * sqfc * bw_t * d_t
                           / math.sqrt(1 + (30 * Ct * Tu / (Kt * Vu)) ** 2),
-                          "torsion_min_ft": 50 * bw_t / fyl * gamma ** 2 * 12, "Ct": Ct}
+                          "torsion_min_ft": 50 * bw_t / fyt * gamma ** 2 * 12, "Ct": Ct}
                     row.update(zh)
                 if c.torsion_method != "Slender" and not cores and Tu > Tmin:
                     # torsion design required but the web is too thin for closed ties inside the cover
@@ -2261,7 +2297,7 @@ class DoubleTeeSolver:
                 av = self.av_per_in(x, row.get("xr"))
                 # criteria.vs_cap = "eriksson" (.ebf imports): Eriksson's Vs = Av fy d / s in phi Vn with no cap;
                 # the 8 sqrt(f'c) bw d section limit (ACI 22.5.1.2) stays on Vs required (README item 38)
-                Vs = av * dt.mild.fy * d
+                Vs = av * fyt * d
                 if getattr(c, "vs_cap", "cap") != "eriksson":
                     Vs = min(Vs, Vs_max)
                 in_zone = bool(self.no_shear_zones) and any(a - 1e-6 <= x <= b + 1e-6 for a, b in self.no_shear_zones)
@@ -2274,14 +2310,18 @@ class DoubleTeeSolver:
                 phiVn = c.phi_shear * (Vc + Vs)
                 Vs_req = max(0.0, Vu / c.phi_shear - Vc)
                 aps = sum(s.area for s in dt.strands)
-                av_min = min(max(0.75 * sqfc * bw / dt.mild.fy, 50 * bw / dt.mild.fy),
-                             aps * dt.strand_steel.fpu / (80 * dt.mild.fy * d) * math.sqrt(d / bw)) if d else 0.0
+                # ACI 9.6.3.3: the prestressed alternative Aps fpu / (80 fyt d) sqrt(d / bw) only for a member
+                # with Aps fse >= 0.4 (Aps fpu + As fy) at x (as Eriksson's AvMinimum, exact on spandrel
+                # probes either side of it; README item 43)
+                av_min = max(0.75 * sqfc * bw / fyt, 50 * bw / fyt) if d else 0.0
+                if d and pre_ok(i, st):
+                    av_min = min(av_min, aps * dt.strand_steel.fpu / (80 * fyt * d) * math.sqrt(d / bw))
                 need_min = Vu > 0.5 * c.phi_shear * Vc
                 # horizontal shear (ACI 16.4.4), bv = contact width at the top of the precast
                 hs = self._horizontal_shear(row, d, bw_hs, bv, hs_ctx[label]) if self.has_topping else {}
                 vuh = hs.get("vuh", 0.0)
                 row.update({**hs, "Vci": Vci, "Vcw": Vcw, "Vp": Vp, "Vc": Vc, "phiVn": phiVn, "Vs_req": Vs_req,
-                            "Av_req_per_in": Vs_req / (dt.mild.fy * d) if d else 0.0,
+                            "Av_req_per_in": Vs_req / (fyt * d) if d else 0.0,
                             "Av_min_per_in": av_min if need_min else 0.0, "Av_prov_per_in": av, "Vs": Vs,
                             "d_shear": d, "bw": bw, "Mcre": Mcre, "fpc": fpc, "vuh": vuh, "Vs_max": Vs_max,
                             "Tu": row.get("Tu", 0.0), "Tc": Tc, "Tc_prime": Tc_p, "Tmin": Tmin,
@@ -2458,7 +2498,7 @@ class DoubleTeeSolver:
         dt = self.dt
         phi = c.phi_shear
         lam = dt.concrete.lightweight_lambda
-        fy = dt.mild.fy
+        fy = self.shear_steel_fy()[0]   # the ties' grade, at most 60000 psi unless shear_fy_limit (README 43)
         fc = dt.concrete.fc
         if c.hs_fc == "weakest":
             fc = min(fc, dt.topping.concrete.fc)
@@ -2630,6 +2670,12 @@ class DoubleTeeSolver:
                                     and self.dt.concrete.lightweight_lambda < 1.0),
                                    ("stirrup_credit = eriksson", getattr(c, "stirrup_credit", "") == "eriksson"),
                                    ("vs_cap = eriksson", getattr(c, "vs_cap", "") == "eriksson"),
+                                   # only where a grade above ACI's 60 ksi limit is used: the stirrups', or
+                                   # the bars' in a torsion Al (README 43)
+                                   ("shear_fy_limit = eriksson", getattr(c, "shear_fy_limit", "") == "eriksson"
+                                    and (self.dt.mild.fy > 60000.0 or self.dt.rebar_steel.fy > 60000.0
+                                         and any(r.get("Al_req", 0.0) > 0 for rr in res.strength.values()
+                                                 for r in rr))),
                                    ("crack_control_cover = nearest", getattr(c, "crack_control_cover", "") == "nearest"),
                                    ("topping_strands = inplace",
                                     getattr(c, "topping_strands", "") == "inplace" and any(self.top_strand)),

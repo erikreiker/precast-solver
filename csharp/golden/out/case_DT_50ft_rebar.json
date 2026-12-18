@@ -4954,6 +4954,7 @@
     "service_comp_sustained": 0.45,
     "service_comp_total": 0.6,
     "shear_d_hogging": "eriksson",
+    "shear_fy_limit": "eriksson",
     "slender_flexure_region": "eriksson",
     "stirrup_credit": "eriksson",
     "strand_curve": "eriksson",
@@ -5257,6 +5258,7 @@
    "source": "ebf",
    "stirrups": {
     "av_in2_per_ft": 0.0,
+    "fy_psi": 60000.0,
     "zones": []
    },
    "strands": {

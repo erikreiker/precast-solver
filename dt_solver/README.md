@@ -456,21 +456,42 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    point load (Tu 1.20–1.25 × φTn,max: Vc, Tc, At/s, Aℓ and the summary Vs req'd exact with the option, Vs
    req'd 28 % high without), and 52 sagging span points next to a heavy eccentric point load (all kept Vc).
 10. Slender spandrel torsion (PCI 8th ed., Eriksson "SlenderSpandrel"): fitted to Eriksson on 6 tieback
-   layouts — Asv/s = Tu/(φ fy Dw k L), Aℓ = Asv/s · L, Dw = web − cover; end region (closer than h to the
+   layouts — Asv/s = Tu/(φ fyt Dw k L), Aℓ = Asv/s · L · fyt/fy (the grades of item 43), Dw = web − cover; end region (closer than h to the
    inner edge of a bearing pad, i.e. the bearing location + half that bearing's own pad length: Eriksson's
    bearing location is the pad centre, its analysis points mark the pad edges at location ± Lb/2) k = 2.4,
    L = h − bottom tieback height (h when the top tieback is above 2h/3); beyond it k = 2.76, L = h.
-   A point exactly h from a centreline is not decided by a rule in Eriksson but by float noise in how it
-   computes the distance: 18 such points were probed (24 to 40 ft spandrels, bearings set back 0 to 40 in,
-   unequal pads, analysis points placed on the boundary), and points at the same exact distance fall either
-   side. dt_solver uses the form that reproduces most of them, start x − (location + Lb/2) < h and end
-   (1 − x/L)·L − location − Lb,end/2 < h, both strict and in that float order: 16 of 18 ("<=" in the
-   same order: 11; absolute centrelines: 8). The two it misses (108.0 and 261.0 in on a spandrel with the
-   bearings 15 and 6 in from the ends) Eriksson puts inside. Off the exact boundary the region is the same
-   for every form. Each end takes its own pad: with pads of 4 / 10 in (holdout) and 8 / 4 in ("T-Spandrel
-   setback pads": points at 257.5 and 258.5 in, just outside the end region that ends 90 in from the 4 in
-   pad's edge at 349 in) the start pad's length at both ends puts such points in the wrong region (At/s and
-   Aℓ 13–15 % off). The end pad length is read from the .ebf
+   Eriksson's distance from a pad (r5): each bearing's location from the left end xb (the location, or
+   L − location for one measured from the far end; its Bearing.GetLocation(L, Near)) is taken as a fraction
+   xb/L, and the point's distance is |x/L − xb/L|·L − Lb/2 from that bearing's own pad, in this float order,
+   x/L the point's fraction (Eriksson's analysis point Location); end region where it is < h (strict) at
+   either bearing, flexure region (below) where it is >= 3h at both. A point exactly h or 3h from a pad
+   edge is decided by the float rounding of this expression - not by a tolerance (points 1e-9 in inside /
+   outside fall inside / outside) - and the expression reproduces Eriksson's TorsionRegion at all 22,499
+   slender points of the r5 probe runs (and the 259 of the two suite cases named below), 196 of them within
+   1e-6 in of h or 3h from a pad edge: the corpus spandrels (the 18 round-2
+   boundary points, among them 108.0 and 261.0 in with the bearings 15 and 6 in from the ends, and the 12
+   exact-3h points of the r3 holdouts H5, H6, H14 to H18), 16 spandrels of 360 in with both bearings set back
+   0.6 to 25.8 in, measured from either end (base grid points on the boundary at both ends), 10 probes chosen
+   to split the candidate forms (300 to 456 in, pads 3.3 to 10 in) and, predicted before Eriksson was run,
+   8 spandrels of 336 to 427.6 in with h 90 and 76 (16 exact-h points; the suite case "T-Spandrel end region
+   boundary h76" is one of them), three overhangs and four 684 to 720 in spandrels with points exactly h and
+   3h from both pads (16 points; one is the suite case "T-Spandrel flexure region boundary h76"). Forms that
+   miss points: the round-2 rule,
+   start x − (location + Lb/2) < h and end (1 − x/L)·L − location − Lb,end/2 < h (47 exact points, 108.0 and
+   261.0 in among them: At/s and Aℓ 13.043 % off), the end in inches (xb − Lb/2) − x, x/L against
+   (xb + Lb/2 + h)/L, (x/L − (xb + Lb/2)/L)·L, (x/L − xb/L − (Lb/2)/L)·L and "<=" for "<". The magnitude
+   makes an overhang more than h past its pad's outer edge Transition
+   (overhangs of 97.7 to 104.3 in: points from h past the outer edge on, and the 96 in overhang tip of the
+   corpus case "ck_sp40_x22_e96", 93 in past its pad) and more than 3h past it Flexure (a 300 in overhang).
+   dt_solver uses this form with `criteria.slender_flexure_region = "eriksson"` (.ebf imports; not
+   conservative on such overhangs); the default keeps start x − (location + Lb/2) < h and end
+   (1 − x/L)·L − location − Lb,end/2 < h, a whole overhang in the end region. A point that changes between
+   the regions changes At/s and Aℓ by k 2.76 / 2.4 = 1.15 (13.043 % = 1 − 1/1.15) where L = h in both (top
+   tieback above 2h/3). verify_all compares points between the bearings only, so the overhang rule is
+   covered by the probes, not by a suite case. Each end takes its own pad: with pads of 4 / 10 in (holdout)
+   and 8 / 4 in ("T-Spandrel setback pads": points at 257.5 and 258.5 in, just outside the end region that
+   ends 90 in from the 4 in pad's edge at 349 in) the start pad's length at both ends puts such points in
+   the wrong region (At/s and Aℓ 13–15 % off). The end pad length is read from the .ebf
    (`bearing.length_end_in` in JSON, default the start's); it also sets that end's h/2 shear critical section
    (h/2 from the pad's inner edge; GUI table and the optional skip of the critical zone).
    Maximum torque (Eriksson TuMax, exact on 7 probes incl. f'c 8000): φ·1.13·λ√f'c·Dw·Lc² (no λ with
@@ -489,17 +510,14 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    unequal set-back pads (start at 24 in, 16 in pad; end at 6 in, 4 in pad) gives Flexure from 260 = 32 + 228
    to 483 in (the centrelines would give 252 to 486); a 548 in spandrel (pad edges 3 / 545 in) has Flexure at
    273, 274 and 275 in only, and a 545 in one none (the centrelines would give 270 to 275). A point exactly 3h
-   from a pad edge falls either side by float noise. Start: x/L >= (location + Lb/2 + 3h)/L, compared as
-   fractions; end: (1 − x/L)·L − location,end − Lb,end/2 >= 3h (the end region's distance), both without a
-   tolerance. Probed on 12 boundary points (H5 / H14 260 and 484 in, H6 273 and 275 in, and four spandrels
-   of 684 and 690 in with pads of 4 to 8 in set back 4 to 30.3 in: "T-Spandrel H15" to "H18" 247.2 to
-   260.6 and 448.7 to 452.4 in): all 12 reproduced, the 6 boundary points of H15 to H18 predicted
-   before Eriksson was run. The start in inches, x − (location + Lb/2) >= 3h, misses H15 256.4 and H18 257.4
-   (227.99999999999997; Eriksson Flexure), and (x/L − (location + Lb/2)/L)·L misses H17 247.2 and H18 257.4. At
-   the end, L − x − location − Lb/2 misses H5 484 and H17 450.0 (Eriksson not Flexure) and H18 448.7, and the
-   r2 rule's 1e-9 tolerance put 484 and 450.0 in the region (torsion At/s and Aℓ 100 % off there). For
-   bearings and points given in decimal inches the fraction start keeps every exact-3h point (no such geometry
-   was found where it does not), so it cannot be told apart from a start in inches with a small tolerance. The
+   from a pad edge is decided by the distance of the end region above, |x/L − xb/L|·L − Lb/2 >= 3h at both
+   bearings, without a tolerance: it reproduces the 12 such points of the r3 holdouts (H5 / H14 260 and 484
+   in, H6 273 and 275 in, "T-Spandrel H15" to "H18" 247.2 to 260.6 and 448.7 to 452.4 in) and the 8 of four
+   r5 spandrels of 684 to 720 in predicted before Eriksson was run. The r3 forms - start x/L >=
+   (location + Lb/2 + 3h)/L, end (1 − x/L)·L − location − Lb,end/2 >= 3h - reproduced the 12 r3 points but
+   put all 8 on the other side (234.1 and 463.77 in on "T-Spandrel flexure region boundary h76",
+   distances 227.99999999999997: At/s and Aℓ 100 % off); x − (location + Lb/2) and L − x − location − Lb/2
+   miss r3 points too, and the r2 rule's 1e-9 tolerance put 484 and 450.0 in the region. The
    other spandrels (24 to 40 ft) are shorter than 6h plus their bearing
    offsets and have no flexure region. Eriksson's EndRegionLength equals h on every case, so 3h and
    EndRegionLength + 2h are not told apart. Not conservative (no torsion steel where the transition design
@@ -538,7 +556,9 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    ("eriksson" on import, "conservative" default; item 23: no λ on the Class U / T limits, in the cracked
    deflection's fr or in the slender spandrel's TuMax; flagged only when λ < 1),
    `stirrup_credit` ("eriksson" on import, "spacing" default; item 27), `vs_cap` ("eriksson" on import, "cap"
-   default; item 38: Vs in φVn not capped at 8√f'c bw d), `slender_flexure_region`
+   default; item 38: Vs in φVn not capped at 8√f'c bw d), `shear_fy_limit` ("eriksson" on import, "aci"
+   default; item 43: stirrup and torsion-bar grades above 60 ksi used as entered; flagged only where one is),
+   `slender_flexure_region`
    ("eriksson" on import, "none" default; item 10), `crack_control_cover` ("nearest" on import,
    "tension_face" default; item 30), `lt_iteration` ("eriksson" on import, "fixed_point" default; item 34: a
    shorter lt, more prestress in the transfer zone), `debond_dev_ends` ("end" on import, "strand" default;
@@ -2164,6 +2184,38 @@ converts; item 25).
    loads). `criteria.losses.live_regain` (read from the file; default False, the conservative choice).
    Still open on the issue's design, the same with the regain off: Vc / Vcw 13.8 % at the last station
    (4 in from the end, 1.4D).
+43. (Resolved for .ebf imports; option for grades above 60 ksi) Steel grades in shear and torsion (`shear_fy_limit`). dt_solver
+   took the transverse (stirrup) grade for everything in torsion; the round-4 holdout "HO SP hooked 10 fy40
+   fc8000" (slender spandrel, rebar fy 40 ksi, transverse 60) had torsion Aℓ 33 % low (= 1 − 40/60).
+   Eriksson reports `Strength.Torsion.FyTransverse` (its TransverseSteel grade) and `FyLongitudinal` (its
+   RebarSteel grade - not the mesh grade: "HO SP mesh W31 fy80" reports 60). Probed on an inverted tee with
+   eccentric ledge loads, the L beam and the 30 ft spandrel with rebar fy 40 / 60 / 75 and transverse fy 40 /
+   60 / 75, one at a time and crossed (40 / 75, 75 / 40), under Zia-Hsu, ACI, the slender-spandrel method and
+   the spandrel template's Σx²y = 0 Zia-Hsu (33 probes; every torsion and shear row exact afterwards):
+   - fyt, the transverse grade: Vs, Av required, Av,min, the horizontal-shear ties, the torsion ties At/s of
+     every method and the minimum closed ties (Zia-Hsu 50 bw/fyt γ², ACI max(0.75√f'c, 50) bw/fyt);
+   - fy, the rebar grade, in the longitudinal steel: ACI Aℓ = (At/s) ph (fyt/fy) cot²θ and Aℓ,min =
+     5√f'c Acp/fy − max(At/s, 25 bw/fyt) ph fyt/fy (22.7.6.1, 22.7.5.1); slender spandrel Aℓ = Asv/s · L ·
+     fyt/fy (the ties' force carried by the longitudinal steel); Zia-Hsu Aℓ = max(2At(x1+y1)/s, [400 x/fy ·
+     Tu/(Tu + Vu/3Ct) − 2At/s](x1+y1)) with 2At/s not less than 50 bw/fy (1 + 12 fpc/f'c) - the Handbook's one fy
+     read as the longitudinal steel's in both 400 x/fy and that floor, and 2At(x1+y1)/s as written (no fyt/fy):
+     of the 81 ways of placing fyt, fy or 60 ksi in those four places only this one reproduces all seven L-beam
+     probes (the next best is 9 % off). Before, ACI and slender Aℓ were off by exactly fy/fyt (0.667 at rebar 40,
+     1.25 at 75, 1.5 at transverse 40, 0.8 at 75, 0.533 at 40 / 75), Zia-Hsu Aℓ by 0.36 to 2.7;
+   - ACI 22.7.6.1.2's θ = 37.5° where Aps fse ≥ 0.4 (Aps fpu + As fy), and ACI 9.6.3.3's Av,min alternative
+     Aps fpu / (80 fyt d) √(d/bw), which applies to the same members only: As are the bars in the lower half
+     present at x, whole area however little developed, at the rebar grade (an 8 in ACI spandrel with four #9
+     bottom bars: 37.5° with fy 40, 45° with fy 60 and 75; the same bars near the top: 37.5°; #9 bars from 2 in
+     count at 2.05 in, not at 1.95 in). dt_solver counted every bar wherever it was, and took the Av,min
+     alternative always (not conservative where bars put the member below the 0.4 condition: Eriksson's
+     `AvMinimum` there is max(0.75√f'c, 50) bw/fyt; the alternative was 41 % below it on that spandrel).
+   Grades above 60 ksi: Eriksson uses them as entered (the 75 ksi probes are exact). ACI 318-14 Table
+   20.2.2.4(a) limits fy and fyt to 60 ksi in shear (deformed-bar stirrups; 80 ksi for welded deformed wire)
+   and torsion: `criteria.shear_fy_limit = "aci"` (JSON / GUI default) caps both at 60 000 psi (the 80 ksi of
+   welded wire is not taken: conservative); "eriksson" (.ebf imports) does not, and is flagged in the
+   Eriksson-options message where a grade above 60 ksi is used. JSON takes the transverse grade as
+   "stirrups": {"fy_psi"} (default 60 000; to_dict writes it, so a model opened from an .ebf keeps it);
+   "mild.fy_psi" stays the bars' grade, which is also the torsion longitudinal steel's.
 
 ## Volume-change shortening (`checks/shortening.py`, double tees)
 

@@ -623,6 +623,22 @@ namespace PrecastSolver
             return ld;
         }
 
+        /// <summary>(fyt, fyl) for shear and torsion design (README item 43): fyt of the transverse steel (stirrups,
+        /// closed ties, horizontal-shear ties: dt.mild) and fyl of the longitudinal torsion steel (the bars' grade,
+        /// dt.rebar_steel). With criteria.shear_fy_limit = "aci" (default) each is at most 60000 psi, ACI 318-14
+        /// Table 20.2.2.4(a) for shear and torsion (the 80000 psi of welded deformed wire stirrups in shear is not
+        /// taken: conservative); "eriksson" = Eriksson Beam uses the grades as entered (.ebf imports).</summary>
+        public (double fyt, double fyl) ShearSteelFy()
+        {
+            double fyt = Dt.Mild.Fy, fyl = Dt.RebarSteel.Fy;
+            if (C.ShearFyLimit != "eriksson")
+            {
+                fyt = Math.Min(fyt, 60000.0);
+                fyl = Math.Min(fyl, 60000.0);
+            }
+            return (fyt, fyl);
+        }
+
         /// <summary>Zia-Hsu sum(x^2 y) and the tie core of the shear (web) rectangles, inside the tie cover.
         ///
         /// A ledger beam (inverted tee, L beam) or spandrel - a stem on a wider bottom flange - is divided into

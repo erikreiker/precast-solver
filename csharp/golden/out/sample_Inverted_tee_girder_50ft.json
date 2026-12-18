@@ -4293,7 +4293,7 @@
  "input": "Inverted tee girder 50ft.json",
  "loadtable": {
   "error": "ValueError: load table: the design has more than one line load; combine them into one uniform load first.",
-  "trace": "Traceback (most recent call last):\n  File \"C:\\Users\\erikr\\AppData\\Local\\Temp\\claude\\s\\700748667887\\scratchpad\\wf\\r5-one-end-debonding\\wt\\csharp\\golden\\make_golden.py\", line 30, in call\n    return server.clean(fn(*a))\n                        ~~^^^^\n  File \"C:\\Users\\erikr\\AppData\\Local\\Temp\\claude\\s\\700748667887\\scratchpad\\wf\\r5-one-end-debonding\\wt\\dt_solver\\gui\\server.py\", line 244, in loadtable\n    return load_table(dt, spans, body.get(\"sdl_plf\"), allow_class_t=not body.get(\"class_u\", False))\n  File \"C:\\Users\\erikr\\AppData\\Local\\Temp\\claude\\s\\700748667887\\scratchpad\\wf\\r5-one-end-debonding\\wt\\dt_solver\\loadtable.py\", line 112, in load_table\n    check_loads_scalable(dt)\n    ~~~~~~~~~~~~~~~~~~~~^^^^\nValueError: load table: the design has more than one line load; combine them into one uniform load first.\n"
+  "trace": "Traceback (most recent call last):\n  File \"C:\\Users\\erikr\\Documents\\precast-solver-qa\\worktree\\csharp\\golden\\make_golden.py\", line 30, in call\n    return server.clean(fn(*a))\n                        ~~^^^^\n  File \"C:\\Users\\erikr\\Documents\\precast-solver-qa\\worktree\\dt_solver\\gui\\server.py\", line 244, in loadtable\n    return load_table(dt, spans, body.get(\"sdl_plf\"), allow_class_t=not body.get(\"class_u\", False))\n  File \"C:\\Users\\erikr\\Documents\\precast-solver-qa\\worktree\\dt_solver\\loadtable.py\", line 112, in load_table\n    check_loads_scalable(dt)\n    ~~~~~~~~~~~~~~~~~~~~^^^^\nValueError: load table: the design has more than one line load; combine them into one uniform load first.\n"
  },
  "open": {
   "model": {
@@ -4498,6 +4498,7 @@
     "service_comp_sustained": 0.45,
     "service_comp_total": 0.6,
     "shear_d_hogging": "conservative",
+    "shear_fy_limit": "aci",
     "slender_flexure_region": "none",
     "stirrup_credit": "spacing",
     "strand_curve": "pci",
@@ -4731,6 +4732,7 @@
    "source": "json",
    "stirrups": {
     "av_in2_per_ft": 0.0,
+    "fy_psi": 60000.0,
     "zones": []
    },
    "strands": {

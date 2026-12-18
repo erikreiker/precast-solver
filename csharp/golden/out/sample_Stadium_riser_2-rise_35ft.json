@@ -3682,6 +3682,7 @@
     "service_comp_sustained": 0.45,
     "service_comp_total": 0.6,
     "shear_d_hogging": "conservative",
+    "shear_fy_limit": "aci",
     "slender_flexure_region": "none",
     "stirrup_credit": "spacing",
     "strand_curve": "pci",
@@ -3831,6 +3832,7 @@
    "source": "json",
    "stirrups": {
     "av_in2_per_ft": 0.0,
+    "fy_psi": 60000.0,
     "zones": []
    },
    "strands": {

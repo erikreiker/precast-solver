@@ -283,6 +283,8 @@ namespace PrecastSolver.Products
                 Num("strands.Eps_psi", "Strand Eps", "ksi", "", "scale", 0.001, "min", 1e6, "default", 29e6, "advanced", true),
                 Num("mild.fy_psi", "Rebar fy", "ksi", "", "scale", 0.001, "min", 1L, "default", 60000L, "advanced", true),
                 Num("mild.mesh_fy_psi", "Mesh (WWR) fy", "ksi", "", "scale", 0.001, "min", 1L, "default", 60000L, "advanced", true),
+                Num("stirrups.fy_psi", "Stirrup fy", "ksi", "Transverse steel: stirrups, closed torsion ties and horizontal-shear ties. Rebar fy is the torsion longitudinal steel's.",
+                    "scale", 0.001, "min", 1L, "default", 60000L, "advanced", true),
                 Num("mild.Es_psi", "Mild steel Es", "ksi", "", "scale", 0.001, "min", 1e6, "default", 29e6, "advanced", true)),
                 "keywords", L("concrete", "f'c", "f'ci", "unit weight", "Ec", "Eci", "lightweight", "fpu", "Eps"));
 
@@ -592,6 +594,12 @@ namespace PrecastSolver.Products
                                        + "conservative)")),
                        "ACI 318-14 22.5.1.2 / 22.5.10.5.3. Files opened from Eriksson use its rule.", "default", "cap",
                        "advanced", true),
+                Choice("criteria.shear_fy_limit", "Steel yield strength in shear and torsion design",
+                       L(P("aci", "At most 60 ksi for stirrups, ties and torsion bars (conservative)"),
+                         P("eriksson", "The grades as entered, e.g. 75 ksi (Eriksson, not conservative above 60 ksi)")),
+                       "ACI 318-14 Table 20.2.2.4(a). Stirrups use the transverse steel grade, the torsion "
+                       + "longitudinal steel the rebar grade. Files opened from Eriksson use its rule.", "default", "aci",
+                       "advanced", true),
                 Choice("criteria.debond_point_test", "Debonded strand exactly at its debond point",
                        L(P("distance", "In the section from its debond point on (measured in inches)"),
                          P("fraction", "Tested on x/L in floating point, as Eriksson (can leave it out at an end)")),
@@ -624,7 +632,8 @@ namespace PrecastSolver.Products
                     "show_if", PyDict.Of("path", "criteria.torsion_method", "eq", "Slender")),
                 Choice("criteria.slender_flexure_region", "Slender spandrel flexure region",
                        L(P("none", "Transition-region design beyond the end regions (conservative)"),
-                         P("eriksson", "No torsion steel 3h or more from the bearings (Eriksson, not conservative)")),
+                         P("eriksson", "No torsion steel 3h or more from the bearings, an overhang more than h past its "
+                                       + "bearing out of the end region (Eriksson, not conservative)")),
                        "Files opened from Eriksson use its rule.", "default", "none", "advanced", true,
                        "show_if", PyDict.Of("path", "criteria.torsion_method", "eq", "Slender")),
                 Boolean("criteria.check_shear_within_critical", "Also check shear between the support and h/2", "", "default", true,

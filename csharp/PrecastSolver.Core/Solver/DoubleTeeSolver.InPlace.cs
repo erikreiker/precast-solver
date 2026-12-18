@@ -185,6 +185,31 @@ namespace PrecastSolver
             double h = H;
             double t_top = HasTopping ? Hc - H : 0.0;
             double bv = InterfaceWidth();
+            // steel grades (README item 43): fyt in Vs, Av and the torsion ties (At/s, the minimum closed ties), fyl in
+            // the torsion longitudinal steel Al (ACI 22.7.6.1 / 22.7.5.1; Zia-Hsu's 400 x/fy and 50 bw/fy; the slender
+            // spandrel's Al = Asv/s L fyt/fyl), as Eriksson's FyTransverse / FyLongitudinal
+            var (fyt, fyl) = ShearSteelFy();
+            var preCache = new Dictionary<int, bool>();
+
+            bool PreOk(int idx, PyDict station)
+            {
+                // ACI's prestressed member at station idx (22.7.6.1.2 theta = 37.5 deg, 9.6.3.3 Av,min (c)): Aps fse
+                // >= 0.4 (Aps fpu + As fy), with the strands bonded at x and the flexural-tension bars (lower half;
+                // ACI's As) present at x, whole area however little developed, at the bars' own fy (Eriksson: #9 bars
+                // from 2 in counted at 2.05 in, not at 1.95 in; 37.5 deg with fy 40, 45 with 60 and 75; README 43).
+                if (!preCache.TryGetValue(idx, out bool ok))
+                {
+                    double x_ = station.D("x");
+                    var lts_ = Dl(station["lt"]);
+                    double aps_ = 0; for (int j = 0; j < dt.Strands.Count && j < lts_.Count; j++)
+                        if (BondFraction(dt.Strands[j], x_, lts_[j]) > 0) aps_ += dt.Strands[j].Area;
+                    double As_ = 0; foreach (var b in dt.Bars) if (b.Kind == "rebar" && b.Y < H / 2
+                                                                   && b.Start - 1e-9 <= x_ && x_ <= b.End + 1e-9) As_ += b.Area;
+                    ok = aps_ * station.D("fse") >= 0.4 * (aps_ * dt.StrandSteel.Fpu + As_ * dt.RebarSteel.Fy);
+                    preCache[idx] = ok;
+                }
+                return ok;
+            }
             var (xxy, cores) = TorsionSection();
             if (c.TorsionXxy != null)      // Eriksson XXYCalculationMethod = UserDefined
                 xxy = c.TorsionXxy.Value;
@@ -368,21 +393,37 @@ namespace PrecastSolver
                         // PCI 8th ed. slender spandrel (Lucier et al.): no closed ties, the torque is carried by
                         // out-of-plane bending of the web. Fitted to Eriksson's SlenderSpandrel results:
                         // inner-face vertical steel Asv/s = Tu / (phi fy Dw k L) and longitudinal Al = Asv/s L,
-                        // Dw = web width - cover; end region (x <= h from an end): k = 2.4, L = h - support
-                        // location (h when the top tieback sits above 2h/3); beyond: k = 2.76, L = h.
+                        // Dw = web width - cover; end region (closer than h to a bearing pad): k = 2.4, L = h -
+                        // support location (h when the top tieback sits above 2h/3); beyond: k = 2.76, L = h (a
+                        // point changing region with L = h in both changes At/s and Al by 2.76 / 2.4 = 1.15).
                         Tmin = Tc_p = 0.0;
                         double x1 = cores.Count > 0 ? cores[0].Item1 : 1.0;
                         double Dw = x1 + c.TorsionCover;
                         double loc = c.TorsionSupportLocation, s_t = c.TorsionSupportSpacing;
                         // end region: closer than h to the inner edge of a bearing pad (bearing location, the
                         // pad centre, + half that bearing's own pad length; Eriksson, probed on 24 to 40 ft
-                        // spandrels, bearings set back 0 to 40 in, unequal pads). A point exactly h away falls
-                        // either side by float noise; this form - start distance x - (location + Lb/2), end
-                        // distance from the point's fraction (1 - x/L) L - location - Lb,end/2, both strict -
-                        // reproduces 16 of the 18 boundary points probed (README item 10)
+                        // spandrels, bearings set back 0 to 40 in, unequal pads)
                         double lb2 = dt.BearingLength / 2;
-                        double d_end = (1 - row.D("xr")) * L - dt.BearingEnd - dt.BearingLengthAtEnd / 2;
-                        double d_start = x - (dt.BearingStart + lb2);
+                        bool eri = c.SlenderFlexureRegion == "eriksson";
+                        double d_start, d_end;
+                        if (eri)
+                        {
+                            // Eriksson (.ebf imports, README item 10): each bearing's location from the left end
+                            // (L - its distance from the right end) as a fraction xb/L, the distance
+                            // |x/L - xb/L| L - Lb/2 from the pad's edge on the point's side, compared strictly
+                            // with h. In this float form it decides every point exactly h (and 3h) from a pad
+                            // edge; the magnitude puts an overhang more than h past its pad's outer edge
+                            // outside the end region (not conservative)
+                            double rb_s = dt.BearingStart / L, rb_e = (L - dt.BearingEnd) / L;
+                            d_start = Math.Abs(row.D("xr") - rb_s) * L - lb2;
+                            d_end = Math.Abs(rb_e - row.D("xr")) * L - dt.BearingLengthAtEnd / 2;
+                        }
+                        else
+                        {
+                            // default: signed distances past the pads' inner edges (an overhang is end region)
+                            d_start = x - (dt.BearingStart + lb2);
+                            d_end = (1 - row.D("xr")) * L - dt.BearingEnd - dt.BearingLengthAtEnd / 2;
+                        }
                         double L_t, k_t; string region;
                         if (d_start < h || d_end < h)
                         {
@@ -395,16 +436,14 @@ namespace PrecastSolver
                         }
                         // criteria.slender_flexure_region = "eriksson" (.ebf imports): Eriksson's flexure region, 3h
                         // or more from the inner edges of both bearing pads, designs no torsion steel
-                        // (TorsionDesignRequired False, Ati = Al = 0; README item 10). A point exactly 3h away falls
-                        // either side by float noise: the start as fractions, x/L >= (location + Lb/2 + 3h)/L, and
-                        // the end distance d_end above against 3h exactly reproduce all 12 such points of the r3
-                        // holdout probes (H5, H6, H14 to H18; 6 of them predicted before Eriksson was run)
-                        bool flex = c.SlenderFlexureRegion == "eriksson"
-                                    && row.D("xr") >= (dt.BearingStart + lb2 + 3 * h) / L && d_end >= 3 * h;
+                        // (TorsionDesignRequired False, Ati = Al = 0; README item 10), with the same distances
+                        bool flex = eri && d_start >= 3 * h && d_end >= 3 * h;
                         if (flex)
                             region = "flexure";
-                        at_s = flex ? 0.0 : Tu / (c.PhiShear * dt.Mild.Fy * Dw * k_t * L_t);
-                        al = at_s * L_t;
+                        at_s = flex ? 0.0 : Tu / (c.PhiShear * fyt * Dw * k_t * L_t);
+                        // the longitudinal steel balances the ties' force: Al fyl = Asv/s L fyt (Eriksson, probed with
+                        // rebar fy 40 / 60 / 75 and transverse fy 40 / 60 / 75; README item 43)
+                        al = at_s * L_t * fyt / fyl;
                         // maximum torque (Eriksson TuMax, exact on 7 probes): phi 1.13 lam sqrt(f'c) Dw Lc^2,
                         // Lc = h - bottom tieback height when the top tieback is at or below 2h/3 (CheckLine22),
                         // else h
@@ -431,7 +470,6 @@ namespace PrecastSolver
                             double x1 = cores[0].Item1, y1 = cores[0].Item2;
                             double Aoh = x1 * y1, ph = 2 * (x1 + y1);
                             double Ao = 0.85 * Aoh;
-                            double fyt = dt.Mild.Fy, fyl = fyt;
                             double bw_t = x1 + 2 * c.TorsionCover;
                             // not deeper than the precast, as the Zia-Hsu branch below: Eriksson's torsion Bwd is
                             // bw (d - t) up to bw h, which the hogging d of a topped member (h + tension depth,
@@ -439,13 +477,7 @@ namespace PrecastSolver
                             double d_t = Py.Min(Py.Max(d - t_top, 1e-6), h);
                             // theta = 37.5 deg for prestressed members with Aps fse >= 0.4 (Aps fpu + As fy)
                             // (ACI 22.7.6.1.2), else 45 deg
-                            // bonded strands at x only, and the flexural-tension bars (lower half; ACI's As)
-                            var lts_ = Dl(st["lt"]);
-                            double aps_ = 0; for (int j = 0; j < dt.Strands.Count && j < lts_.Count; j++)
-                                if (BondFraction(dt.Strands[j], x, lts_[j]) > 0) aps_ += dt.Strands[j].Area;
-                            double As_ = 0; foreach (var b in dt.Bars) if (b.Kind == "rebar" && b.Y < H / 2) As_ += b.Area;
-                            double cot = aps_ * st.D("fse") >= 0.4 * (aps_ * dt.StrandSteel.Fpu + As_ * dt.RebarSteel.Fy)
-                                ? 1 / Math.Tan(37.5 * (Math.PI / 180.0)) : 1.0;
+                            double cot = PreOk(i, st) ? 1 / Math.Tan(37.5 * (Math.PI / 180.0)) : 1.0;
                             // cross-section limit (22.7.7.1, solid section) as a ratio, Eriksson's GeometryLimit
                             double lhs = Py.Hypot(Vu / (bw_t * d_t), Tu * ph / (1.7 * Math.Pow(Aoh, 2)));
                             double rhs = c.PhiShear * (Vc / (bw_t * d_t) + 8 * sqfc);
@@ -476,14 +508,15 @@ namespace PrecastSolver
                         double x1 = cores[0].Item1, y1 = cores[0].Item2;
                         Vci = Vcw = Vc = 0.0;
                         double alpha_t = Py.Min(1.5, 0.66 + 0.33 * y1 / x1);
-                        at_s = Tu / c.PhiShear / (alpha_t * x1 * y1 * dt.Mild.Fy);
+                        at_s = Tu / c.PhiShear / (alpha_t * x1 * y1 * fyt);
                         double xw = x1 + 2 * c.TorsionCover;
                         double fpc_t = P / cp.A;
-                        double two_at = Py.Max(2 * at_s, 50 * xw / dt.Mild.Fy * (1 + 12 * fpc_t / fc));
-                        al = Py.Max(2 * at_s * (x1 + y1), (400 * xw / dt.Mild.Fy - two_at) * (x1 + y1));
+                        // fyl in Al, fyt in the ties, as the branch below (README item 43)
+                        double two_at = Py.Max(2 * at_s, 50 * xw / fyl * (1 + 12 * fpc_t / fc));
+                        al = Py.Max(2 * at_s * (x1 + y1), (400 * xw / fyl - two_at) * (x1 + y1));
                         row["Tn_max_phi"] = 0.0;
                         row["Vn_max_phi"] = 0.0;
-                        row["torsion_min_ft"] = 50 * xw / dt.Mild.Fy * Math.Pow(gamma, 2) * 12;
+                        row["torsion_min_ft"] = 50 * xw / fyt * Math.Pow(gamma, 2) * 12;
                     }
                     else if (Tu > Tmin && Tc_p > 0 && Vu > 0 && Vc > 0 && cores.Count > 0)
                     {
@@ -500,7 +533,6 @@ namespace PrecastSolver
                         double Ct = bw_t * d_t / xxy;
                         double fpc_t = P / cp.A;
                         double Kt = gamma * (12 - 10 * fpc_t / fc);
-                        double fyl = dt.Mild.Fy;
                         double Tn_max_phi = (c.PhiShear * Kt * lam * sqfc * xxy / 3
                                              / Math.Sqrt(1 + Math.Pow(Kt * Vu / (30 * Ct * Tu), 2)));
                         if (Tu > Tn_max_phi)
@@ -520,14 +552,14 @@ namespace PrecastSolver
                             Vci = nVci; Vcw = nVcw; Vc = nVc;
                         }
                         double alpha_t = Py.Min(1.5, 0.66 + 0.33 * y1 / x1);
-                        at_s = Py.Max(0.0, Tu / c.PhiShear - Tc) / (alpha_t * x1 * y1 * dt.Mild.Fy);
+                        at_s = Py.Max(0.0, Tu / c.PhiShear - Tc) / (alpha_t * x1 * y1 * fyt);
                         double two_at = Py.Max(2 * at_s, 50 * bw_t / fyl * (1 + 12 * fpc_t / fc));
                         al = Py.Max(2 * at_s * (x1 + y1),
                                     (400 * xw / fyl * Tu / (Tu + Vu / (3 * Ct)) - two_at) * (x1 + y1));
                         row["Tn_max_phi"] = Tn_max_phi;
                         row["Vn_max_phi"] = c.PhiShear * 10 * lam * sqfc * bw_t * d_t
                                             / Math.Sqrt(1 + Math.Pow(30 * Ct * Tu / (Kt * Vu), 2));
-                        row["torsion_min_ft"] = 50 * bw_t / fyl * Math.Pow(gamma, 2) * 12;
+                        row["torsion_min_ft"] = 50 * bw_t / fyt * Math.Pow(gamma, 2) * 12;
                         row["Ct"] = Ct;
                     }
                     if (c.TorsionMethod != "Slender" && cores.Count == 0 && Tu > Tmin)
@@ -537,7 +569,7 @@ namespace PrecastSolver
                     double av = AvPerIn(x, row.Has("xr") ? Py.ToDouble(row["xr"]) : (double?)null);
                     // criteria.vs_cap = "eriksson" (.ebf imports): Eriksson's Vs = Av fy d / s in phi Vn with no cap;
                     // the 8 sqrt(f'c) bw d section limit (ACI 22.5.1.2) stays on Vs required (README item 38)
-                    double Vs = av * dt.Mild.Fy * d;
+                    double Vs = av * fyt * d;
                     if (c.VsCap != "eriksson")
                         Vs = Py.Min(Vs, Vs_max);
                     bool inZone = NoShearZones.Count > 0 && NoShearZones.Any(z => z.Item1 - 1e-6 <= x && x <= z.Item2 + 1e-6);
@@ -552,10 +584,12 @@ namespace PrecastSolver
                     double phiVn = c.PhiShear * (Vc + Vs);
                     double Vs_req = Py.Max(0.0, Vu / c.PhiShear - Vc);
                     double aps = Py.Sum(dt.Strands.Select(s => s.Area));
-                    double av_min = d != 0
-                        ? Py.Min(Py.Max(0.75 * sqfc * bw / dt.Mild.Fy, 50 * bw / dt.Mild.Fy),
-                                 aps * dt.StrandSteel.Fpu / (80 * dt.Mild.Fy * d) * Math.Sqrt(d / bw))
-                        : 0.0;
+                    // ACI 9.6.3.3: the prestressed alternative Aps fpu / (80 fyt d) sqrt(d / bw) only for a member
+                    // with Aps fse >= 0.4 (Aps fpu + As fy) at x (as Eriksson's AvMinimum, exact on spandrel
+                    // probes either side of it; README item 43)
+                    double av_min = d != 0 ? Py.Max(0.75 * sqfc * bw / fyt, 50 * bw / fyt) : 0.0;
+                    if (d != 0 && PreOk(i, st))
+                        av_min = Py.Min(av_min, aps * dt.StrandSteel.Fpu / (80 * fyt * d) * Math.Sqrt(d / bw));
                     bool needMin = Vu > 0.5 * c.PhiShear * Vc;
                     // horizontal shear (ACI 16.4.4), bv = contact width at the top of the precast
                     var hs = HasTopping ? HorizontalShear(row, d, bw_hs, bv, hsCtx[label]) : new PyDict();
@@ -563,7 +597,7 @@ namespace PrecastSolver
                     foreach (var kv in hs) row[kv.Key] = kv.Value;
                     row["Vci"] = Vci; row["Vcw"] = Vcw; row["Vp"] = Vp; row["Vc"] = Vc; row["phiVn"] = phiVn;
                     row["Vs_req"] = Vs_req;
-                    row["Av_req_per_in"] = d != 0 ? Vs_req / (dt.Mild.Fy * d) : 0.0;
+                    row["Av_req_per_in"] = d != 0 ? Vs_req / (fyt * d) : 0.0;
                     row["Av_min_per_in"] = needMin ? av_min : 0.0;
                     row["Av_prov_per_in"] = av; row["Vs"] = Vs;
                     row["d_shear"] = d; row["bw"] = bw; row["Mcre"] = Mcre; row["fpc"] = fpc; row["vuh"] = vuh;
@@ -779,7 +813,7 @@ namespace PrecastSolver
             var dt = Dt;
             double phi = c.PhiShear;
             double lam = dt.Concrete.LightweightLambda;
-            double fy = dt.Mild.Fy;
+            double fy = ShearSteelFy().Item1;   // the ties' grade, at most 60000 psi unless shear_fy_limit (README 43)
             double fc = dt.Concrete.Fc;
             if (c.HsFc == "weakest")
                 fc = Py.Min(fc, dt.Topping.Concrete.Fc);
@@ -1007,6 +1041,11 @@ namespace PrecastSolver
                     ("lambda_rules = eriksson", c.LambdaRules == "eriksson" && Dt.Concrete.LightweightLambda < 1.0),
                     ("stirrup_credit = eriksson", c.StirrupCredit == "eriksson"),
                     ("vs_cap = eriksson", c.VsCap == "eriksson"),
+                    // only where a grade above ACI's 60 ksi limit is used: the stirrups', or
+                    // the bars' in a torsion Al (README 43)
+                    ("shear_fy_limit = eriksson", c.ShearFyLimit == "eriksson"
+                     && (Dt.Mild.Fy > 60000.0 || Dt.RebarSteel.Fy > 60000.0
+                         && res.Strength.Values.Any(rows => Rows(rows).Any(r => r.D("Al_req", 0.0) > 0)))),
                     ("crack_control_cover = nearest", c.CrackControlCover == "nearest"),
                     ("topping_strands = inplace", c.ToppingStrands == "inplace" && TopStrand.Any(b => b)),
                     ("slender_flexure_region = eriksson", c.SlenderFlexureRegion == "eriksson" && c.TorsionMethod == "Slender"),

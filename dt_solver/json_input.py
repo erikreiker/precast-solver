@@ -215,6 +215,7 @@ CRITERIA_ENUMS = {
     "torsion_xxy_split": ("max", "eriksson"),
     "debond_point_test": ("distance", "fraction"),
     "vs_cap": ("cap", "eriksson"),
+    "shear_fy_limit": ("aci", "eriksson"),
     "hs_demand": ("total", "composite"),
     "hs_method": ("ACI", "PCI"),
     "hs_fc": ("precast", "weakest"),
@@ -386,7 +387,9 @@ def from_dict(d):
         criteria=crit, roof_as_live=d.get("roof_as_live", True),
         unsymmetric_bending=d.get("unsymmetric_bending", shape.kind == "stadium riser"),
         stirrup_av_per_in=d.get("stirrups", {}).get("av_in2_per_ft", 0.0) / 12.0,
-        # "stirrups": {"zones": [{"start_in", "length_in", "spacing_in", "av_in2" (all legs of one set), "symmetric"}]}
+        # "stirrups": {"fy_psi" (the transverse steel: stirrups, torsion ties, horizontal-shear ties; default
+        # 60000), "zones": [{"start_in", "length_in", "spacing_in", "av_in2" (all legs of one set), "symmetric"}]}
+        mild=MildSteel(fy=d.get("stirrups", {}).get("fy_psi", 60000.0), Es=mild.get("Es_psi", 29.0e6)),
         stirrup_zones=[StirrupZone(z.get("start_in", 0.0), z["length_in"], z["spacing_in"], z["av_in2"],
                                    z.get("symmetric", False)) for z in d.get("stirrups", {}).get("zones", [])],
         bars=mild_from_dict(mild, L, shape),
@@ -456,7 +459,7 @@ def to_dict(dt):
         "bearing": {"start_in": dt.bearing_start, "end_in": dt.bearing_end, "length_in": dt.bearing_length,
                     **({"length_end_in": dt.bearing_length_end} if dt.bearing_length_end is not None else {})},
         "roof_as_live": dt.roof_as_live, "unsymmetric_bending": dt.unsymmetric_bending,
-        "stirrups": {"av_in2_per_ft": dt.stirrup_av_per_in * 12.0,
+        "stirrups": {"fy_psi": dt.mild.fy, "av_in2_per_ft": dt.stirrup_av_per_in * 12.0,
                      "zones": [{"start_in": z.start, "length_in": z.length, "spacing_in": z.spacing, "av_in2": z.av,
                                 "symmetric": z.symmetric} for z in dt.stirrup_zones]},
         "mild": {"fy_psi": dt.rebar_steel.fy, "Es_psi": dt.rebar_steel.Es, "mesh_fy_psi": dt.mesh_steel.fy,

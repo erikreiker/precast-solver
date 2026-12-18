@@ -1047,7 +1047,8 @@ namespace PrecastSolver
                 StirrupCredit = "eriksson",
                 // Eriksson's Class U / T / C: from the largest tension in any fibre of the precast
                 ServiceClassFibre = "any",
-                // Eriksson's slender spandrel flexure region (3h or more from the bearings): no torsion steel there
+                // Eriksson's slender spandrel regions: the flexure region (3h or more from the bearings) with no
+                // torsion steel, and its distance |x/L - xb/L| L - Lb/2 from each pad (README item 10)
                 SlenderFlexureRegion = "eriksson",
                 // Eriksson's Vp at a station on a drape point: the strand segment holding the station's fraction x/L,
                 // compared exactly with the drape points' fractions (README item 35)
@@ -1061,6 +1062,9 @@ namespace PrecastSolver
                 // Eriksson's phi Vn: Vs = Av fy d / s of the stirrups provided, not capped at 8 sqrt(f'c) bw d
                 // (README item 38)
                 VsCap = "eriksson",
+                // Eriksson's shear and torsion steel: the transverse and rebar grades as entered (75 ksi used as 75),
+                // not limited to ACI's 60 ksi (README item 43)
+                ShearFyLimit = "eriksson",
                 // Eriksson's per-strand stress with mixed pulls: fpj_i (1 - TL / mean fpj)
                 MixedPullFse = "proportional",
                 // Eriksson's flexure: concrete stress (Popovics) taken off bars and strands above the neutral

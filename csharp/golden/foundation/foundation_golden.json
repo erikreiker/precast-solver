@@ -133,6 +133,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -242,6 +243,7 @@
      "vp_sign": "oppose",
      "debond_point_test": "distance",
      "vs_cap": "cap",
+     "shear_fy_limit": "aci",
      "torsion_xxy": null,
      "torsion_xxy_split": "max",
      "torsion_xxy_ledges": null,
@@ -949,6 +951,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -1058,6 +1061,7 @@
      "vp_sign": "oppose",
      "debond_point_test": "distance",
      "vs_cap": "cap",
+     "shear_fy_limit": "aci",
      "torsion_xxy": null,
      "torsion_xxy_split": "max",
      "torsion_xxy_ledges": null,
@@ -1793,6 +1797,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -1902,6 +1907,7 @@
      "vp_sign": "oppose",
      "debond_point_test": "distance",
      "vs_cap": "cap",
+     "shear_fy_limit": "aci",
      "torsion_xxy": null,
      "torsion_xxy_split": "max",
      "torsion_xxy_ledges": null,
@@ -2763,6 +2769,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -2873,6 +2880,7 @@
      "vp_sign": "oppose",
      "debond_point_test": "distance",
      "vs_cap": "cap",
+     "shear_fy_limit": "aci",
      "torsion_xxy": null,
      "torsion_xxy_split": "max",
      "torsion_xxy_ledges": null,
@@ -3774,6 +3782,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -3941,6 +3950,7 @@
      "vp_sign": "oppose",
      "debond_point_test": "distance",
      "vs_cap": "cap",
+     "shear_fy_limit": "aci",
      "torsion_xxy": null,
      "torsion_xxy_split": "max",
      "torsion_xxy_ledges": null,
@@ -4899,6 +4909,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -5058,6 +5069,7 @@
      "vp_sign": "oppose",
      "debond_point_test": "distance",
      "vs_cap": "cap",
+     "shear_fy_limit": "aci",
      "torsion_xxy": null,
      "torsion_xxy_split": "max",
      "torsion_xxy_ledges": null,
@@ -5863,6 +5875,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -5960,6 +5973,7 @@
      "vp_sign": "oppose",
      "debond_point_test": "distance",
      "vs_cap": "cap",
+     "shear_fy_limit": "aci",
      "torsion_xxy": null,
      "torsion_xxy_split": "max",
      "torsion_xxy_ledges": null,
@@ -6584,6 +6598,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -6710,6 +6725,7 @@
      "vp_sign": "oppose",
      "debond_point_test": "distance",
      "vs_cap": "cap",
+     "shear_fy_limit": "aci",
      "torsion_xxy": null,
      "torsion_xxy_split": "max",
      "torsion_xxy_ledges": null,
@@ -7309,6 +7325,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": true,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -7406,6 +7423,7 @@
      "vp_sign": "oppose",
      "debond_point_test": "distance",
      "vs_cap": "cap",
+     "shear_fy_limit": "aci",
      "torsion_xxy": null,
      "torsion_xxy_split": "max",
      "torsion_xxy_ledges": null,
@@ -8028,6 +8046,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -8137,6 +8156,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -9233,6 +9253,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -9364,6 +9385,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -10274,6 +10296,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -10383,6 +10406,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -11262,6 +11286,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -11371,6 +11396,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -12232,6 +12258,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -12341,6 +12368,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -13198,6 +13226,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -13307,6 +13336,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -14182,6 +14212,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -14291,6 +14322,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -15171,6 +15203,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -15280,6 +15313,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -16159,6 +16193,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -16268,6 +16303,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -17198,6 +17234,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -17307,6 +17344,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -18236,6 +18274,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -18345,6 +18384,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -19273,6 +19313,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -19382,6 +19423,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -20310,6 +20352,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -20419,6 +20462,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -21306,6 +21350,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -21415,6 +21460,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -22296,6 +22342,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -22405,6 +22452,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -23285,6 +23333,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -23394,6 +23443,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -24273,6 +24323,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -24382,6 +24433,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -25261,6 +25313,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -25370,6 +25423,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -26249,6 +26303,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -26503,6 +26558,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -27416,6 +27472,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -27538,6 +27595,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -28417,6 +28475,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -28532,6 +28591,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -29411,6 +29471,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -29520,6 +29581,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -30399,6 +30461,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -30589,6 +30652,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -31486,6 +31550,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -31583,6 +31648,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -32439,6 +32505,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -32548,6 +32615,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -33438,6 +33506,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -33549,6 +33618,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -34429,6 +34499,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -34538,6 +34609,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -35435,6 +35507,7 @@
     "roof_as_live": false,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -35544,6 +35617,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -36427,6 +36501,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -36597,6 +36672,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -37490,6 +37566,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -37666,6 +37743,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -38559,6 +38637,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -38735,6 +38814,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -39628,6 +39708,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -39798,6 +39879,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -40691,6 +40773,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -40806,6 +40889,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -41685,6 +41769,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -41793,6 +41878,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -42672,6 +42758,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -42781,6 +42868,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -43668,6 +43756,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -43777,6 +43866,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -44656,6 +44746,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": [
       {
@@ -44871,6 +44962,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -45774,6 +45866,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -45974,6 +46067,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -46876,6 +46970,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -47005,6 +47100,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -47890,6 +47986,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -48019,6 +48116,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -48904,6 +49002,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -49034,6 +49133,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -49919,6 +50019,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -50049,6 +50150,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -50934,6 +51036,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -51134,6 +51237,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -52035,6 +52139,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -52235,6 +52340,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -53136,6 +53242,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -53336,6 +53443,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -54237,6 +54345,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -54437,6 +54546,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -55340,6 +55450,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -55449,6 +55560,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -56329,6 +56441,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": [
       {
@@ -56453,6 +56566,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -57332,6 +57446,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -57441,6 +57556,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -58374,6 +58490,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -58483,6 +58600,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -59374,6 +59492,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -59483,6 +59602,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -60269,6 +60389,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -60378,6 +60499,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -61108,6 +61230,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -61217,6 +61340,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -62004,6 +62128,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -62113,6 +62238,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -63106,6 +63232,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -63234,6 +63361,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -64344,6 +64472,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -64472,6 +64601,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -65568,6 +65698,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -65702,6 +65833,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -66804,6 +66936,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -66932,6 +67065,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -68031,6 +68165,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -68157,6 +68292,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -69256,6 +69392,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -69382,6 +69519,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -70489,6 +70627,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -70617,6 +70756,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -71710,6 +71850,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -71876,6 +72017,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -72980,6 +73122,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": [
       {
@@ -73154,6 +73297,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -74301,6 +74445,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -74429,6 +74574,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -75522,6 +75668,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -75786,6 +75933,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -77044,6 +77192,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -77273,6 +77422,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -78427,6 +78577,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -78557,6 +78708,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -79636,6 +79788,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -79764,6 +79917,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -80834,6 +80988,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -80962,6 +81117,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -82081,6 +82237,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -82209,6 +82366,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -83308,6 +83466,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -83436,6 +83595,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -84535,6 +84695,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -84702,6 +84863,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -85811,6 +85973,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -85939,6 +86102,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -87009,6 +87173,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -87137,6 +87302,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -88207,6 +88373,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -88335,6 +88502,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -89405,6 +89573,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -89533,6 +89702,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -90635,6 +90805,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -90761,6 +90932,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -91861,6 +92033,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -91987,6 +92160,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -93087,6 +93261,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -93215,6 +93390,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -94320,6 +94496,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -94469,6 +94646,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -95580,6 +95758,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -95721,6 +95900,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -96824,6 +97004,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -96993,6 +97174,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -98073,6 +98255,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -98214,6 +98397,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -99313,6 +99497,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -99441,6 +99626,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -100511,6 +100697,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -100639,6 +100826,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -101566,6 +101754,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -101689,6 +101878,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -102760,6 +102950,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -102929,6 +103120,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -104009,6 +104201,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -104178,6 +104371,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -105258,6 +105452,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -105427,6 +105622,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -106507,6 +106703,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -106642,6 +106839,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -107746,6 +107944,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -107875,6 +108074,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -108947,6 +109147,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -109075,6 +109276,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -110145,6 +110347,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -110275,6 +110478,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -111300,6 +111504,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -111416,6 +111621,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -112441,6 +112647,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -112557,6 +112764,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -113596,6 +113804,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -113712,6 +113921,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -114737,6 +114947,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -114865,6 +115076,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -115949,6 +116161,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -116077,6 +116290,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -116987,6 +117201,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -117145,6 +117360,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -118110,6 +118326,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -118278,6 +118495,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -119030,6 +119248,1170 @@
    "roundtrip": true
   },
   {
+   "name": "T-L Beam 36ft heavy fy75 ties fy40.ebf",
+   "kind": "ebf",
+   "path": "verification/cases/T-L Beam 36ft heavy fy75 ties fy40.ebf",
+   "warnings": [
+    "torsion from eccentric loads is checked; ledge (hanger / punching) design is not modelled"
+   ],
+   "model": {
+    "name": "T-L Beam 36ft heavy fy75 ties fy40",
+    "length_ft": 36.0,
+    "section": {
+     "flange_width": 32.0,
+     "flange_left_thickness": 11.5,
+     "flange_right_thickness": 11.5,
+     "stem_height": 28.5,
+     "stem_width": 24.0,
+     "stem_from_right": 0.0,
+     "type": "l beam"
+    },
+    "concrete": {
+     "fc_psi": 8000.0,
+     "fci_psi": 4200.0,
+     "unit_weight_pcf": 150.0,
+     "Ec_psi": 5422450.0,
+     "Eci_psi": 3928940.0,
+     "lambda": 1.0
+    },
+    "strands": {
+     "fpu_psi": 270000.0,
+     "Eps_psi": 29000000.0,
+     "pull": 0.7,
+     "low_relaxation": true,
+     "list": [
+      {
+       "x_in": 2.0,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 30.0,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 2.0,
+       "y_in": 9.5,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 30.0,
+       "y_in": 9.5,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 4.0,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.4,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 8.8,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 11.2,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 13.6,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 16.0,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 18.4,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 20.8,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 23.2,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 25.6,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 28.0,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 10.5,
+       "y_in": 4.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 12.666666666666666,
+       "y_in": 4.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 96.0,
+       "debond_end_in": 96.0
+      },
+      {
+       "x_in": 14.833333333333332,
+       "y_in": 4.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 17.0,
+       "y_in": 4.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 96.0,
+       "debond_end_in": 96.0
+      },
+      {
+       "x_in": 19.166666666666664,
+       "y_in": 4.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 21.333333333333336,
+       "y_in": 4.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 23.5,
+       "y_in": 4.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 96.0,
+       "debond_end_in": 96.0
+      },
+      {
+       "x_in": 25.666666666666664,
+       "y_in": 4.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 27.833333333333332,
+       "y_in": 4.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 96.0,
+       "debond_end_in": 96.0
+      },
+      {
+       "x_in": 30.0,
+       "y_in": 4.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 10.0,
+       "y_in": 38.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 30.0,
+       "y_in": 38.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      }
+     ]
+    },
+    "bearing": {
+     "start_in": 0.0,
+     "end_in": 0.0,
+     "length_in": 6.0
+    },
+    "roof_as_live": true,
+    "unsymmetric_bending": false,
+    "stirrups": {
+     "fy_psi": 40000.0,
+     "av_in2_per_ft": 0.0,
+     "zones": []
+    },
+    "mild": {
+     "fy_psi": 75000.0,
+     "Es_psi": 29000000.0,
+     "mesh_fy_psi": 60000.0,
+     "bars": [],
+     "groups": [],
+     "mesh": [],
+     "wires": []
+    },
+    "topping": {
+     "thickness_in": 3.0,
+     "width_in": 42.0,
+     "fc_psi": 4000.0,
+     "unit_weight_pcf": 150.0,
+     "Ec_psi": 3834250.0,
+     "composite": true,
+     "add_weight": true,
+     "haunch_in": 2.0,
+     "haunch_width_in": 0.0,
+     "alignment": "right"
+    },
+    "loads": {
+     "lines": [
+      {
+       "start_ft": 0.0,
+       "end_ft": 36.0,
+       "ecc_in": 0.0,
+       "D_plf": 32.0,
+       "L_plf": 128.0,
+       "W_plf": 36.0
+      },
+      {
+       "start_ft": 0.0,
+       "end_ft": 36.0,
+       "ecc_in": 18.0,
+       "D_plf": 472.0,
+       "Dnc_plf": 3944.0,
+       "L_plf": 1888.0,
+       "W_plf": 531.0
+      }
+     ],
+     "points": [],
+     "moments": []
+    },
+    "pattern_live": false,
+    "source": "ebf",
+    "stripping": {
+     "include": true,
+     "left_in": 72.0,
+     "right_in": 72.0,
+     "multiplier": 1.4
+    },
+    "transportation": {
+     "include": false,
+     "left_in": 24.0,
+     "right_in": 24.0,
+     "multiplier": 1.5
+    },
+    "erection": {
+     "include": false,
+     "left_in": 24.0,
+     "right_in": 24.0,
+     "multiplier": 1.2
+    },
+    "criteria": {
+     "phi_flexure": 0.9,
+     "phi_shear": 0.75,
+     "phi_compression": 0.65,
+     "ecu": 0.003,
+     "transfer_compression": 0.7,
+     "transfer_compression_end": 0.7,
+     "transfer_tension": 6.0,
+     "transfer_tension_end": 6.0,
+     "transfer_supports": "lifts",
+     "service_comp_total": 0.6,
+     "service_comp_sustained": 0.45,
+     "class_u": 7.5,
+     "class_t": 12.0,
+     "fr": 7.5,
+     "defl_total_limit": 240.0,
+     "defl_live_limit": 360.0,
+     "check_shear_within_critical": true,
+     "torsion_cover": 1.0,
+     "torsion_method": "PCI",
+     "dev_area_model": true,
+     "mixed_pull_fse": "proportional",
+     "shear_d_hogging": "eriksson",
+     "torsion_over_tnmax": "eriksson",
+     "vci_mcre": "eriksson",
+     "vci_vi": "eriksson",
+     "live_defl_cracked": "bilinear",
+     "camber_lt": "final",
+     "lt_iteration": "eriksson",
+     "cracked_prestress": "eriksson",
+     "hogging_defl_icr": "eriksson",
+     "crack_control_bars": "any",
+     "crack_control_cover": "nearest",
+     "crack_spacing_negative": "eriksson",
+     "comp_zone_steel": "eriksson",
+     "strand_curve": "eriksson",
+     "phi_dev_transition": "interpolate",
+     "phi_dev_weight": "area",
+     "bar_cover": "section",
+     "bar_dev_compression": "eriksson",
+     "deflection_integration": "stations",
+     "live_defl_cases": "L",
+     "total_defl_dead": "combination",
+     "lambda_rules": "eriksson",
+     "per_foot_width": "topping",
+     "stirrup_credit": "eriksson",
+     "service_class_fibre": "any",
+     "slender_flexure_region": "eriksson",
+     "drape_slope_tie": "fraction",
+     "vp_sign": "magnitude",
+     "debond_point_test": "fraction",
+     "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
+     "torsion_xxy": 18392.0,
+     "torsion_xxy_split": "eriksson",
+     "torsion_xxy_ledges": null,
+     "topping_strands": "inplace",
+     "torsion_support_location": 12.0,
+     "torsion_support_spacing": 72.0,
+     "strand_dev_multiplier": 1.0,
+     "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
+     "mild_dev_multiplier": 1.0,
+     "hs_demand": "total",
+     "hs_method": "ACI",
+     "hs_mue": false,
+     "hs_fc": "precast",
+     "losses": {
+      "method": "PCI",
+      "humidity": 70.0,
+      "time_release_hr": 8.0,
+      "time_erection_hr": 720.0,
+      "manual_initial": 0.15,
+      "manual_final": 0.08,
+      "Kes": 1.0,
+      "Kcir": 0.9,
+      "Kcr": 2.0,
+      "Ksh": 1.0,
+      "Kcr_initial": null,
+      "relaxation_pull": "average",
+      "live_regain": false,
+      "early_relaxation": "eriksson",
+      "relaxation_constants": "eriksson",
+      "handling_losses": "release"
+     },
+     "deflection": {
+      "erection_camber": 1.8,
+      "erection_sw": 1.85,
+      "inplace_camber": 2.45,
+      "inplace_camber_topped": 2.2,
+      "inplace_sw": 2.7,
+      "inplace_sw_topped": 2.4,
+      "inplace_topping": 2.3,
+      "inplace_dl": 3.0
+     },
+     "service_combos": [
+      {
+       "label": "1.0D",
+       "factors": {
+        "D": 1.0
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 1.0L",
+       "factors": {
+        "D": 1.0,
+        "L": 1.0
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 1.0R",
+       "factors": {
+        "D": 1.0,
+        "Lr": 1.0,
+        "R": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.75R",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 0.6W",
+       "factors": {
+        "D": 1.0,
+        "W": 0.6
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 0.7E",
+       "factors": {
+        "D": 1.0,
+        "E": 0.7
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.45W + 0.75R",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "W": 0.44999999999999996
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 0.75L + 0.525E + 0.75R",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "E": 0.5249999999999999
+       },
+       "include": false
+      },
+      {
+       "label": "0.6D + 0.6W",
+       "factors": {
+        "D": 0.6,
+        "W": 0.6
+       },
+       "include": true
+      },
+      {
+       "label": "0.6D + 0.7E",
+       "factors": {
+        "D": 0.6,
+        "E": 0.7
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.6W (suction)",
+       "factors": {
+        "D": 1.0,
+        "Ws": 0.6
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 0.75L + 0.45W + 0.75R (suction)",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "Ws": 0.44999999999999996
+       },
+       "include": true
+      },
+      {
+       "label": "0.6D + 0.6W (suction)",
+       "factors": {
+        "D": 0.6,
+        "Ws": 0.6
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 0.7E (-E)",
+       "factors": {
+        "D": 1.0,
+        "E": -0.7
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.525E + 0.75R (-E)",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "E": -0.5249999999999999
+       },
+       "include": false
+      },
+      {
+       "label": "0.6D + 0.7E (-E)",
+       "factors": {
+        "D": 0.6,
+        "E": -0.7
+       },
+       "include": false
+      }
+     ],
+     "strength_combos": [
+      {
+       "label": "1.4D",
+       "factors": {
+        "D": 1.4
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 1.6L + 0.5R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.6,
+        "Lr": 0.5,
+        "R": 0.5
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 1.0L + 1.6R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 1.6,
+        "R": 1.6
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 0.5W + 1.6R",
+       "factors": {
+        "D": 1.2,
+        "Lr": 1.6,
+        "R": 1.6,
+        "W": 0.5
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0W + 0.5R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.5,
+        "R": 0.5,
+        "W": 1.0
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0E + 0.2R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.2,
+        "R": 0.2,
+        "E": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "0.9D + 1.0W",
+       "factors": {
+        "D": 0.9,
+        "W": 1.0
+       },
+       "include": true
+      },
+      {
+       "label": "0.9D + 1.0E",
+       "factors": {
+        "D": 0.9,
+        "E": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 0.5W + 1.6R (suction)",
+       "factors": {
+        "D": 1.2,
+        "Lr": 1.6,
+        "R": 1.6,
+        "Ws": 0.5
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0W + 0.5R (suction)",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.5,
+        "R": 0.5,
+        "Ws": 1.0
+       },
+       "include": true
+      },
+      {
+       "label": "0.9D + 1.0W (suction)",
+       "factors": {
+        "D": 0.9,
+        "Ws": 1.0
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0E + 0.2R (-E)",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.2,
+        "R": 0.2,
+        "E": -1.0
+       },
+       "include": false
+      },
+      {
+       "label": "0.9D + 1.0E (-E)",
+       "factors": {
+        "D": 0.9,
+        "E": -1.0
+       },
+       "include": false
+      }
+     ]
+    },
+    "analysis_points": [
+     {
+      "x_ft": 0.75
+     },
+     {
+      "x_ft": 1.458333
+     },
+     {
+      "x_ft": 2.5
+     },
+     {
+      "x_ft": 3.416667
+     },
+     {
+      "x_ft": 5.5
+     },
+     {
+      "x_ft": 8.0
+     },
+     {
+      "x_ft": 10.583333
+     },
+     {
+      "x_ft": 12.541667
+     },
+     {
+      "x_ft": 18.0
+     },
+     {
+      "x_ft": 25.083333
+     }
+    ],
+    "extras": {
+     "bearing": {
+      "start": {
+       "length_in": 6.0,
+       "width_in": 39.5
+      },
+      "end": {
+       "length_in": 6.0,
+       "width_in": 39.5
+      },
+      "bearing_points": 1,
+      "friction_coeff": 1.4,
+      "nu_vu": 0.2,
+      "a1_a2": 1.0,
+      "concrete_type": "normalweight",
+      "fy_ksi": 75.0,
+      "override_cr": false,
+      "cr": 0.0,
+      "ld_in": 21.0,
+      "mu_e_max": 3.4,
+      "phi_bearing": 0.65,
+      "phi_shear_friction": 0.75,
+      "vs_roof_always": true,
+      "vs_as_loaded": true
+     }
+    }
+   },
+   "geom": {
+    "describe": "L Beam: flange 32 in wide, ledges 11.5/11.5 in, stem 24 x 28.5 in, depth 40 in",
+    "height": 40.0,
+    "kind": "L beam",
+    "xmin": 0.0,
+    "xmax": 32.0,
+    "ymin": 0.0,
+    "ymax": 40.0,
+    "H": 40.0,
+    "area": 1052.0,
+    "perimeter": 144.0,
+    "n_solid_pts": [
+     6
+    ],
+    "n_voids": 0,
+    "n_shear": 1,
+    "band": [
+     508.0,
+     8913.0
+    ],
+    "shear_area_above": 576.0,
+    "halfplane": [
+     606.3157894736843,
+     20.599999999999994,
+     27.273684210526316
+    ],
+    "props": {
+     "A": 1052.0,
+     "yb": 18.75380228136882,
+     "I": 146061.90145754121,
+     "H": 40.0,
+     "Sb": 7788.388683325732,
+     "St": 6874.731346845034,
+     "yt": 21.24619771863118
+    },
+    "props_unsym": {
+     "A": 1052.0,
+     "yb": 18.75380228136882,
+     "I": 140678.6416958352,
+     "H": 40.0,
+     "Sb": 6246.243786451624,
+     "St": 5806.571637167801,
+     "yt": 21.24619771863118,
+     "u": {
+      "A": 1052.0,
+      "xc": 18.600760456273765,
+      "yc": 18.75380228136882,
+      "Izz": 146061.90145754121,
+      "Iyy": 68062.98605830164,
+      "Izy": 19141.596958174952,
+      "D": 9575008428.444443,
+      "sigma": [
+       47.25526974443501,
+       78.68672119778111,
+       -62.89749763716599,
+       -86.47108622717556,
+       14.407669692724252,
+       6.549806829387727
+      ],
+      "curv": 8.844959697225974e-07
+     }
+    },
+    "topping_polys": [
+     [
+      [
+       8.0,
+       40.0
+      ],
+      [
+       32.0,
+       40.0
+      ],
+      [
+       32.0,
+       42.0
+      ],
+      [
+       8.0,
+       42.0
+      ]
+     ],
+     [
+      [
+       -10.0,
+       42.0
+      ],
+      [
+       32.0,
+       42.0
+      ],
+      [
+       32.0,
+       45.0
+      ],
+      [
+       -10.0,
+       45.0
+      ]
+     ]
+    ],
+    "props_transformed": {
+     "A": 1216.675728766517,
+     "yb": 21.23828906596688,
+     "I": 225728.82446945691,
+     "H": 45.0,
+     "Sb": 10628.390251603374,
+     "St": 9499.687337166994,
+     "yt": 23.76171093403312
+    },
+    "props_transformed_unsym": {
+     "A": 1216.675728766517,
+     "yb": 21.23828906596688,
+     "I": 225588.666582992,
+     "H": 45.0,
+     "Sb": 10355.637857607639,
+     "St": 9076.77165935027,
+     "yt": 23.76171093403312,
+     "u": {
+      "A": 1216.675728766517,
+      "xc": 17.999915828612224,
+      "yc": 21.23828906596688,
+      "Izz": 225728.82446945691,
+      "Iyy": 92199.90127401688,
+      "Izy": 3594.7939154893393,
+      "D": 20799252787.488976,
+      "sigma": [
+       44.78647884580987,
+       47.22929027238856,
+       -41.10225888368347,
+       -42.93436745361749,
+       20.00186132008383,
+       19.391158463439155,
+       -42.93436745361749,
+       -41.10225888368347,
+       -45.51883634148707,
+       -47.35094491142109,
+       -48.72502633887161,
+       -45.51883634148707,
+       -52.14370252819247,
+       -55.34989252557701
+      ],
+      "curv": 5.51846219064196e-07
+     }
+    },
+    "strand_y_at": [
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      9.5,
+      0.0,
+      0.0
+     ],
+     [
+      9.5,
+      0.0,
+      0.0
+     ],
+     [
+      9.5,
+      0.0,
+      0.0
+     ],
+     [
+      9.5,
+      0.0,
+      0.0
+     ],
+     [
+      9.5,
+      0.0,
+      0.0
+     ],
+     [
+      9.5,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "statics": {
+    "total": [
+     16915.2,
+     3361443.8400000003
+    ],
+    "reactions": [
+     9161.85777777778,
+     7753.3422222222225
+    ],
+    "vm": [
+     [
+      9161.85777775378,
+      1.2000000000000001e-17,
+      -0.0,
+      -0.0
+     ],
+     [
+      9161.85777775378,
+      1.2000000000000001e-17,
+      -0.0,
+      -0.0
+     ],
+     [
+      6278.257777738779,
+      846480.0000000001,
+      6278.25777781678,
+      846480.0000000002
+     ],
+     [
+      2384.257777733779,
+      1046145.2800000003,
+      4784.257777821778,
+      1046145.2800000003
+     ],
+     [
+      -1143.7422222762216,
+      1083123.8400000003,
+      -1143.742222168221,
+      1095123.84
+     ],
+     [
+      -5679.742222246223,
+      580309.2479999997,
+      -5679.7422221982215,
+      580309.2480000001
+     ],
+     [
+      9.094947017729282e-13,
+      4.656612873077393e-10,
+      -7753.342222198222,
+      0.0
+     ]
+    ],
+    "defl_mid": -0.05170055528442638,
+    "defl_pts": [
+     0.0,
+     -0.05170055528442638,
+     0.0
+    ]
+   },
+   "fibre": {
+    "n_fibres": 180,
+    "Htot": 45.0,
+    "M200000": {
+     "kappa": 1.6340274818098808e-07,
+     "eps0": -3.0657151272019734e-06,
+     "fs": [
+      150091.16408980658,
+      150091.16408980658,
+      150055.62399207722,
+      150055.62399207722,
+      150091.16408980658,
+      150091.16408980658,
+      150091.16408980658,
+      150091.16408980658,
+      150091.16408980658,
+      150091.16408980658,
+      150091.16408980658,
+      150091.16408980658,
+      150091.16408980658,
+      150091.16408980658,
+      150091.16408980658,
+      150081.6867304121,
+      150081.6867304121,
+      150081.6867304121,
+      150081.6867304121,
+      150081.6867304121,
+      150081.6867304121,
+      150081.6867304121,
+      150081.6867304121,
+      150081.6867304121,
+      150081.6867304121,
+      149920.57162070565,
+      149920.57162070565
+     ],
+     "bars": [],
+     "props": [
+      1216.6757287665178,
+      21.238289065966867,
+      225722.62030279054
+     ]
+    },
+    "M3000000": {
+     "kappa": 2.1033290206219742e-06,
+     "eps0": -3.51651814918145e-05,
+     "fs": [
+      151298.0783174628,
+      151298.0783174628,
+      150840.60425547752,
+      150840.60425547752,
+      151298.0783174628,
+      151298.0783174628,
+      151298.0783174628,
+      151298.0783174628,
+      151298.0783174628,
+      151298.0783174628,
+      151298.0783174628,
+      151298.0783174628,
+      151298.0783174628,
+      151298.0783174628,
+      151298.0783174628,
+      151176.08523426673,
+      151176.08523426673,
+      151176.08523426673,
+      151176.08523426673,
+      151176.08523426673,
+      151176.08523426673,
+      151176.08523426673,
+      151176.08523426673,
+      151176.08523426673,
+      151176.08523426673,
+      149102.20281993345,
+      149102.20281993345
+     ],
+     "bars": [],
+     "props": [
+      947.1097287665164,
+      17.500984652196944,
+      163174.84536349436
+     ]
+    }
+   },
+   "validate": [
+    "torsion from eccentric loads is checked; ledge (hanger / punching) design is not modelled",
+    "release limits away from the member ends (0.7 f'ci, 6 sqrt(f'ci)) exceed ACI 318-14 Table 24.5.3 (0.60 f'ci, 3 sqrt(f'ci))"
+   ],
+   "roundtrip": true
+  },
+  {
    "name": "T-L Beam 36ft heavy.ebf",
    "kind": "ebf",
    "path": "verification/cases/T-L Beam 36ft heavy.ebf",
@@ -119315,6 +120697,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -119434,6 +120817,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 18392.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -120477,6 +121861,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -120641,6 +122026,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 18392.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -121619,6 +123005,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -121738,6 +123125,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 18392.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -122784,6 +124172,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -122903,6 +124292,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 18392.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -123943,6 +125333,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -124064,6 +125455,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 18392.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -125104,6 +126496,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -125223,6 +126616,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 18392.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -126263,6 +127657,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -126382,6 +127777,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 18392.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -127422,6 +128818,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -127535,6 +128932,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 18392.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -128530,6 +129928,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -128646,6 +130045,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 18392.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -129635,6 +131035,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": [
       {
@@ -129781,6 +131182,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 18392.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -130821,6 +132223,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": [
       {
@@ -130967,6 +132370,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 18392.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -132008,6 +133412,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -132127,6 +133532,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 18392.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -133138,6 +134544,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -133257,6 +134664,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 18392.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -134269,6 +135677,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -134424,6 +135833,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 18392.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -135435,6 +136845,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -135554,6 +136965,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 18392.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -136615,6 +138027,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -136734,6 +138147,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 18392.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -137750,6 +139164,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -137869,6 +139284,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 18392.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -138912,6 +140328,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -139031,6 +140448,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 18392.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -140072,6 +141490,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -140198,6 +141617,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 18392.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -141232,6 +142652,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -141364,6 +142785,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 18392.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -142408,6 +143830,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -142540,6 +143963,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 18392.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": [
@@ -143596,6 +145020,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -143715,6 +145140,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": [
@@ -144745,6 +146171,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -144864,6 +146291,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 18392.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -145871,6 +147299,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -145990,6 +147419,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -147033,6 +148463,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -147161,6 +148592,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 18392.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -148174,6 +149606,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -148324,6 +149757,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 18392.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -149343,6 +150777,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -149462,6 +150897,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 18392.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -150473,6 +151909,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -150580,6 +152017,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 18392.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -151546,6 +152984,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -151665,6 +153104,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 18392.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -152541,6 +153981,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": [
       {
@@ -152669,6 +154110,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -153508,6 +154950,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -153634,6 +155077,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -154458,6 +155902,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -154591,6 +156036,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -155430,6 +156876,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -155556,6 +157003,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -156383,6 +157831,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -156509,6 +157958,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -157336,6 +158786,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -157462,6 +158913,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -158263,6 +159715,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -158389,6 +159842,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -159190,6 +160644,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -159316,6 +160771,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -160121,6 +161577,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -160247,6 +161704,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -161074,6 +162532,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -161200,6 +162659,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -162027,6 +163487,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -162153,6 +163614,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -162980,6 +164442,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -163106,6 +164569,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -163933,6 +165397,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -164059,6 +165524,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -164898,6 +166364,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -165024,6 +166491,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -165851,6 +167319,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -165977,6 +167446,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -166778,6 +168248,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -166904,6 +168375,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -167705,6 +169177,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -167831,6 +169304,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -168531,6 +170005,956 @@
    "roundtrip": true
   },
   {
+   "name": "T-Spandrel end region boundary h76.ebf",
+   "kind": "ebf",
+   "path": "verification/cases/T-Spandrel end region boundary h76.ebf",
+   "warnings": [
+    "torsion from eccentric loads is checked; ledge (hanger / punching) design is not modelled"
+   ],
+   "model": {
+    "name": "T-Spandrel end region boundary h76",
+    "length_ft": 31.0,
+    "section": {
+     "stem_height": 62.0,
+     "stem_thickness": 8.0,
+     "flange_width": 8.0,
+     "flange_thickness": 14.0,
+     "flange_side": "right",
+     "cast_flat": true,
+     "type": "spandrel"
+    },
+    "concrete": {
+     "fc_psi": 6000.0,
+     "fci_psi": 3500.0,
+     "unit_weight_pcf": 150.0,
+     "Ec_psi": 4695980.0,
+     "Eci_psi": 3586620.0,
+     "lambda": 1.0
+    },
+    "strands": {
+     "fpu_psi": 270000.0,
+     "Eps_psi": 29000000.0,
+     "pull": 0.7,
+     "low_relaxation": true,
+     "list": [
+      {
+       "x_in": 2.0,
+       "y_in": 2.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 2.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 2.0,
+       "y_in": 4.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 4.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 2.0,
+       "y_in": 12.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 12.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 2.0,
+       "y_in": 43.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 43.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 2.0,
+       "y_in": 74.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 74.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 14.0,
+       "y_in": 2.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.11,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 14.0,
+       "y_in": 12.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.11,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      }
+     ]
+    },
+    "bearing": {
+     "start_in": 18.0,
+     "end_in": 12.420000000000016,
+     "length_in": 8.0,
+     "length_end_in": 4.6
+    },
+    "roof_as_live": true,
+    "unsymmetric_bending": false,
+    "stirrups": {
+     "fy_psi": 60000.0,
+     "av_in2_per_ft": 0.0,
+     "zones": []
+    },
+    "mild": {
+     "fy_psi": 60000.0,
+     "Es_psi": 29000000.0,
+     "mesh_fy_psi": 60000.0,
+     "bars": [],
+     "groups": [],
+     "mesh": [],
+     "wires": []
+    },
+    "loads": {
+     "lines": [],
+     "points": [
+      {
+       "x_ft": 2.5833333333333335,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      },
+      {
+       "x_ft": 7.75,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      },
+      {
+       "x_ft": 12.916666666666666,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      },
+      {
+       "x_ft": 18.083333333333332,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      },
+      {
+       "x_ft": 23.25,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      },
+      {
+       "x_ft": 28.416666666666668,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      }
+     ],
+     "moments": []
+    },
+    "pattern_live": false,
+    "source": "ebf",
+    "stripping": {
+     "include": true,
+     "left_in": 72.0,
+     "right_in": 72.0,
+     "multiplier": 1.4
+    },
+    "transportation": {
+     "include": false,
+     "left_in": 24.0,
+     "right_in": 24.0,
+     "multiplier": 1.5
+    },
+    "erection": {
+     "include": false,
+     "left_in": 24.0,
+     "right_in": 24.0,
+     "multiplier": 1.2
+    },
+    "criteria": {
+     "phi_flexure": 0.9,
+     "phi_shear": 0.75,
+     "phi_compression": 0.65,
+     "ecu": 0.003,
+     "transfer_compression": 0.7,
+     "transfer_compression_end": 0.7,
+     "transfer_tension": 6.0,
+     "transfer_tension_end": 6.0,
+     "transfer_supports": "lifts",
+     "service_comp_total": 0.6,
+     "service_comp_sustained": 0.45,
+     "class_u": 7.5,
+     "class_t": 12.0,
+     "fr": 7.5,
+     "defl_total_limit": 240.0,
+     "defl_live_limit": 360.0,
+     "check_shear_within_critical": true,
+     "torsion_cover": 1.0,
+     "torsion_method": "Slender",
+     "dev_area_model": true,
+     "mixed_pull_fse": "proportional",
+     "shear_d_hogging": "eriksson",
+     "torsion_over_tnmax": "eriksson",
+     "vci_mcre": "eriksson",
+     "vci_vi": "eriksson",
+     "live_defl_cracked": "bilinear",
+     "camber_lt": "final",
+     "lt_iteration": "eriksson",
+     "cracked_prestress": "eriksson",
+     "hogging_defl_icr": "eriksson",
+     "crack_control_bars": "any",
+     "crack_control_cover": "nearest",
+     "crack_spacing_negative": "eriksson",
+     "comp_zone_steel": "eriksson",
+     "strand_curve": "eriksson",
+     "phi_dev_transition": "interpolate",
+     "phi_dev_weight": "area",
+     "bar_cover": "section",
+     "bar_dev_compression": "eriksson",
+     "deflection_integration": "stations",
+     "live_defl_cases": "L",
+     "total_defl_dead": "combination",
+     "lambda_rules": "eriksson",
+     "per_foot_width": "topping",
+     "stirrup_credit": "eriksson",
+     "service_class_fibre": "any",
+     "slender_flexure_region": "eriksson",
+     "drape_slope_tie": "fraction",
+     "vp_sign": "magnitude",
+     "debond_point_test": "fraction",
+     "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
+     "torsion_xxy": 0.0,
+     "torsion_xxy_split": "eriksson",
+     "torsion_xxy_ledges": null,
+     "topping_strands": "inplace",
+     "torsion_support_location": 12.0,
+     "torsion_support_spacing": 72.0,
+     "strand_dev_multiplier": 1.0,
+     "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
+     "mild_dev_multiplier": 1.0,
+     "hs_demand": "total",
+     "hs_method": "ACI",
+     "hs_mue": false,
+     "hs_fc": "precast",
+     "losses": {
+      "method": "PCI",
+      "humidity": 70.0,
+      "time_release_hr": 8.0,
+      "time_erection_hr": 720.0,
+      "manual_initial": 0.15,
+      "manual_final": 0.08,
+      "Kes": 1.0,
+      "Kcir": 0.9,
+      "Kcr": 2.0,
+      "Ksh": 1.0,
+      "Kcr_initial": null,
+      "relaxation_pull": "average",
+      "live_regain": false,
+      "early_relaxation": "eriksson",
+      "relaxation_constants": "eriksson",
+      "handling_losses": "release"
+     },
+     "deflection": {
+      "erection_camber": 1.8,
+      "erection_sw": 1.85,
+      "inplace_camber": 2.45,
+      "inplace_camber_topped": 2.2,
+      "inplace_sw": 2.7,
+      "inplace_sw_topped": 2.4,
+      "inplace_topping": 2.3,
+      "inplace_dl": 3.0
+     },
+     "service_combos": [
+      {
+       "label": "1.0D",
+       "factors": {
+        "D": 1.0
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 1.0L",
+       "factors": {
+        "D": 1.0,
+        "L": 1.0
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 1.0R",
+       "factors": {
+        "D": 1.0,
+        "Lr": 1.0,
+        "R": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.75R",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 0.6W",
+       "factors": {
+        "D": 1.0,
+        "W": 0.6
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.7E",
+       "factors": {
+        "D": 1.0,
+        "E": 0.7
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.45W + 0.75R",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "W": 0.44999999999999996
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.525E + 0.75R",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "E": 0.5249999999999999
+       },
+       "include": false
+      },
+      {
+       "label": "0.6D + 0.6W",
+       "factors": {
+        "D": 0.6,
+        "W": 0.6
+       },
+       "include": false
+      },
+      {
+       "label": "0.6D + 0.7E",
+       "factors": {
+        "D": 0.6,
+        "E": 0.7
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.6W (suction)",
+       "factors": {
+        "D": 1.0,
+        "Ws": 0.6
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.45W + 0.75R (suction)",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "Ws": 0.44999999999999996
+       },
+       "include": false
+      },
+      {
+       "label": "0.6D + 0.6W (suction)",
+       "factors": {
+        "D": 0.6,
+        "Ws": 0.6
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.7E (-E)",
+       "factors": {
+        "D": 1.0,
+        "E": -0.7
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.525E + 0.75R (-E)",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "E": -0.5249999999999999
+       },
+       "include": false
+      },
+      {
+       "label": "0.6D + 0.7E (-E)",
+       "factors": {
+        "D": 0.6,
+        "E": -0.7
+       },
+       "include": false
+      }
+     ],
+     "strength_combos": [
+      {
+       "label": "1.4D",
+       "factors": {
+        "D": 1.4
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 1.6L + 0.5R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.6,
+        "Lr": 0.5,
+        "R": 0.5
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 1.0L + 1.6R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 1.6,
+        "R": 1.6
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 0.5W + 1.6R",
+       "factors": {
+        "D": 1.2,
+        "Lr": 1.6,
+        "R": 1.6,
+        "W": 0.5
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0W + 0.5R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.5,
+        "R": 0.5,
+        "W": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0E + 0.2R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.2,
+        "R": 0.2,
+        "E": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "0.9D + 1.0W",
+       "factors": {
+        "D": 0.9,
+        "W": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "0.9D + 1.0E",
+       "factors": {
+        "D": 0.9,
+        "E": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 0.5W + 1.6R (suction)",
+       "factors": {
+        "D": 1.2,
+        "Lr": 1.6,
+        "R": 1.6,
+        "Ws": 0.5
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0W + 0.5R (suction)",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.5,
+        "R": 0.5,
+        "Ws": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "0.9D + 1.0W (suction)",
+       "factors": {
+        "D": 0.9,
+        "Ws": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0E + 0.2R (-E)",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.2,
+        "R": 0.2,
+        "E": -1.0
+       },
+       "include": false
+      },
+      {
+       "label": "0.9D + 1.0E (-E)",
+       "factors": {
+        "D": 0.9,
+        "E": -1.0
+       },
+       "include": false
+      }
+     ]
+    },
+    "analysis_points": [
+     {
+      "x_ft": 8.125
+     },
+     {
+      "x_ft": 8.166667
+     },
+     {
+      "x_ft": 8.208333
+     },
+     {
+      "x_ft": 23.398333
+     },
+     {
+      "x_ft": 23.44
+     },
+     {
+      "x_ft": 23.481667
+     }
+    ],
+    "extras": {
+     "bearing": {
+      "start": {
+       "length_in": 8.0,
+       "width_in": 15.5
+      },
+      "end": {
+       "length_in": 4.6,
+       "width_in": 15.5
+      },
+      "bearing_points": 1,
+      "friction_coeff": 1.4,
+      "nu_vu": 0.2,
+      "a1_a2": 1.0,
+      "concrete_type": "normalweight",
+      "fy_ksi": 60.0,
+      "override_cr": false,
+      "cr": 0.0,
+      "ld_in": 21.0,
+      "mu_e_max": 3.4,
+      "phi_bearing": 0.65,
+      "phi_shear_friction": 0.75,
+      "vs_roof_always": true,
+      "vs_as_loaded": true
+     }
+    }
+   },
+   "geom": {
+    "describe": "Spandrel: wall 8 in x 76 in, ledge 8 x 14 in (right)",
+    "height": 76.0,
+    "kind": "spandrel",
+    "xmin": 0.0,
+    "xmax": 16.0,
+    "ymin": 0.0,
+    "ymax": 76.0,
+    "H": 76.0,
+    "area": 720.0,
+    "perimeter": 184.0,
+    "n_solid_pts": [
+     6
+    ],
+    "n_voids": 0,
+    "n_shear": 1,
+    "band": [
+     303.99999999999994,
+     10396.799999999997
+    ],
+    "shear_area_above": 364.79999999999995,
+    "halfplane": [
+     298.10526315789474,
+     4.045197740112995,
+     57.36128456735059
+    ],
+    "props": {
+     "A": 720.0,
+     "yb": 33.17777777777778,
+     "I": 385369.2444444444,
+     "H": 76.0,
+     "Sb": 11615.281982585399,
+     "St": 8999.281785158277,
+     "yt": 42.82222222222222
+    },
+    "props_unsym": {
+     "A": 720.0,
+     "yb": 33.17777777777778,
+     "I": 329759.0339275446,
+     "H": 76.0,
+     "Sb": 7229.679648003632,
+     "St": 6681.319367579723,
+     "yt": 42.82222222222222,
+     "u": {
+      "A": 720.0,
+      "xc": 5.2444444444444445,
+      "yc": 33.17777777777778,
+      "Izz": 385369.2444444444,
+      "Iyy": 9892.977777777778,
+      "Izy": -23455.288888888885,
+      "D": 3262298794.666667,
+      "sigma": [
+       68.43263620135886,
+       9.420225619641485,
+       -11.821568098865846,
+       17.684637191992845,
+       -76.38616356139678,
+       -46.87995827053809
+      ],
+      "curv": 3.7934586420432536e-07
+     }
+    },
+    "topping_polys": [],
+    "props_transformed": {
+     "A": 730.3716915489413,
+     "yb": 33.04271461490665,
+     "I": 393558.37450364686,
+     "H": 76.0,
+     "Sb": 11910.594486268383,
+     "St": 9161.621154027018,
+     "yt": 42.95728538509335
+    },
+    "props_transformed_unsym": {
+     "A": 730.3716915489413,
+     "yb": 33.04271461490665,
+     "I": 337400.697862113,
+     "H": 76.0,
+     "Sb": 7425.2607847760955,
+     "St": 6823.164945193749,
+     "yt": 42.95728538509335,
+     "u": {
+      "A": 730.3716915489413,
+      "xc": 5.250440239057889,
+      "yc": 33.04271461490665,
+      "Izz": 393558.37450364686,
+      "Iyy": 10073.424076016458,
+      "Izy": -23784.450633428,
+      "D": 3398780313.108964,
+      "sigma": [
+       66.61831754098071,
+       9.168928203007958,
+       -11.591402216476457,
+       17.13329245250992,
+       -74.80531369092105,
+       -46.08061902193469
+      ],
+      "curv": 3.707469427377514e-07
+     }
+    },
+    "strand_y_at": [
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "statics": {
+    "total": [
+     14899.2,
+     2533885.44
+    ],
+    "reactions": [
+     8301.331740734237,
+     6597.868259265765
+    ],
+    "vm": [
+     [
+      -2.4000000000000003e-08,
+      1.2000000000000001e-17,
+      -0.0,
+      -0.0
+     ],
+     [
+      7869.331740710237,
+      -3887.999999999999,
+      -431.999999976,
+      -3888.000000000001
+     ],
+     [
+      5818.231740695236,
+      516563.14055506774,
+      5818.231740773237,
+      516563.1405550678
+     ],
+     [
+      2131.7317406902366,
+      677387.9911844959,
+      4531.731740778237,
+      677387.9911844957
+     ],
+     [
+      -906.2682593197642,
+      706580.6924433515,
+      -906.2682592117635,
+      718580.692443352
+     ],
+     [
+      -4812.268259289764,
+      342511.5547092925,
+      -4812.268259241764,
+      342511.5547092925
+     ],
+     [
+      9.094947017729282e-13,
+      4.220055416226387e-10,
+      2.4000655685085803e-08,
+      -4.3655745685100555e-11
+     ]
+    ],
+    "defl_mid": -0.021204155179461174,
+    "defl_pts": [
+     0.0036562922626784374,
+     -0.021204155179461174,
+     0.0023314511284171363
+    ]
+   },
+   "fibre": {
+    "n_fibres": 304,
+    "Htot": 76.0,
+    "M200000": {
+     "kappa": 1.0821780905233882e-07,
+     "eps0": -4.648743307213522e-06,
+     "fs": [
+      150097.42186231713,
+      150097.42186231713,
+      150091.1452293921,
+      150091.1452293921,
+      150066.03869769195,
+      150066.03869769195,
+      149968.7508873539,
+      149968.7508873539,
+      149871.46307701585,
+      149871.46307701585,
+      150097.42186231713,
+      150066.03869769195
+     ],
+     "bars": [],
+     "props": [
+      730.3716915489413,
+      33.04271461490665,
+      393554.62450364686
+     ]
+    },
+    "M3000000": {
+     "kappa": -0.00019200804033160315,
+     "eps0": 0.01406223862606442,
+     "fs": [
+      145755.66560424783,
+      145755.66560424783,
+      156892.1319434808,
+      156892.1319434808,
+      201437.99730041274,
+      201437.99730041274,
+      374053.22555852396,
+      374053.22555852396,
+      546668.4538166352,
+      546668.4538166352,
+      145755.66560424783,
+      201437.99730041274
+     ],
+     "bars": [],
+     "props": [
+      67.87469154894185,
+      5.744252500612196,
+      13586.307228052228
+     ]
+    }
+   },
+   "validate": [
+    "torsion from eccentric loads is checked; ledge (hanger / punching) design is not modelled",
+    "release limits away from the member ends (0.7 f'ci, 6 sqrt(f'ci)) exceed ACI 318-14 Table 24.5.3 (0.60 f'ci, 3 sqrt(f'ci))"
+   ],
+   "roundtrip": true
+  },
+  {
    "name": "T-Spandrel fc8000 heavy.ebf",
    "kind": "ebf",
    "path": "verification/cases/T-Spandrel fc8000 heavy.ebf",
@@ -168681,6 +171105,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -168807,6 +171232,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -169481,6 +171907,949 @@
    "roundtrip": true
   },
   {
+   "name": "T-Spandrel flexure region boundary h76.ebf",
+   "kind": "ebf",
+   "path": "verification/cases/T-Spandrel flexure region boundary h76.ebf",
+   "warnings": [
+    "torsion from eccentric loads is checked; ledge (hanger / punching) design is not modelled"
+   ],
+   "model": {
+    "name": "T-Spandrel flexure region boundary h76",
+    "length_ft": 60.0,
+    "section": {
+     "stem_height": 62.0,
+     "stem_thickness": 8.0,
+     "flange_width": 8.0,
+     "flange_thickness": 14.0,
+     "flange_side": "right",
+     "cast_flat": true,
+     "type": "spandrel"
+    },
+    "concrete": {
+     "fc_psi": 6000.0,
+     "fci_psi": 3500.0,
+     "unit_weight_pcf": 150.0,
+     "Ec_psi": 4695980.0,
+     "Eci_psi": 3586620.0,
+     "lambda": 1.0
+    },
+    "strands": {
+     "fpu_psi": 270000.0,
+     "Eps_psi": 29000000.0,
+     "pull": 0.7,
+     "low_relaxation": true,
+     "list": [
+      {
+       "x_in": 2.0,
+       "y_in": 2.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 2.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 2.0,
+       "y_in": 4.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 4.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 2.0,
+       "y_in": 12.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 12.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 2.0,
+       "y_in": 43.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 43.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 2.0,
+       "y_in": 74.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 74.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 14.0,
+       "y_in": 2.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.11,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 14.0,
+       "y_in": 12.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.11,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      }
+     ]
+    },
+    "bearing": {
+     "start_in": 3.6,
+     "end_in": 25.730000000000018,
+     "length_in": 5.0
+    },
+    "roof_as_live": true,
+    "unsymmetric_bending": false,
+    "stirrups": {
+     "fy_psi": 60000.0,
+     "av_in2_per_ft": 0.0,
+     "zones": []
+    },
+    "mild": {
+     "fy_psi": 60000.0,
+     "Es_psi": 29000000.0,
+     "mesh_fy_psi": 60000.0,
+     "bars": [],
+     "groups": [],
+     "mesh": [],
+     "wires": []
+    },
+    "loads": {
+     "lines": [],
+     "points": [
+      {
+       "x_ft": 5.0,
+       "ecc_in": 8.81,
+       "D_k": 7.5,
+       "L_k": 13.9375
+      },
+      {
+       "x_ft": 15.0,
+       "ecc_in": 8.81,
+       "D_k": 7.5,
+       "L_k": 13.9375
+      },
+      {
+       "x_ft": 25.0,
+       "ecc_in": 8.81,
+       "D_k": 7.5,
+       "L_k": 13.9375
+      },
+      {
+       "x_ft": 35.0,
+       "ecc_in": 8.81,
+       "D_k": 7.5,
+       "L_k": 13.9375
+      },
+      {
+       "x_ft": 45.0,
+       "ecc_in": 8.81,
+       "D_k": 7.5,
+       "L_k": 13.9375
+      },
+      {
+       "x_ft": 55.0,
+       "ecc_in": 8.81,
+       "D_k": 7.5,
+       "L_k": 13.9375
+      }
+     ],
+     "moments": []
+    },
+    "pattern_live": false,
+    "source": "ebf",
+    "stripping": {
+     "include": true,
+     "left_in": 72.0,
+     "right_in": 72.0,
+     "multiplier": 1.4
+    },
+    "transportation": {
+     "include": false,
+     "left_in": 24.0,
+     "right_in": 24.0,
+     "multiplier": 1.5
+    },
+    "erection": {
+     "include": false,
+     "left_in": 24.0,
+     "right_in": 24.0,
+     "multiplier": 1.2
+    },
+    "criteria": {
+     "phi_flexure": 0.9,
+     "phi_shear": 0.75,
+     "phi_compression": 0.65,
+     "ecu": 0.003,
+     "transfer_compression": 0.7,
+     "transfer_compression_end": 0.7,
+     "transfer_tension": 6.0,
+     "transfer_tension_end": 6.0,
+     "transfer_supports": "lifts",
+     "service_comp_total": 0.6,
+     "service_comp_sustained": 0.45,
+     "class_u": 7.5,
+     "class_t": 12.0,
+     "fr": 7.5,
+     "defl_total_limit": 240.0,
+     "defl_live_limit": 360.0,
+     "check_shear_within_critical": true,
+     "torsion_cover": 1.0,
+     "torsion_method": "Slender",
+     "dev_area_model": true,
+     "mixed_pull_fse": "proportional",
+     "shear_d_hogging": "eriksson",
+     "torsion_over_tnmax": "eriksson",
+     "vci_mcre": "eriksson",
+     "vci_vi": "eriksson",
+     "live_defl_cracked": "bilinear",
+     "camber_lt": "final",
+     "lt_iteration": "eriksson",
+     "cracked_prestress": "eriksson",
+     "hogging_defl_icr": "eriksson",
+     "crack_control_bars": "any",
+     "crack_control_cover": "nearest",
+     "crack_spacing_negative": "eriksson",
+     "comp_zone_steel": "eriksson",
+     "strand_curve": "eriksson",
+     "phi_dev_transition": "interpolate",
+     "phi_dev_weight": "area",
+     "bar_cover": "section",
+     "bar_dev_compression": "eriksson",
+     "deflection_integration": "stations",
+     "live_defl_cases": "L",
+     "total_defl_dead": "combination",
+     "lambda_rules": "eriksson",
+     "per_foot_width": "topping",
+     "stirrup_credit": "eriksson",
+     "service_class_fibre": "any",
+     "slender_flexure_region": "eriksson",
+     "drape_slope_tie": "fraction",
+     "vp_sign": "magnitude",
+     "debond_point_test": "fraction",
+     "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
+     "torsion_xxy": 0.0,
+     "torsion_xxy_split": "eriksson",
+     "torsion_xxy_ledges": null,
+     "topping_strands": "inplace",
+     "torsion_support_location": 12.0,
+     "torsion_support_spacing": 72.0,
+     "strand_dev_multiplier": 1.0,
+     "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
+     "mild_dev_multiplier": 1.0,
+     "hs_demand": "total",
+     "hs_method": "ACI",
+     "hs_mue": false,
+     "hs_fc": "precast",
+     "losses": {
+      "method": "PCI",
+      "humidity": 70.0,
+      "time_release_hr": 8.0,
+      "time_erection_hr": 720.0,
+      "manual_initial": 0.15,
+      "manual_final": 0.08,
+      "Kes": 1.0,
+      "Kcir": 0.9,
+      "Kcr": 2.0,
+      "Ksh": 1.0,
+      "Kcr_initial": null,
+      "relaxation_pull": "average",
+      "live_regain": false,
+      "early_relaxation": "eriksson",
+      "relaxation_constants": "eriksson",
+      "handling_losses": "release"
+     },
+     "deflection": {
+      "erection_camber": 1.8,
+      "erection_sw": 1.85,
+      "inplace_camber": 2.45,
+      "inplace_camber_topped": 2.2,
+      "inplace_sw": 2.7,
+      "inplace_sw_topped": 2.4,
+      "inplace_topping": 2.3,
+      "inplace_dl": 3.0
+     },
+     "service_combos": [
+      {
+       "label": "1.0D",
+       "factors": {
+        "D": 1.0
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 1.0L",
+       "factors": {
+        "D": 1.0,
+        "L": 1.0
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 1.0R",
+       "factors": {
+        "D": 1.0,
+        "Lr": 1.0,
+        "R": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.75R",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 0.6W",
+       "factors": {
+        "D": 1.0,
+        "W": 0.6
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.7E",
+       "factors": {
+        "D": 1.0,
+        "E": 0.7
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.45W + 0.75R",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "W": 0.44999999999999996
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.525E + 0.75R",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "E": 0.5249999999999999
+       },
+       "include": false
+      },
+      {
+       "label": "0.6D + 0.6W",
+       "factors": {
+        "D": 0.6,
+        "W": 0.6
+       },
+       "include": false
+      },
+      {
+       "label": "0.6D + 0.7E",
+       "factors": {
+        "D": 0.6,
+        "E": 0.7
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.6W (suction)",
+       "factors": {
+        "D": 1.0,
+        "Ws": 0.6
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.45W + 0.75R (suction)",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "Ws": 0.44999999999999996
+       },
+       "include": false
+      },
+      {
+       "label": "0.6D + 0.6W (suction)",
+       "factors": {
+        "D": 0.6,
+        "Ws": 0.6
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.7E (-E)",
+       "factors": {
+        "D": 1.0,
+        "E": -0.7
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.525E + 0.75R (-E)",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "E": -0.5249999999999999
+       },
+       "include": false
+      },
+      {
+       "label": "0.6D + 0.7E (-E)",
+       "factors": {
+        "D": 0.6,
+        "E": -0.7
+       },
+       "include": false
+      }
+     ],
+     "strength_combos": [
+      {
+       "label": "1.4D",
+       "factors": {
+        "D": 1.4
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 1.6L + 0.5R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.6,
+        "Lr": 0.5,
+        "R": 0.5
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 1.0L + 1.6R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 1.6,
+        "R": 1.6
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 0.5W + 1.6R",
+       "factors": {
+        "D": 1.2,
+        "Lr": 1.6,
+        "R": 1.6,
+        "W": 0.5
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0W + 0.5R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.5,
+        "R": 0.5,
+        "W": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0E + 0.2R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.2,
+        "R": 0.2,
+        "E": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "0.9D + 1.0W",
+       "factors": {
+        "D": 0.9,
+        "W": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "0.9D + 1.0E",
+       "factors": {
+        "D": 0.9,
+        "E": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 0.5W + 1.6R (suction)",
+       "factors": {
+        "D": 1.2,
+        "Lr": 1.6,
+        "R": 1.6,
+        "Ws": 0.5
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0W + 0.5R (suction)",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.5,
+        "R": 0.5,
+        "Ws": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "0.9D + 1.0W (suction)",
+       "factors": {
+        "D": 0.9,
+        "Ws": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0E + 0.2R (-E)",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.2,
+        "R": 0.2,
+        "E": -1.0
+       },
+       "include": false
+      },
+      {
+       "label": "0.9D + 1.0E (-E)",
+       "factors": {
+        "D": 0.9,
+        "E": -1.0
+       },
+       "include": false
+      }
+     ]
+    },
+    "analysis_points": [
+     {
+      "x_ft": 6.841667
+     },
+     {
+      "x_ft": 19.508333
+     },
+     {
+      "x_ft": 38.6475
+     },
+     {
+      "x_ft": 51.314167
+     }
+    ],
+    "extras": {
+     "bearing": {
+      "start": {
+       "length_in": 5.0,
+       "width_in": 15.5
+      },
+      "end": {
+       "length_in": 5.0,
+       "width_in": 15.5
+      },
+      "bearing_points": 1,
+      "friction_coeff": 1.4,
+      "nu_vu": 0.2,
+      "a1_a2": 1.0,
+      "concrete_type": "normalweight",
+      "fy_ksi": 60.0,
+      "override_cr": false,
+      "cr": 0.0,
+      "ld_in": 21.0,
+      "mu_e_max": 3.4,
+      "phi_bearing": 0.65,
+      "phi_shear_friction": 0.75,
+      "vs_roof_always": true,
+      "vs_as_loaded": true
+     }
+    }
+   },
+   "geom": {
+    "describe": "Spandrel: wall 8 in x 76 in, ledge 8 x 14 in (right)",
+    "height": 76.0,
+    "kind": "spandrel",
+    "xmin": 0.0,
+    "xmax": 16.0,
+    "ymin": 0.0,
+    "ymax": 76.0,
+    "H": 76.0,
+    "area": 720.0,
+    "perimeter": 184.0,
+    "n_solid_pts": [
+     6
+    ],
+    "n_voids": 0,
+    "n_shear": 1,
+    "band": [
+     303.99999999999994,
+     10396.799999999997
+    ],
+    "shear_area_above": 364.79999999999995,
+    "halfplane": [
+     298.10526315789474,
+     4.045197740112995,
+     57.36128456735059
+    ],
+    "props": {
+     "A": 720.0,
+     "yb": 33.17777777777778,
+     "I": 385369.2444444444,
+     "H": 76.0,
+     "Sb": 11615.281982585399,
+     "St": 8999.281785158277,
+     "yt": 42.82222222222222
+    },
+    "props_unsym": {
+     "A": 720.0,
+     "yb": 33.17777777777778,
+     "I": 329759.0339275446,
+     "H": 76.0,
+     "Sb": 7229.679648003632,
+     "St": 6681.319367579723,
+     "yt": 42.82222222222222,
+     "u": {
+      "A": 720.0,
+      "xc": 5.2444444444444445,
+      "yc": 33.17777777777778,
+      "Izz": 385369.2444444444,
+      "Iyy": 9892.977777777778,
+      "Izy": -23455.288888888885,
+      "D": 3262298794.666667,
+      "sigma": [
+       68.43263620135886,
+       9.420225619641485,
+       -11.821568098865846,
+       17.684637191992845,
+       -76.38616356139678,
+       -46.87995827053809
+      ],
+      "curv": 3.7934586420432536e-07
+     }
+    },
+    "topping_polys": [],
+    "props_transformed": {
+     "A": 730.3716915489413,
+     "yb": 33.04271461490665,
+     "I": 393558.37450364686,
+     "H": 76.0,
+     "Sb": 11910.594486268383,
+     "St": 9161.621154027018,
+     "yt": 42.95728538509335
+    },
+    "props_transformed_unsym": {
+     "A": 730.3716915489413,
+     "yb": 33.04271461490665,
+     "I": 337400.697862113,
+     "H": 76.0,
+     "Sb": 7425.2607847760955,
+     "St": 6823.164945193749,
+     "yt": 42.95728538509335,
+     "u": {
+      "A": 730.3716915489413,
+      "xc": 5.250440239057889,
+      "yc": 33.04271461490665,
+      "Izz": 393558.37450364686,
+      "Iyy": 10073.424076016458,
+      "Izy": -23784.450633428,
+      "D": 3398780313.108964,
+      "sigma": [
+       66.61831754098071,
+       9.168928203007958,
+       -11.591402216476457,
+       17.13329245250992,
+       -74.80531369092105,
+       -46.08061902193469
+      ],
+      "curv": 3.707469427377514e-07
+     }
+    },
+    "strand_y_at": [
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "statics": {
+    "total": [
+     26592.0,
+     8953344.0
+    ],
+    "reactions": [
+     13784.707371103419,
+     12807.292628896581
+    ],
+    "vm": [
+     [
+      -2.4000000000000003e-08,
+      1.2000000000000001e-17,
+      -0.0,
+      -0.0
+     ],
+     [
+      13698.30737107942,
+      -155.52000000000004,
+      -86.399999976,
+      -155.52000000000004
+     ],
+     [
+      8978.70737106442,
+      2034398.380262643,
+      8978.707371142418,
+      2034398.380262643
+     ],
+     [
+      4088.7073710594195,
+      2499920.8225288484,
+      6488.707371147419,
+      2499920.8225288484
+     ],
+     [
+      -1791.2926289505795,
+      2637765.7070612586,
+      -1791.2926288425824,
+      2649765.7070612577
+     ],
+     [
+      -9351.29262892058,
+      1265886.4992195955,
+      -9351.292628872581,
+      1265886.4992195973
+     ],
+     [
+      0.0,
+      -1.57160684466362e-09,
+      2.399974619038403e-08,
+      2.9103830456733704e-10
+     ]
+    ],
+    "defl_mid": -0.3206829833919753,
+    "defl_pts": [
+     0.0053883145636535665,
+     -0.3206829833919753,
+     0.0367879731561469
+    ]
+   },
+   "fibre": {
+    "n_fibres": 304,
+    "Htot": 76.0,
+    "M200000": {
+     "kappa": 1.0821780905233882e-07,
+     "eps0": -4.648743307213522e-06,
+     "fs": [
+      150097.42186231713,
+      150097.42186231713,
+      150091.1452293921,
+      150091.1452293921,
+      150066.03869769195,
+      150066.03869769195,
+      149968.7508873539,
+      149968.7508873539,
+      149871.46307701585,
+      149871.46307701585,
+      150097.42186231713,
+      150066.03869769195
+     ],
+     "bars": [],
+     "props": [
+      730.3716915489413,
+      33.04271461490665,
+      393554.62450364686
+     ]
+    },
+    "M3000000": {
+     "kappa": -0.00019200804033160315,
+     "eps0": 0.01406223862606442,
+     "fs": [
+      145755.66560424783,
+      145755.66560424783,
+      156892.1319434808,
+      156892.1319434808,
+      201437.99730041274,
+      201437.99730041274,
+      374053.22555852396,
+      374053.22555852396,
+      546668.4538166352,
+      546668.4538166352,
+      145755.66560424783,
+      201437.99730041274
+     ],
+     "bars": [],
+     "props": [
+      67.87469154894185,
+      5.744252500612196,
+      13586.307228052228
+     ]
+    }
+   },
+   "validate": [
+    "torsion from eccentric loads is checked; ledge (hanger / punching) design is not modelled",
+    "release limits away from the member ends (0.7 f'ci, 6 sqrt(f'ci)) exceed ACI 318-14 Table 24.5.3 (0.60 f'ci, 3 sqrt(f'ci))"
+   ],
+   "roundtrip": true
+  },
+  {
    "name": "T-Spandrel horizontal moment.ebf",
    "kind": "ebf",
    "path": "verification/cases/T-Spandrel horizontal moment.ebf",
@@ -169632,6 +173001,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -169758,6 +173128,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -170560,6 +173931,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -170686,6 +174058,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -171510,6 +174883,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -171663,6 +175037,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -172493,6 +175868,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -172625,6 +176001,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -173449,6 +176826,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -173575,6 +176953,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -174394,6 +177773,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -174520,6 +177900,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -175347,6 +178728,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -175473,6 +178855,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -176274,6 +179657,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -176400,6 +179784,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -177201,6 +180586,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -177327,6 +180713,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -178128,6 +181515,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -178254,6 +181642,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -179055,6 +182444,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -179181,6 +182571,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -179982,6 +183373,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -180108,6 +183500,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -180909,6 +184302,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -181035,6 +184429,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -181836,6 +185231,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -181983,6 +185379,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -182790,6 +186187,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -182937,6 +186335,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -183594,6 +186993,1030 @@
    "roundtrip": true
   },
   {
+   "name": "T-Spandrel torsion ACI bars fy40 ties fy75.ebf",
+   "kind": "ebf",
+   "path": "verification/cases/T-Spandrel torsion ACI bars fy40 ties fy75.ebf",
+   "warnings": [
+    "torsion from eccentric loads is checked; ledge (hanger / punching) design is not modelled"
+   ],
+   "model": {
+    "name": "T-Spandrel torsion ACI bars fy40 ties fy75",
+    "length_ft": 30.0,
+    "section": {
+     "stem_height": 76.0,
+     "stem_thickness": 8.0,
+     "flange_width": 8.0,
+     "flange_thickness": 14.0,
+     "flange_side": "right",
+     "cast_flat": true,
+     "type": "spandrel"
+    },
+    "concrete": {
+     "fc_psi": 6000.0,
+     "fci_psi": 3500.0,
+     "unit_weight_pcf": 150.0,
+     "Ec_psi": 4695980.0,
+     "Eci_psi": 3586620.0,
+     "lambda": 1.0
+    },
+    "strands": {
+     "fpu_psi": 270000.0,
+     "Eps_psi": 29000000.0,
+     "pull": 0.7,
+     "low_relaxation": true,
+     "list": [
+      {
+       "x_in": 2.0,
+       "y_in": 2.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 2.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 2.0,
+       "y_in": 4.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 4.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 2.0,
+       "y_in": 12.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 12.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 2.0,
+       "y_in": 50.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 50.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 2.0,
+       "y_in": 88.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 88.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 14.0,
+       "y_in": 2.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.11,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 14.0,
+       "y_in": 12.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.11,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      }
+     ]
+    },
+    "bearing": {
+     "start_in": 0.0,
+     "end_in": 0.0,
+     "length_in": 6.0
+    },
+    "roof_as_live": true,
+    "unsymmetric_bending": false,
+    "stirrups": {
+     "fy_psi": 75000.0,
+     "av_in2_per_ft": 0.0,
+     "zones": []
+    },
+    "mild": {
+     "fy_psi": 40000.0,
+     "Es_psi": 29000000.0,
+     "mesh_fy_psi": 60000.0,
+     "bars": [
+      {
+       "x_in": 2.0,
+       "y_in": 3.0,
+       "area_in2": 1.0,
+       "diameter_in": 1.128,
+       "start_ft": 0.16666666666666666,
+       "end_ft": 29.833333333333332,
+       "start_anchor": "straight",
+       "end_anchor": "straight"
+      },
+      {
+       "x_in": 14.0,
+       "y_in": 3.0,
+       "area_in2": 1.0,
+       "diameter_in": 1.128,
+       "start_ft": 0.16666666666666666,
+       "end_ft": 29.833333333333332,
+       "start_anchor": "straight",
+       "end_anchor": "straight"
+      },
+      {
+       "x_in": 2.0,
+       "y_in": 6.0,
+       "area_in2": 1.0,
+       "diameter_in": 1.128,
+       "start_ft": 0.16666666666666666,
+       "end_ft": 29.833333333333332,
+       "start_anchor": "straight",
+       "end_anchor": "straight"
+      },
+      {
+       "x_in": 14.0,
+       "y_in": 6.0,
+       "area_in2": 1.0,
+       "diameter_in": 1.128,
+       "start_ft": 0.16666666666666666,
+       "end_ft": 29.833333333333332,
+       "start_anchor": "straight",
+       "end_anchor": "straight"
+      },
+      {
+       "x_in": 2.0,
+       "y_in": 9.0,
+       "area_in2": 1.0,
+       "diameter_in": 1.128,
+       "start_ft": 5.0,
+       "end_ft": 25.0,
+       "start_anchor": "straight",
+       "end_anchor": "straight"
+      },
+      {
+       "x_in": 14.0,
+       "y_in": 9.0,
+       "area_in2": 1.0,
+       "diameter_in": 1.128,
+       "start_ft": 5.0,
+       "end_ft": 25.0,
+       "start_anchor": "straight",
+       "end_anchor": "straight"
+      }
+     ],
+     "groups": [],
+     "mesh": [],
+     "wires": []
+    },
+    "loads": {
+     "lines": [],
+     "points": [
+      {
+       "x_ft": 2.5,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      },
+      {
+       "x_ft": 7.5,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      },
+      {
+       "x_ft": 12.5,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      },
+      {
+       "x_ft": 17.5,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      },
+      {
+       "x_ft": 22.5,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      },
+      {
+       "x_ft": 27.5,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      }
+     ],
+     "moments": []
+    },
+    "pattern_live": false,
+    "source": "ebf",
+    "stripping": {
+     "include": true,
+     "left_in": 72.0,
+     "right_in": 72.0,
+     "multiplier": 1.4
+    },
+    "transportation": {
+     "include": false,
+     "left_in": 24.0,
+     "right_in": 24.0,
+     "multiplier": 1.5
+    },
+    "erection": {
+     "include": false,
+     "left_in": 24.0,
+     "right_in": 24.0,
+     "multiplier": 1.2
+    },
+    "criteria": {
+     "phi_flexure": 0.9,
+     "phi_shear": 0.75,
+     "phi_compression": 0.65,
+     "ecu": 0.003,
+     "transfer_compression": 0.7,
+     "transfer_compression_end": 0.7,
+     "transfer_tension": 6.0,
+     "transfer_tension_end": 6.0,
+     "transfer_supports": "lifts",
+     "service_comp_total": 0.6,
+     "service_comp_sustained": 0.45,
+     "class_u": 7.5,
+     "class_t": 12.0,
+     "fr": 7.5,
+     "defl_total_limit": 240.0,
+     "defl_live_limit": 360.0,
+     "check_shear_within_critical": true,
+     "torsion_cover": 1.0,
+     "torsion_method": "ACI",
+     "dev_area_model": true,
+     "mixed_pull_fse": "proportional",
+     "shear_d_hogging": "eriksson",
+     "torsion_over_tnmax": "eriksson",
+     "vci_mcre": "eriksson",
+     "vci_vi": "eriksson",
+     "live_defl_cracked": "bilinear",
+     "camber_lt": "final",
+     "lt_iteration": "eriksson",
+     "cracked_prestress": "eriksson",
+     "hogging_defl_icr": "eriksson",
+     "crack_control_bars": "any",
+     "crack_control_cover": "nearest",
+     "crack_spacing_negative": "eriksson",
+     "comp_zone_steel": "eriksson",
+     "strand_curve": "eriksson",
+     "phi_dev_transition": "interpolate",
+     "phi_dev_weight": "area",
+     "bar_cover": "section",
+     "bar_dev_compression": "eriksson",
+     "deflection_integration": "stations",
+     "live_defl_cases": "L",
+     "total_defl_dead": "combination",
+     "lambda_rules": "eriksson",
+     "per_foot_width": "topping",
+     "stirrup_credit": "eriksson",
+     "service_class_fibre": "any",
+     "slender_flexure_region": "eriksson",
+     "drape_slope_tie": "fraction",
+     "vp_sign": "magnitude",
+     "debond_point_test": "fraction",
+     "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
+     "torsion_xxy": 0.0,
+     "torsion_xxy_split": "eriksson",
+     "torsion_xxy_ledges": null,
+     "topping_strands": "inplace",
+     "torsion_support_location": 12.0,
+     "torsion_support_spacing": 72.0,
+     "strand_dev_multiplier": 1.0,
+     "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
+     "mild_dev_multiplier": 1.0,
+     "hs_demand": "total",
+     "hs_method": "ACI",
+     "hs_mue": false,
+     "hs_fc": "precast",
+     "losses": {
+      "method": "PCI",
+      "humidity": 70.0,
+      "time_release_hr": 8.0,
+      "time_erection_hr": 720.0,
+      "manual_initial": 0.15,
+      "manual_final": 0.08,
+      "Kes": 1.0,
+      "Kcir": 0.9,
+      "Kcr": 2.0,
+      "Ksh": 1.0,
+      "Kcr_initial": null,
+      "relaxation_pull": "average",
+      "live_regain": false,
+      "early_relaxation": "eriksson",
+      "relaxation_constants": "eriksson",
+      "handling_losses": "release"
+     },
+     "deflection": {
+      "erection_camber": 1.8,
+      "erection_sw": 1.85,
+      "inplace_camber": 2.45,
+      "inplace_camber_topped": 2.2,
+      "inplace_sw": 2.7,
+      "inplace_sw_topped": 2.4,
+      "inplace_topping": 2.3,
+      "inplace_dl": 3.0
+     },
+     "service_combos": [
+      {
+       "label": "1.0D",
+       "factors": {
+        "D": 1.0
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 1.0L",
+       "factors": {
+        "D": 1.0,
+        "L": 1.0
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 1.0R",
+       "factors": {
+        "D": 1.0,
+        "Lr": 1.0,
+        "R": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.75R",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 0.6W",
+       "factors": {
+        "D": 1.0,
+        "W": 0.6
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.7E",
+       "factors": {
+        "D": 1.0,
+        "E": 0.7
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.45W + 0.75R",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "W": 0.44999999999999996
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.525E + 0.75R",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "E": 0.5249999999999999
+       },
+       "include": false
+      },
+      {
+       "label": "0.6D + 0.6W",
+       "factors": {
+        "D": 0.6,
+        "W": 0.6
+       },
+       "include": false
+      },
+      {
+       "label": "0.6D + 0.7E",
+       "factors": {
+        "D": 0.6,
+        "E": 0.7
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.6W (suction)",
+       "factors": {
+        "D": 1.0,
+        "Ws": 0.6
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.45W + 0.75R (suction)",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "Ws": 0.44999999999999996
+       },
+       "include": false
+      },
+      {
+       "label": "0.6D + 0.6W (suction)",
+       "factors": {
+        "D": 0.6,
+        "Ws": 0.6
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.7E (-E)",
+       "factors": {
+        "D": 1.0,
+        "E": -0.7
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.525E + 0.75R (-E)",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "E": -0.5249999999999999
+       },
+       "include": false
+      },
+      {
+       "label": "0.6D + 0.7E (-E)",
+       "factors": {
+        "D": 0.6,
+        "E": -0.7
+       },
+       "include": false
+      }
+     ],
+     "strength_combos": [
+      {
+       "label": "1.4D",
+       "factors": {
+        "D": 1.4
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 1.6L + 0.5R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.6,
+        "Lr": 0.5,
+        "R": 0.5
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 1.0L + 1.6R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 1.6,
+        "R": 1.6
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 0.5W + 1.6R",
+       "factors": {
+        "D": 1.2,
+        "Lr": 1.6,
+        "R": 1.6,
+        "W": 0.5
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0W + 0.5R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.5,
+        "R": 0.5,
+        "W": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0E + 0.2R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.2,
+        "R": 0.2,
+        "E": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "0.9D + 1.0W",
+       "factors": {
+        "D": 0.9,
+        "W": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "0.9D + 1.0E",
+       "factors": {
+        "D": 0.9,
+        "E": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 0.5W + 1.6R (suction)",
+       "factors": {
+        "D": 1.2,
+        "Lr": 1.6,
+        "R": 1.6,
+        "Ws": 0.5
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0W + 0.5R (suction)",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.5,
+        "R": 0.5,
+        "Ws": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "0.9D + 1.0W (suction)",
+       "factors": {
+        "D": 0.9,
+        "Ws": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0E + 0.2R (-E)",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.2,
+        "R": 0.2,
+        "E": -1.0
+       },
+       "include": false
+      },
+      {
+       "label": "0.9D + 1.0E (-E)",
+       "factors": {
+        "D": 0.9,
+        "E": -1.0
+       },
+       "include": false
+      }
+     ]
+    },
+    "analysis_points": [
+     {
+      "x_ft": 0.083333
+     },
+     {
+      "x_ft": 4.958333
+     },
+     {
+      "x_ft": 5.041667
+     },
+     {
+      "x_ft": 10.0
+     },
+     {
+      "x_ft": 24.958333
+     },
+     {
+      "x_ft": 25.041667
+     }
+    ],
+    "extras": {
+     "bearing": {
+      "start": {
+       "length_in": 6.0,
+       "width_in": 15.5
+      },
+      "end": {
+       "length_in": 6.0,
+       "width_in": 15.5
+      },
+      "bearing_points": 1,
+      "friction_coeff": 1.4,
+      "nu_vu": 0.2,
+      "a1_a2": 1.0,
+      "concrete_type": "normalweight",
+      "fy_ksi": 40.0,
+      "override_cr": false,
+      "cr": 0.0,
+      "ld_in": 21.0,
+      "mu_e_max": 3.4,
+      "phi_bearing": 0.65,
+      "phi_shear_friction": 0.75,
+      "vs_roof_always": true,
+      "vs_as_loaded": true
+     }
+    }
+   },
+   "geom": {
+    "describe": "Spandrel: wall 8 in x 90 in, ledge 8 x 14 in (right)",
+    "height": 90.0,
+    "kind": "spandrel",
+    "xmin": 0.0,
+    "xmax": 16.0,
+    "ymin": 0.0,
+    "ymax": 90.0,
+    "H": 90.0,
+    "area": 832.0,
+    "perimeter": 212.0,
+    "n_solid_pts": [
+     6
+    ],
+    "n_voids": 0,
+    "n_shear": 1,
+    "band": [
+     359.99999999999994,
+     14579.999999999998
+    ],
+    "shear_area_above": 432.0,
+    "halfplane": [
+     351.1578947368421,
+     4.038369304556356,
+     68.04657326770163
+    ],
+    "props": {
+     "A": 832.0,
+     "yb": 39.88461538461539,
+     "I": 627786.2564102563,
+     "H": 90.0,
+     "Sb": 15740.060430729663,
+     "St": 12526.817088769503,
+     "yt": 50.11538461538461
+    },
+    "props_unsym": {
+     "A": 832.0,
+     "yb": 39.88461538461539,
+     "I": 546195.0828706557,
+     "H": 90.0,
+     "Sb": 10125.365720515687,
+     "St": 9383.22377894119,
+     "yt": 50.11538461538461,
+     "u": {
+      "A": 832.0,
+      "xc": 5.076923076923077,
+      "yc": 39.88461538461539,
+      "Izz": 627786.2564102563,
+      "Iyy": 10640.410256410258,
+      "Izy": -29464.615384615405,
+      "D": 5811739761.777776,
+      "sigma": [
+       48.79698814661252,
+       6.828752429956154,
+       -6.0049240021490995,
+       14.979193856179084,
+       -54.68933534667799,
+       -33.70521748834981
+      ],
+      "curv": 2.2920799715260314e-07
+     }
+    },
+    "topping_polys": [],
+    "props_transformed": {
+     "A": 873.4246602583482,
+     "yb": 38.5288893599388,
+     "I": 674163.5552182344,
+     "H": 90.0,
+     "Sb": 17497.61195865692,
+     "St": 13097.901848916328,
+     "yt": 51.4711106400612
+    },
+    "props_transformed_unsym": {
+     "A": 873.4246602583482,
+     "yb": 38.5288893599388,
+     "I": 585754.3475186911,
+     "H": 90.0,
+     "Sb": 11157.826694623704,
+     "St": 9920.83960371567,
+     "yt": 51.4711106400612,
+     "u": {
+      "A": 873.4246602583482,
+      "xc": 5.187850623672937,
+      "yc": 38.5288893599388,
+      "Izz": 674163.5552182344,
+      "Iyy": 12195.128858271943,
+      "Izy": -32835.372392492514,
+      "D": 7143349747.283442,
+      "sigma": [
+       44.219888156182165,
+       6.220170206853506,
+       -5.745128074296034,
+       13.254730900368298,
+       -51.69974548301491,
+       -32.69988650835059
+      ],
+      "curv": 2.1369559659787013e-07
+     }
+    },
+    "strand_y_at": [
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "statics": {
+    "total": [
+     14496.0,
+     2382336.0
+    ],
+    "reactions": [
+     7911.733333333334,
+     6584.266666666666
+    ],
+    "vm": [
+     [
+      7911.733333309334,
+      1.2000000000000001e-17,
+      -0.0,
+      -0.0
+     ],
+     [
+      7911.733333309334,
+      1.2000000000000001e-17,
+      -0.0,
+      -0.0
+     ],
+     [
+      5508.7333332943335,
+      612750.0,
+      5508.733333372334,
+      612750.0
+     ],
+     [
+      1863.733333289334,
+      759712.0000000001,
+      4263.733333377333,
+      759712.0
+     ],
+     [
+      -1076.2666667206668,
+      774336.0,
+      -1076.266666612666,
+      786336.0
+     ],
+     [
+      -4856.266666690666,
+      411859.2000000002,
+      -4856.266666642667,
+      411859.2000000002
+     ],
+     [
+      0.0,
+      0.0,
+      -6584.266666642667,
+      0.0
+     ]
+    ],
+    "defl_mid": -0.025760372579154676,
+    "defl_pts": [
+     0.0,
+     -0.025760372579154676,
+     0.0
+    ]
+   },
+   "fibre": {
+    "n_fibres": 360,
+    "Htot": 90.0,
+    "M200000": {
+     "kappa": 6.317442204088635e-08,
+     "eps0": -3.2516576664876768e-06,
+     "fs": [
+      150066.9230527202,
+      150066.9230527202,
+      150063.25893624182,
+      150063.25893624182,
+      150048.60247032833,
+      150048.60247032833,
+      149978.9842572393,
+      149978.9842572393,
+      149909.36604415023,
+      149909.36604415023,
+      150066.9230527202,
+      150048.60247032833
+     ],
+     "bars": [
+      65.09099448101364,
+      65.09099448101364,
+      59.59481976345651,
+      59.59481976345651,
+      54.09864504589941,
+      54.09864504589941
+     ],
+     "props": [
+      873.4246602583482,
+      38.5288893599388,
+      674159.2218849012
+     ]
+    },
+    "M3000000": {
+     "kappa": -0.00029486338418514705,
+     "eps0": 0.02545631480654335,
+     "fs": [
+      135741.77294926188,
+      135741.77294926188,
+      152843.8492320004,
+      152843.8492320004,
+      221252.1543629545,
+      221252.1543629545,
+      546191.6037349866,
+      546191.6037349866,
+      871131.0531070187,
+      871131.0531070187,
+      135741.77294926188,
+      221252.1543629545
+     ],
+     "bars": [
+      -5707.188909368804,
+      -5707.188909368804,
+      19945.925514739,
+      19945.925514739,
+      45599.039938846705,
+      45599.039938846705
+     ],
+     "props": [
+      114.59366025834859,
+      6.062168690395917,
+      19348.968000748384
+     ]
+    }
+   },
+   "validate": [
+    "torsion from eccentric loads is checked; ledge (hanger / punching) design is not modelled",
+    "release limits away from the member ends (0.7 f'ci, 6 sqrt(f'ci)) exceed ACI 318-14 Table 24.5.3 (0.60 f'ci, 3 sqrt(f'ci))"
+   ],
+   "roundtrip": true
+  },
+  {
    "name": "T-Spandrel torsion ACI.ebf",
    "kind": "ebf",
    "path": "verification/cases/T-Spandrel torsion ACI.ebf",
@@ -183744,6 +188167,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -183870,6 +188294,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -184671,6 +189096,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -184797,6 +189223,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -185598,6 +190025,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -185724,6 +190152,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -186525,6 +190954,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -186651,6 +191081,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -187381,6 +191812,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": true,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -187478,6 +191910,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -188428,6 +192861,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -188556,6 +192990,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -189640,6 +194075,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -189768,6 +194204,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -190838,6 +195275,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -190966,6 +195404,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -191840,6 +196279,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -191949,6 +196389,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -192823,6 +197264,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -192932,6 +197374,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -193927,6 +198370,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -194055,6 +198499,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": null,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -195082,6 +199527,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -195201,6 +199647,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 18392.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -196079,6 +200526,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -196205,6 +200653,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -196938,6 +201387,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": true,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -197035,6 +201485,7 @@
      "vp_sign": "magnitude",
      "debond_point_test": "fraction",
      "vs_cap": "eriksson",
+     "shear_fy_limit": "eriksson",
      "torsion_xxy": 0.0,
      "torsion_xxy_split": "eriksson",
      "torsion_xxy_ledges": null,
@@ -197921,6 +202372,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -198010,6 +202462,7 @@
      "vp_sign": "oppose",
      "debond_point_test": "distance",
      "vs_cap": "cap",
+     "shear_fy_limit": "aci",
      "torsion_xxy": null,
      "torsion_xxy_split": "max",
      "torsion_xxy_ledges": null,
@@ -198275,6 +202728,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -198364,6 +202818,7 @@
      "vp_sign": "oppose",
      "debond_point_test": "distance",
      "vs_cap": "cap",
+     "shear_fy_limit": "aci",
      "torsion_xxy": null,
      "torsion_xxy_split": "max",
      "torsion_xxy_ledges": null,
@@ -198686,6 +203141,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -198782,6 +203238,7 @@
      "vp_sign": "oppose",
      "debond_point_test": "distance",
      "vs_cap": "cap",
+     "shear_fy_limit": "aci",
      "torsion_xxy": null,
      "torsion_xxy_split": "max",
      "torsion_xxy_ledges": null,
@@ -199108,6 +203565,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -199204,6 +203662,7 @@
      "vp_sign": "oppose",
      "debond_point_test": "distance",
      "vs_cap": "cap",
+     "shear_fy_limit": "aci",
      "torsion_xxy": null,
      "torsion_xxy_split": "max",
      "torsion_xxy_ledges": null,
@@ -199503,6 +203962,7 @@
     "roof_as_live": true,
     "unsymmetric_bending": false,
     "stirrups": {
+     "fy_psi": 60000.0,
      "av_in2_per_ft": 0.0,
      "zones": []
     },
@@ -199731,6 +204191,7 @@
      "vp_sign": "oppose",
      "debond_point_test": "distance",
      "vs_cap": "cap",
+     "shear_fy_limit": "aci",
      "torsion_xxy": null,
      "torsion_xxy_split": "max",
      "torsion_xxy_ledges": null,

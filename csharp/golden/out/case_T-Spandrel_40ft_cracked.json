@@ -188,7 +188,7 @@
     "ok": true,
     "required": {
      "Asv/s inside-face web steel (in\u00b2/ft)": 0.6419646560846564,
-     "A\u2113 longitudinal (in\u00b2)": 4.814734920634923
+     "A\u2113 longitudinal (in\u00b2)": 4.8147349206349235
     },
     "stage": null,
     "status": "required",
@@ -3534,7 +3534,7 @@
      "util": 2.642855590258387
     },
     "torsion": {
-     "Al": 4.814734920634923,
+     "Al": 4.8147349206349235,
      "Asv_s": 0.6419646560846564,
      "At_s": 0.6419646560846564,
      "Tmin": 0.0,
@@ -3600,7 +3600,7 @@
      "util": 2.6428555927179507
     },
     "torsion": {
-     "Al": 4.814734920634923,
+     "Al": 4.8147349206349235,
      "Asv_s": 0.6419646560846564,
      "At_s": 0.6419646560846564,
      "Tmin": 0.0,
@@ -3666,7 +3666,7 @@
      "util": 2.753765058798719
     },
     "torsion": {
-     "Al": 4.814734920634923,
+     "Al": 4.8147349206349235,
      "Asv_s": 0.6419646560846564,
      "At_s": 0.6419646560846564,
      "Tmin": 0.0,
@@ -3732,7 +3732,7 @@
      "util": 3.7052906810402013
     },
     "torsion": {
-     "Al": 4.814734920634923,
+     "Al": 4.8147349206349235,
      "Asv_s": 0.6419646560846564,
      "At_s": 0.6419646560846564,
      "Tmin": 0.0,
@@ -3783,7 +3783,7 @@
     "group": null,
     "required": {
      "Asv/s inside-face web steel (in\u00b2/ft)": 0.6419646560846564,
-     "A\u2113 longitudinal (in\u00b2)": 4.814734920634923
+     "A\u2113 longitudinal (in\u00b2)": 4.8147349206349235
     }
    },
    {
@@ -5945,6 +5945,7 @@
     "service_comp_sustained": 0.45,
     "service_comp_total": 0.6,
     "shear_d_hogging": "eriksson",
+    "shear_fy_limit": "eriksson",
     "slender_flexure_region": "eriksson",
     "stirrup_credit": "eriksson",
     "strand_curve": "eriksson",
@@ -6194,6 +6195,7 @@
    "source": "ebf",
    "stirrups": {
     "av_in2_per_ft": 0.0,
+    "fy_psi": 60000.0,
     "zones": []
    },
    "strands": {

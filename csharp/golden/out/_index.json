@@ -600,6 +600,12 @@
   "verdict": "fail"
  },
  {
+  "name": "case_T-L_Beam_36ft_heavy_fy75_ties_fy40",
+  "input": "T-L Beam 36ft heavy fy75 ties fy40.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
   "name": "case_T-L_Beam_36ft_heavy",
   "input": "T-L Beam 36ft heavy.ebf",
   "ok": true,
@@ -876,10 +882,22 @@
   "verdict": "fail"
  },
  {
+  "name": "case_T-Spandrel_end_region_boundary_h76",
+  "input": "T-Spandrel end region boundary h76.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
   "name": "case_T-Spandrel_fc8000_heavy",
   "input": "T-Spandrel fc8000 heavy.ebf",
   "ok": true,
   "verdict": "required"
+ },
+ {
+  "name": "case_T-Spandrel_flexure_region_boundary_h76",
+  "input": "T-Spandrel flexure region boundary h76.ebf",
+  "ok": true,
+  "verdict": "fail"
  },
  {
   "name": "case_T-Spandrel_horizontal_moment",
@@ -968,6 +986,12 @@
  {
   "name": "case_T-Spandrel_top_bars_negative_crack_spacing",
   "input": "T-Spandrel top bars negative crack spacing.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
+  "name": "case_T-Spandrel_torsion_ACI_bars_fy40_ties_fy75",
+  "input": "T-Spandrel torsion ACI bars fy40 ties fy75.ebf",
   "ok": true,
   "verdict": "fail"
  },

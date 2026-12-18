@@ -804,6 +804,18 @@ def pattern_live(p):
     p.StructuralModel.PatternLiveLoads = True
 
 
+def steel_grades(rebar=None, transverse=None):
+    """Yield strengths (psi) of the design criteria's RebarSteel (bars; the torsion longitudinal steel) and
+    TransverseSteel (stirrups, torsion ties; README 43)."""
+    def f(p):
+        dc = p.DesignCriteria
+        if rebar is not None:
+            dc.RebarSteel.Yield = float(rebar)
+        if transverse is not None:
+            dc.TransverseSteel.Yield = float(transverse)
+    return f
+
+
 # discrete locations (in from the left end) for the girder / spandrel variants: transfer zone, near h/2
 # and d from the support, the debond ends (96 in) and their transfer, point loads and odd in-span spots
 GIRDER_36 = (9.0, 17.5, 30.0, 41.0, 66.0, 96.0, 127.0, 150.5, 216.0, 301.0)
@@ -837,6 +849,24 @@ CASES = {
     "T-Spandrel setback pads": ("T-Spandrel.ebf", combine(
         bearings(42.0, 9.0, 8.0, 4.0),
         analysis_points(43.0, 44.0, 45.0, 135.5, 136.5, 257.5, 258.5, 259.5))),
+    # slender spandrel end region boundary (README item 10): Eriksson's distance from a pad is
+    # |x/L - xb/L| L - Lb/2 (xb the bearing location from the left end) against h, strictly. 31 ft, h 76 (stem
+    # 62), start bearing 18 in in (8 in pad), end bearing 12.42 in in (4.6 in pad): 98.0 and 281.28 are exactly
+    # h from the pads' inner edges and Eriksson puts both in the end region (float form 75.99999999999999), the
+    # inch forms x - (location + Lb/2) and (1 - x/L) L - location - Lb/2 exactly h, outside (r5 holdout b3_3)
+    "T-Spandrel end region boundary h76": ("T-Spandrel.ebf", combine(
+        typical_section(StemHeight=62.0), strand_group(1, spacing=31.0),
+        length(372), bearings(18.0, 12.42, 8.0, 4.6),
+        analysis_points(97.5, 98.0, 98.5, 280.78, 281.28, 281.78))),
+    # ... and the flexure region with the same distances: 60 ft, h 76, loads x0.5, start bearing 3.6 in in, end
+    # bearing 25.73 in in (5 in pads). 82.1 and 615.77 are exactly h, 234.1 and 463.77 exactly 3h from the pads'
+    # inner edges: Eriksson has End, Transition, Transition, End (float distances 75.99999999999999,
+    # 227.99999999999997, 227.99999999999997, 75.99999999999996); the r3 forms (x - (location + Lb/2), x/L against
+    # (location + Lb/2 + 3h)/L, (1 - x/L) L - location - Lb/2) put all four on the other side (r5 holdout)
+    "T-Spandrel flexure region boundary h76": ("T-Spandrel.ebf", combine(
+        typical_section(StemHeight=62.0), strand_group(1, spacing=31.0),
+        length(720), bearings(3.6, 25.73, 5.0, 5.0), scale_loads(0.5),
+        analysis_points(82.1, 234.1, 463.77, 615.77))),
     # L beam, 50 ft: start bearing 10 in in (6 in pad), end bearing 30 in in (10 in pad); the overhang carries an
     # eccentric point load, so the span next to each bearing is a topped hogging zone with torsion design
     # (shear d = h + tension depth, Zia-Hsu Bwd capped at bw h; summary Vs req'd at the largest Av/s)
@@ -1384,6 +1414,21 @@ CASES = {
         analysis_points(4.0, 12.0, 25.0, 33.0, 45.0, 60.0, 75.0, 95.0, 130.0, 180.0, 300.0, 340.0))),
     "T-Inverted T 50ft live regain roof": ("T-Inverted T.ebf", combine(
         roof_line_load(0.0, 600.0, 600.0), live_regain, analysis_points(*GIRDER_50))),
+    # steel grades in torsion and shear (README 43), ACI torsion: rebar fy 40 ksi, transverse 75 ksi (used as
+    # entered, ACI's 60 ksi limit not applied: criteria.shear_fy_limit); At/s, Vs and Av,min with fyt 75, Al and
+    # Al,min with fy 40 (fyt / fy), and four #9 bottom bars over the member plus two from 60 to 300 in: As fy 160
+    # kip near the ends gives theta = 37.5 deg (Aps fse >= 0.4 (Aps fpu + As fy)), 240 kip between 45 deg - the
+    # bars present at x, at the rebar grade (with fyt or 60 ksi it would be 45 deg throughout)
+    "T-Spandrel torsion ACI bars fy40 ties fy75": ("T-Spandrel torsion ACI.ebf", combine(
+        steel_grades(rebar=40000.0, transverse=75000.0),
+        lambda p: bars(p, "US_Rebar_9", 2, 2, 3.0, 6.0, 2.0, 2.0, top_datum="Bottom"),
+        lambda p: bars(p, "US_Rebar_9", 1, 2, 9.0, 9.0, 2.0, 2.0, 60.0, 60.0, top_datum="Bottom"),
+        analysis_points(1.0, 59.5, 60.5, 120.0, 299.5, 300.5))),
+    # the same in Zia-Hsu torsion (README 43): rebar fy 75 ksi, transverse 40 ksi on the 36 ft L beam - At/s and
+    # the minimum ties 50 bw/fyt gamma^2 with fyt 40; Al = max(2At (x1+y1)/s, [400 x/fy Tu/(Tu + Vu/3Ct) -
+    # 2At/s](x1+y1)) with fy 75 in 400 x/fy and in the 2At/s floor 50 bw/fy (1 + 12 fpc/f'c), 2At (x1+y1)/s as written
+    "T-L Beam 36ft heavy fy75 ties fy40": ("T-L Beam 36ft heavy.ebf",
+                                           steel_grades(rebar=75000.0, transverse=40000.0)),
 }
 
 

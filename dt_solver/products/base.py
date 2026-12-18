@@ -189,6 +189,9 @@ def materials_section():
         num("strands.Eps_psi", "Strand Eps", "ksi", scale=0.001, min=1e6, default=29e6, advanced=True),
         num("mild.fy_psi", "Rebar fy", "ksi", scale=0.001, min=1, default=60000, advanced=True),
         num("mild.mesh_fy_psi", "Mesh (WWR) fy", "ksi", scale=0.001, min=1, default=60000, advanced=True),
+        num("stirrups.fy_psi", "Stirrup fy", "ksi", "Transverse steel: stirrups, closed torsion ties and "
+            "horizontal-shear ties. Rebar fy is the torsion longitudinal steel's.", scale=0.001, min=1,
+            default=60000, advanced=True),
         num("mild.Es_psi", "Mild steel Es", "ksi", scale=0.001, min=1e6, default=29e6, advanced=True),
     ], keywords=["concrete", "f'c", "f'ci", "unit weight", "Ec", "Eci", "lightweight", "fpu", "Eps"])
 
@@ -476,6 +479,12 @@ def criteria_section():
                              "conservative)")],
                "ACI 318-14 22.5.1.2 / 22.5.10.5.3. Files opened from Eriksson use its rule.", default="cap",
                advanced=True),
+        choice("criteria.shear_fy_limit", "Steel yield strength in shear and torsion design",
+               [("aci", "At most 60 ksi for stirrups, ties and torsion bars (conservative)"),
+                ("eriksson", "The grades as entered, e.g. 75 ksi (Eriksson, not conservative above 60 ksi)")],
+               "ACI 318-14 Table 20.2.2.4(a). Stirrups use the transverse steel grade, the torsion "
+               "longitudinal steel the rebar grade. Files opened from Eriksson use its rule.", default="aci",
+               advanced=True),
         choice("criteria.debond_point_test", "Debonded strand exactly at its debond point",
                [("distance", "In the section from its debond point on (measured in inches)"),
                 ("fraction", "Tested on x/L in floating point, as Eriksson (can leave it out at an end)")],
@@ -508,7 +517,8 @@ def criteria_section():
             show_if={"path": "criteria.torsion_method", "eq": "Slender"}),
         choice("criteria.slender_flexure_region", "Slender spandrel flexure region",
                [("none", "Transition-region design beyond the end regions (conservative)"),
-                ("eriksson", "No torsion steel 3h or more from the bearings (Eriksson, not conservative)")],
+                ("eriksson", "No torsion steel 3h or more from the bearings, an overhang more than h past its "
+                             "bearing out of the end region (Eriksson, not conservative)")],
                "Files opened from Eriksson use its rule.", default="none", advanced=True,
                show_if={"path": "criteria.torsion_method", "eq": "Slender"}),
         boolean("criteria.check_shear_within_critical", "Also check shear between the support and h/2", default=True,

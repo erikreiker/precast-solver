@@ -3033,7 +3033,7 @@
      "util": 0.4946958805595806
     },
     "torsion": {
-     "Al": 0.9229652576807275,
+     "Al": 0.9229652576807276,
      "Asv_s": 0.12306203435743032,
      "At_s": 0.12306203435743032,
      "Tmin": 0.0,
@@ -3099,7 +3099,7 @@
      "util": 0.6102730880906008
     },
     "torsion": {
-     "Al": 0.8025784849397631,
+     "Al": 0.8025784849397632,
      "Asv_s": 0.10701046465863509,
      "At_s": 0.10701046465863509,
      "Tmin": 0.0,
@@ -5840,6 +5840,7 @@
     "service_comp_sustained": 0.45,
     "service_comp_total": 0.6,
     "shear_d_hogging": "eriksson",
+    "shear_fy_limit": "eriksson",
     "slender_flexure_region": "eriksson",
     "stirrup_credit": "eriksson",
     "strand_curve": "eriksson",
@@ -6089,6 +6090,7 @@
    "source": "ebf",
    "stirrups": {
     "av_in2_per_ft": 0.0,
+    "fy_psi": 60000.0,
     "zones": []
    },
    "strands": {

@@ -522,6 +522,17 @@
       },
       {
        "advanced": true,
+       "default": 60000,
+       "help": "Transverse steel: stirrups, closed torsion ties and horizontal-shear ties. Rebar fy is the torsion longitudinal steel's.",
+       "label": "Stirrup fy",
+       "min": 1,
+       "path": "stirrups.fy_psi",
+       "scale": 0.001,
+       "type": "number",
+       "unit": "ksi"
+      },
+      {
+       "advanced": true,
        "default": 29000000.0,
        "help": "",
        "label": "Mild steel Es",
@@ -3611,6 +3622,25 @@
        "advanced": true,
        "choices": [
         [
+         "aci",
+         "At most 60 ksi for stirrups, ties and torsion bars (conservative)"
+        ],
+        [
+         "eriksson",
+         "The grades as entered, e.g. 75 ksi (Eriksson, not conservative above 60 ksi)"
+        ]
+       ],
+       "default": "aci",
+       "help": "ACI 318-14 Table 20.2.2.4(a). Stirrups use the transverse steel grade, the torsion longitudinal steel the rebar grade. Files opened from Eriksson use its rule.",
+       "label": "Steel yield strength in shear and torsion design",
+       "path": "criteria.shear_fy_limit",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
          "distance",
          "In the section from its debond point on (measured in inches)"
         ],
@@ -3767,7 +3797,7 @@
         ],
         [
          "eriksson",
-         "No torsion steel 3h or more from the bearings (Eriksson, not conservative)"
+         "No torsion steel 3h or more from the bearings, an overhang more than h past its bearing out of the end region (Eriksson, not conservative)"
         ]
        ],
        "default": "none",
@@ -4873,6 +4903,17 @@
        "label": "Mesh (WWR) fy",
        "min": 1,
        "path": "mild.mesh_fy_psi",
+       "scale": 0.001,
+       "type": "number",
+       "unit": "ksi"
+      },
+      {
+       "advanced": true,
+       "default": 60000,
+       "help": "Transverse steel: stirrups, closed torsion ties and horizontal-shear ties. Rebar fy is the torsion longitudinal steel's.",
+       "label": "Stirrup fy",
+       "min": 1,
+       "path": "stirrups.fy_psi",
        "scale": 0.001,
        "type": "number",
        "unit": "ksi"
@@ -7182,6 +7223,25 @@
        "advanced": true,
        "choices": [
         [
+         "aci",
+         "At most 60 ksi for stirrups, ties and torsion bars (conservative)"
+        ],
+        [
+         "eriksson",
+         "The grades as entered, e.g. 75 ksi (Eriksson, not conservative above 60 ksi)"
+        ]
+       ],
+       "default": "aci",
+       "help": "ACI 318-14 Table 20.2.2.4(a). Stirrups use the transverse steel grade, the torsion longitudinal steel the rebar grade. Files opened from Eriksson use its rule.",
+       "label": "Steel yield strength in shear and torsion design",
+       "path": "criteria.shear_fy_limit",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
          "distance",
          "In the section from its debond point on (measured in inches)"
         ],
@@ -7338,7 +7398,7 @@
         ],
         [
          "eriksson",
-         "No torsion steel 3h or more from the bearings (Eriksson, not conservative)"
+         "No torsion steel 3h or more from the bearings, an overhang more than h past its bearing out of the end region (Eriksson, not conservative)"
         ]
        ],
        "default": "none",
@@ -8416,6 +8476,17 @@
        "label": "Mesh (WWR) fy",
        "min": 1,
        "path": "mild.mesh_fy_psi",
+       "scale": 0.001,
+       "type": "number",
+       "unit": "ksi"
+      },
+      {
+       "advanced": true,
+       "default": 60000,
+       "help": "Transverse steel: stirrups, closed torsion ties and horizontal-shear ties. Rebar fy is the torsion longitudinal steel's.",
+       "label": "Stirrup fy",
+       "min": 1,
+       "path": "stirrups.fy_psi",
        "scale": 0.001,
        "type": "number",
        "unit": "ksi"
@@ -11370,6 +11441,25 @@
        "advanced": true,
        "choices": [
         [
+         "aci",
+         "At most 60 ksi for stirrups, ties and torsion bars (conservative)"
+        ],
+        [
+         "eriksson",
+         "The grades as entered, e.g. 75 ksi (Eriksson, not conservative above 60 ksi)"
+        ]
+       ],
+       "default": "aci",
+       "help": "ACI 318-14 Table 20.2.2.4(a). Stirrups use the transverse steel grade, the torsion longitudinal steel the rebar grade. Files opened from Eriksson use its rule.",
+       "label": "Steel yield strength in shear and torsion design",
+       "path": "criteria.shear_fy_limit",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
          "distance",
          "In the section from its debond point on (measured in inches)"
         ],
@@ -11526,7 +11616,7 @@
         ],
         [
          "eriksson",
-         "No torsion steel 3h or more from the bearings (Eriksson, not conservative)"
+         "No torsion steel 3h or more from the bearings, an overhang more than h past its bearing out of the end region (Eriksson, not conservative)"
         ]
        ],
        "default": "none",
@@ -12615,6 +12705,17 @@
        "label": "Mesh (WWR) fy",
        "min": 1,
        "path": "mild.mesh_fy_psi",
+       "scale": 0.001,
+       "type": "number",
+       "unit": "ksi"
+      },
+      {
+       "advanced": true,
+       "default": 60000,
+       "help": "Transverse steel: stirrups, closed torsion ties and horizontal-shear ties. Rebar fy is the torsion longitudinal steel's.",
+       "label": "Stirrup fy",
+       "min": 1,
+       "path": "stirrups.fy_psi",
        "scale": 0.001,
        "type": "number",
        "unit": "ksi"
@@ -15567,6 +15668,25 @@
        "advanced": true,
        "choices": [
         [
+         "aci",
+         "At most 60 ksi for stirrups, ties and torsion bars (conservative)"
+        ],
+        [
+         "eriksson",
+         "The grades as entered, e.g. 75 ksi (Eriksson, not conservative above 60 ksi)"
+        ]
+       ],
+       "default": "aci",
+       "help": "ACI 318-14 Table 20.2.2.4(a). Stirrups use the transverse steel grade, the torsion longitudinal steel the rebar grade. Files opened from Eriksson use its rule.",
+       "label": "Steel yield strength in shear and torsion design",
+       "path": "criteria.shear_fy_limit",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
          "distance",
          "In the section from its debond point on (measured in inches)"
         ],
@@ -15723,7 +15843,7 @@
         ],
         [
          "eriksson",
-         "No torsion steel 3h or more from the bearings (Eriksson, not conservative)"
+         "No torsion steel 3h or more from the bearings, an overhang more than h past its bearing out of the end region (Eriksson, not conservative)"
         ]
        ],
        "default": "none",
@@ -16766,6 +16886,17 @@
        "label": "Mesh (WWR) fy",
        "min": 1,
        "path": "mild.mesh_fy_psi",
+       "scale": 0.001,
+       "type": "number",
+       "unit": "ksi"
+      },
+      {
+       "advanced": true,
+       "default": 60000,
+       "help": "Transverse steel: stirrups, closed torsion ties and horizontal-shear ties. Rebar fy is the torsion longitudinal steel's.",
+       "label": "Stirrup fy",
+       "min": 1,
+       "path": "stirrups.fy_psi",
        "scale": 0.001,
        "type": "number",
        "unit": "ksi"
@@ -19000,6 +19131,25 @@
        "advanced": true,
        "choices": [
         [
+         "aci",
+         "At most 60 ksi for stirrups, ties and torsion bars (conservative)"
+        ],
+        [
+         "eriksson",
+         "The grades as entered, e.g. 75 ksi (Eriksson, not conservative above 60 ksi)"
+        ]
+       ],
+       "default": "aci",
+       "help": "ACI 318-14 Table 20.2.2.4(a). Stirrups use the transverse steel grade, the torsion longitudinal steel the rebar grade. Files opened from Eriksson use its rule.",
+       "label": "Steel yield strength in shear and torsion design",
+       "path": "criteria.shear_fy_limit",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
          "distance",
          "In the section from its debond point on (measured in inches)"
         ],
@@ -19156,7 +19306,7 @@
         ],
         [
          "eriksson",
-         "No torsion steel 3h or more from the bearings (Eriksson, not conservative)"
+         "No torsion steel 3h or more from the bearings, an overhang more than h past its bearing out of the end region (Eriksson, not conservative)"
         ]
        ],
        "default": "none",
@@ -20081,6 +20231,17 @@
        "label": "Mesh (WWR) fy",
        "min": 1,
        "path": "mild.mesh_fy_psi",
+       "scale": 0.001,
+       "type": "number",
+       "unit": "ksi"
+      },
+      {
+       "advanced": true,
+       "default": 60000,
+       "help": "Transverse steel: stirrups, closed torsion ties and horizontal-shear ties. Rebar fy is the torsion longitudinal steel's.",
+       "label": "Stirrup fy",
+       "min": 1,
+       "path": "stirrups.fy_psi",
        "scale": 0.001,
        "type": "number",
        "unit": "ksi"
@@ -23177,6 +23338,25 @@
        "advanced": true,
        "choices": [
         [
+         "aci",
+         "At most 60 ksi for stirrups, ties and torsion bars (conservative)"
+        ],
+        [
+         "eriksson",
+         "The grades as entered, e.g. 75 ksi (Eriksson, not conservative above 60 ksi)"
+        ]
+       ],
+       "default": "aci",
+       "help": "ACI 318-14 Table 20.2.2.4(a). Stirrups use the transverse steel grade, the torsion longitudinal steel the rebar grade. Files opened from Eriksson use its rule.",
+       "label": "Steel yield strength in shear and torsion design",
+       "path": "criteria.shear_fy_limit",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
          "distance",
          "In the section from its debond point on (measured in inches)"
         ],
@@ -23333,7 +23513,7 @@
         ],
         [
          "eriksson",
-         "No torsion steel 3h or more from the bearings (Eriksson, not conservative)"
+         "No torsion steel 3h or more from the bearings, an overhang more than h past its bearing out of the end region (Eriksson, not conservative)"
         ]
        ],
        "default": "none",
@@ -24285,6 +24465,17 @@
        "label": "Mesh (WWR) fy",
        "min": 1,
        "path": "mild.mesh_fy_psi",
+       "scale": 0.001,
+       "type": "number",
+       "unit": "ksi"
+      },
+      {
+       "advanced": true,
+       "default": 60000,
+       "help": "Transverse steel: stirrups, closed torsion ties and horizontal-shear ties. Rebar fy is the torsion longitudinal steel's.",
+       "label": "Stirrup fy",
+       "min": 1,
+       "path": "stirrups.fy_psi",
        "scale": 0.001,
        "type": "number",
        "unit": "ksi"
@@ -26683,6 +26874,25 @@
        "advanced": true,
        "choices": [
         [
+         "aci",
+         "At most 60 ksi for stirrups, ties and torsion bars (conservative)"
+        ],
+        [
+         "eriksson",
+         "The grades as entered, e.g. 75 ksi (Eriksson, not conservative above 60 ksi)"
+        ]
+       ],
+       "default": "aci",
+       "help": "ACI 318-14 Table 20.2.2.4(a). Stirrups use the transverse steel grade, the torsion longitudinal steel the rebar grade. Files opened from Eriksson use its rule.",
+       "label": "Steel yield strength in shear and torsion design",
+       "path": "criteria.shear_fy_limit",
+       "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "choices": [
+        [
          "distance",
          "In the section from its debond point on (measured in inches)"
         ],
@@ -26839,7 +27049,7 @@
         ],
         [
          "eriksson",
-         "No torsion steel 3h or more from the bearings (Eriksson, not conservative)"
+         "No torsion steel 3h or more from the bearings, an overhang more than h past its bearing out of the end region (Eriksson, not conservative)"
         ]
        ],
        "default": "none",
@@ -27663,6 +27873,7 @@
     "service_comp_sustained": 0.45,
     "service_comp_total": 0.6,
     "shear_d_hogging": "conservative",
+    "shear_fy_limit": "aci",
     "slender_flexure_region": "none",
     "stirrup_credit": "spacing",
     "strand_curve": "pci",
@@ -27805,6 +28016,7 @@
    "source": "json",
    "stirrups": {
     "av_in2_per_ft": 0.0,
+    "fy_psi": 60000.0,
     "zones": []
    },
    "strands": {
@@ -28106,6 +28318,7 @@
     "service_comp_sustained": 0.45,
     "service_comp_total": 0.6,
     "shear_d_hogging": "conservative",
+    "shear_fy_limit": "aci",
     "slender_flexure_region": "none",
     "stirrup_credit": "spacing",
     "strand_curve": "pci",
@@ -28249,6 +28462,7 @@
    "source": "json",
    "stirrups": {
     "av_in2_per_ft": 0.0,
+    "fy_psi": 60000.0,
     "zones": []
    },
    "strands": {
@@ -28568,6 +28782,7 @@
     "service_comp_sustained": 0.45,
     "service_comp_total": 0.6,
     "shear_d_hogging": "conservative",
+    "shear_fy_limit": "aci",
     "slender_flexure_region": "none",
     "stirrup_credit": "spacing",
     "strand_curve": "pci",
@@ -28801,6 +29016,7 @@
    "source": "json",
    "stirrups": {
     "av_in2_per_ft": 0.0,
+    "fy_psi": 60000.0,
     "zones": []
    },
    "strands": {
@@ -29327,6 +29543,7 @@
     "service_comp_sustained": 0.45,
     "service_comp_total": 0.6,
     "shear_d_hogging": "conservative",
+    "shear_fy_limit": "aci",
     "slender_flexure_region": "none",
     "stirrup_credit": "spacing",
     "strand_curve": "pci",
@@ -29552,6 +29769,7 @@
    "source": "json",
    "stirrups": {
     "av_in2_per_ft": 0.0,
+    "fy_psi": 60000.0,
     "zones": []
    },
    "strands": {
@@ -29984,6 +30202,7 @@
     "service_comp_sustained": 0.45,
     "service_comp_total": 0.6,
     "shear_d_hogging": "conservative",
+    "shear_fy_limit": "aci",
     "slender_flexure_region": "none",
     "stirrup_credit": "spacing",
     "strand_curve": "pci",
@@ -30130,6 +30349,7 @@
    "source": "json",
    "stirrups": {
     "av_in2_per_ft": 0.0,
+    "fy_psi": 60000.0,
     "zones": []
    },
    "strands": {
@@ -30419,6 +30639,7 @@
     "service_comp_sustained": 0.45,
     "service_comp_total": 0.6,
     "shear_d_hogging": "conservative",
+    "shear_fy_limit": "aci",
     "slender_flexure_region": "none",
     "stirrup_credit": "spacing",
     "strand_curve": "pci",
@@ -30594,6 +30815,7 @@
    "source": "json",
    "stirrups": {
     "av_in2_per_ft": 0.0,
+    "fy_psi": 60000.0,
     "zones": []
    },
    "strands": {
@@ -30901,6 +31123,7 @@
     "service_comp_sustained": 0.45,
     "service_comp_total": 0.6,
     "shear_d_hogging": "conservative",
+    "shear_fy_limit": "aci",
     "slender_flexure_region": "none",
     "stirrup_credit": "spacing",
     "strand_curve": "pci",
@@ -31050,6 +31273,7 @@
    "source": "json",
    "stirrups": {
     "av_in2_per_ft": 0.0,
+    "fy_psi": 60000.0,
     "zones": []
    },
    "strands": {
