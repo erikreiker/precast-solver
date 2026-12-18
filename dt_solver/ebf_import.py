@@ -774,6 +774,11 @@ def load_ebf(path):
         torsion_support_location=ao.get("TorsionSupportLocation", 12.0),
         torsion_support_spacing=ao.get("TorsionSupportSpacing", 72.0),
         debond_dev_multiplier=ao.get("StrandDebondingMultiplier", 2.0),
+        # Eriksson's development of a strand debonded at one end only: the multiplier only from the debonded
+        # end, the lesser of the two ends' ramps (README item 41; JSON / GUI default "strand")
+        debond_dev_ends="end",
+        # Eriksson's strand development multiplier scales the transfer length too (README item 41)
+        strand_dev_scope="lt_ld",
         mild_dev_multiplier=ao.get("MildDevelopmentMultiplier", 1.0) or 1.0,
         hs_demand="composite" if ao.get("HorizontalShearDemand", 0) == 1 else "total",
         hs_method="PCI" if ao.get("HorizontalShearMethod", 0) == 1 else "ACI",

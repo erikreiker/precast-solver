@@ -525,8 +525,15 @@ class DoubleTeeSolver:
     # set only inside prestress_state's transfer-length passes with criteria.lt_iteration = "eriksson"
     _lt_peak = False
 
+    def _lt_bonded_multiplier(self):
+        """Multiplier on the transfer length from a member end where the strand is bonded: the strand
+        development multiplier with criteria.strand_dev_scope = "lt_ld" (Eriksson Beam, README item 41), else 1."""
+        return self.c.strand_dev_multiplier if getattr(self.c, "strand_dev_scope", "ld") == "lt_ld" else 1.0
+
     def bond_fraction(self, s, x, lt):
-        """Fraction of the strand's effective prestress at x (transfer length lt, doubled if debonded)."""
+        """Fraction of the strand's effective prestress at x: transfer length lt from a bonded end (x the strand
+        development multiplier with strand_dev_scope = "lt_ld"), lt x debond_dev_multiplier from a debonded
+        one."""
         if self._lt_peak and (s.debond_start > 0 or s.debond_end > 0):
             # Eriksson's transfer-length passes (README item 34): a debonded strand present at x counts at its
             # peak fraction, the one at the centre of its bonded length (its midspan fraction when its
@@ -537,8 +544,9 @@ class DoubleTeeSolver:
             d = 0.5 * (self.L - s.debond_start - s.debond_end)
             return 1.0 if t <= 0 or d >= t else d / t
         out = 1.0
+        bonded = self._lt_bonded_multiplier()
         for start, deb in ((x, s.debond_start), (self.L - x, s.debond_end)):
-            t = lt * (self.c.debond_dev_multiplier if deb > 0 else 1.0)
+            t = lt * (self.c.debond_dev_multiplier if deb > 0 else bonded)
             d = start - deb
             if d <= 0:
                 return 0.0
@@ -990,6 +998,11 @@ class DoubleTeeSolver:
         A = self.dt.aps
         out["RE"] = sum(s.area * r for s, r in zip(self.dt.strands, re_i)) / A
         out["TL"] = common + out["RE"]
+        if self._proportional_pulls():
+            # the fraction every strand loses (prestress_state's fse_of): TL of the transferred-area mean jacking
+            # stress at x - Eriksson's reported loss ratio, which differs from TL / fpj where a strand of
+            # another pull is absent or part-way through its transfer length (README item 41)
+            out["ratio"] = out["TL"] / (self._mean_pull(x) * sp.fpu)
         return out
 
     def _re_time(self, fsi, t_hr):
@@ -1371,10 +1384,10 @@ class DoubleTeeSolver:
         for i, s in enumerate(dt.strands):
             if not self.present(s, x):
                 continue
-            d_end = min(x - s.debond_start, self.L - x - s.debond_end)
-            if d_end <= 0 or fse_x[i] <= 0:
+            ends = self._dev_ends(s, x)
+            if min(ends) <= 0 or fse_x[i] <= 0:
                 continue
-            strands.append((i, s, Htot - s.y_at(x), d_end))
+            strands.append((i, s, Htot - s.y_at(x), ends))
         if not strands:
             return 0.0, {"fps": 0.0, "c": 0.0, "phi": self.c.phi_flexure, "dp": 0.0, "Mn": 0.0}
         phi_t = self.c.phi_flexure
@@ -1413,12 +1426,12 @@ class DoubleTeeSolver:
             T = Tm = Tphi = Wphi = Te = Tme = 0.0
             fps_max = 0.0
             self._last_strand_f = []
-            for i, s, dp, d_end in strands:
+            for i, s, dp, ends in strands:
                 eps = fse_x[i] / sp.Eps + self.c.ecu * (dp - c) / c
                 # developed stress, phi (ACI 21.2.3: 0.75 up to fse, rising to the tension-controlled value
                 # as the strand stress develops), its weight (phi_dev_weight) and the developed fraction of
                 # the area (also for a strand at no stress on Eriksson's strand curve, README 19)
-                f, ph, fps, wv, frac = self._strand_developed(s, fse_x[i], fse_dev[i], lt[i], d_end, eps)
+                f, ph, fps, wv, frac = self._strand_developed(s, fse_x[i], fse_dev[i], lt[i], ends, eps)
                 self._last_strand_f.append(f)
                 T += s.area * f
                 Tm += s.area * f * dp
@@ -1470,7 +1483,7 @@ class DoubleTeeSolver:
         # Eriksson's "TensionOnly" d: force-weighted depth of all strands (its PrestressDepth) and the
         # bonded bars in tension
         # mean stress of the strands below the neutral axis (Eriksson's Fps; reference for development)
-        st_t = [(s.area, f_) for (i_, s, dp_, d_end_), f_ in zip(strands, self._last_strand_f) if dp_ > c]
+        st_t = [(s.area, f_) for (i_, s, dp_, _), f_ in zip(strands, self._last_strand_f) if dp_ > c]
         fps_t = sum(a_ * f_ for a_, f_ in st_t) / sum(a_ for a_, _ in st_t) if st_t else 0.0
         d_t = (Tm + sum(f * d for f, d in tb)) / (T + Ft) if T + Ft else dp
         # tension-controlled check on the extreme tension steel
@@ -1510,7 +1523,7 @@ class DoubleTeeSolver:
         return min(phi_dev, pc + (self.c.phi_flexure - pc) * t)
 
     def _developed_area(self, strands, fse_dev, lt):
-        """Developed strand area at a section, strands: (index, strand, d, d_end). With the area model
+        """Developed strand area at a section, strands: (index, strand, d, ends = _dev_ends). With the area model
         (criteria.dev_area_model) sum A min(1, f_dev/fpu), f_dev the ACI 25.4.8.3 ramp to fpu that the flexure
         analyses use (_dev_stress: fse_dev d/lt up to the transfer length, then rising to fpu at ld; debonded strands: both
         lengths x debond_dev_multiplier), over every bonded strand whatever its strain; else the strands' whole
@@ -1520,25 +1533,44 @@ class DoubleTeeSolver:
             return sum(s.area for _, s, _, _ in strands)
         fpu = self.dt.strand_steel.fpu
         a = 0.0
-        for i, s, _, d_end in strands:
-            a += s.area * min(1.0, self._dev_stress(s, fse_dev[i], lt[i], d_end, fpu) / fpu)
+        for i, s, _, ends in strands:
+            a += s.area * min(1.0, self._dev_stress(s, fse_dev[i], lt[i], ends, fpu) / fpu)
         return a
 
-    def _dev_stress(self, s, fd, lt_i, d_end, fref):
-        """Strand stress f_dev available from development d_end from the strand's bonded end (ACI
-        25.4.8.3): fd d_end / lt up to the transfer length lt, then rising linearly to fref at the
-        development length ld = (fd / 3000 + (fref - fd) / 1000) db x strand_dev_multiplier, fref beyond (a
-        debonded strand: lt x debond_dev_multiplier and ld x debond_dev_multiplier instead, ACI 25.4.8.1(b)). fref = fpu with the area
-        model (Eriksson), else the strand's strain-compatible fps. The one development ramp of the flexure
-        analyses (_strand_developed) and of the developed area (_developed_area)."""
-        debonded = s.debond_start > 0 or s.debond_end > 0
-        mult = self.c.debond_dev_multiplier if debonded else self.c.strand_dev_multiplier
-        lt_s = lt_i * (self.c.debond_dev_multiplier if debonded else 1.0)
+    def _dev_ends(self, s, x):
+        """Distances (in) from x to where the strand's bond begins toward the member's start and toward its
+        end (x - ds, L - x - de): the development lengths _dev_stress measures from."""
+        return (x - s.debond_start, self.L - x - s.debond_end)
+
+    def _dev_stress(self, s, fd, lt_i, ends, fref):
+        """Strand stress f_dev available from development (ACI 25.4.8.3) at a section whose distances from
+        where the strand's bond begins toward the two ends are ends = (from the start side, from the end side)
+        (_dev_ends): fd d / lt up to the transfer length lt, then rising linearly to fref at the development
+        length ld = (fd / 3000 + (fref - fd) / 1000) db x strand_dev_multiplier, fref beyond (lt x the
+        multiplier too with strand_dev_scope = "lt_ld"; a debonded strand: lt x debond_dev_multiplier and ld x
+        debond_dev_multiplier instead, ACI 25.4.8.1(b)). fref = fpu
+        with the area model (Eriksson), else the strand's strain-compatible fps. The one development ramp of
+        the flexure analyses (_strand_developed) and of the developed area (_developed_area).
+        criteria.debond_dev_ends: "strand" (default) = a strand debonded at either end takes the doubled
+        lengths, from its nearer bonded end; "end" (Eriksson Beam, .ebf imports; README item 41) = only an end
+        where the strand is debonded doubles them - from a bonded member end it develops as a fully bonded
+        strand - and the strand's stress is the lesser of its two ends' ramps."""
+        if getattr(self.c, "debond_dev_ends", "strand") == "end":
+            return min(self._dev_ramp(s, fd, lt_i, d, deb > 0, fref)
+                       for d, deb in zip(ends, (s.debond_start, s.debond_end)))
+        return self._dev_ramp(s, fd, lt_i, min(ends), s.debond_start > 0 or s.debond_end > 0, fref)
+
+    def _dev_ramp(self, s, fd, lt_i, d, doubled, fref):
+        """The ACI 25.4.8.3 ramp at d from where the bond begins (_dev_stress); doubled: lt and ld x
+        debond_dev_multiplier (ACI 25.4.8.1(b)), else ld x strand_dev_multiplier (and lt too with
+        strand_dev_scope = "lt_ld": _lt_bonded_multiplier)."""
+        mult = self.c.debond_dev_multiplier if doubled else self.c.strand_dev_multiplier
+        lt_s = lt_i * (self.c.debond_dev_multiplier if doubled else self._lt_bonded_multiplier())
         ld = mult * (fd / 3000.0 + max(fref - fd, 0.0) / 1000.0) * s.diameter
-        if d_end < lt_s:
-            return fd * d_end / lt_s
-        if d_end < ld:
-            return fd + (fref - fd) * (d_end - lt_s) / max(ld - lt_s, 1e-9)
+        if d < lt_s:
+            return fd * d / lt_s
+        if d < ld:
+            return fd + (fref - fd) * (d - lt_s) / max(ld - lt_s, 1e-9)
         return fref
 
     def flexural_capacity_negative(self, x, fse_x, lt, fse_dev=None):
@@ -1553,9 +1585,8 @@ class DoubleTeeSolver:
         fc = dt.concrete.fc
         b1 = beta1(fc)
         y0 = self.geom.ymin
-        strands = [(i, s, s.y_at(x) - y0, min(x - s.debond_start, self.L - x - s.debond_end))
-                   for i, s in enumerate(dt.strands) if self.present(s, x)]
-        strands = [t for t in strands if t[3] > 0 and fse_x[t[0]] > 0]
+        strands = [(i, s, s.y_at(x) - y0, self._dev_ends(s, x)) for i, s in enumerate(dt.strands) if self.present(s, x)]
+        strands = [t for t in strands if min(t[3]) > 0 and fse_x[t[0]] > 0]
         # (bar, depth from the bottom, developed fraction in tension, in compression: README 37)
         bars = [(b, b.y - y0, self.bar_developed(b, x, fc), self.bar_developed(b, x, fc, compression=True))
                 for i in self.bars_at(x) for b in (dt.bars[i],) if b.use_for_flexure]
@@ -1566,9 +1597,9 @@ class DoubleTeeSolver:
 
         def state(c):
             T = Tm = Tphi = Wphi = Te = Tme = 0.0
-            for i, s, d, d_end in strands:
+            for i, s, d, ends in strands:
                 eps = fse_x[i] / sp.Eps + self.c.ecu * (d - c) / c
-                f, ph, fps, wv, frac = self._strand_developed(s, fse_x[i], fse_dev[i], lt[i], d_end, eps)
+                f, ph, fps, wv, frac = self._strand_developed(s, fse_x[i], fse_dev[i], lt[i], ends, eps)
                 T += s.area * f
                 Tm += s.area * f * d
                 Tphi += s.area * wv * ph
@@ -1617,9 +1648,9 @@ class DoubleTeeSolver:
                            "As": sum(b.area * k for b, d, k, _ in bars if d > c),
                            "As_comp": sum(b.area * k for b, d, _, k in bars if d <= c)}
 
-    def _strand_developed(self, s, fl, fd, lt_i, d_end, eps):
+    def _strand_developed(self, s, fl, fd, lt_i, ends, eps):
         """(developed stress, phi, fps, phi weight per unit area, developed fraction of the area) of one
-        strand at strain eps (ACI 25.4.8.3, 21.2.3). The phi weight is the developed stress (force
+        strand at strain eps (ACI 25.4.8.3, 21.2.3; ends = _dev_ends). The phi weight is the developed stress (force
         weighting) or, with phi_dev_weight = "area" and the area model, the development stress f_dev
         (weighting by the developed area A f_dev/fpu). The developed fraction (f / fps; with the area model
         f_dev/fpu also for a strand at no stress, Eriksson's curve under a net compressive strain) is the
@@ -1627,7 +1658,7 @@ class DoubleTeeSolver:
         sp = self.dt.strand_steel
         fps = min(strand_stress(eps, sp.fpu, sp.Eps, self._curve), sp.fpu)
         fref = sp.fpu if self.c.dev_area_model else fps
-        f = self._dev_stress(s, fd, lt_i, d_end, fref)
+        f = self._dev_stress(s, fd, lt_i, ends, fref)
         w = None
         frac = 0.0
         if self.c.dev_area_model:   # Eriksson: area A f_dev/fpu at the strain-compatible stress
@@ -1657,9 +1688,9 @@ class DoubleTeeSolver:
         for i, s in enumerate(dt.strands):
             if not self.present(s, x):
                 continue
-            d_end = min(x - s.debond_start, self.L - x - s.debond_end)
-            if d_end > 0 and fse_x[i] > 0:
-                strands.append((i, s, d_end))
+            ends = self._dev_ends(s, x)
+            if min(ends) > 0 and fse_x[i] > 0:
+                strands.append((i, s, ends))
         if not strands:
             return 0.0, {"fps": 0.0, "c": 0.0, "phi": self.c.phi_flexure, "dp": 0.0, "Mn": 0.0}
         verts = [p for poly in geom.solids for p in poly]
@@ -1679,11 +1710,11 @@ class DoubleTeeSolver:
                     Cy += sign * 0.85 * fc * ar * yc_
                 T = Tx = Ty = Tphi = Wphi = Tu = 0.0
                 fps_max = 0.0
-                for i, s, d_end in strands:
+                for i, s, ends in strands:
                     sy = s.y_at(x)
                     d = smax - (nx * s.x + ny * sy)
                     eps = fse_x[i] / dt.strand_steel.Eps + self.c.ecu * (d - c) / c
-                    f, ph, fps, wv, frac = self._strand_developed(s, fse_x[i], fse_dev[i], lt[i], d_end, eps)
+                    f, ph, fps, wv, frac = self._strand_developed(s, fse_x[i], fse_dev[i], lt[i], ends, eps)
                     Tu += s.area * f                      # strand force as reported (fps)
                     if displaced and d < c and frac > 0:  # README 19: equilibrium force of the strand
                         f -= frac * self._displaced_stress(sy, self.c.ecu * (c - d) / c)
@@ -1732,7 +1763,7 @@ class DoubleTeeSolver:
         xT = sum(dt.strands[i].x * dt.strands[i].area for i, _, _ in strands) / sum(dt.strands[i].area for i, _, _ in strands)
         dp = max(s_all) - (nx * xT + ny * yT)
         aps = sum(dt.strands[i].area for i, _, _ in strands)
-        ap_dev = self._developed_area([(i, s, 0.0, d_end) for i, s, d_end in strands], fse_dev, lt)
+        ap_dev = self._developed_area([(i, s, 0.0, ends) for i, s, ends in strands], fse_dev, lt)
         return phi * Mn, {"Mn": Mn, "fps": Tu / aps, "fps_max": fps_max, "c": c, "a": beta1(fc) * c, "phi": phi, "dp": dp, "T": Tu,
                           "Ap_dev": ap_dev, "fps_dev": Tu / ap_dev if ap_dev > 0 else 0.0,
                           "h": max(s_all) - min(s_all), "theta": m}
@@ -2473,6 +2504,11 @@ class DoubleTeeSolver:
                                    ("hogging_defl_icr = eriksson", self._hogging_icr_on()),
                                    ("camber_lt = final", getattr(c, "camber_lt", "") == "final"),
                                    ("lt_iteration = eriksson", getattr(c, "lt_iteration", "") == "eriksson"),
+                                   ("debond_dev_ends = end", getattr(c, "debond_dev_ends", "") == "end"
+                                    and any((s.debond_start > 0) != (s.debond_end > 0) for s in self.dt.strands)),
+                                   # a multiplier above 1 on lt: less prestress near the ends at release
+                                   ("strand_dev_scope = lt_ld", getattr(c, "strand_dev_scope", "") == "lt_ld"
+                                    and c.strand_dev_multiplier != 1.0),
                                    ("crack_control_bars = any", getattr(c, "crack_control_bars", "") == "any"),
                                    ("comp_zone_steel = eriksson", getattr(c, "comp_zone_steel", "") == "eriksson"),
                                    ("strand_curve = eriksson", getattr(c, "strand_curve", "") == "eriksson"),
@@ -3069,8 +3105,9 @@ class DoubleTeeSolver:
         for s, fse, lt_s in zip(self.dt.strands, st["fse_i"], self._each(st["lt"])):
             f = self.bond_fraction(s, x, lt_s)
             # a strand at its debond point (f = 0) is in the section as steel without prestress, as in
-            # the uncracked section (_bonded_key; README item 17)
-            if f > 0 or min(x - s.debond_start, self.L - x - s.debond_end) > -1e-9:
+            # the uncracked section (_bonded_key, past_debond: with debond_point_test = "fraction" not at an end
+            # debond point whose x/L rounds past 1 - de/L; README items 17, 41)
+            if f > 0 or self.past_debond(s, x):
                 steel.append((s.y_at(x), s.area, n, f * (fse + n * sl), 1.0))
         long_term = L.get("SH", 0.0) + L.get("CR", 0.0)
         bar_list = [self.dt.bars[j] for j in self.bars_at(x)]

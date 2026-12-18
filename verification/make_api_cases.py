@@ -1335,6 +1335,25 @@ CASES = {
                         34.0, 36.0, 38.0, 40.0, 296.0, 300.0, 304.0, 308.0, 312.0, 316.0, 396.0, 400.0, 404.0, 408.0,
                         412.0, 416.0, 420.0, 422.0, 424.0, 426.0, 428.0, 429.0, 431.0, 432.0, 436.0, 440.0, 444.0,
                         448.0, 452.0, 456.0, 460.0, 462.0, 464.0, 468.0, 472.0, 476.0))),
+    # development of a strand debonded at one end only (README 41): the lesser of its two ends' ramps, lt and ld x
+    # the debonding multiplier only from the debonded end. Spandrel 28 ft (0.11-pull dummy strands: mixed pulls),
+    # stem strands 1 2 debonded 150 in at the start only, 3 4 at 60 / 120 (the round-4 holdout "N2": phiMn along
+    # the member was 17.8 % off with both ends multiplied, 10 % with the nearer end's ramp alone; its loss ratio,
+    # of the transferred-area mean pull at midspan where strands 1 2 are part-way through their transfer, 2.9 %)
+    "T-Spandrel N2 28ft mixed pull one-end debond": ("T-Spandrel.ebf", combine(
+        length(336), debond([1, 2], 150.0, 0.0), debond([3, 4], 60.0, 120.0),
+        analysis_points(6.0, 15.0, 30.0, 61.0, 100.0, 151.0, 217.0, 300.0))),
+    # ... and Eriksson's strand development multiplier on lt as well as ld from a bonded end, the debonding
+    # multiplier alone (not compounded) from a debonded end (README 41). Spandrel 32 ft, multipliers 1.6 / 1.25
+    # (above the debonding one: separates the debonding multiplier from the larger of the two, P 4.9 % off, and
+    # from their product, 8.6 %), stem strands 1 2 debonded 100 in at the start only, 3 4 at 50 / 130; its station
+    # 254 in is 3 4's end-side debond point, where Eriksson's floating-point test leaves them out of the cracked
+    # section (Icr was 27 % off). A holdout built after the rules were found (was 60 % off in the prestress force
+    # with the multiplier on ld alone)
+    "T-Spandrel HS1 32ft sdm 1.6 ddm 1.25 one-end": ("T-Spandrel.ebf", combine(
+        length(384), analysis_option(StrandDevelopmentMultiplier=1.6, StrandDebondingMultiplier=1.25),
+        debond([1, 2], 100.0, 0.0), debond([3, 4], 50.0, 130.0),
+        analysis_points(5.0, 20.0, 40.0, 51.0, 80.0, 101.0, 130.0, 160.0, 254.0, 290.0, 330.0, 370.0))),
 }
 
 

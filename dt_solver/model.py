@@ -465,8 +465,20 @@ class Criteria:
     topping_strands: str = "none"
     torsion_support_location: float = 12.0    # slender spandrel: bottom tieback height above the bottom, in
     torsion_support_spacing: float = 72.0      # slender spandrel: bottom to top tieback, in
-    strand_dev_multiplier: float = 1.0
-    debond_dev_multiplier: float = 2.0
+    strand_dev_multiplier: float = 1.0   # on the ACI 25.4.8.1 development length ld of strands (strand_dev_scope)
+    debond_dev_multiplier: float = 2.0   # on lt and ld from a debonded end (ACI 25.4.8.1(b))
+    # flexural development (ACI 25.4.8.3) of a strand debonded at one end only: "strand" = lt and ld x
+    # debond_dev_multiplier (ACI 25.4.8.1(b)) from whichever of its bond points is nearer, its bonded member end
+    # too (conservative; the default); "end" = Eriksson Beam: multiplied only from an end where the strand is
+    # debonded - from its bonded member end it develops as a fully bonded strand - and its stress is the lesser
+    # of the two ends' ramps (more steel developed near the bonded end: not conservative; README item 41; .ebf
+    # imports). A strand debonded at both ends, by any lengths, is the same either way
+    debond_dev_ends: str = "strand"
+    # what strand_dev_multiplier scales: "ld" = the development length only (the default); "lt_ld" = Eriksson
+    # Beam: the transfer length too, wherever a strand is bonded from a member end - the transfer of its prestress
+    # (force, stresses, shear) and the start of its development ramp (a debonded end: lt and ld x
+    # debond_dev_multiplier alone, not compounded; README item 41; .ebf imports). Same when the multiplier is 1
+    strand_dev_scope: str = "ld"
     mild_dev_multiplier: float = 1.0     # on the ACI 25.4.2.3 development length of bars
     # horizontal shear at the topping interface (ACI 16.4 / PCI Design Handbook 5.3.5)
     hs_demand: str = "total"         # total: Vu of all loads; composite: Vu of the loads on the composite section

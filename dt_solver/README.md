@@ -70,7 +70,7 @@ fibre analysis, the shear bw·d (web polygons) and torsion.
 | Release tension | Beyond the limit: bonded reinforcement As = T / (0.6 fy ≤ 30 ksi, as Eriksson — probed at fy 40/60/75 ksi) from the uncracked tension block (ACI 24.5.3.2.1), developed bars credited |
 | Service | Fibre stresses for every combination, total & sustained compression of the precast and of a composite topping (its own f'c, item 26), the topping's tension under a hogging moment (item 33), Class U/T/C |
 | Cracked section | Staged strain-compatibility fibre analysis (strands and bars, no concrete tension): cracked transformed Icr per point, Δfps (36 ksi Class C limit) |
-| Flexure | Strain compatibility, PCI strand curve (or Eriksson's, item 19), development (ACI 25.4.8) and φ (21.2.3, with the 21.2.2 transition zone); steel inside the compression zone (Eriksson's displaced-concrete rule as an option, item 19); biaxial for unsymmetric members; hogging capacity over interior supports / overhangs; 1.2Mcr |
+| Flexure | Strain compatibility, PCI strand curve (or Eriksson's, item 19), development (ACI 25.4.8; a strand debonded at one end only, and the strand development multiplier on lt: criteria.debond_dev_ends / strand_dev_scope, item 41) and φ (21.2.3, with the 21.2.2 transition zone); steel inside the compression zone (Eriksson's displaced-concrete rule as an option, item 19); biaxial for unsymmetric members; hogging capacity over interior supports / overhangs; 1.2Mcr |
 | Shear | Vci / Vcw + Vp (ACI 22.5.8.3), d = max(0.8h, tension-steel depth), provided stirrup zones (Vs, Av,min) or Av required |
 | Torsion | From load eccentricities, every Eriksson TorsionMethod: PCI Zia-Hsu (Tc, Vc reduction, At/s, Aℓ with 400x/fy term, φTn,max / φVn,max; Tc = Vc = 0 when Tu > φTn,max — kept for .ebf imports, `torsion_over_tnmax`, as Eriksson — or Σx²y = 0), ACI 318-14 22.7 (θ = 37.5° prestressed, Aℓ ≥ 5√f'c Acp/fy − …, Tth, cross-section limit) and PCI slender spandrel (inner-face Asv/s and Aℓ, end/transition regions, tieback location/spacing); Σx²y user-defined or calculated (the larger of the two rectangle partitions of a ledger beam or spandrel, item 32) |
 | Horizontal shear | Check row (ties required with Av in²/ft, fail beyond φVnh,max); vuh = Vu/(bv·d) (total or composite-load demand), ACI 16.4 limits 80 / 260λ / 500 psi (λ on all three for .ebf imports, item 14) with Av,min and shear friction (μ = 1.0 rough / 0.6 smooth, optional μe), φVnh,max; PCI method Fh = min(0.85 f'c A_topping, Aps fps) over lvh |
@@ -314,12 +314,11 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    Eriksson's handling-stage stations). Part of `criteria.mixed_pull_fse = "proportional"` (.ebf imports; the
    absolute default has no mean: every strand loses the same psi). Verification cases "T-L Beam bottom row
    0.5in pull 0.55" (L beam above, the 0.5 in strands; total deflection 1.06 % off with the transferred mean,
-   0.018 % now) and "T-Inverted T untopped top strands 0.15" (0.157 % → 0.0007 %). Not covered: strands
-   debonded at one end only - Eriksson's final force near the other end and its φMn there differ by another
-   mechanism, equal pulls too (probe "MP LB debond start equal": P 0.03 %, φMn 7.8 %; open). Its force (every
-   stage, to 1e-9) follows if each strand's lt is taken from the stage's stress at the analysis station nearest
-   the middle of its own bonded length (on these probes also the station before it; the exact middle: 3e-5)
-   instead of the member's mid-span; φMn is still 7.8 % off at x/L ≈ 1 (tested in scratch, not implemented).
+   0.018 % now) and "T-Inverted T untopped top strands 0.15" (0.157 % → 0.0007 %). Strands debonded at one end
+   only (probe "MP LB debond start equal": P 0.03 %, φMn 7.8 % off) were another mechanism, equal pulls too:
+   their force follows item 34's lt from the station nearest the centre of each strand's own bonded length
+   (now within 1e-9), their φMn item 41's development from the bonded end (7e-5). With the proportional split
+   the loss ratio reported is TL over fpu times the transferred mean at the point (item 41 (c)).
    (d) Manual losses with mixed pulls (same option, .ebf imports): (b)'s proportional split does not apply -
    every strand loses the manual percentage m of its own jacking stress, fse_i = fpj_i (1 − m), for the
    stresses, losses, force and strength of every stage. The loss Eriksson reports (ES / CR / SH / RE in psi, the
@@ -542,7 +541,10 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    default; item 38: Vs in φVn not capped at 8√f'c bw d), `slender_flexure_region`
    ("eriksson" on import, "none" default; item 10), `crack_control_cover` ("nearest" on import,
    "tension_face" default; item 30), `lt_iteration` ("eriksson" on import, "fixed_point" default; item 34: a
-   shorter lt, more prestress in the transfer zone), `topping_strands` ("inplace" on import, "none" default: a
+   shorter lt, more prestress in the transfer zone), `debond_dev_ends` ("end" on import, "strand" default;
+   item 41: a strand debonded at one end only develops from its bonded end as a fully bonded strand; flagged
+   when one is), `strand_dev_scope` ("lt_ld" on import, "ld" default; item 41: the strand development
+   multiplier on lt too; flagged when the multiplier is not 1), `topping_strands` ("inplace" on import, "none" default: a
    strand outside the precast is an input error; item 24: a strand in the composite topping counted in place,
    flagged when one is). `crack_spacing_negative` ("eriksson" on import, "zero" default; item 30:
    a negative Table 24.3.2 limit reported as computed instead of 0 - either way no spacing satisfies it) is
@@ -648,7 +650,11 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
      force): both tests are right at all of them but R4-03's end point, which only the fraction test gets
      (one start point of "HO LB stemloc4 ledges14-10", 4 % off either way, belongs to its stem-location
      difference). Verification case "T-L Beam 58ft end debond point fraction" (R4-03; also item 22's in-place
-     stations);
+     stations). The cracked analysis's own steel list (`_eriksson_steel`) takes the same test (until round 5 it
+     kept the distance test, so at an end debond point whose fraction rounds up the strand stayed in the
+     cracked section: "T-Spandrel HC 30ft debond 150 single pull" at 210 in, 210/360 > 1 − 150/360, had Icr
+     61 % and Δfps 52 % off, now 4e-14 / 2e-5; "DT HO3 65ft cantilever ... debond84" Δfps at its hogging
+     points 1.1 %, now 3e-8; item 41 (d));
    - bonded bars prestressed by the concrete's shrinkage and creep, −(SH + CR)·Es/Eps × their developed fraction
      (a bar starting inside the cracked zone matches only with the development ramp);
    - topped members carry a fictitious axial force R = n_top·A_top·σ1(ym) and moment R·ym + n_top·k·A_top·T²/12,
@@ -2030,6 +2036,60 @@ Known differences (small, conservative or Eriksson-specific), each tagged KNOWN 
    (built that way first) reactions up to 0.6 %, Tu 2.3 % off and every threshold quantity after them
    (torsion design on/off, Vci, horizontal shear). The import warns ("entered backwards ... enter it
    start-to-end"); the discovery case was rebuilt start-to-end (exact).
+41. (Resolved for .ebf imports) Strands debonded at one end only or unequally, and the strand development
+   multipliers (round 5).
+   (a) Development (ACI 25.4.8.3) of a strand debonded at one end only. dt_solver multiplied lt and ld by the
+   debonding multiplier (ACI 25.4.8.1(b)) from the nearer bond point of any debonded strand - from its bonded
+   member end too. Eriksson multiplies only from the end where the strand is debonded: the strand's developed
+   stress is the lesser of its two ends' ramps, each with that end's own lengths - from the debonded end lt and
+   ld × the debonding multiplier, from the bonded member end the lengths of a fully bonded strand (× the strand
+   development multiplier, (b)). Not the nearer end's ramp alone: near the bonded end of a short bonded length the
+   debonded end's longer ramp can govern. A strand debonded at both ends, by any lengths, is the same under
+   every rule. It sets φMn in sagging and hogging (the top strands too), the developed area and the strands'
+   depth dp, and with dp Vcw / Vci, the torsion steel and the horizontal shear. Corpus (before → after, worst
+   relative difference): "MP LB debond start equal" (L beam 55 ft, 4 strands debonded 96 in at the start only)
+   φMn along the member 7.8 % → 7e-5, torsion At/s 5.5 % → 8e-7, horizontal-shear Av 3.7 % → 8e-8, Vci 0.55 %
+   → 1e-8; "MP LB debond 055 start" (its 0.55-pull strands debonded 120 / 0) φMn 8.2 %, At/s 8.6 %, Av 7.4 % →
+   ≤ 7e-5; "T-Spandrel N2 28ft mixed pull one-end debond" φMn 17.8 % → 2e-5; "ck_it50_unt_s96_dnc31_db3132"
+   (inverted tee, top strands debonded 132 in at the start, 96 in overhang there) Vs required 11.4 %, Vcw 2.5 %,
+   φMn 0.46 % → ≤ 2e-6. New probes varying one input at a time; φMn along the member with the multiplied
+   lengths from both ends / this rule / the nearer end's ramp alone:
+   - inverted tee 36 ft, 4 strands debonded 120 in at the end only: 6.5 % / 3e-5 / 2.0 %; the same with the
+     debonding multiplier 1.5: 4.3 % / 3e-5 / 3e-5;
+   - L beam 40 ft, 0.55-pull row with 4 strands at 0 / 110 and 4 0.70 strands at 60 / 150: 9.6 % / 4e-5 /
+     2.1 % (At/s 13.6 % / 5e-7 / 5e-7);
+   - spandrel 30 ft (mixed pulls), groups at 0 / 140 and 120 / 0: 17 % / 2e-5 / 6.9 %;
+   - double tee 40 ft, pairs at 0 / 150 and 100 / 0: 13 % / 9e-7 / 9e-7;
+   - girder template untopped, top strands debonded 132 in at the start, 72 in overhang at the end (hogging over
+     the support, where they develop from the end face): 20 % / 1.5e-6 / 1.5e-6 (summary φMn 18.5 %);
+   - L beam 28 ft, 4 strands at 0 / 170: 7.8 % / 5e-5 / 4.7 %.
+   `criteria.debond_dev_ends = "end"` (.ebf imports; default "strand", the conservative reading of ACI:
+   flagged in JSON / GUI results when a strand is debonded at one end only).
+   (b) The strand development multiplier (Eriksson's StrandDevelopmentMultiplier) scales the transfer length as
+   well as ld wherever a strand is bonded from a member end - the transfer of its prestress (force, stresses,
+   shear) and the start of its development ramp, lt and ld × the multiplier; from a debonded end lt and ld take
+   the debonding multiplier alone, not their product nor the larger of the two. dt_solver applied it to ld only.
+   Found on the inverted tee above with the multiplier 1.3 (the transfer-zone force 30 % off, now 9e-9; φMn
+   1.5e-5) and confirmed on two holdouts built afterwards: "T-Spandrel HS1 32ft sdm 1.6 ddm 1.25 one-end" (a
+   debonded end × 1.25: every stage's force 5e-9; × max(1.6, 1.25): 4.9 %; × 1.6 · 1.25: 8.6 %; the multiplier
+   on ld only: 60 %) and "DT HS2 36ft sdm 1.2 one-end pairs handling" (handling stages: 4e-9; on ld only:
+   20 %). `criteria.strand_dev_scope = "lt_ld"` (.ebf imports; default "ld"; flagged when the multiplier is
+   not 1). No corpus member has a multiplier other than 1.
+   (c) With mixed pulls and the proportional split (item 3 (b)) the loss ratio Eriksson reports (Losses.TL) is
+   TL over fpu times the transferred-area mean pull at the point - the fraction every strand loses - not TL /
+   fpj; the two differ where a strand of another pull is absent or part-way through its transfer length at
+   midspan. The solver's loss ratio (`loss_ratio`, the summary and the reports) is that fraction then (TL in
+   psi was already exact): N2 (strands 1 2 18 in past their 150 in debond point at midspan) 2.9 % → 2e-8, the
+   round-4 probe "T-Spandrel LT4 25ft debond 130" 2.0 % → 6e-8.
+   (d) The cracked analysis at an end debond point takes item 17's floating-point test: "T-Spandrel HC 30ft
+   debond 150 single pull" Icr 61 % → 4e-14, Δfps 52 % → 2e-5, live and total deflection along the member
+   0.38 % / 0.30 % → 1.5e-6; the double tee "DT HO3 65ft cantilever flange mesh bars debond84 Vs" Δfps at its
+   hogging points 1.1 % → 3e-8 (its Icr there, 0.12 %, had been taken for item 17's bisection envelope).
+   (e) The force near the bonded end (round 4: in place 3.3e-4 low on "MP LB debond start equal") is item 34's
+   rule - each strand's lt from the station nearest the centre of its own bonded length - now within 1e-9.
+   Verification cases "T-Spandrel N2 28ft mixed pull one-end debond" (the round-4 holdout: (a), (c)) and
+   "T-Spandrel HS1 32ft sdm 1.6 ddm 1.25 one-end" ((a), (b), (d)); recipes in `make_api_cases.py`. Corpus: 40
+   rows better, none worse, rows over 0.1 % 295 → 255.
 
 Other Eriksson options reproduced: user analysis points (`Settings.AnalysisPoints` → `extra_points_in`, rows
 flagged `user_point`; values at the points match Eriksson), pattern live load on ledges

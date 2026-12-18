@@ -9772,6 +9772,158 @@ Status: ok = within tolerance; KNOWN = documented difference (README); FAIL = un
 | discrete points: Mu, Vc, phiMn | 0.00% | ok |
 | discrete points: final losses | 0.00% | ok |
 
+## T-Spandrel HS1 32ft sdm 1.6 ddm 1.25 one-end
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1635.5 | 1635.5 | +0.0 | ok |
+| phiMn (kip-ft) | 374.6 | 374.6 | -0.0 | ok |
+| Mu/phiMn | 1.445 | 1.445 | -0.000 | ok |
+| fps (ksi) | 230.7 | 230.7 | +0.0 | ok |
+| Vu (kip) | 204.4 | 204.4 | -0.0 | ok |
+| Vs req'd (kip) | 116.4 | 116.4 | -0.0 | ok |
+| vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
+| ft any fibre (psi) | 432 | 432 | +0 | ok |
+| ft Class U limit (psi) | 581 | 581 | +0 | ok |
+| ft Class T limit (psi) | 930 | 930 | +0 | ok |
+| fc total (psi) | 1228 | 1228 | +0 | ok |
+| fc total limit (psi) | 3600 | 3600 | +0 | ok |
+| fc sustained (psi) | 630 | 630 | +0 | ok |
+| fc sustained limit (psi) | 2700 | 2700 | +0 | ok |
+| live defl (in) | -0.04 | -0.04 | -0.00 | ok |
+| total defl (in) | -0.10 | -0.10 | +0.00 | ok |
+| losses (%) | 8.5 | 8.5 | -0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
+| torsion TuMax (slender) | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+| discrete points: Mu, Vc, phiMn | 0.00% | ok |
+| discrete points: final losses | 0.00% | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.044e+05 | 2.044e+05 | +0.3059 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| Vu sustained (lb) | 7.064e+04 | 7.064e+04 | +0.1055 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| service reaction (lb) | 1.425e+05 | 1.425e+05 | +0.2132 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| Nu (lb) | 1.648e+04 | 1.648e+04 | +0.02462 | ok - worst: end, 1.4D |
+| A1 (in2) | 93 | 93 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 93 | 93 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.7528 | 0.7528 | +4.91e-10 | ok - worst: end, 1.2D + 1.0L + 1.6R |
+| phiBn (lb) | 2.321e+05 | 2.321e+05 | +0.0001514 | ok - worst: end, 1.2D + 1.0L + 1.6R |
+| Utilization | -1.217 | -1.217 | +1.821e-06 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| Acr vertical crack (in2) | 1440 | 1440 | -1.587e-10 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 336 | 336 | -3.701e-11 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 1.336 | 1.336 | +2e-06 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| An (in2) | 0.3663 | 0.3663 | +5.471e-07 | ok - worst: end, 1.4D |
+| Ash (in2) | 0.4853 | 0.4853 | +7.26e-07 | ok - worst: end, 1.2D + 1.6L + 0.5R |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 6000 | 6000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
+## T-Spandrel N2 28ft mixed pull one-end debond
+
+| Quantity | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Mu (kip-ft) | 1416.5 | 1416.5 | -0.0 | ok |
+| phiMn (kip-ft) | 812.2 | 812.2 | -0.0 | ok |
+| Mu/phiMn | 0.984 | 0.984 | -0.000 | ok |
+| fps (ksi) | 224.1 | 224.1 | +0.0 | ok |
+| Vu (kip) | 202.4 | 202.4 | -0.0 | ok |
+| Vs req'd (kip) | 113.7 | 113.7 | -0.0 | ok |
+| vuh (psi) | 0.0 | 0.0 | +0.0 | ok |
+| ft any fibre (psi) | 412 | 412 | -0 | ok |
+| ft Class U limit (psi) | 581 | 581 | +0 | ok |
+| ft Class T limit (psi) | 930 | 930 | +0 | ok |
+| fc total (psi) | 1170 | 1170 | -0 | ok |
+| fc total limit (psi) | 3600 | 3600 | +0 | ok |
+| fc sustained (psi) | 617 | 617 | -0 | ok |
+| fc sustained limit (psi) | 2700 | 2700 | +0 | ok |
+| live defl (in) | -0.03 | -0.03 | +0.00 | ok |
+| total defl (in) | -0.08 | -0.08 | +0.00 | ok |
+| losses (%) | 7.8 | 7.8 | +0.0 | ok |
+| service class | U | U | same | ok |
+
+| Point-by-point (worst over all analysis points) | Difference | Status |
+|---|---:|---|
+| transfer stresses | 0.00% | ok |
+| transfer..construction stresses | 0.00% | ok |
+| in-place stresses | 0.00% | ok |
+| phiMn along member | 0.00% | ok |
+| phiVn along member | 0.00% | ok |
+| final prestress force | 0.00% | ok |
+| torsion At/s required | 0.00% | ok |
+| torsion Al required | 0.00% | ok |
+| torsion Tu | 0.00% | ok |
+| torsion TuMax (slender) | 0.00% | ok |
+| crack control required (points differing) | 0 | ok |
+| cracked fraction f_k (every stage and combination) | 0.00% | ok |
+| live deflection along member (every combination) | 0.00% | ok |
+| total deflection along member (every combination) | 0.00% | ok |
+| cracking moment Mcr (sagging points) | 0.00% | ok |
+| delta fps (all Class C points) | 0.00% | ok |
+| Icr (cracked points) | 0.00% | ok |
+| in-place losses ES/CR/SH/RE | 0.00% | ok |
+| transfer..construction loss ES | 0.00% | ok |
+| transfer..construction loss RE | 0.00% | ok |
+| Mu along member (every combination) | 0.00% | ok |
+| Vc along member (every combination) | 0.00% | ok |
+| Vci along member (every combination) | 0.00% | ok |
+| Vcw along member (every combination) | 0.00% | ok |
+| discrete points: Mu, Vc, phiMn | 0.00% | ok |
+| discrete points: final losses | 0.00% | ok |
+
+| bearing | dt_solver | Eriksson | Diff | Status |
+|---|---:|---:|---:|---|
+| Vu (lb) | 2.024e+05 | 2.024e+05 | -0.1535 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Vu sustained (lb) | 6.856e+04 | 6.856e+04 | -0.05135 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| service reaction (lb) | 1.408e+05 | 1.408e+05 | -0.1066 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Nu (lb) | 1.371e+04 | 1.371e+04 | -0.01027 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| A1 (in2) | 93 | 93 | +0 | ok - worst: start, 1.4D |
+| A2 (in2) | 93 | 93 | +0 | ok - worst: start, 1.4D |
+| Cr | 0.7562 | 0.7562 | -1.694e-09 | ok - worst: start, 1.2D + 1.0L + 1.6R |
+| phiBn (lb) | 2.331e+05 | 2.331e+05 | -0.0005223 | ok - worst: start, 1.2D + 1.0L + 1.6R |
+| Utilization | -1.235 | -1.235 | -9.343e-07 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Acr vertical crack (in2) | 1440 | 1440 | -1.587e-10 | ok - worst: start, 1.4D |
+| Acr horizontal crack (in2) | 336 | 336 | -3.701e-11 | ok - worst: start, 1.4D |
+| mu_e (Avf) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| mu_e (Ash) | 3.4 | 3.4 | +0 | ok - worst: start, 1.4D |
+| Avf (in2) | 1.323 | 1.323 | -1.003e-06 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| An (in2) | 0.3047 | 0.3047 | -2.282e-07 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| Ash (in2) | 0.4786 | 0.4786 | -3.622e-07 | ok - worst: start, 1.2D + 1.6L + 0.5R |
+| ld (in) | 21 | 21 | +0 | ok - worst: start, 1.4D |
+| fy (psi) | 6e+04 | 6e+04 | +0 | ok - worst: start, 1.4D |
+| f'c (psi) | 6000 | 6000 | +0 | ok - worst: start, 1.4D |
+| reinforcement required | False | False | same | ok |
+| confinement required | False | False | same | ok |
+
 ## T-Spandrel ZiaHsu xxy
 
 | Quantity | dt_solver | Eriksson | Diff | Status |
