@@ -559,6 +559,9 @@ def criteria_section():
                [("strand", "Each strand at its own pull"),
                 ("average", "Mean pull of the strands transferred at each point (Eriksson; lower loss)")],
                default="strand", advanced=adv),
+        boolean("criteria.losses.live_regain", "Live-load regain of prestress",
+                "The in-place loss of each combination less the elastic gain n·fcl of its live loads (Eriksson's "
+                "Include live load regain; not conservative)", default=False, advanced=adv),
         choice("criteria.losses.early_relaxation", "Relaxation before the in-place stage",
                [("magura", "Intrinsic relaxation to the stage's age (Magura)"),
                 ("eriksson", "PCI relaxation x log10(t hr) / 5 (Eriksson)")],

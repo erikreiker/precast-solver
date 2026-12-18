@@ -799,6 +799,8 @@ def load_ebf(path):
                            manual_final=lp.get("ManualFinalLosses", 0.08),
                            # Eriksson: relaxation of mixed pulls at the mean pull (lower total loss)
                            relaxation_pull="average",
+                           # Eriksson's live-load regain of prestress, when the file asks for it (README item 42)
+                           live_regain=bool(lp.get("IncludeLiveLoadRegain", False)),
                            # Eriksson: relaxation before the in-place stage = PCI relaxation x log10(t) / 5,
                            # the low-relaxation 270 ksi constants for every strand, and the release losses
                            # at transportation / erection (README item 1)
@@ -910,7 +912,6 @@ def unsupported(p, tp):
 UNREAD = [
     ("DesignCriteria.ServiceabilityRequirements.Service.PercentTransientLoadSustrained", 0.0,
      "no part of the transient load is taken as sustained"),
-    ("DesignCriteria.LossParameters.IncludeLiveLoadRegain", False, "no live-load regain of prestress"),
     ("DesignCriteria.AnalysisOptions.DeflectionStiffnessMultiplier", 1.0, "deflections with the full stiffness"),
     ("DesignCriteria.AnalysisOptions.UseMildReinInDeflections", False, "mild steel left out of the deflections"),
     ("DesignCriteria.Concrete.Precast.ElasticityMultiplier", 1.0, "Ec of the precast as given"),

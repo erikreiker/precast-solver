@@ -2140,6 +2140,31 @@ of the topping's width where it is wider than the slab (dt_solver keeps whole-sl
 converts; item 25).
 
 
+42. (Resolved for .ebf imports) Eriksson's live-load regain of prestress (LossParameters.IncludeLiveLoadRegain;
+   GitHub issue 2). dt_solver read no regain (the input was only warned as unread), so with it on every in-place
+   loss was a little high and φMn in the development zones 0.19-0.28 % low (a user's ledged spandrel, 37 ft,
+   0.111-pull dummy strands, top and mid-height strands). Eriksson, with the regain on:
+   (a) Each load combination's in-place loss has a negative term LR = -n f_cl, n = Eps / Ec and f_cl the
+   concrete stress at the prestress centroid (the section of f_cds) of the combination's live loads - L, Lr, S at
+   full value whatever their factors, and the roof load R in every combination, the dead-only ones too (its
+   1.0D / 1.4D LR is R's alone; 1.0D + 1.0L, which holds no R, has L's and R's). TL is less LR; with mixed
+   pulls and the proportional split each strand gains in proportion to its pull over the transferred mean pull
+   at x, as the losses are shared. It sets each combination's service stresses, Vci / Vcw (fpe, fpc) and φMn
+   (its fse in the strain compatibility; each strength combination has its own capacity, the reported one the
+   first combination's).
+   (b) The in-place transfer length - so the force near the ends (ES, CR, RE there) and the development ramp -
+   comes from the midspan fse plus the largest gain (every regain case). The ramp starts from that higher fse
+   with the longer lt: the transfer zone is unchanged and full development comes sooner (the φMn found low).
+   Matched with the installed Eriksson engine on the issue's design (16 variants: strand groups removed one at a
+   time, all pulls 0.7, dead and live loads scaled; the gap scaled with -LR exactly, 0.999), then on two
+   holdouts built afterwards, now suite cases "T-Spandrel 30ft live regain roof" (mixed pulls, untopped) and
+   "T-Inverted T 50ft live regain roof" (topped, wind combinations): LR, service stresses, Vc / Vci / Vcw to
+   ≤ 2e-6, each combination's φMn to ≤ 3.4e-5; the issue's design: φMn 0.28 % → 2.8e-5, the stresses 0.37 % →
+   4e-6. The rule for R in the combinations without it rests on these designs alone (L and R the only live
+   loads). `criteria.losses.live_regain` (read from the file; default False, the conservative choice).
+   Still open on the issue's design, the same with the regain off: Vc / Vcw 13.8 % at the last station
+   (4 in from the end, 1.4D).
+
 ## Volume-change shortening (`checks/shortening.py`, double tees)
 
 A plug-in design check (see `checks/__init__.py`); formulas and their PCI Design Handbook / ACI 209R sources are

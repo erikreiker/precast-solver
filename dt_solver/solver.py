@@ -1111,6 +1111,20 @@ class DoubleTeeSolver:
         # length - midspan, unless its debonding differs at the two ends - with every debonded strand counted
         # there at its peak fraction (bond_fraction, _lt_peak): for equal debonding at both ends these are
         # midspan and the strand's own midspan fraction
+        # live-load regain (README item 42): the in-place transfer length - and so the development ramp - comes
+        # from that fse plus the largest live-load gain (every regain case) at the same station
+        rg_ks = self._regain_cases() if lt_kind == "final" else ()
+        if rg_ks:
+            rg_load = Loading()
+            for k in rg_ks:
+                rg_load = rg_load + self.case_loading(k)
+            _fse_of = fse_of
+
+            def fse_of(lo, x, mean_pull=None, _f=_fse_of):
+                f = _f(lo, x, mean_pull)
+                if mean_pull is not None:
+                    return f
+                return [v + g for v, g in zip(f, self._regain_i(x, inplace_beam.VM(rg_load, x)[1]))]
         src = getattr(self, "_lt_source", None)
         if src is not None and not lt_only:
             # a stage before the composite topping of a member with strands in the topping (precast_solver):
@@ -1150,6 +1164,8 @@ class DoubleTeeSolver:
                 lm = loss(mid, lt_kind)
                 fse_lt = fse_of(lm, mid)   # the midspan fse this pass's lt comes from
                 self._lt_ref = [f / 3000.0 * d for f, d in zip(fse_lt, dbs)]
+        if rg_ks:
+            fse_of = _fse_of
         if lt_only:
             return list(self._lt_ref)
         lt = list(self._lt_ref)
@@ -1560,6 +1576,69 @@ class DoubleTeeSolver:
                        for d, deb in zip(ends, (s.debond_start, s.debond_end)))
         return self._dev_ramp(s, fd, lt_i, min(ends), s.debond_start > 0 or s.debond_end > 0, fref)
 
+    def _live_stress(self, x, M):
+        """Concrete stress at the prestress centroid at x (fpj force centroid, as the losses) of a moment M on
+        the section that carries the superimposed loads: the composite section with a topping, else the
+        precast (biaxial where the section is unsymmetric) - the f_cds of losses_at for a composite moment."""
+        _, ycg = self.strand_force(x, self.fpj_i, self._lt_ref)
+        nc, cp = self.section_at(x)
+        u = getattr(nc, "u", None)
+        if u is not None and not self.has_topping:
+            xcg = self.strand_xcg(x, self._lt_ref)
+            return u.sigma(0.0, xcg, ycg, M, [(xcg, ycg)])[0]
+        if self.has_topping:
+            return M * (cp.yb - ycg) / cp.I
+        return M * (nc.yb - ycg) / nc.I
+
+    def _regain_cases(self, combo=None):
+        """Load cases of the live-load regain (criteria.losses.live_regain, Eriksson's IncludeLiveLoadRegain;
+        README item 42) in a combination, each at full value whatever its factor: the gravity live loads L, Lr, S
+        it holds and the roof live load R in every combination (Eriksson's LR of its 1.0D and 1.4D is that of R
+        alone; probed on one design with L and R). combo None: all of them (the largest gain)."""
+        if not getattr(self.c.losses, "live_regain", False) or self.c.losses.method.upper() == "MANUAL":
+            return ()
+        ks = [k for k in ("L", "Lr", "S") if k in self.live_cases
+              and (combo is None or self.combo_factor(combo, k))]
+        if "R" in self.live_cases:
+            ks.append("R")
+        return tuple(ks)
+
+    def _regain_i(self, x, M):
+        """Per-strand stress gain (psi) of the live-load regain at x for the live moment M: n f_cl, n = Eps / Ec,
+        f_cl at the prestress centroid (_live_stress; Eriksson's LR = -n f_cl). With mixed pulls and the
+        proportional split the gain, a negative loss, is shared as the losses are: x each strand's pull over
+        the mean pull at x (_mean_pull)."""
+        g = self.Eps / self.Ec * self._live_stress(x, M)
+        if self._proportional_pulls():
+            fref = self._mean_pull(x) * self.dt.strand_steel.fpu
+            return [g * f / fref for f in self.fpj_i]
+        return [g] * len(self.dt.strands)
+
+    def _regain_states(self, ps, combo, VM):
+        """The in-place prestress states of a combination with the live-load regain (_regain_cases): each
+        strand's fse + its gain (_regain_i), P and its centroid recomputed, the losses with LR = -n f_cl and TL
+        less it. ps itself without regain."""
+        ks = self._regain_cases(combo)
+        if not ks:
+            return ps
+        out = []
+        A = self.dt.aps
+        for i, st in enumerate(ps):
+            x = st["x"]
+            M = sum(VM[k][i][1] for k in ks if k in VM)
+            if abs(M) < 1e-9:
+                out.append(st)
+                continue
+            gi = self._regain_i(x, M)
+            fse_i = [max(f + g, 0.0) for f, g in zip(st["fse_i"], gi)]
+            P, ycg = self.strand_force(x, fse_i, st["lt"])
+            # the loss reported: LR = -n f_cl, a negative loss in TL (shared by pull as TL is)
+            g = self.Eps / self.Ec * self._live_stress(x, M)
+            lo = dict(st["losses"], LR=-g, TL=st["losses"]["TL"] - g)
+            out.append(dict(st, fse_i=fse_i, fse=sum(s.area * f for s, f in zip(self.dt.strands, fse_i)) / A,
+                            P=P, ycg=ycg, losses=lo))
+        return out
+
     def _dev_ramp(self, s, fd, lt_i, d, doubled, fref):
         """The ACI 25.4.8.3 ramp at d from where the bond begins (_dev_stress); doubled: lt and ld x
         debond_dev_multiplier (ACI 25.4.8.1(b)), else ld x strand_dev_multiplier (and lt too with
@@ -1790,10 +1869,13 @@ class DoubleTeeSolver:
 
         res = StageResult("inplace", [])
         # ---- service combinations
+        self._ps_service = {}
         for combo in self.combos("service"):
             rows = []
+            psc = self._regain_states(ps, combo, VM)   # live-load regain (README item 42), else ps
+            self._ps_service[combo.label] = psc
             for i, r in enumerate(self.xr):
-                st = ps[i]
+                st = psc[i]
                 f = lambda k: self.combo_factor(combo, k)
                 Mnc = sum(f(k) * VM[k][i][1] for k in nc_cases)
                 Mc = sum(f(k) * VM[k][i][1] for k in ("Dc",) + self.live_cases)
@@ -1831,27 +1913,46 @@ class DoubleTeeSolver:
                              "Vd": sum(VM[k][i][0] for k in self.dead_cases)})
             strength[combo.label] = rows
         # ---- capacities per point (flexure, shear, horizontal shear, cracking)
-        cap = []
-        fse_mid = ps[min(range(len(self.xr)), key=lambda j: abs(self.xr[j] - 0.5))]["fse_i"]
-        # the development ramp (ACI 25.4.8.3: fse d / lt, then to fpu at ld) runs on the midspan fse with the
-        # stage's lt. With lt_iteration = "eriksson" it is the midspan fse that lt was computed from (Eriksson's
-        # second pass, fse_lt = 3000 lt / db), not the stage's final midspan fse, which the second lt moves
-        # (README item 34); at the fixed point the two are the same
-        if getattr(c, "lt_iteration", "fixed_point") == "eriksson":
-            fse_mid = ps[0]["fse_lt"]
-        for i, r in enumerate(self.xr):
-            st = ps[i]
-            x = st["x"]
-            phiMn, fl = self.flexural_capacity(x, st["fse_i"], st["lt"], fse_mid)
-            row = {"phiMn": phiMn, "phiMn_pos": phiMn, **{"flex_" + k: v for k, v in fl.items()}}
-            # hogging (over interior supports, overhangs, applied moments): negative capacity
-            if any(rr[i]["Mu"] < -1e-6 for rr in strength.values()):
-                phiMn_n, fn = self.flexural_capacity_negative(x, st["fse_i"], st["lt"], fse_mid)
-                row.update({"phiMn_neg": phiMn_n, **{"neg_" + k: v for k, v in fn.items()}})
-                # reported capacity follows the sign of the first combination's moment, as Eriksson
-                if next(iter(strength.values()))[i]["Mu"] < 0:
-                    row["phiMn"] = phiMn_n
-            cap.append(row)
+        # live-load regain (README item 42): each strength combination's capacities with its own gain (one set per
+        # distinct set of regain cases); the capacity reported (res.capacity) is the first combination's, as
+        # Eriksson's. Without regain one set, from ps itself
+        strength_combos = self.combos("strength")
+        self._ps_strength = {cb.label: self._regain_states(ps, cb, VM) for cb in strength_combos}
+        first_moment = next(iter(strength.values()))
+
+        def capacities(pss):
+            fse_mid = pss[min(range(len(self.xr)), key=lambda j: abs(self.xr[j] - 0.5))]["fse_i"]
+            # the development ramp (ACI 25.4.8.3: fse d / lt, then to fpu at ld) runs on the midspan fse with the
+            # stage's lt. With lt_iteration = "eriksson" it is the midspan fse that lt was computed from
+            # (Eriksson's second pass, fse_lt = 3000 lt / db), not the stage's final midspan fse, which the
+            # second lt moves (README item 34); at the fixed point the two are the same
+            if getattr(c, "lt_iteration", "fixed_point") == "eriksson":
+                fse_mid = pss[0]["fse_lt"]
+            rows_ = []
+            for i, r in enumerate(self.xr):
+                st = pss[i]
+                x = st["x"]
+                phiMn, fl = self.flexural_capacity(x, st["fse_i"], st["lt"], fse_mid)
+                row = {"phiMn": phiMn, "phiMn_pos": phiMn, **{"flex_" + k: v for k, v in fl.items()}}
+                # hogging (over interior supports, overhangs, applied moments): negative capacity
+                if any(rr[i]["Mu"] < -1e-6 for rr in strength.values()):
+                    phiMn_n, fn = self.flexural_capacity_negative(x, st["fse_i"], st["lt"], fse_mid)
+                    row.update({"phiMn_neg": phiMn_n, **{"neg_" + k: v for k, v in fn.items()}})
+                    # reported capacity follows the sign of the first combination's moment, as Eriksson
+                    if first_moment[i]["Mu"] < 0:
+                        row["phiMn"] = phiMn_n
+                rows_.append(row)
+            return rows_
+
+        by_key = {}
+        self._cap_strength = {}
+        for cb in strength_combos:
+            key = self._regain_cases(cb)
+            if key not in by_key:
+                by_key[key] = capacities(self._ps_strength[cb.label])
+            self._cap_strength[cb.label] = by_key[key]
+        cap = (self._cap_strength[strength_combos[0].label] if strength_combos
+               else capacities(self._regain_states(ps, None, VM)))
         res.capacity = cap
         res.strength = strength
         self._shear_checks(res, ps, VM, beam)
@@ -1879,14 +1980,16 @@ class DoubleTeeSolver:
         hgt = self.H - self.geom.ymin
         bw_hs = self.geom.shear_area_above(hgt) / hgt
         for label, rows in res.strength.items():
+            psc = getattr(self, "_ps_strength", {}).get(label, ps)   # live-load regain (README item 42)
+            capl = getattr(self, "_cap_strength", {}).get(label, res.capacity)
             for i, row in enumerate(rows):
-                st = ps[i]
+                st = psc[i]
                 x = st["x"]
                 nc, cp = self.section_at(x)
                 # d: depth of the developed strand force below the top of the precast, >= 0.8h (ACI 22.5.2.1)
-                hog = row["Mu"] < -1e-6 and "neg_d_tension" in res.capacity[i]
+                hog = row["Mu"] < -1e-6 and "neg_d_tension" in capl[i]
                 if hog:   # tension steel near the top, compression face at the bottom of the precast
-                    dp = res.capacity[i]["neg_d_tension"]
+                    dp = capl[i]["neg_d_tension"]
                     if c.shear_d_hogging == "eriksson" and self.has_topping:
                         # Eriksson's hogging-zone shear d of a topped member: h + the tension-steel depth from
                         # the compression face (46.4 in on a 40 in inverted tee) -- larger than h, so not
@@ -1895,7 +1998,7 @@ class DoubleTeeSolver:
                         # way. An untopped member keeps max(depth, 0.8h) (README item 5)
                         dp = h + dp
                 else:
-                    dp_force = res.capacity[i].get("flex_d_tension", res.capacity[i].get("flex_dp", 0.0))
+                    dp_force = capl[i].get("flex_d_tension", capl[i].get("flex_dp", 0.0))
                     dp = dp_force - t_top if dp_force else 0.0
                 d = max(dp, 0.8 * h)
                 # bw d: the web area within d of the compression face (the bottom in hogging; Eriksson's BwD
@@ -2249,7 +2352,7 @@ class DoubleTeeSolver:
                 row.update({"delta_fps": 0.0, "crack_control": False, "crack_spacing_max": None, "Icr": None})
                 if (row["f_bot"] <= 0 and not own) or unsym or row["P"] <= 0:
                     continue
-                st = ps[i]
+                st = getattr(self, "_ps_service", {}).get(label, ps)[i]   # live-load regain (README 42)
                 _, dfps, cracked = self.cracked_point(i, st, row["M_nc"], 0.0, row["M"] - row["M_nc"], fr=0.0,
                                                       top=own)
                 top = cracked and self._last_crack_face == "top"   # Eriksson's top-cracked hogging point
@@ -2509,6 +2612,8 @@ class DoubleTeeSolver:
                                    # a multiplier above 1 on lt: less prestress near the ends at release
                                    ("strand_dev_scope = lt_ld", getattr(c, "strand_dev_scope", "") == "lt_ld"
                                     and c.strand_dev_multiplier != 1.0),
+                                   # live-load regain: less in-place loss under live load (README 42)
+                                   ("losses.live_regain", bool(getattr(c.losses, "live_regain", False))),
                                    ("crack_control_bars = any", getattr(c, "crack_control_bars", "") == "any"),
                                    ("comp_zone_steel = eriksson", getattr(c, "comp_zone_steel", "") == "eriksson"),
                                    ("strand_curve = eriksson", getattr(c, "strand_curve", "") == "eriksson"),
@@ -2567,8 +2672,9 @@ class DoubleTeeSolver:
     def _strength_summary(self, res):
         best = None
         for label, rows in res.strength.items():
+            capl = getattr(self, "_cap_strength", {}).get(label, res.capacity)   # regain: the combination's own
             for i, r in enumerate(rows):
-                ci = res.capacity[i]
+                ci = capl[i]
                 if r["Mu"] < -1e-6 and "phiMn_neg" in ci:
                     cap = ci["phiMn_neg"]
                     u = r["Mu"] / cap if cap < 0 else float("inf")
@@ -2616,7 +2722,7 @@ class DoubleTeeSolver:
         mid = min(range(len(self.xr)), key=lambda j: abs(self.xr[j] - 0.5))
         # strand stress at the controlling flexure point (Eriksson's summary Fps is taken there), from the
         # analysis that governs it: the hogging one where the controlling Mu is negative (README 19)
-        ci = res.capacity[i]
+        ci = getattr(self, "_cap_strength", {}).get(label, res.capacity)[i]   # regain: the governing combination's
         fx = "neg_" if rows[i]["Mu"] < -1e-6 and "phiMn_neg" in ci else "flex_"
         res.summary.update({
             "flexure_util": u, "flexure_combo": label, "flexure_at_xr": self.xr[i],
@@ -2887,7 +2993,8 @@ class DoubleTeeSolver:
                     else:
                         other = other or bool(loads[k].segments or loads[k].points or loads[k].moments)
             self._last_cracked_fraction = 0.0
-            trans_p[combo.label] = self._live_deflection(beam, ld, ps, loads, combo=combo)
+            psc = getattr(self, "_ps_service", {}).get(combo.label, ps)   # live-load regain (README 42)
+            trans_p[combo.label] = self._live_deflection(beam, ld, psc, loads, combo=combo)
             dfps[combo.label] = self._last_dfps
             cfrac[combo.label] = self._last_cracked_fraction
             # the transient stage's fraction; also where the combination has no transient load (1.0D: no
@@ -2900,11 +3007,11 @@ class DoubleTeeSolver:
                         and not (self.dt.unsymmetric_bending and not self.has_topping))
             sfrac[combo.label] = [None, None, None, cfrac[combo.label] if loaded or empty_ok else None]
             if staged:
-                fk, d_cr = self._dead_stage_cracking(beam, ps, loads, combo, self._last_icr_points, ld)
+                fk, d_cr = self._dead_stage_cracking(beam, psc, loads, combo, self._last_icr_points, ld)
                 sfrac[combo.label][:3] = fk
                 dead_c[combo.label] = [a + b for a, b in zip(dead_c[combo.label], d_cr)]
             # the floor live load's share, in the cracked state of the combination's whole transient load
-            live_p[combo.label] = (self._live_deflection(beam, ld, ps, loads, part=ld_l, combo=combo)
+            live_p[combo.label] = (self._live_deflection(beam, ld, psc, loads, part=ld_l, combo=combo)
                                    if only_l and other else trans_p[combo.label])
             live[combo.label] = live_p[combo.label][0]
         # erection: PCI multipliers on release camber, self weight and non-composite dead load placed before erection

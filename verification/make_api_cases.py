@@ -767,6 +767,26 @@ def line_load(x0, x1, dc=0.0, live=0.0, ecc=0.0, dnc=0.0, w=0.0, ws=0.0):
     return f
 
 
+def roof_line_load(x0, x1, roof):
+    """Uniform roof line load (lb/ft, Eriksson load case R) from x0 to x1 (in from the start)."""
+    def f(p):
+        from Eriksson.Core.Project.Beam import DistributedLoad
+        d = DistributedLoad()
+        for ld, x in ((d.StartLoad, x0), (d.EndLoad, x1)):
+            ld.Datum = type(ld.Datum).Start
+            ld.Location = float(x)
+            ld.Roof = float(roof)
+        p.StructuralModel.DistributedLoads.Add(d)
+        print("   roof line load", x0, x1, "R", roof)
+    return f
+
+
+def live_regain(p):
+    """Eriksson's live-load regain of prestress (LossParameters.IncludeLiveLoadRegain)."""
+    p.DesignCriteria.LossParameters.IncludeLiveLoadRegain = True
+    print("   live-load regain on")
+
+
 def stages(strip=None, transport=None, erection=None):
     """Stripping / transportation / erection stages: (lift in from each end, load multiplier)."""
     def f(p):
@@ -1354,6 +1374,16 @@ CASES = {
         length(384), analysis_option(StrandDevelopmentMultiplier=1.6, StrandDebondingMultiplier=1.25),
         debond([1, 2], 100.0, 0.0), debond([3, 4], 50.0, 130.0),
         analysis_points(5.0, 20.0, 40.0, 51.0, 80.0, 101.0, 130.0, 160.0, 254.0, 290.0, 330.0, 370.0))),
+    # Eriksson's live-load regain (LossParameters.IncludeLiveLoadRegain, README 42): each combination's in-place
+    # loss less n f_cl of its live loads at full value - the roof load R in every combination - and the transfer
+    # length (so the development ramp) from the midspan fse with the largest gain; with mixed pulls (the 0.11
+    # dummy strands) the gain shared by pull. Found on a user's ledged spandrel (issue 2: phiMn 0.19-0.28 % low
+    # in the development zone, every loss 0.4 % high); both cases built after the rule was found
+    "T-Spandrel 30ft live regain roof": ("T-Spandrel.ebf", combine(
+        roof_line_load(0.0, 360.0, 400.0), live_regain,
+        analysis_points(4.0, 12.0, 25.0, 33.0, 45.0, 60.0, 75.0, 95.0, 130.0, 180.0, 300.0, 340.0))),
+    "T-Inverted T 50ft live regain roof": ("T-Inverted T.ebf", combine(
+        roof_line_load(0.0, 600.0, 600.0), live_regain, analysis_points(*GIRDER_50))),
 }
 
 

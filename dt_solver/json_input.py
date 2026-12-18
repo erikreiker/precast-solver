@@ -348,6 +348,7 @@ def from_dict(d):
                          time_release_hr=lo.get("time_release_hr", 8.0), time_erection_hr=lo.get("time_erection_hr", 720.0),
                          manual_initial=lo.get("manual_initial", 0.15), manual_final=lo.get("manual_final", 0.20),
                          relaxation_pull=lo.get("relaxation_pull", "strand"),
+                         live_regain=bool(lo.get("live_regain", False)),
                          early_relaxation=lo.get("early_relaxation", "magura"),
                          relaxation_constants=lo.get("relaxation_constants", "pci"),
                          handling_losses=lo.get("handling_losses", "construction"))

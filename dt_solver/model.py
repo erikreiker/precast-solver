@@ -214,6 +214,11 @@ class LossOptions:
     # the main strands); "average" = one relaxation from the mean pull of the strands transferred at
     # each point (area x transferred fraction), as Eriksson does (.ebf imports)
     relaxation_pull: str = "strand"
+    # live-load regain (Eriksson LossParameters.IncludeLiveLoadRegain; README item 42): the in-place loss of each
+    # load combination less n f_cl, the elastic gain of the live loads (L, Lr, S of the combination at full
+    # value, and the roof live load R in every combination) at the prestress centroid; the transfer length from
+    # the midspan fse with the largest gain. False (default): no regain (conservative)
+    live_regain: bool = False
     # relaxation before the in-place stage (release, stripping, construction): "magura" = intrinsic
     # relaxation of the strand at fpj - ES up to time t (default); "eriksson" = the PCI (Zia et al.)
     # relaxation C [Kre - J (SH + CR + ES)] with the stage's ES and creep Kcr Eps fcir / E (E = Eci at
