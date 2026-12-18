@@ -3541,6 +3541,7 @@
      "early_relaxation": "magura",
      "handling_losses": "construction",
      "humidity": 70.0,
+     "live_regain": false,
      "manual_final": 0.08,
      "manual_initial": 0.15,
      "method": "PCI",

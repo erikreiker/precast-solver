@@ -449,6 +449,24 @@ namespace PrecastSolver
             // length - midspan, unless its debonding differs at the two ends - with every debonded strand counted
             // there at its peak fraction (bond_fraction, _lt_peak): for equal debonding at both ends these are
             // midspan and the strand's own midspan fraction
+            // live-load regain (README item 42): the in-place transfer length - and so the development ramp - comes
+            // from that fse plus the largest live-load gain (every regain case) at the same station
+            var rgKs = ltKind == "final" ? RegainCases() : new List<string>();
+            var rgLoad = new Loading();
+            foreach (var k in rgKs)
+                rgLoad = rgLoad + CaseLoading(k);
+            // fse_of of the lt passes below (Python rebinds fse_of to this wrapper for them and restores it after)
+            List<double> FseOfLt(PyDict lo, double x)
+            {
+                var f = FseOf(lo, x);
+                if (rgKs.Count == 0)
+                    return f;
+                var g = RegainI(x, inplaceBeam.VM(rgLoad, x).Item2);
+                var o = new List<double>();
+                int n = Math.Min(f.Count, g.Count);
+                for (int i = 0; i < n; i++) o.Add(f[i] + g[i]);
+                return o;
+            }
             List<double> fseLt = new List<double>();
             if (LtSource != null && !ltOnly)
             {
@@ -490,7 +508,7 @@ namespace PrecastSolver
                         {
                             double x = xm[i];
                             if (!at.ContainsKey(x))
-                                at[x] = FseOf(Loss(x, ltKind), x);
+                                at[x] = FseOfLt(Loss(x, ltKind), x);
                             fseLt.Add(at[x][i]);
                         }
                         ltPass = ZipLt(fseLt, dbs);
@@ -507,7 +525,7 @@ namespace PrecastSolver
                 for (int it = 0; it < 4; it++)
                 {
                     var lm = Loss(mid, ltKind);
-                    fseLt = FseOf(lm, mid);   // the midspan fse this pass's lt comes from
+                    fseLt = FseOfLt(lm, mid);   // the midspan fse this pass's lt comes from
                     LtRef = ZipLt(fseLt, dbs);
                 }
             }
@@ -542,6 +560,105 @@ namespace PrecastSolver
                 row["lt"] = lt;
                 row["lt_mean"] = Py.Div(Py.Sum(lt), lt.Count);
                 row["fse_lt"] = fseLt;
+                out_.Add(row);
+            }
+            return out_;
+        }
+
+        // ------------------------------------------------------------ live-load regain (README item 42)
+
+        /// <summary>Concrete stress at the prestress centroid at x (fpj force centroid, as the losses) of a moment M on
+        /// the section that carries the superimposed loads: the composite section with a topping, else the
+        /// precast (biaxial where the section is unsymmetric) - the f_cds of losses_at for a composite moment.</summary>
+        internal double LiveStress(double x, double M)
+        {
+            var (_, ycg) = StrandForce(x, FpjI, LtRef);
+            var (nc, cp) = SectionAt(x);
+            var u = nc.U;
+            if (u != null && !HasTopping)
+            {
+                double xcg = StrandXcg(x, LtRef);
+                return u.Sigma(0.0, xcg, ycg, M, new List<(double, double)> { (xcg, ycg) })[0];
+            }
+            if (HasTopping)
+                return M * (cp.Yb - ycg) / cp.I;
+            return M * (nc.Yb - ycg) / nc.I;
+        }
+
+        /// <summary>Load cases of the live-load regain (criteria.losses.live_regain, Eriksson's IncludeLiveLoadRegain;
+        /// README item 42) in a combination, each at full value whatever its factor: the gravity live loads L, Lr, S
+        /// it holds and the roof live load R in every combination (Eriksson's LR of its 1.0D and 1.4D is that of R
+        /// alone; probed on one design with L and R). combo null: all of them (the largest gain).</summary>
+        internal List<string> RegainCases(LoadCombination? combo = null)
+        {
+            var ks = new List<string>();
+            if (!C.Losses.LiveRegain || C.Losses.Method.ToUpperInvariant() == "MANUAL")
+                return ks;
+            foreach (var k in new[] { "L", "Lr", "S" })
+                if (LiveCases.Contains(k) && (combo == null || ComboFactor(combo, k) != 0))
+                    ks.Add(k);
+            if (LiveCases.Contains("R"))
+                ks.Add("R");
+            return ks;
+        }
+
+        /// <summary>Per-strand stress gain (psi) of the live-load regain at x for the live moment M: n f_cl, n = Eps / Ec,
+        /// f_cl at the prestress centroid (LiveStress; Eriksson's LR = -n f_cl). With mixed pulls and the
+        /// proportional split the gain, a negative loss, is shared as the losses are: x each strand's pull over
+        /// the mean pull at x (MeanPull).</summary>
+        internal List<double> RegainI(double x, double M)
+        {
+            double g = Eps / Ec * LiveStress(x, M);
+            if (ProportionalPulls())
+            {
+                double fref = MeanPull(x) * Dt.StrandSteel.Fpu;
+                return FpjI.Select(f => Py.Div(g * f, fref)).ToList();
+            }
+            return Enumerable.Repeat(g, Dt.Strands.Count).ToList();
+        }
+
+        /// <summary>The in-place prestress states of a combination with the live-load regain (RegainCases): each
+        /// strand's fse + its gain (RegainI), P and its centroid recomputed, the losses with LR = -n f_cl and TL
+        /// less it. ps itself without regain.</summary>
+        internal List<PyDict> RegainStates(List<PyDict> ps, LoadCombination? combo, Dictionary<string, List<(double V, double M)>> VM)
+        {
+            var ks = RegainCases(combo);
+            if (ks.Count == 0)
+                return ps;
+            var out_ = new List<PyDict>();
+            double A = Dt.Aps;
+            for (int i = 0; i < ps.Count; i++)
+            {
+                var st = ps[i];
+                double x = st.D("x");
+                double M = 0;
+                foreach (var k in ks)
+                    if (VM.ContainsKey(k)) M += VM[k][i].M;
+                if (Math.Abs(M) < 1e-9)
+                {
+                    out_.Add(st);
+                    continue;
+                }
+                var gi = RegainI(x, M);
+                var fse0 = (List<double>)st["fse_i"]!;
+                var fse_i = new List<double>();
+                int n = Math.Min(fse0.Count, gi.Count);
+                for (int j = 0; j < n; j++) fse_i.Add(PMax(fse0[j] + gi[j], 0.0));
+                var (P, ycg) = StrandForce(x, fse_i, (List<double>)st["lt"]!);
+                // the loss reported: LR = -n f_cl, a negative loss in TL (shared by pull as TL is)
+                double g = Eps / Ec * LiveStress(x, M);
+                var lo = ((PyDict)st["losses"]!).Copy();
+                lo["LR"] = -g;
+                lo["TL"] = lo.D("TL") - g;
+                double sf = 0;
+                int m = Math.Min(Dt.Strands.Count, fse_i.Count);
+                for (int j = 0; j < m; j++) sf += Dt.Strands[j].Area * fse_i[j];
+                var row = st.Copy();
+                row["fse_i"] = fse_i;
+                row["fse"] = sf / A;
+                row["P"] = P;
+                row["ycg"] = ycg;
+                row["losses"] = lo;
                 out_.Add(row);
             }
             return out_;

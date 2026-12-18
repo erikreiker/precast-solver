@@ -595,6 +595,7 @@ namespace PrecastSolver
                 TimeReleaseHr = Dg(lo, "time_release_hr", 8.0), TimeErectionHr = Dg(lo, "time_erection_hr", 720.0),
                 ManualInitial = Dg(lo, "manual_initial", 0.15), ManualFinal = Dg(lo, "manual_final", 0.20),
                 RelaxationPull = Sg(lo, "relaxation_pull", "strand"),
+                LiveRegain = Bg(lo, "live_regain", false),
                 EarlyRelaxation = Sg(lo, "early_relaxation", "magura"),
                 RelaxationConstants = Sg(lo, "relaxation_constants", "pci"),
                 HandlingLosses = Sg(lo, "handling_losses", "construction"),

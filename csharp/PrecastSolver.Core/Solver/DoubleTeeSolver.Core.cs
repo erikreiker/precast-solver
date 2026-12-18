@@ -72,6 +72,12 @@ namespace PrecastSolver
         internal List<double> LastStrandF = new List<double>();
         /// <summary>self._ps_inplace (set by Inplace).</summary>
         internal List<PyDict>? PsInplace;
+        /// <summary>self._ps_service / self._ps_strength (set by Inplace; getattr default {}): each combination's
+        /// in-place prestress states with the live-load regain (README item 42), ps itself without it.</summary>
+        internal Dictionary<string, List<PyDict>>? PsService, PsStrength;
+        /// <summary>self._cap_strength (set by Inplace; getattr default {}): each strength combination's capacities
+        /// (one set per distinct set of regain cases).</summary>
+        internal Dictionary<string, List<PyDict>>? CapStrength;
         /// <summary>self._defl_x: deflection output points (getattr(self, "_defl_x", [mid]): null = absent).</summary>
         internal List<double>? DeflX;
         /// <summary>self._fibres (hasattr: null = absent).</summary>

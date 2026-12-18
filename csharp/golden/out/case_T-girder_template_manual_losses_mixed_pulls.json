@@ -5627,6 +5627,7 @@
      "early_relaxation": "eriksson",
      "handling_losses": "release",
      "humidity": 70.0,
+     "live_regain": false,
      "manual_final": 0.12,
      "manual_initial": 0.1,
      "method": "MANUAL",

@@ -146,7 +146,9 @@ namespace PrecastSolver
                 }
                 LastCrackedFraction = 0.0;
                 if (!trans_p.ContainsKey(combo.Label)) liveOrder.Add(combo.Label);
-                trans_p[combo.Label] = LiveDeflection(beam, ld, ps, loads, combo: combo);
+                // live-load regain (README 42)
+                var psc = PsService != null && PsService.TryGetValue(combo.Label, out var pv) ? pv : ps;
+                trans_p[combo.Label] = LiveDeflection(beam, ld, psc, loads, combo: combo);
                 dfps[combo.Label] = LastDfps;
                 double cf = LastCrackedFraction ?? 0.0;
                 cfrac[combo.Label] = cf;
@@ -161,7 +163,7 @@ namespace PrecastSolver
                 sfrac[combo.Label] = sf;
                 if (staged)
                 {
-                    var (fk, d_cr) = DeadStageCracking(beam, ps, loads, combo, LastIcrPoints!, ld);
+                    var (fk, d_cr) = DeadStageCracking(beam, psc, loads, combo, LastIcrPoints!, ld);
                     for (int j = 0; j < 3; j++) sf[j] = fk[j];
                     var dc = dead_c[combo.Label];
                     int nn = Math.Min(dc.Count, d_cr.Count);
@@ -171,7 +173,7 @@ namespace PrecastSolver
                 }
                 // the floor live load's share, in the cracked state of the combination's whole transient load
                 live_p[combo.Label] = only_l && other
-                    ? LiveDeflection(beam, ld, ps, loads, part: ld_l, combo: combo)
+                    ? LiveDeflection(beam, ld, psc, loads, part: ld_l, combo: combo)
                     : trans_p[combo.Label];
                 live[combo.Label] = live_p[combo.Label][0];
             }

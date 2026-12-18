@@ -674,6 +674,9 @@ namespace PrecastSolver.Products
                        L(P("strand", "Each strand at its own pull"),
                          P("average", "Mean pull of the strands transferred at each point (Eriksson; lower loss)")),
                        "", "default", "strand", "advanced", adv),
+                Boolean("criteria.losses.live_regain", "Live-load regain of prestress",
+                        "The in-place loss of each combination less the elastic gain n·fcl of its live loads (Eriksson's "
+                        + "Include live load regain; not conservative)", "default", false, "advanced", adv),
                 Choice("criteria.losses.early_relaxation", "Relaxation before the in-place stage",
                        L(P("magura", "Intrinsic relaxation to the stage's age (Magura)"),
                          P("eriksson", "PCI relaxation x log10(t hr) / 5 (Eriksson)")),

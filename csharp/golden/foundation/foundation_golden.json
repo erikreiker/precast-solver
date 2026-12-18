@@ -270,6 +270,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "strand",
+      "live_regain": false,
       "early_relaxation": "magura",
       "relaxation_constants": "pci",
       "handling_losses": "construction"
@@ -1085,6 +1086,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "strand",
+      "live_regain": false,
       "early_relaxation": "magura",
       "relaxation_constants": "pci",
       "handling_losses": "construction"
@@ -1928,6 +1930,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "strand",
+      "live_regain": false,
       "early_relaxation": "magura",
       "relaxation_constants": "pci",
       "handling_losses": "construction"
@@ -2898,6 +2901,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "strand",
+      "live_regain": false,
       "early_relaxation": "magura",
       "relaxation_constants": "pci",
       "handling_losses": "construction"
@@ -3965,6 +3969,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "strand",
+      "live_regain": false,
       "early_relaxation": "magura",
       "relaxation_constants": "pci",
       "handling_losses": "construction"
@@ -5081,6 +5086,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "strand",
+      "live_regain": false,
       "early_relaxation": "magura",
       "relaxation_constants": "pci",
       "handling_losses": "construction"
@@ -5982,6 +5988,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "strand",
+      "live_regain": false,
       "early_relaxation": "magura",
       "relaxation_constants": "pci",
       "handling_losses": "construction"
@@ -6731,6 +6738,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "strand",
+      "live_regain": false,
       "early_relaxation": "magura",
       "relaxation_constants": "pci",
       "handling_losses": "construction"
@@ -7426,6 +7434,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "strand",
+      "live_regain": false,
       "early_relaxation": "magura",
       "relaxation_constants": "pci",
       "handling_losses": "construction"
@@ -8156,6 +8165,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -9382,6 +9392,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -10400,6 +10411,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -11387,6 +11399,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -12356,6 +12369,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -13321,6 +13335,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -14304,6 +14319,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -15292,6 +15308,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -16279,6 +16296,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -17317,6 +17335,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -18354,6 +18373,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -19390,6 +19410,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -20426,6 +20447,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -21421,6 +21443,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -22410,6 +22433,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -23398,6 +23422,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -24385,6 +24410,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -25372,6 +25398,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -26504,6 +26531,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -27538,6 +27566,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -28531,6 +28560,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -29518,6 +29548,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -30586,6 +30617,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -31579,6 +31611,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -32543,6 +32576,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -33543,6 +33577,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -34531,6 +34566,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -35536,6 +35572,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -36588,6 +36625,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -37656,6 +37694,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -38724,6 +38763,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -39786,6 +39826,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -40793,6 +40834,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -41779,6 +41821,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -42766,6 +42809,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -43761,6 +43805,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -44854,6 +44899,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -45956,6 +46002,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -46986,6 +47033,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -47999,6 +48047,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -49013,6 +49062,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -50027,6 +50077,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -51111,6 +51162,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -52211,6 +52263,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -53311,6 +53364,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -54411,6 +54465,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -55422,6 +55477,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -56425,6 +56481,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -57412,6 +57469,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -58453,6 +58511,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -59452,6 +59511,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -60346,6 +60406,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -61184,6 +61245,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -62079,6 +62141,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -63199,6 +63262,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -64436,6 +64500,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -65173,6 +65238,1242 @@
    "roundtrip": true
   },
   {
+   "name": "T-Inverted T 50ft live regain roof.ebf",
+   "kind": "ebf",
+   "path": "verification/cases/T-Inverted T 50ft live regain roof.ebf",
+   "warnings": [
+    "torsion from eccentric loads is checked; ledge (hanger / punching) design is not modelled"
+   ],
+   "model": {
+    "name": "T-Inverted T 50ft live regain roof",
+    "length_ft": 50.0,
+    "section": {
+     "flange_width": 40.0,
+     "flange_left_thickness": 11.5,
+     "flange_right_thickness": 11.5,
+     "stem_height": 28.5,
+     "stem_width": 24.0,
+     "stem_from_right": null,
+     "type": "inverted tee"
+    },
+    "concrete": {
+     "fc_psi": 8000.0,
+     "fci_psi": 4200.0,
+     "unit_weight_pcf": 150.0,
+     "Ec_psi": 5422450.0,
+     "Eci_psi": 3928940.0,
+     "lambda": 1.0
+    },
+    "strands": {
+     "fpu_psi": 270000.0,
+     "Eps_psi": 29000000.0,
+     "pull": 0.7,
+     "low_relaxation": true,
+     "list": [
+      {
+       "x_in": 2.0,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 38.0,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 2.0,
+       "y_in": 9.5,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 38.0,
+       "y_in": 9.5,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 4.0,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.133333333333333,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 8.266666666666666,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 10.4,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 12.533333333333333,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 14.666666666666666,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 16.8,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 18.933333333333334,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 21.066666666666666,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 23.2,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 25.333333333333332,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 27.466666666666665,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 29.6,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 31.733333333333334,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 33.86666666666667,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 36.0,
+       "y_in": 2.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 10.5,
+       "y_in": 4.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 12.61111111111111,
+       "y_in": 4.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 96.0,
+       "debond_end_in": 96.0
+      },
+      {
+       "x_in": 14.722222222222221,
+       "y_in": 4.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 16.833333333333332,
+       "y_in": 4.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 96.0,
+       "debond_end_in": 96.0
+      },
+      {
+       "x_in": 18.944444444444443,
+       "y_in": 4.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 21.055555555555557,
+       "y_in": 4.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 23.166666666666664,
+       "y_in": 4.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 96.0,
+       "debond_end_in": 96.0
+      },
+      {
+       "x_in": 25.27777777777778,
+       "y_in": 4.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 27.38888888888889,
+       "y_in": 4.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 96.0,
+       "debond_end_in": 96.0
+      },
+      {
+       "x_in": 29.5,
+       "y_in": 4.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 10.0,
+       "y_in": 38.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 30.0,
+       "y_in": 38.0,
+       "area_in2": 0.217,
+       "diameter_in": 0.6,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      }
+     ]
+    },
+    "bearing": {
+     "start_in": 0.0,
+     "end_in": 0.0,
+     "length_in": 6.0
+    },
+    "roof_as_live": true,
+    "unsymmetric_bending": false,
+    "stirrups": {
+     "av_in2_per_ft": 0.0,
+     "zones": []
+    },
+    "mild": {
+     "fy_psi": 60000.0,
+     "Es_psi": 29000000.0,
+     "mesh_fy_psi": 60000.0,
+     "bars": [],
+     "groups": [],
+     "mesh": [],
+     "wires": []
+    },
+    "topping": {
+     "thickness_in": 3.0,
+     "width_in": 72.0,
+     "fc_psi": 4000.0,
+     "unit_weight_pcf": 150.0,
+     "Ec_psi": 3834250.0,
+     "composite": true,
+     "add_weight": true,
+     "haunch_in": 2.0,
+     "haunch_width_in": 0.0,
+     "alignment": "center"
+    },
+    "loads": {
+     "lines": [
+      {
+       "start_ft": 0.0,
+       "end_ft": 50.0,
+       "ecc_in": 0.0,
+       "D_plf": 20.0,
+       "L_plf": 80.0,
+       "W_plf": 36.0
+      },
+      {
+       "start_ft": 0.0,
+       "end_ft": 50.0,
+       "ecc_in": 18.0,
+       "D_plf": 295.0,
+       "Dnc_plf": 2465.0,
+       "L_plf": 1180.0,
+       "W_plf": 531.0
+      },
+      {
+       "start_ft": 0.0,
+       "end_ft": 50.0,
+       "ecc_in": -18.0,
+       "D_plf": 295.0,
+       "Dnc_plf": 2465.0,
+       "L_plf": 1180.0,
+       "W_plf": 531.0
+      },
+      {
+       "start_ft": 0.0,
+       "end_ft": 50.0,
+       "ecc_in": 0.0,
+       "R_plf": 600.0
+      }
+     ],
+     "points": [],
+     "moments": []
+    },
+    "pattern_live": false,
+    "source": "ebf",
+    "stripping": {
+     "include": true,
+     "left_in": 72.0,
+     "right_in": 72.0,
+     "multiplier": 1.4
+    },
+    "transportation": {
+     "include": false,
+     "left_in": 24.0,
+     "right_in": 24.0,
+     "multiplier": 1.5
+    },
+    "erection": {
+     "include": false,
+     "left_in": 24.0,
+     "right_in": 24.0,
+     "multiplier": 1.2
+    },
+    "criteria": {
+     "phi_flexure": 0.9,
+     "phi_shear": 0.75,
+     "phi_compression": 0.65,
+     "ecu": 0.003,
+     "transfer_compression": 0.7,
+     "transfer_compression_end": 0.7,
+     "transfer_tension": 6.0,
+     "transfer_tension_end": 6.0,
+     "transfer_supports": "lifts",
+     "service_comp_total": 0.6,
+     "service_comp_sustained": 0.45,
+     "class_u": 7.5,
+     "class_t": 12.0,
+     "fr": 7.5,
+     "defl_total_limit": 240.0,
+     "defl_live_limit": 360.0,
+     "check_shear_within_critical": true,
+     "torsion_cover": 1.0,
+     "torsion_method": "PCI",
+     "dev_area_model": true,
+     "mixed_pull_fse": "proportional",
+     "shear_d_hogging": "eriksson",
+     "torsion_over_tnmax": "eriksson",
+     "vci_mcre": "eriksson",
+     "vci_vi": "eriksson",
+     "live_defl_cracked": "bilinear",
+     "camber_lt": "final",
+     "lt_iteration": "eriksson",
+     "cracked_prestress": "eriksson",
+     "hogging_defl_icr": "eriksson",
+     "crack_control_bars": "any",
+     "crack_control_cover": "nearest",
+     "crack_spacing_negative": "eriksson",
+     "comp_zone_steel": "eriksson",
+     "strand_curve": "eriksson",
+     "phi_dev_transition": "interpolate",
+     "phi_dev_weight": "area",
+     "bar_cover": "section",
+     "bar_dev_compression": "eriksson",
+     "deflection_integration": "stations",
+     "live_defl_cases": "L",
+     "total_defl_dead": "combination",
+     "lambda_rules": "eriksson",
+     "per_foot_width": "topping",
+     "stirrup_credit": "eriksson",
+     "service_class_fibre": "any",
+     "slender_flexure_region": "eriksson",
+     "drape_slope_tie": "fraction",
+     "vp_sign": "magnitude",
+     "debond_point_test": "fraction",
+     "vs_cap": "eriksson",
+     "torsion_xxy": null,
+     "torsion_xxy_split": "eriksson",
+     "torsion_xxy_ledges": null,
+     "topping_strands": "inplace",
+     "torsion_support_location": 12.0,
+     "torsion_support_spacing": 72.0,
+     "strand_dev_multiplier": 1.0,
+     "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
+     "mild_dev_multiplier": 1.0,
+     "hs_demand": "total",
+     "hs_method": "ACI",
+     "hs_mue": false,
+     "hs_fc": "precast",
+     "losses": {
+      "method": "PCI",
+      "humidity": 70.0,
+      "time_release_hr": 8.0,
+      "time_erection_hr": 720.0,
+      "manual_initial": 0.15,
+      "manual_final": 0.08,
+      "Kes": 1.0,
+      "Kcir": 0.9,
+      "Kcr": 2.0,
+      "Ksh": 1.0,
+      "Kcr_initial": null,
+      "relaxation_pull": "average",
+      "live_regain": true,
+      "early_relaxation": "eriksson",
+      "relaxation_constants": "eriksson",
+      "handling_losses": "release"
+     },
+     "deflection": {
+      "erection_camber": 1.8,
+      "erection_sw": 1.85,
+      "inplace_camber": 2.45,
+      "inplace_camber_topped": 2.2,
+      "inplace_sw": 2.7,
+      "inplace_sw_topped": 2.4,
+      "inplace_topping": 2.3,
+      "inplace_dl": 3.0
+     },
+     "service_combos": [
+      {
+       "label": "1.0D",
+       "factors": {
+        "D": 1.0
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 1.0L",
+       "factors": {
+        "D": 1.0,
+        "L": 1.0
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 1.0R",
+       "factors": {
+        "D": 1.0,
+        "Lr": 1.0,
+        "R": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.75R",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 0.6W",
+       "factors": {
+        "D": 1.0,
+        "W": 0.6
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 0.7E",
+       "factors": {
+        "D": 1.0,
+        "E": 0.7
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.45W + 0.75R",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "W": 0.44999999999999996
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 0.75L + 0.525E + 0.75R",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "E": 0.5249999999999999
+       },
+       "include": false
+      },
+      {
+       "label": "0.6D + 0.6W",
+       "factors": {
+        "D": 0.6,
+        "W": 0.6
+       },
+       "include": true
+      },
+      {
+       "label": "0.6D + 0.7E",
+       "factors": {
+        "D": 0.6,
+        "E": 0.7
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.6W (suction)",
+       "factors": {
+        "D": 1.0,
+        "Ws": 0.6
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 0.75L + 0.45W + 0.75R (suction)",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "Ws": 0.44999999999999996
+       },
+       "include": true
+      },
+      {
+       "label": "0.6D + 0.6W (suction)",
+       "factors": {
+        "D": 0.6,
+        "Ws": 0.6
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 0.7E (-E)",
+       "factors": {
+        "D": 1.0,
+        "E": -0.7
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.525E + 0.75R (-E)",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "E": -0.5249999999999999
+       },
+       "include": false
+      },
+      {
+       "label": "0.6D + 0.7E (-E)",
+       "factors": {
+        "D": 0.6,
+        "E": -0.7
+       },
+       "include": false
+      }
+     ],
+     "strength_combos": [
+      {
+       "label": "1.4D",
+       "factors": {
+        "D": 1.4
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 1.6L + 0.5R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.6,
+        "Lr": 0.5,
+        "R": 0.5
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 1.0L + 1.6R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 1.6,
+        "R": 1.6
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 0.5W + 1.6R",
+       "factors": {
+        "D": 1.2,
+        "Lr": 1.6,
+        "R": 1.6,
+        "W": 0.5
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0W + 0.5R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.5,
+        "R": 0.5,
+        "W": 1.0
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0E + 0.2R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.2,
+        "R": 0.2,
+        "E": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "0.9D + 1.0W",
+       "factors": {
+        "D": 0.9,
+        "W": 1.0
+       },
+       "include": true
+      },
+      {
+       "label": "0.9D + 1.0E",
+       "factors": {
+        "D": 0.9,
+        "E": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 0.5W + 1.6R (suction)",
+       "factors": {
+        "D": 1.2,
+        "Lr": 1.6,
+        "R": 1.6,
+        "Ws": 0.5
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0W + 0.5R (suction)",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.5,
+        "R": 0.5,
+        "Ws": 1.0
+       },
+       "include": true
+      },
+      {
+       "label": "0.9D + 1.0W (suction)",
+       "factors": {
+        "D": 0.9,
+        "Ws": 1.0
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0E + 0.2R (-E)",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.2,
+        "R": 0.2,
+        "E": -1.0
+       },
+       "include": false
+      },
+      {
+       "label": "0.9D + 1.0E (-E)",
+       "factors": {
+        "D": 0.9,
+        "E": -1.0
+       },
+       "include": false
+      }
+     ]
+    },
+    "analysis_points": [
+     {
+      "x_ft": 1.0
+     },
+     {
+      "x_ft": 2.25
+     },
+     {
+      "x_ft": 3.666667
+     },
+     {
+      "x_ft": 8.0
+     },
+     {
+      "x_ft": 11.0
+     },
+     {
+      "x_ft": 11.083333
+     },
+     {
+      "x_ft": 18.333333
+     },
+     {
+      "x_ft": 28.958333
+     },
+     {
+      "x_ft": 29.0
+     },
+     {
+      "x_ft": 37.916667
+     }
+    ],
+    "extras": {
+     "bearing": {
+      "start": {
+       "length_in": 6.0,
+       "width_in": 39.5
+      },
+      "end": {
+       "length_in": 6.0,
+       "width_in": 39.5
+      },
+      "bearing_points": 1,
+      "friction_coeff": 1.4,
+      "nu_vu": 0.2,
+      "a1_a2": 1.0,
+      "concrete_type": "normalweight",
+      "fy_ksi": 60.0,
+      "override_cr": false,
+      "cr": 0.0,
+      "ld_in": 21.0,
+      "mu_e_max": 3.4,
+      "phi_bearing": 0.65,
+      "phi_shear_friction": 0.75,
+      "vs_roof_always": true,
+      "vs_as_loaded": true
+     }
+    }
+   },
+   "geom": {
+    "describe": "Inverted Tee: flange 40 in wide, ledges 11.5/11.5 in, stem 24 x 28.5 in, depth 40 in",
+    "height": 40.0,
+    "kind": "inverted tee",
+    "xmin": 0.0,
+    "xmax": 40.0,
+    "ymin": 0.0,
+    "ymax": 40.0,
+    "H": 40.0,
+    "area": 1144.0,
+    "perimeter": 160.0,
+    "n_solid_pts": [
+     8
+    ],
+    "n_voids": 0,
+    "n_shear": 1,
+    "band": [
+     536.0,
+     9186.0
+    ],
+    "shear_area_above": 576.0,
+    "halfplane": [
+     620.8421052631579,
+     20.98202780603594,
+     26.87994592279274
+    ],
+    "props": {
+     "A": 1144.0,
+     "yb": 17.708041958041957,
+     "I": 161381.81934731937,
+     "H": 40.0,
+     "Sb": 9113.476223385002,
+     "St": 7239.463623768071,
+     "yt": 22.291958041958043
+    },
+    "props_unsym": {
+     "A": 1144.0,
+     "yb": 17.708041958041957,
+     "I": 161381.81934731937,
+     "H": 40.0,
+     "Sb": 9113.476223384996,
+     "St": 7239.46362376807,
+     "yt": 22.291958041958043,
+     "u": {
+      "A": 1144.0,
+      "xc": 20.0,
+      "yc": 17.708041958041957,
+      "Izz": 161381.81934731937,
+      "Iyy": 94165.33333333337,
+      "Izy": 5.820766091346741e-11,
+      "D": 15196572812.780117,
+      "sigma": [
+       54.07073708949366,
+       53.688430791351465,
+       18.18691009235851,
+       18.263371351986947,
+       -69.7186582063869,
+       -69.4892744275016,
+       18.49275513087227,
+       18.569216390500706
+      ],
+      "curv": 7.714623648656246e-07
+     }
+    },
+    "topping_polys": [
+     [
+      [
+       8.0,
+       40.0
+      ],
+      [
+       32.0,
+       40.0
+      ],
+      [
+       32.0,
+       42.0
+      ],
+      [
+       8.0,
+       42.0
+      ]
+     ],
+     [
+      [
+       -16.0,
+       42.0
+      ],
+      [
+       56.0,
+       42.0
+      ],
+      [
+       56.0,
+       45.0
+      ],
+      [
+       -16.0,
+       45.0
+      ]
+     ]
+    ],
+    "props_transformed": {
+     "A": 1385.393456315872,
+     "yb": 21.30120230296472,
+     "I": 286288.98886077374,
+     "H": 45.0,
+     "Sb": 13440.038960661284,
+     "St": 12080.317006823874,
+     "yt": 23.69879769703528
+    },
+    "props_transformed_unsym": {
+     "A": 1385.393456315872,
+     "yb": 21.30120230296472,
+     "I": 286288.98886077374,
+     "H": 45.0,
+     "Sb": 13440.038960661199,
+     "St": 12080.317006823752,
+     "yt": 23.69879769703528,
+     "u": {
+      "A": 1385.393456315872,
+      "xc": 19.999999999999993,
+      "yc": 21.30120230296472,
+      "Izz": 286288.98886077374,
+      "Iyy": 173876.6264759245,
+      "Izy": 1.1641532182693481e-09,
+      "D": 49778963580.314865,
+      "sigma": [
+       36.52223165856185,
+       36.31518830414697,
+       16.30289225741973,
+       16.344300928302708,
+       -33.251389274456095,
+       -33.12716326180716,
+       16.46852694095164,
+       16.509935611834617,
+       -33.12716326180716,
+       -33.251389274456095,
+       -36.73178858693039,
+       -36.60756257428146,
+       -36.483336561632534,
+       -36.85601459957932,
+       -42.076613568290774,
+       -41.70393553034399
+      ],
+      "curv": 4.3487526535834064e-07
+     }
+    },
+    "strand_y_at": [
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      9.5,
+      0.0,
+      0.0
+     ],
+     [
+      9.5,
+      0.0,
+      0.0
+     ],
+     [
+      9.5,
+      0.0,
+      0.0
+     ],
+     [
+      9.5,
+      0.0,
+      0.0
+     ],
+     [
+      9.5,
+      0.0,
+      0.0
+     ],
+     [
+      9.5,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "statics": {
+    "total": [
+     22560.0,
+     6297600.0
+    ],
+    "reactions": [
+     12084.0,
+     10476.0
+    ],
+    "vm": [
+     [
+      12083.999999976,
+      1.2000000000000001e-17,
+      -0.0,
+      -0.0
+     ],
+     [
+      12083.999999976,
+      1.2000000000000001e-17,
+      -0.0,
+      -0.0
+     ],
+     [
+      8078.999999961001,
+      1536750.0,
+      8079.000000038999,
+      1536750.0
+     ],
+     [
+      3603.9999999560005,
+      1889866.6666666667,
+      6004.0000000439995,
+      1889866.6666666665
+     ],
+     [
+      -1296.0000000539985,
+      2001600.0,
+      -1295.9999999460015,
+      2013600.0
+     ],
+     [
+      -7596.000000024,
+      1084319.999999999,
+      -7595.999999976,
+      1084320.000000001
+     ],
+     [
+      0.0,
+      0.0,
+      -10475.999999976,
+      9.313225746154785e-10
+     ]
+    ],
+    "defl_mid": -0.183441133687922,
+    "defl_pts": [
+     0.0,
+     -0.183441133687922,
+     0.0
+    ]
+   },
+   "fibre": {
+    "n_fibres": 180,
+    "Htot": 45.0,
+    "M200000": {
+     "kappa": 1.28836969962384e-07,
+     "eps0": -2.409096437228018e-06,
+     "fs": [
+      150072.11454421893,
+      150072.11454421893,
+      150044.09250325212,
+      150044.09250325212,
+      150072.11454421893,
+      150072.11454421893,
+      150072.11454421893,
+      150072.11454421893,
+      150072.11454421893,
+      150072.11454421893,
+      150072.11454421893,
+      150072.11454421893,
+      150072.11454421893,
+      150072.11454421893,
+      150072.11454421893,
+      150072.11454421893,
+      150072.11454421893,
+      150072.11454421893,
+      150072.11454421893,
+      150072.11454421893,
+      150064.6419999611,
+      150064.6419999611,
+      150064.6419999611,
+      150064.6419999611,
+      150064.6419999611,
+      150064.6419999611,
+      150064.6419999611,
+      150064.6419999611,
+      150064.6419999611,
+      150064.6419999611,
+      149937.6087475782,
+      149937.6087475782
+     ],
+     "bars": [],
+     "props": [
+      1385.3934563158728,
+      21.301202302964708,
+      286281.93052744085
+     ]
+    },
+    "M3000000": {
+     "kappa": 1.5453296419639787e-06,
+     "eps0": -2.3372862785942008e-05,
+     "fs": [
+      151025.140244652,
+      151025.140244652,
+      150689.03104752483,
+      150689.03104752483,
+      151025.140244652,
+      151025.140244652,
+      151025.140244652,
+      151025.140244652,
+      151025.140244652,
+      151025.140244652,
+      151025.140244652,
+      151025.140244652,
+      151025.140244652,
+      151025.140244652,
+      151025.140244652,
+      151025.140244652,
+      151025.140244652,
+      151025.140244652,
+      151025.140244652,
+      151025.140244652,
+      150935.51112541807,
+      150935.51112541807,
+      150935.51112541807,
+      150935.51112541807,
+      150935.51112541807,
+      150935.51112541807,
+      150935.51112541807,
+      150935.51112541807,
+      150935.51112541807,
+      150935.51112541807,
+      149411.8160984416,
+      149411.8160984416
+     ],
+     "bars": [],
+     "props": [
+      1079.8274563158718,
+      17.815613197892667,
+      222665.96688691655
+     ]
+    }
+   },
+   "validate": [
+    "torsion from eccentric loads is checked; ledge (hanger / punching) design is not modelled",
+    "release limits away from the member ends (0.7 f'ci, 6 sqrt(f'ci)) exceed ACI 318-14 Table 24.5.3 (0.60 f'ci, 3 sqrt(f'ci))"
+   ],
+   "roundtrip": true
+  },
+  {
    "name": "T-Inverted T 60ft fc7000.ebf",
    "kind": "ebf",
    "path": "verification/cases/T-Inverted T 60ft fc7000.ebf",
@@ -65659,6 +66960,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -66883,6 +68185,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -68107,6 +69410,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -69341,6 +70645,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -70599,6 +71904,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -71876,6 +73182,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -73150,6 +74457,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -74506,6 +75814,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -75992,6 +77301,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -77275,6 +78585,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -78481,6 +79792,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -79678,6 +80990,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -80924,6 +82237,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -82150,6 +83464,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -83415,6 +84730,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -84651,6 +85967,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -85848,6 +87165,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -87045,6 +88363,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -88242,6 +89561,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -89469,6 +90789,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -90694,6 +92015,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -91921,6 +93243,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -93174,6 +94497,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -94425,6 +95749,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -95696,6 +97021,7 @@
       "Ksh": 1.0,
       "Kcr_initial": 2.0,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -96916,6 +98242,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -98142,6 +99469,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -99339,6 +100667,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -100388,6 +101717,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -101627,6 +102957,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -102875,6 +104206,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -104123,6 +105455,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -105337,6 +106670,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -106569,6 +107903,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -107768,6 +109103,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -108967,6 +110303,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -110107,6 +111444,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -111247,6 +112585,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -112401,6 +113740,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -113553,6 +114893,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -114764,6 +116105,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -115831,6 +117173,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -116963,6 +118306,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -118118,6 +119462,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -119324,6 +120669,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -120420,6 +121766,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -121584,6 +122931,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -122744,6 +124092,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -123902,6 +125251,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -125060,6 +126410,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -126212,6 +127563,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -127322,6 +128674,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -128456,6 +129809,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -129641,6 +130995,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -130800,6 +132155,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -131929,6 +133285,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -133095,6 +134452,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -134224,6 +135582,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -135403,6 +136762,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -136537,6 +137897,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -137698,6 +139059,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -138864,6 +140226,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -140029,6 +141392,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -141213,6 +142577,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -142387,6 +143752,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -143526,6 +144892,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -144651,6 +146018,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -145821,6 +147189,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -146983,6 +148352,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -148120,6 +149490,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -149237,6 +150608,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -150321,6 +151693,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -151324,6 +152697,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -152288,6 +153662,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -152933,6 +154308,978 @@
    "roundtrip": true
   },
   {
+   "name": "T-Spandrel 30ft live regain roof.ebf",
+   "kind": "ebf",
+   "path": "verification/cases/T-Spandrel 30ft live regain roof.ebf",
+   "warnings": [
+    "torsion from eccentric loads is checked; ledge (hanger / punching) design is not modelled"
+   ],
+   "model": {
+    "name": "T-Spandrel 30ft live regain roof",
+    "length_ft": 30.0,
+    "section": {
+     "stem_height": 76.0,
+     "stem_thickness": 8.0,
+     "flange_width": 8.0,
+     "flange_thickness": 14.0,
+     "flange_side": "right",
+     "cast_flat": true,
+     "type": "spandrel"
+    },
+    "concrete": {
+     "fc_psi": 6000.0,
+     "fci_psi": 3500.0,
+     "unit_weight_pcf": 150.0,
+     "Ec_psi": 4695980.0,
+     "Eci_psi": 3586620.0,
+     "lambda": 1.0
+    },
+    "strands": {
+     "fpu_psi": 270000.0,
+     "Eps_psi": 29000000.0,
+     "pull": 0.7,
+     "low_relaxation": true,
+     "list": [
+      {
+       "x_in": 2.0,
+       "y_in": 2.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 2.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 2.0,
+       "y_in": 4.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 4.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 2.0,
+       "y_in": 12.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 12.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 2.0,
+       "y_in": 50.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 50.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 2.0,
+       "y_in": 88.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 6.0,
+       "y_in": 88.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.7,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 14.0,
+       "y_in": 2.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.11,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      },
+      {
+       "x_in": 14.0,
+       "y_in": 12.0,
+       "area_in2": 0.167,
+       "diameter_in": 0.52,
+       "pull": 0.11,
+       "debond_start_in": 0.0,
+       "debond_end_in": 0.0
+      }
+     ]
+    },
+    "bearing": {
+     "start_in": 0.0,
+     "end_in": 0.0,
+     "length_in": 6.0
+    },
+    "roof_as_live": true,
+    "unsymmetric_bending": false,
+    "stirrups": {
+     "av_in2_per_ft": 0.0,
+     "zones": []
+    },
+    "mild": {
+     "fy_psi": 60000.0,
+     "Es_psi": 29000000.0,
+     "mesh_fy_psi": 60000.0,
+     "bars": [],
+     "groups": [],
+     "mesh": [],
+     "wires": []
+    },
+    "loads": {
+     "lines": [
+      {
+       "start_ft": 0.0,
+       "end_ft": 30.0,
+       "ecc_in": 0.0,
+       "R_plf": 400.0
+      }
+     ],
+     "points": [
+      {
+       "x_ft": 2.5,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      },
+      {
+       "x_ft": 7.5,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      },
+      {
+       "x_ft": 12.5,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      },
+      {
+       "x_ft": 17.5,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      },
+      {
+       "x_ft": 22.5,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      },
+      {
+       "x_ft": 27.5,
+       "ecc_in": 8.81,
+       "D_k": 15.0,
+       "L_k": 27.875
+      }
+     ],
+     "moments": []
+    },
+    "pattern_live": false,
+    "source": "ebf",
+    "stripping": {
+     "include": true,
+     "left_in": 72.0,
+     "right_in": 72.0,
+     "multiplier": 1.4
+    },
+    "transportation": {
+     "include": false,
+     "left_in": 24.0,
+     "right_in": 24.0,
+     "multiplier": 1.5
+    },
+    "erection": {
+     "include": false,
+     "left_in": 24.0,
+     "right_in": 24.0,
+     "multiplier": 1.2
+    },
+    "criteria": {
+     "phi_flexure": 0.9,
+     "phi_shear": 0.75,
+     "phi_compression": 0.65,
+     "ecu": 0.003,
+     "transfer_compression": 0.7,
+     "transfer_compression_end": 0.7,
+     "transfer_tension": 6.0,
+     "transfer_tension_end": 6.0,
+     "transfer_supports": "lifts",
+     "service_comp_total": 0.6,
+     "service_comp_sustained": 0.45,
+     "class_u": 7.5,
+     "class_t": 12.0,
+     "fr": 7.5,
+     "defl_total_limit": 240.0,
+     "defl_live_limit": 360.0,
+     "check_shear_within_critical": true,
+     "torsion_cover": 1.0,
+     "torsion_method": "Slender",
+     "dev_area_model": true,
+     "mixed_pull_fse": "proportional",
+     "shear_d_hogging": "eriksson",
+     "torsion_over_tnmax": "eriksson",
+     "vci_mcre": "eriksson",
+     "vci_vi": "eriksson",
+     "live_defl_cracked": "bilinear",
+     "camber_lt": "final",
+     "lt_iteration": "eriksson",
+     "cracked_prestress": "eriksson",
+     "hogging_defl_icr": "eriksson",
+     "crack_control_bars": "any",
+     "crack_control_cover": "nearest",
+     "crack_spacing_negative": "eriksson",
+     "comp_zone_steel": "eriksson",
+     "strand_curve": "eriksson",
+     "phi_dev_transition": "interpolate",
+     "phi_dev_weight": "area",
+     "bar_cover": "section",
+     "bar_dev_compression": "eriksson",
+     "deflection_integration": "stations",
+     "live_defl_cases": "L",
+     "total_defl_dead": "combination",
+     "lambda_rules": "eriksson",
+     "per_foot_width": "topping",
+     "stirrup_credit": "eriksson",
+     "service_class_fibre": "any",
+     "slender_flexure_region": "eriksson",
+     "drape_slope_tie": "fraction",
+     "vp_sign": "magnitude",
+     "debond_point_test": "fraction",
+     "vs_cap": "eriksson",
+     "torsion_xxy": 0.0,
+     "torsion_xxy_split": "eriksson",
+     "torsion_xxy_ledges": null,
+     "topping_strands": "inplace",
+     "torsion_support_location": 12.0,
+     "torsion_support_spacing": 72.0,
+     "strand_dev_multiplier": 1.0,
+     "debond_dev_multiplier": 2.0,
+     "debond_dev_ends": "end",
+     "strand_dev_scope": "lt_ld",
+     "mild_dev_multiplier": 1.0,
+     "hs_demand": "total",
+     "hs_method": "ACI",
+     "hs_mue": false,
+     "hs_fc": "precast",
+     "losses": {
+      "method": "PCI",
+      "humidity": 70.0,
+      "time_release_hr": 8.0,
+      "time_erection_hr": 720.0,
+      "manual_initial": 0.15,
+      "manual_final": 0.08,
+      "Kes": 1.0,
+      "Kcir": 0.9,
+      "Kcr": 2.0,
+      "Ksh": 1.0,
+      "Kcr_initial": null,
+      "relaxation_pull": "average",
+      "live_regain": true,
+      "early_relaxation": "eriksson",
+      "relaxation_constants": "eriksson",
+      "handling_losses": "release"
+     },
+     "deflection": {
+      "erection_camber": 1.8,
+      "erection_sw": 1.85,
+      "inplace_camber": 2.45,
+      "inplace_camber_topped": 2.2,
+      "inplace_sw": 2.7,
+      "inplace_sw_topped": 2.4,
+      "inplace_topping": 2.3,
+      "inplace_dl": 3.0
+     },
+     "service_combos": [
+      {
+       "label": "1.0D",
+       "factors": {
+        "D": 1.0
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 1.0L",
+       "factors": {
+        "D": 1.0,
+        "L": 1.0
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 1.0R",
+       "factors": {
+        "D": 1.0,
+        "Lr": 1.0,
+        "R": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.75R",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75
+       },
+       "include": true
+      },
+      {
+       "label": "1.0D + 0.6W",
+       "factors": {
+        "D": 1.0,
+        "W": 0.6
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.7E",
+       "factors": {
+        "D": 1.0,
+        "E": 0.7
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.45W + 0.75R",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "W": 0.44999999999999996
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.525E + 0.75R",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "E": 0.5249999999999999
+       },
+       "include": false
+      },
+      {
+       "label": "0.6D + 0.6W",
+       "factors": {
+        "D": 0.6,
+        "W": 0.6
+       },
+       "include": false
+      },
+      {
+       "label": "0.6D + 0.7E",
+       "factors": {
+        "D": 0.6,
+        "E": 0.7
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.6W (suction)",
+       "factors": {
+        "D": 1.0,
+        "Ws": 0.6
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.45W + 0.75R (suction)",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "Ws": 0.44999999999999996
+       },
+       "include": false
+      },
+      {
+       "label": "0.6D + 0.6W (suction)",
+       "factors": {
+        "D": 0.6,
+        "Ws": 0.6
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.7E (-E)",
+       "factors": {
+        "D": 1.0,
+        "E": -0.7
+       },
+       "include": false
+      },
+      {
+       "label": "1.0D + 0.75L + 0.525E + 0.75R (-E)",
+       "factors": {
+        "D": 1.0,
+        "L": 0.75,
+        "Lr": 0.75,
+        "R": 0.75,
+        "E": -0.5249999999999999
+       },
+       "include": false
+      },
+      {
+       "label": "0.6D + 0.7E (-E)",
+       "factors": {
+        "D": 0.6,
+        "E": -0.7
+       },
+       "include": false
+      }
+     ],
+     "strength_combos": [
+      {
+       "label": "1.4D",
+       "factors": {
+        "D": 1.4
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 1.6L + 0.5R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.6,
+        "Lr": 0.5,
+        "R": 0.5
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 1.0L + 1.6R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 1.6,
+        "R": 1.6
+       },
+       "include": true
+      },
+      {
+       "label": "1.2D + 0.5W + 1.6R",
+       "factors": {
+        "D": 1.2,
+        "Lr": 1.6,
+        "R": 1.6,
+        "W": 0.5
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0W + 0.5R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.5,
+        "R": 0.5,
+        "W": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0E + 0.2R",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.2,
+        "R": 0.2,
+        "E": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "0.9D + 1.0W",
+       "factors": {
+        "D": 0.9,
+        "W": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "0.9D + 1.0E",
+       "factors": {
+        "D": 0.9,
+        "E": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 0.5W + 1.6R (suction)",
+       "factors": {
+        "D": 1.2,
+        "Lr": 1.6,
+        "R": 1.6,
+        "Ws": 0.5
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0W + 0.5R (suction)",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.5,
+        "R": 0.5,
+        "Ws": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "0.9D + 1.0W (suction)",
+       "factors": {
+        "D": 0.9,
+        "Ws": 1.0
+       },
+       "include": false
+      },
+      {
+       "label": "1.2D + 1.0L + 1.0E + 0.2R (-E)",
+       "factors": {
+        "D": 1.2,
+        "L": 1.0,
+        "Lr": 0.2,
+        "R": 0.2,
+        "E": -1.0
+       },
+       "include": false
+      },
+      {
+       "label": "0.9D + 1.0E (-E)",
+       "factors": {
+        "D": 0.9,
+        "E": -1.0
+       },
+       "include": false
+      }
+     ]
+    },
+    "analysis_points": [
+     {
+      "x_ft": 0.333333
+     },
+     {
+      "x_ft": 1.0
+     },
+     {
+      "x_ft": 2.083333
+     },
+     {
+      "x_ft": 2.75
+     },
+     {
+      "x_ft": 3.75
+     },
+     {
+      "x_ft": 5.0
+     },
+     {
+      "x_ft": 6.25
+     },
+     {
+      "x_ft": 7.916667
+     },
+     {
+      "x_ft": 10.833333
+     },
+     {
+      "x_ft": 15.0
+     },
+     {
+      "x_ft": 25.0
+     },
+     {
+      "x_ft": 28.333333
+     }
+    ],
+    "extras": {
+     "bearing": {
+      "start": {
+       "length_in": 6.0,
+       "width_in": 15.5
+      },
+      "end": {
+       "length_in": 6.0,
+       "width_in": 15.5
+      },
+      "bearing_points": 1,
+      "friction_coeff": 1.4,
+      "nu_vu": 0.2,
+      "a1_a2": 1.0,
+      "concrete_type": "normalweight",
+      "fy_ksi": 60.0,
+      "override_cr": false,
+      "cr": 0.0,
+      "ld_in": 21.0,
+      "mu_e_max": 3.4,
+      "phi_bearing": 0.65,
+      "phi_shear_friction": 0.75,
+      "vs_roof_always": true,
+      "vs_as_loaded": true
+     }
+    }
+   },
+   "geom": {
+    "describe": "Spandrel: wall 8 in x 90 in, ledge 8 x 14 in (right)",
+    "height": 90.0,
+    "kind": "spandrel",
+    "xmin": 0.0,
+    "xmax": 16.0,
+    "ymin": 0.0,
+    "ymax": 90.0,
+    "H": 90.0,
+    "area": 832.0,
+    "perimeter": 212.0,
+    "n_solid_pts": [
+     6
+    ],
+    "n_voids": 0,
+    "n_shear": 1,
+    "band": [
+     359.99999999999994,
+     14579.999999999998
+    ],
+    "shear_area_above": 432.0,
+    "halfplane": [
+     351.1578947368421,
+     4.038369304556356,
+     68.04657326770163
+    ],
+    "props": {
+     "A": 832.0,
+     "yb": 39.88461538461539,
+     "I": 627786.2564102563,
+     "H": 90.0,
+     "Sb": 15740.060430729663,
+     "St": 12526.817088769503,
+     "yt": 50.11538461538461
+    },
+    "props_unsym": {
+     "A": 832.0,
+     "yb": 39.88461538461539,
+     "I": 546195.0828706557,
+     "H": 90.0,
+     "Sb": 10125.365720515687,
+     "St": 9383.22377894119,
+     "yt": 50.11538461538461,
+     "u": {
+      "A": 832.0,
+      "xc": 5.076923076923077,
+      "yc": 39.88461538461539,
+      "Izz": 627786.2564102563,
+      "Iyy": 10640.410256410258,
+      "Izy": -29464.615384615405,
+      "D": 5811739761.777776,
+      "sigma": [
+       48.79698814661252,
+       6.828752429956154,
+       -6.0049240021490995,
+       14.979193856179084,
+       -54.68933534667799,
+       -33.70521748834981
+      ],
+      "curv": 2.2920799715260314e-07
+     }
+    },
+    "topping_polys": [],
+    "props_transformed": {
+     "A": 842.3716915489413,
+     "yb": 39.72802579054291,
+     "I": 639907.9317720067,
+     "H": 90.0,
+     "Sb": 16107.216984447641,
+     "St": 12728.919877024207,
+     "yt": 50.27197420945709
+    },
+    "props_transformed_unsym": {
+     "A": 842.3716915489413,
+     "yb": 39.72802579054291,
+     "I": 557357.0171244376,
+     "H": 90.0,
+     "Sb": 10365.648712516499,
+     "St": 9556.068448624737,
+     "yt": 50.27197420945709,
+     "u": {
+      "A": 842.3716915489413,
+      "xc": 5.084184287938542,
+      "yc": 39.72802579054291,
+      "Izz": 639907.9317720067,
+      "Iyy": 10822.59666729136,
+      "Izy": -29890.052755835583,
+      "D": 6032050196.022392,
+      "sigma": [
+       47.65677836839761,
+       6.630219453483232,
+       -5.946277663495614,
+       14.567001793961577,
+       -53.70541112678075,
+       -33.192131669323565
+      ],
+      "curv": 2.2461447670978625e-07
+     }
+    },
+    "strand_y_at": [
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ],
+     [
+      12.0,
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "statics": {
+    "total": [
+     14496.0,
+     2382336.0
+    ],
+    "reactions": [
+     7911.733333333334,
+     6584.266666666666
+    ],
+    "vm": [
+     [
+      7911.733333309334,
+      1.2000000000000001e-17,
+      -0.0,
+      -0.0
+     ],
+     [
+      7911.733333309334,
+      1.2000000000000001e-17,
+      -0.0,
+      -0.0
+     ],
+     [
+      5508.7333332943335,
+      612750.0,
+      5508.733333372334,
+      612750.0
+     ],
+     [
+      1863.733333289334,
+      759712.0000000001,
+      4263.733333377333,
+      759712.0
+     ],
+     [
+      -1076.2666667206668,
+      774336.0,
+      -1076.266666612666,
+      786336.0
+     ],
+     [
+      -4856.266666690666,
+      411859.2000000002,
+      -4856.266666642667,
+      411859.2000000002
+     ],
+     [
+      0.0,
+      0.0,
+      -6584.266666642667,
+      0.0
+     ]
+    ],
+    "defl_mid": -0.025760372579154676,
+    "defl_pts": [
+     0.0,
+     -0.025760372579154676,
+     0.0
+    ]
+   },
+   "fibre": {
+    "n_fibres": 360,
+    "Htot": 90.0,
+    "M200000": {
+     "kappa": 6.655630521545733e-08,
+     "eps0": -3.3459168592687367e-06,
+     "fs": [
+      150072.82010199106,
+      150072.82010199106,
+      150068.95983628856,
+      150068.95983628856,
+      150053.51877347857,
+      150053.51877347857,
+      149980.17372513114,
+      149980.17372513114,
+      149906.8286767837,
+      149906.8286767837,
+      150072.82010199106,
+      150053.51877347857
+     ],
+     "bars": [],
+     "props": [
+      842.3716915489413,
+      39.72802579054291,
+      639903.5984386734
+     ]
+    },
+    "M3000000": {
+     "kappa": -0.000297740018797813,
+     "eps0": 0.026073960186229046,
+     "fs": [
+      146312.3174286236,
+      146312.3174286236,
+      163581.23851889677,
+      163581.23851889677,
+      232656.92287998938,
+      232656.92287998938,
+      560766.4235951793,
+      560766.4235951793,
+      888875.9243103692,
+      888875.9243103692,
+      146312.3174286236,
+      232656.92287998938
+     ],
+     "bars": [],
+     "props": [
+      59.87469154894188,
+      6.80094170918169,
+      18992.706515844275
+     ]
+    }
+   },
+   "validate": [
+    "torsion from eccentric loads is checked; ledge (hanger / punching) design is not modelled",
+    "release limits away from the member ends (0.7 f'ci, 6 sqrt(f'ci)) exceed ACI 318-14 Table 24.5.3 (0.60 f'ci, 3 sqrt(f'ci))"
+   ],
+   "roundtrip": true
+  },
+  {
    "name": "T-Spandrel 36ft cracked stem right.ebf",
    "kind": "ebf",
    "path": "verification/cases/T-Spandrel 36ft cracked stem right.ebf",
@@ -153237,6 +155584,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -154189,6 +156537,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -155141,6 +157490,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -156067,6 +158417,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -156993,6 +159344,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -157923,6 +160275,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -158875,6 +161228,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -159827,6 +162181,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -160779,6 +163134,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -161731,6 +164087,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -162695,6 +165052,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -163647,6 +166005,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -164573,6 +166932,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -165499,6 +167859,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -166474,6 +168835,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -167424,6 +169786,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -168351,6 +170714,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -169327,6 +171691,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -170288,6 +172653,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -171237,6 +173603,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -172181,6 +174548,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -173133,6 +175501,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -174059,6 +176428,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -174985,6 +177355,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -175911,6 +178282,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -176837,6 +179209,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -177763,6 +180136,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -178689,6 +181063,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -179636,6 +182011,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -180589,6 +182965,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -181521,6 +183898,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -182447,6 +184825,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -183373,6 +185752,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -184299,6 +186679,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -185125,6 +187506,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -186202,6 +188584,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -187413,6 +189796,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -188610,6 +190994,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -189592,6 +191977,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -190574,6 +192960,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -191696,6 +194083,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -192841,6 +195229,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -193844,6 +196233,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -194673,6 +197063,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "average",
+      "live_regain": false,
       "early_relaxation": "eriksson",
       "relaxation_constants": "eriksson",
       "handling_losses": "release"
@@ -195647,6 +198038,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "strand",
+      "live_regain": false,
       "early_relaxation": "magura",
       "relaxation_constants": "pci",
       "handling_losses": "construction"
@@ -196000,6 +198392,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "strand",
+      "live_regain": false,
       "early_relaxation": "magura",
       "relaxation_constants": "pci",
       "handling_losses": "construction"
@@ -196417,6 +198810,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "strand",
+      "live_regain": false,
       "early_relaxation": "magura",
       "relaxation_constants": "pci",
       "handling_losses": "construction"
@@ -196838,6 +199232,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "strand",
+      "live_regain": false,
       "early_relaxation": "magura",
       "relaxation_constants": "pci",
       "handling_losses": "construction"
@@ -197364,6 +199759,7 @@
       "Ksh": 1.0,
       "Kcr_initial": null,
       "relaxation_pull": "strand",
+      "live_regain": false,
       "early_relaxation": "magura",
       "relaxation_constants": "pci",
       "handling_losses": "construction"

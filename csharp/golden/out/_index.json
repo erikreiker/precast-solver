@@ -336,6 +336,12 @@
   "verdict": "fail"
  },
  {
+  "name": "case_T-Inverted_T_50ft_live_regain_roof",
+  "input": "T-Inverted T 50ft live regain roof.ebf",
+  "ok": true,
+  "verdict": "fail"
+ },
+ {
   "name": "case_T-Inverted_T_60ft_fc7000",
   "input": "T-Inverted T 60ft fc7000.ebf",
   "ok": true,
@@ -776,6 +782,12 @@
  {
   "name": "case_T-Spandrel_24ft",
   "input": "T-Spandrel 24ft.ebf",
+  "ok": true,
+  "verdict": "required"
+ },
+ {
+  "name": "case_T-Spandrel_30ft_live_regain_roof",
+  "input": "T-Spandrel 30ft live regain roof.ebf",
   "ok": true,
   "verdict": "required"
  },

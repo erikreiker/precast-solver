@@ -4052,6 +4052,15 @@
       },
       {
        "advanced": true,
+       "default": false,
+       "help": "The in-place loss of each combination less the elastic gain n\u00b7fcl of its live loads (Eriksson's Include live load regain; not conservative)",
+       "label": "Live-load regain of prestress",
+       "path": "criteria.losses.live_regain",
+       "type": "bool",
+       "unit": ""
+      },
+      {
+       "advanced": true,
        "choices": [
         [
          "magura",
@@ -7610,6 +7619,15 @@
        "label": "Relaxation with mixed pulls",
        "path": "criteria.losses.relaxation_pull",
        "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "default": false,
+       "help": "The in-place loss of each combination less the elastic gain n\u00b7fcl of its live loads (Eriksson's Include live load regain; not conservative)",
+       "label": "Live-load regain of prestress",
+       "path": "criteria.losses.live_regain",
+       "type": "bool",
        "unit": ""
       },
       {
@@ -11789,6 +11807,15 @@
        "label": "Relaxation with mixed pulls",
        "path": "criteria.losses.relaxation_pull",
        "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "default": false,
+       "help": "The in-place loss of each combination less the elastic gain n\u00b7fcl of its live loads (Eriksson's Include live load regain; not conservative)",
+       "label": "Live-load regain of prestress",
+       "path": "criteria.losses.live_regain",
+       "type": "bool",
        "unit": ""
       },
       {
@@ -15981,6 +16008,15 @@
       },
       {
        "advanced": true,
+       "default": false,
+       "help": "The in-place loss of each combination less the elastic gain n\u00b7fcl of its live loads (Eriksson's Include live load regain; not conservative)",
+       "label": "Live-load regain of prestress",
+       "path": "criteria.losses.live_regain",
+       "type": "bool",
+       "unit": ""
+      },
+      {
+       "advanced": true,
        "choices": [
         [
          "magura",
@@ -19401,6 +19437,15 @@
        "label": "Relaxation with mixed pulls",
        "path": "criteria.losses.relaxation_pull",
        "type": "choice",
+       "unit": ""
+      },
+      {
+       "advanced": true,
+       "default": false,
+       "help": "The in-place loss of each combination less the elastic gain n\u00b7fcl of its live loads (Eriksson's Include live load regain; not conservative)",
+       "label": "Live-load regain of prestress",
+       "path": "criteria.losses.live_regain",
+       "type": "bool",
        "unit": ""
       },
       {
@@ -23573,6 +23618,15 @@
       },
       {
        "advanced": true,
+       "default": false,
+       "help": "The in-place loss of each combination less the elastic gain n\u00b7fcl of its live loads (Eriksson's Include live load regain; not conservative)",
+       "label": "Live-load regain of prestress",
+       "path": "criteria.losses.live_regain",
+       "type": "bool",
+       "unit": ""
+      },
+      {
+       "advanced": true,
        "choices": [
         [
          "magura",
@@ -27070,6 +27124,15 @@
       },
       {
        "advanced": true,
+       "default": false,
+       "help": "The in-place loss of each combination less the elastic gain n\u00b7fcl of its live loads (Eriksson's Include live load regain; not conservative)",
+       "label": "Live-load regain of prestress",
+       "path": "criteria.losses.live_regain",
+       "type": "bool",
+       "unit": ""
+      },
+      {
+       "advanced": true,
        "choices": [
         [
          "magura",
@@ -27488,6 +27551,7 @@
      "early_relaxation": "magura",
      "handling_losses": "construction",
      "humidity": 70.0,
+     "live_regain": false,
      "manual_final": 0.08,
      "manual_initial": 0.15,
      "method": "PCI",
@@ -27930,6 +27994,7 @@
      "early_relaxation": "magura",
      "handling_losses": "construction",
      "humidity": 70.0,
+     "live_regain": false,
      "manual_final": 0.08,
      "manual_initial": 0.15,
      "method": "PCI",
@@ -28364,6 +28429,7 @@
      "early_relaxation": "magura",
      "handling_losses": "construction",
      "humidity": 70.0,
+     "live_regain": false,
      "manual_final": 0.08,
      "manual_initial": 0.15,
      "method": "PCI",
@@ -29122,6 +29188,7 @@
      "early_relaxation": "magura",
      "handling_losses": "construction",
      "humidity": 70.0,
+     "live_regain": false,
      "manual_final": 0.08,
      "manual_initial": 0.15,
      "method": "PCI",
@@ -29827,6 +29894,7 @@
      "early_relaxation": "magura",
      "handling_losses": "construction",
      "humidity": 70.0,
+     "live_regain": false,
      "manual_final": 0.2,
      "manual_initial": 0.15,
      "method": "PCI",
@@ -30239,6 +30307,7 @@
      "early_relaxation": "magura",
      "handling_losses": "construction",
      "humidity": 70.0,
+     "live_regain": false,
      "manual_final": 0.08,
      "manual_initial": 0.15,
      "method": "PCI",
@@ -30720,6 +30789,7 @@
      "early_relaxation": "magura",
      "handling_losses": "construction",
      "humidity": 70.0,
+     "live_regain": false,
      "manual_final": 0.08,
      "manual_initial": 0.15,
      "method": "PCI",

@@ -6220,6 +6220,7 @@
      "early_relaxation": "eriksson",
      "handling_losses": "release",
      "humidity": 60.0,
+     "live_regain": false,
      "manual_final": 0.08,
      "manual_initial": 0.15,
      "method": "PCI",

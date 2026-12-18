@@ -344,6 +344,11 @@ namespace PrecastSolver
         // the main strands); "average" = one relaxation from the mean pull of the strands transferred at
         // each point (area x transferred fraction), as Eriksson does (.ebf imports)
         public string RelaxationPull { get; set; } = "strand";
+        // live-load regain (Eriksson LossParameters.IncludeLiveLoadRegain; README item 42): the in-place loss of each
+        // load combination less n f_cl, the elastic gain of the live loads (L, Lr, S of the combination at full
+        // value, and the roof live load R in every combination) at the prestress centroid; the transfer length from
+        // the midspan fse with the largest gain. False (default): no regain (conservative)
+        public bool LiveRegain { get; set; }
         // relaxation before the in-place stage (release, stripping, construction): "magura" = intrinsic
         // relaxation of the strand at fpj - ES up to time t (default); "eriksson" = the PCI (Zia et al.)
         // relaxation C [Kre - J (SH + CR + ES)] with the stage's ES and creep Kcr Eps fcir / E (E = Eci at
@@ -365,7 +370,7 @@ namespace PrecastSolver
         public PyDict Fields() => PyDict.Of("method", Method, "humidity", Humidity, "time_release_hr", TimeReleaseHr,
             "time_erection_hr", TimeErectionHr, "manual_initial", ManualInitial, "manual_final", ManualFinal,
             "Kes", Kes, "Kcir", Kcir, "Kcr", Kcr, "Ksh", Ksh, "Kcr_initial", KcrInitial, "relaxation_pull", RelaxationPull,
-            "early_relaxation", EarlyRelaxation, "relaxation_constants", RelaxationConstants, "handling_losses", HandlingLosses);
+            "live_regain", LiveRegain, "early_relaxation", EarlyRelaxation, "relaxation_constants", RelaxationConstants, "handling_losses", HandlingLosses);
 
         /// <summary>getattr by python field name.</summary>
         public object? GetField(string name) => Fields().Get(name);

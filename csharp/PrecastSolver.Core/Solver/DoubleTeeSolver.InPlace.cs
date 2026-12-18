@@ -37,13 +37,16 @@ namespace PrecastSolver
 
             var res = new StageResult("inplace", new List<PyDict>());
             // ---- service combinations
+            PsService = new Dictionary<string, List<PyDict>>();
             foreach (var combo in Combos("service"))
             {
                 var rows = new List<PyDict>();
+                var psc = RegainStates(ps, combo, VM);   // live-load regain (README item 42), else ps
+                PsService[combo.Label] = psc;
                 for (int i = 0; i < Xr.Count; i++)
                 {
                     double r = Xr[i];
-                    var st = ps[i];
+                    var st = psc[i];
                     Func<string, double> f = k => ComboFactor(combo, k);
                     double Mnc = 0; foreach (var k in ncCases) Mnc += f(k) * VM[k][i].M;
                     double Mc = 0; foreach (var k in cCases) Mc += f(k) * VM[k][i].M;
@@ -105,34 +108,62 @@ namespace PrecastSolver
                 strength[combo.Label] = rows;
             }
             // ---- capacities per point (flexure, shear, horizontal shear, cracking)
-            var cap = new List<PyDict>();
-            int jMid = Py.MinBy(Enumerable.Range(0, Xr.Count), j => Math.Abs(Xr[j] - 0.5));
-            var fseMid = Dl(ps[jMid]["fse_i"]);
-            // the development ramp (ACI 25.4.8.3: fse d / lt, then to fpu at ld) runs on the midspan fse with the
-            // stage's lt. With lt_iteration = "eriksson" it is the midspan fse that lt was computed from (Eriksson's
-            // second pass, fse_lt = 3000 lt / db), not the stage's final midspan fse, which the second lt moves
-            // (README item 34); at the fixed point the two are the same
-            if (c.LtIteration == "eriksson")
-                fseMid = Dl(ps[0]["fse_lt"]);
-            for (int i = 0; i < Xr.Count; i++)
+            // live-load regain (README item 42): each strength combination's capacities with its own gain (one set per
+            // distinct set of regain cases); the capacity reported (res.capacity) is the first combination's, as
+            // Eriksson's. Without regain one set, from ps itself
+            var strengthCombos = Combos("strength");
+            PsStrength = new Dictionary<string, List<PyDict>>();
+            foreach (var cb in strengthCombos)
+                PsStrength[cb.Label] = RegainStates(ps, cb, VM);
+            // PY-NOTE: next(iter(strength.values())) is now taken up front: with no strength combination it raises
+            // StopIteration here (before, the TypeError of _strength_summary)
+            if (strength.Count == 0)
+                throw new PyException("StopIteration", "");
+            var firstMoment = Rows(strength.Values.First());
+
+            List<PyDict> Capacities(List<PyDict> pss)
             {
-                var st = ps[i];
-                double x = st.D("x");
-                var (phiMn, fl) = FlexuralCapacity(x, Dl(st["fse_i"]), Dl(st["lt"]), fseMid);
-                var row = new PyDict { ["phiMn"] = phiMn, ["phiMn_pos"] = phiMn };
-                foreach (var kv in fl) row["flex_" + kv.Key] = kv.Value;
-                // hogging (over interior supports, overhangs, applied moments): negative capacity
-                if (strength.Values.Any(rr => Rows(rr)[i].D("Mu") < -1e-6))
+                int jMid = Py.MinBy(Enumerable.Range(0, Xr.Count), j => Math.Abs(Xr[j] - 0.5));
+                var fseMid = Dl(pss[jMid]["fse_i"]);
+                // the development ramp (ACI 25.4.8.3: fse d / lt, then to fpu at ld) runs on the midspan fse with the
+                // stage's lt. With lt_iteration = "eriksson" it is the midspan fse that lt was computed from
+                // (Eriksson's second pass, fse_lt = 3000 lt / db), not the stage's final midspan fse, which the
+                // second lt moves (README item 34); at the fixed point the two are the same
+                if (c.LtIteration == "eriksson")
+                    fseMid = Dl(pss[0]["fse_lt"]);
+                var rows_ = new List<PyDict>();
+                for (int i = 0; i < Xr.Count; i++)
                 {
-                    var (phiMnN, fn) = FlexuralCapacityNegative(x, Dl(st["fse_i"]), Dl(st["lt"]), fseMid);
-                    row["phiMn_neg"] = phiMnN;
-                    foreach (var kv in fn) row["neg_" + kv.Key] = kv.Value;
-                    // reported capacity follows the sign of the first combination's moment, as Eriksson
-                    if (Rows(strength.Values.First())[i].D("Mu") < 0)
-                        row["phiMn"] = phiMnN;
+                    var st = pss[i];
+                    double x = st.D("x");
+                    var (phiMn, fl) = FlexuralCapacity(x, Dl(st["fse_i"]), Dl(st["lt"]), fseMid);
+                    var row = new PyDict { ["phiMn"] = phiMn, ["phiMn_pos"] = phiMn };
+                    foreach (var kv in fl) row["flex_" + kv.Key] = kv.Value;
+                    // hogging (over interior supports, overhangs, applied moments): negative capacity
+                    if (strength.Values.Any(rr => Rows(rr)[i].D("Mu") < -1e-6))
+                    {
+                        var (phiMnN, fn) = FlexuralCapacityNegative(x, Dl(st["fse_i"]), Dl(st["lt"]), fseMid);
+                        row["phiMn_neg"] = phiMnN;
+                        foreach (var kv in fn) row["neg_" + kv.Key] = kv.Value;
+                        // reported capacity follows the sign of the first combination's moment, as Eriksson
+                        if (firstMoment[i].D("Mu") < 0)
+                            row["phiMn"] = phiMnN;
+                    }
+                    rows_.Add(row);
                 }
-                cap.Add(row);
+                return rows_;
             }
+
+            var byKey = new Dictionary<string, List<PyDict>>();
+            CapStrength = new Dictionary<string, List<PyDict>>();
+            foreach (var cb in strengthCombos)
+            {
+                string key = string.Join("\u0001", RegainCases(cb));
+                if (!byKey.ContainsKey(key))
+                    byKey[key] = Capacities(PsStrength[cb.Label]);
+                CapStrength[cb.Label] = byKey[key];
+            }
+            var cap = strengthCombos.Count > 0 ? CapStrength[strengthCombos[0].Label] : Capacities(RegainStates(ps, null, VM));
             res.Capacity = cap;
             res.Strength = strength;
             ShearChecks(res, ps, VM, beam);
@@ -167,13 +198,16 @@ namespace PrecastSolver
             {
                 string label = kvS.Key;
                 var rows = Rows(kvS.Value);
+                // live-load regain (README item 42): the combination's own prestress states and capacities
+                var psc = PsStrength != null && PsStrength.TryGetValue(label, out var pv) ? pv : ps;
+                var capl = CapStrength != null && CapStrength.TryGetValue(label, out var cv) ? cv : res.Capacity;
                 for (int i = 0; i < rows.Count; i++)
                 {
                     var row = rows[i];
-                    var st = ps[i];
+                    var st = psc[i];
                     double x = st.D("x");
                     var (nc, cp) = SectionAt(x);
-                    var capI = res.Capacity[i];
+                    var capI = capl[i];
                     // d: depth of the developed strand force below the top of the precast, >= 0.8h (ACI 22.5.2.1)
                     bool hog = row.D("Mu") < -1e-6 && capI.Has("neg_d_tension");
                     double dp;
@@ -621,7 +655,8 @@ namespace PrecastSolver
                     row["delta_fps"] = 0.0; row["crack_control"] = false; row["crack_spacing_max"] = null; row["Icr"] = null;
                     if ((row.D("f_bot") <= 0 && !own) || unsym || row.D("P") <= 0)
                         continue;
-                    var st = ps[i];
+                    // live-load regain (README 42)
+                    var st = (PsService != null && PsService.TryGetValue(label, out var pv) ? pv : ps)[i];
                     var (_, dfps, cracked) = CrackedPoint(i, st, row.D("M_nc"), 0.0, row.D("M") - row.D("M_nc"), 0.0,
                                                           top: own);
                     bool top = cracked && LastCrackFace == "top";   // Eriksson's top-cracked hogging point
@@ -959,6 +994,8 @@ namespace PrecastSolver
                      && Dt.Strands.Any(s => (s.DebondStart > 0) != (s.DebondEnd > 0))),
                     // a multiplier above 1 on lt: less prestress near the ends at release
                     ("strand_dev_scope = lt_ld", c.StrandDevScope == "lt_ld" && c.StrandDevMultiplier != 1.0),
+                    // live-load regain: less in-place loss under live load (README 42)
+                    ("losses.live_regain", c.Losses.LiveRegain),
                     ("crack_control_bars = any", c.CrackControlBars == "any"),
                     ("comp_zone_steel = eriksson", c.CompZoneSteel == "eriksson"),
                     ("strand_curve = eriksson", c.StrandCurve == "eriksson"),
@@ -1024,10 +1061,12 @@ namespace PrecastSolver
             foreach (var kv in res.Strength)
             {
                 var rows0 = Rows(kv.Value);
+                // regain: the combination's own capacities
+                var capl = CapStrength != null && CapStrength.TryGetValue(kv.Key, out var cv) ? cv : res.Capacity;
                 for (int i0 = 0; i0 < rows0.Count; i0++)
                 {
                     var r = rows0[i0];
-                    var ci = res.Capacity[i0];
+                    var ci = capl[i0];
                     double capv, uv;
                     double Mu = r.D("Mu");
                     if (Mu < -1e-6 && ci.Has("phiMn_neg"))
@@ -1097,7 +1136,8 @@ namespace PrecastSolver
             int mid = Py.MinBy(Enumerable.Range(0, Xr.Count), j => Math.Abs(Xr[j] - 0.5));
             // strand stress at the controlling flexure point (Eriksson's summary Fps is taken there), from the
             // analysis that governs it: the hogging one where the controlling Mu is negative (README 19)
-            var ciU = res.Capacity[i];
+            // regain: the governing combination's
+            var ciU = (CapStrength != null && CapStrength.TryGetValue(label, out var cvU) ? cvU : res.Capacity)[i];
             string fx = rows[i].D("Mu") < -1e-6 && ciU.Has("phiMn_neg") ? "neg_" : "flex_";
             res.Summary["flexure_util"] = u;
             res.Summary["flexure_combo"] = label;
